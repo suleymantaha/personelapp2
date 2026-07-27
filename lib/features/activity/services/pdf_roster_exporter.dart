@@ -235,9 +235,12 @@ class PdfRosterExporter {
           : const pw.Border();
 
       // Determine text placement inside Birlik cell
+      // Only show birlik name for HAZIR_KITA and GULUSKUR groups
       var birlikCellText = '';
       final bMid = bSt + (bEn - bSt) ~/ 2;
-      if (i == bMid) {
+      final isSpecialGroup =
+          r.groupCode == 'HAZIR_KITA' || r.groupCode == 'GULUSKUR';
+      if (i == bMid && isSpecialGroup) {
         birlikCellText = r.birligi;
       }
       const birlikAlignment = pw.Alignment.center;
@@ -245,10 +248,10 @@ class PdfRosterExporter {
       // Special duty merge boundaries
       final spSt = specialStart[i];
       final spEn = specialEnd[i];
-      final isSpecialGroup = spSt != -1;
-      final isSpLast = isSpecialGroup && i == spEn;
+      final isSpecial = spSt != -1;
+      final isSpLast = isSpecial && i == spEn;
 
-      final specialBorder = isSpecialGroup
+      final specialBorder = isSpecial
           ? (isSpLast
                 ? const pw.Border(
                     bottom: pw.BorderSide(width: 0.6, color: PdfColors.grey800),
@@ -259,7 +262,7 @@ class PdfRosterExporter {
       var specialCellText = '';
       var specialAlignment = pw.Alignment.center;
 
-      if (isSpecialGroup) {
+      if (isSpecial) {
         final spMid = spSt + (spEn - spSt) ~/ 2;
         if (i == spMid) {
           specialCellText = r.diger;
@@ -507,121 +510,34 @@ class PdfRosterExporter {
     );
 
     final dir = await getTemporaryDirectory();
-    final sanitizedTitle = faaliyetAdi.replaceAll(RegExp(r'[^\w\.-]'), '_');
-    final file = File('${dir.path}/${sanitizedTitle}_Listesi_$tarih.pdf');
+    final file = File('${dir.path}/Isim_Listesi_${DateTime.now().millisecondsSinceEpoch}.pdf');
     await file.writeAsBytes(await pdf.save());
 
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path)],
-        text: '$faaliyetAdi - Resmi İsim Listesi PDF Dökümanı',
+        text: 'Jandarma Görev Takip - Günlük Faaliyet İsim Listesi PDF Çıktısı',
       ),
     );
   }
 
-  /// Displays a modal bottom sheet to select from 3 PDF styles and exports/shares the PDF
-  static Future<void> showStylePickerAndSharePdf(
-    BuildContext context, {
+  /// Exports PDF to file without share dialog (for automated tests/backups)
+  static Future<File> exportPdfRosterToFile({
     required String faaliyetAdi,
     required String tarih,
     required List<MilitaryRosterRow> rows,
+    PdfRosterStyle style = PdfRosterStyle.verticalBlock,
   }) async {
-    final selectedStyle = await showModalBottomSheet<PdfRosterStyle>(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'PDF Şablon Görünüm Stili Seçiniz',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Çıktı almak istediğiniz resmi PDF düzenini seçin:',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                const SizedBox(height: 12),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Colors.indigoAccent,
-                    child: Icon(
-                      Icons.dashboard_customize,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  title: const Text(
-                    'Stil 1: Dikey Blok Mimarisi (VIP Format)',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  subtitle: const Text(
-                    'Sol tarafta tek parça birlik kutusu. Sıfır çizgi kayması ve kusursuz hizalama.',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                  onTap: () => Navigator.pop(ctx, PdfRosterStyle.verticalBlock),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Colors.teal,
-                    child: Icon(
-                      Icons.table_rows,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                  title: const Text(
-                    'Stil 2: Akıllı Sayfa Kırılımı Formatı',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  subtitle: const Text(
-                    'Klasik 5 sütunlu tablo. Sayfa taşmalarında korumalı birleştirme.',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                  onTap: () =>
-                      Navigator.pop(ctx, PdfRosterStyle.smartPageChunk),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const CircleAvatar(
-                    backgroundColor: Colors.amber,
-                    child: Icon(Icons.view_day, color: Colors.white, size: 20),
-                  ),
-                  title: const Text(
-                    'Stil 3: Askeri Şerit Başlık Formatı',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                  ),
-                  subtitle: const Text(
-                    'Birlik/Tim bazlı gri bant başlıklar. Maksimum okunabilirlik.',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                  onTap: () => Navigator.pop(ctx, PdfRosterStyle.headerBand),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final pdf = await generateRosterPdf(
+      faaliyetAdi: faaliyetAdi,
+      tarih: tarih,
+      rows: rows,
+      style: style,
     );
 
-    if (selectedStyle != null && context.mounted) {
-      await sharePdfRoster(
-        faaliyetAdi: faaliyetAdi,
-        tarih: tarih,
-        rows: rows,
-        style: selectedStyle,
-      );
-    }
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}/Isim_Listesi_${DateTime.now().millisecondsSinceEpoch}.pdf');
+    await file.writeAsBytes(await pdf.save());
+    return file;
   }
 }

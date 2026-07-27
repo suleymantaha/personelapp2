@@ -307,7 +307,7 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen> {
                 );
               },
               loading: () => const SizedBox.shrink(),
-              error: (_, _) => const SizedBox.shrink(),
+                            error: (_, __) => const SizedBox.shrink(),
             ),
 
             // Filters Bar: Search & Squad Tabs for Admin

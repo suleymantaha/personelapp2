@@ -7,6 +7,7 @@ import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/features/activity/domain/parser/personnel_fuzzy_matcher.dart';
 import 'package:personelapp2/features/personnel/presentation/dialogs/backup_restore_dialog.dart';
 import 'package:personelapp2/features/personnel/presentation/widgets/personnel_form_dialog.dart';
 
@@ -28,6 +29,118 @@ class _PersonnelManagementScreenState
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  // Fuzzy name matching using PersonnelFuzzyMatcher logic
+  bool _fuzzyNameMatch(String personnelName, String query) {
+    final sanitizedPersonnel = PersonnelFuzzyMatcher.sanitizeString(personnelName);
+    final sanitizedQuery = PersonnelFuzzyMatcher.sanitizeString(query);
+    
+    final personnelTokens = sanitizedPersonnel.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    final queryTokens = sanitizedQuery.split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    
+    if (queryTokens.isEmpty || personnelTokens.isEmpty) return false;
+    
+    // Check if query tokens match personnel tokens with fuzzy matching
+    int matchedTokens = 0;
+    for (final qToken in queryTokens) {
+      double bestScore = 0.0;
+      for (final pToken in personnelTokens) {
+        final levSim = _levenshteinSimilarity(qToken, pToken);
+        final jaroSim = _jaroWinklerSimilarity(qToken, pToken);
+        final tokenScore = (levSim + jaroSim) / 2;
+        if (tokenScore > bestScore) bestScore = tokenScore;
+      }
+      if (bestScore >= 0.7) matchedTokens++;
+    }
+    
+    // Match if at least 50% of query tokens match with good similarity
+    return (matchedTokens / queryTokens.length) >= 0.5;
+  }
+
+  // Levenshtein similarity (0.0 - 1.0)
+  double _levenshteinSimilarity(String a, String b) {
+    if (a == b) return 1.0;
+    if (a.isEmpty || b.isEmpty) return 0.0;
+    
+    final distance = _levenshteinDistance(a, b);
+    final maxLen = a.length > b.length ? a.length : b.length;
+    return 1.0 - (distance / maxLen);
+  }
+
+  int _levenshteinDistance(String a, String b) {
+    final aLen = a.length;
+    final bLen = b.length;
+    
+    if (aLen == 0) return bLen;
+    if (bLen == 0) return aLen;
+    
+    final matrix = List.generate(aLen + 1, (i) => List.filled(bLen + 1, 0));
+    
+    for (int i = 0; i <= aLen; i++) matrix[i][0] = i;
+    for (int j = 0; j <= bLen; j++) matrix[0][j] = j;
+    
+    for (int i = 1; i <= aLen; i++) {
+      for (int j = 1; j <= bLen; j++) {
+        final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+        matrix[i][j] = [
+          matrix[i - 1][j] + 1,      // deletion
+          matrix[i][j - 1] + 1,      // insertion
+          matrix[i - 1][j - 1] + cost, // substitution
+        ].reduce((a, b) => a < b ? a : b);
+      }
+    }
+    
+    return matrix[aLen][bLen];
+  }
+
+  // Jaro-Winkler similarity (better for prefix matching like initials)
+  double _jaroWinklerSimilarity(String a, String b) {
+    if (a == b) return 1.0;
+    if (a.isEmpty || b.isEmpty) return 0.0;
+    
+    final matchWindow = (a.length > b.length ? a.length : b.length) ~/ 2 - 1;
+    final aMatches = List.filled(a.length, false);
+    final bMatches = List.filled(b.length, false);
+    
+    int matches = 0;
+    int transpositions = 0;
+    
+    for (int i = 0; i < a.length; i++) {
+      final start = (i - matchWindow).clamp(0, b.length - 1);
+      final end = (i + matchWindow + 1).clamp(0, b.length);
+      
+      for (int j = start; j < end; j++) {
+        if (!bMatches[j] && a[i] == b[j]) {
+          aMatches[i] = true;
+          bMatches[j] = true;
+          matches++;
+          break;
+        }
+      }
+    }
+    
+    if (matches == 0) return 0.0;
+    
+    int k = 0;
+    for (int i = 0; i < a.length; i++) {
+      if (!aMatches[i]) continue;
+      while (!bMatches[k]) k++;
+      if (a[i] != b[k]) transpositions++;
+      k++;
+    }
+    
+    final m = matches.toDouble();
+    final jaro = (m / a.length + m / b.length + (m - transpositions / 2.0) / m) / 3.0;
+    
+    // Winkler prefix bonus (up to 4 chars)
+    int prefix = 0;
+    for (int i = 0; i < (a.length < 4 ? a.length : 4); i++) {
+      if (a[i] == b[i]) prefix++;
+      else break;
+    }
+    
+    return jaro + (0.1 * prefix * (1.0 - jaro));
   }
 
   Future<void> _showAddPersonnelDialog() async {
@@ -693,14 +806,20 @@ class _PersonnelManagementScreenState
                       }
                     }
 
-                    // Search query filter
-                    if (_searchQuery.isNotEmpty) {
-                      final q = _searchQuery.toLowerCase();
-                      final nameMatch = p.adSoyad.toLowerCase().contains(q);
-                      final rankMatch = p.rutbe.toLowerCase().contains(q);
-                      final unitMatch = p.birlik.toLowerCase().contains(q);
-                      if (!nameMatch && !rankMatch && !unitMatch) return false;
-                    }
+                    // Search query filter using fuzzy matching
+                                        if (_searchQuery.isNotEmpty) {
+                                          final q = _searchQuery.toLowerCase();
+                                          final sanitizedName = PersonnelFuzzyMatcher.sanitizeString(p.adSoyad);
+                                          final sanitizedQuery = PersonnelFuzzyMatcher.sanitizeString(q);
+                                          final nameMatch = sanitizedName.contains(sanitizedQuery);
+                                          final rankMatch = p.rutbe.toLowerCase().contains(q);
+                                          final unitMatch = p.birlik.toLowerCase().contains(q);
+
+                                          // Enhanced fuzzy matching for names
+                                          final fuzzyNameMatch = _fuzzyNameMatch(p.adSoyad, _searchQuery);
+
+                                          if (!nameMatch && !rankMatch && !unitMatch && !fuzzyNameMatch) return false;
+                                        }
 
                     return true;
                   }).toList();
@@ -823,10 +942,10 @@ class _PersonnelManagementScreenState
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemCount: members.length,
-                                separatorBuilder: (_, _) => Divider(
-                                  height: 1,
-                                  color: context.cardBorderColor,
-                                ),
+                                                              separatorBuilder: (_, __) => Divider(
+                                                                height: 1,
+                                                                color: context.cardBorderColor,
+                                                              ),
                                 itemBuilder: (context, index) {
                                   final p = members[index];
 

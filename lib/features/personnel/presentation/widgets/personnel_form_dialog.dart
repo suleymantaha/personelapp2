@@ -7,6 +7,7 @@ import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/features/activity/domain/parser/personnel_fuzzy_matcher.dart';
 
 class PersonnelFormDialog extends ConsumerStatefulWidget {
   const PersonnelFormDialog({
@@ -25,9 +26,11 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _unitController;
   late final TextEditingController _customRankController;
+  late final TextEditingController _squadSearchController;
 
   String? _selectedRank;
   int? _selectedSquadId;
+  String _squadSearchQuery = '';
 
   bool get _isEditing => widget.personnelToEdit != null;
 
@@ -37,6 +40,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
     final p = widget.personnelToEdit;
     _nameController = TextEditingController(text: p?.adSoyad ?? '');
     _unitController = TextEditingController(text: p?.birlik ?? '');
+    _squadSearchController = TextEditingController();
 
     if (p != null) {
       final normalizedRutbe = normalizeRank(p.rutbe);
@@ -58,6 +62,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
     _nameController.dispose();
     _unitController.dispose();
     _customRankController.dispose();
+    _squadSearchController.dispose();
     super.dispose();
   }
 
@@ -167,29 +172,68 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
             ],
             const SizedBox(height: 12),
             squadsAsync.when(
-              data: (squads) => DropdownButtonFormField<int?>(
-                initialValue: _selectedSquadId,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Bağlı Olduğu Tim',
-                ),
-                items: [
-                  const DropdownMenuItem<int?>(
-                    child: Text('Bağımsız / Tim Dışı'),
-                  ),
-                  ...squads.map(
-                    (sq) => DropdownMenuItem<int?>(
-                      value: sq.id,
-                      child: Text(
-                        '${sq.timAdi} (${MilitaryStructureHelper.getBolukName(sq.timAdi)})',
+              data: (squads) {
+                // Filter squads based on search query
+                final filteredSquads = _squadSearchQuery.isEmpty
+                    ? squads
+                    : squads.where((s) {
+                        final sanitizedSquad = PersonnelFuzzyMatcher.sanitizeString(s.timAdi);
+                        final sanitizedQuery = PersonnelFuzzyMatcher.sanitizeString(_squadSearchQuery);
+                        return sanitizedSquad.contains(sanitizedQuery);
+                      }).toList();
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextField(
+                      controller: _squadSearchController,
+                      decoration: InputDecoration(
+                        labelText: 'Tim Ara',
+                        hintText: 'Tim adı yazın...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _squadSearchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  _squadSearchController.clear();
+                                  setState(() => _squadSearchQuery = '');
+                                },
+                              )
+                            : null,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
                       ),
+                      onChanged: (val) {
+                        setState(() => _squadSearchQuery = val.trim());
+                      },
                     ),
-                  ),
-                ],
-                onChanged: (val) {
-                  setState(() => _selectedSquadId = val);
-                },
-              ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<int?>(
+                      initialValue: _selectedSquadId,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Bağlı Olduğu Tim',
+                      ),
+                      items: [
+                        const DropdownMenuItem<int?>(
+                          child: Text('Bağımsız / Tim Dışı'),
+                        ),
+                        ...filteredSquads.map(
+                          (sq) => DropdownMenuItem<int?>(
+                            value: sq.id,
+                            child: Text(
+                              '${sq.timAdi} (${MilitaryStructureHelper.getBolukName(sq.timAdi)})',
+                            ),
+                          ),
+                        ),
+                      ],
+                      onChanged: (val) {
+                        setState(() => _selectedSquadId = val);
+                      },
+                    ),
+                  ],
+                );
+              },
               loading: () => const CircularProgressIndicator(),
               error: (err, st) => Text('Timler yüklenemedi: $err'),
             ),

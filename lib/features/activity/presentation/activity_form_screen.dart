@@ -381,10 +381,10 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
                                     physics:
                                         const NeverScrollableScrollPhysics(),
                                     itemCount: members.length,
-                                    separatorBuilder: (_, _) => Divider(
-                                      height: 1,
-                                      color: context.cardBorderColor,
-                                    ),
+                                                        separatorBuilder: (_, __) => Divider(
+                                                          height: 1,
+                                                          color: context.cardBorderColor,
+                                                        ),
                                     itemBuilder: (context, index) {
                                       final p = members[index];
                                       final currentSelection =
@@ -513,11 +513,11 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
                   );
 
                   return ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: personnelList.length,
-                    separatorBuilder: (_, _) =>
-                        Divider(color: context.cardBorderColor),
+                                      shrinkWrap: true,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemCount: personnelList.length,
+                                      separatorBuilder: (_, __) =>
+                                          Divider(color: context.cardBorderColor),
                     itemBuilder: (context, index) {
                       final p = personnelList[index];
                       final currentSelection = _assignments[p.id];
