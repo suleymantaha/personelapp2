@@ -374,10 +374,18 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       }
       return;
     }
+    if (!mounted) return;
+    final descriptions = await pickTemgundrapDescriptions(
+      context,
+      activities: eligible,
+      assignments: snapshot.assignments,
+    );
+    if (descriptions == null || !mounted) return;
     final operations = TemgundrapActivityConverter.convertAll(
       activities: eligible,
       allAssignments: snapshot.assignments,
       personnelMap: snapshot.personnelMap,
+      descriptions: descriptions,
     );
 
     final repo = TemgundrapRepository();

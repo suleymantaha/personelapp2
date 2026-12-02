@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/widgets/confirm_discard_changes.dart';
 import 'package:flutter/material.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_description_templates_dialog.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
@@ -230,6 +231,24 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
         },
         child: Scaffold(
           appBar: AppBar(
+            actions: [
+              IconButton(
+                tooltip: 'Matbu açıklamalar',
+                icon: const Icon(Icons.description_outlined),
+                onPressed: _saving
+                    ? null
+                    : () async {
+                        try {
+                          await showTemgundrapDescriptionTemplates(context);
+                        } catch (_) {
+                          if (context.mounted) {
+                            AppNotifications.error(
+                                'Matbu açıklamalar açılamadı veya kaydedilemedi.');
+                          }
+                        }
+                      },
+              ),
+            ],
             leading: BackButton(onPressed: _saving ? null : _back),
             title: Text(
               widget.initialDocument == null

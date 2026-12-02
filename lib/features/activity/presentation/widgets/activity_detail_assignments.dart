@@ -36,10 +36,18 @@ extension _ActivityDetailAssignments on ActivityAssignmentDetails {
       }
       return;
     }
+    if (!context.mounted) return;
+    final descriptions = await pickTemgundrapDescriptions(
+      context,
+      activities: eligible,
+      assignments: snapshot.assignments,
+    );
+    if (descriptions == null || !context.mounted) return;
     final op = TemgundrapActivityConverter.convert(
       activity: eligible.single,
       assignments: snapshot.assignments,
       personnelMap: snapshot.personnelMap,
+      description: descriptions[eligible.single.id],
     );
     final repo = TemgundrapRepository();
     final defaults = await repo.getApproverDefaults();
