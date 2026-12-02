@@ -330,17 +330,18 @@ List<int> _applyPrintSettings(
       );
   if (worksheetFile != null) {
     var worksheetXml = utf8.decode(worksheetFile.content as List<int>);
+    // The workbook's opening view is independent of its A4 print scale.
     worksheetXml = worksheetXml.replaceFirstMapped(
-      RegExp(r'<sheetView\b([^>]*)/>'),
+      RegExp(r'<sheetView\b([^<>]*?)(/?)>'),
       (match) {
-        final attributes = (match.group(1) ?? '').trimRight();
-        if (attributes.contains('showGridLines=')) {
-          return match.group(0)!.replaceFirst(
-                RegExp(r'showGridLines="[^"]*"'),
-                'showGridLines="0"',
-              );
-        }
-        return '<sheetView$attributes showGridLines="0"/>';
+        final attributes = (match.group(1) ?? '')
+            .replaceAll(
+              RegExp(r'\s(?:showGridLines)="[^"]*"'),
+              '',
+            )
+            .trimRight();
+        final close = match.group(2);
+        return '<sheetView$attributes showGridLines="0"$close>';
       },
     );
     worksheetXml = worksheetXml.replaceFirst(
@@ -404,7 +405,9 @@ int _writeRosterSignatures(
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
   );
-  final rowHeights = [18.0, 28.0, 18.0, 18.0, 18.0];
+  final rowHeights = growRows
+      ? [15.0, 22.0, 14.0, 14.0, 14.0]
+      : [18.0, 28.0, 18.0, 18.0, 18.0];
   for (var index = 0; index < signers.length; index++) {
     final signer = signers[index];
     final column = index == 0 ? 0 : 4;

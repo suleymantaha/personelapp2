@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/pdf.dart';
+import 'package:pdf/src/pdf/obj/object_stream.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/pdf_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/roster_signature.dart';
@@ -62,7 +64,8 @@ void main() {
     _writeArtifact('signed', bytes);
   });
 
-  testWidgets('a closing summary can require a third page', (tester) async {
+  testWidgets('the second A4 fills before the short final summary page',
+      (tester) async {
     final pdf = await PdfRosterExporter.generateRosterPdf(
       faaliyetAdi: 'Sentetik Kadro Listesi',
       tarih: '2026-11-06',
@@ -71,8 +74,19 @@ void main() {
 
     final bytes = await pdf.save();
     expect(bytes, isNotEmpty);
-    expect(pdf.document.pdfPageList.pages, hasLength(3));
-    _writeArtifact('balanced-tail', bytes);
+    final pages = pdf.document.pdfPageList.pages;
+    expect(pages, hasLength(3));
+    int textRuns(PdfPage page) => page.contents
+        .whereType<PdfObjectStream>()
+        .map((stream) => RegExp(r'\]TJ\b')
+            .allMatches(latin1.decode(stream.buf.output()))
+            .length)
+        .fold(0, (sum, count) => sum + count);
+
+    // The same fixture fills pages one and two before adding the short tail.
+    expect(textRuns(pages[1]), greaterThan(textRuns(pages[0]) * 0.9));
+    expect(textRuns(pages[2]), lessThan(textRuns(pages[1]) ~/ 3));
+    _writeArtifact('filled-tail', bytes);
   });
 }
 

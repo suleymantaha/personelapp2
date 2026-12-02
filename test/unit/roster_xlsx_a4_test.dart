@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:archive/archive.dart';
@@ -46,15 +47,48 @@ List<int> _single(List<MilitaryRosterRow> rows, {bool signed = false}) =>
     );
 
 void main() {
+  test('A4 printing does not force a workbook viewing zoom', () {
+    final bytes = _single(_rows(105), signed: true);
+    final xml = _worksheet(bytes);
+    final view = RegExp(r'<sheetView\b[^>]*>').firstMatch(xml)!.group(0)!;
+    expect(view, isNot(contains('zoomScale=')));
+    expect(xml, contains('paperSize="9" orientation="portrait"'));
+    expect(_breaks(xml), hasLength(1));
+    if (const bool.fromEnvironment('ROSTER_XLSX_ARTIFACT')) {
+      File('personel-liste-a4-deneme.xlsx').writeAsBytesSync(bytes);
+    }
+  });
+
+  test('signed roster uses one A4 page when readable scaling fits', () {
+    String? candidate;
+    for (var count = 36; count <= 58; count++) {
+      final xml = _worksheet(_single(_rows(count), signed: true));
+      final total = RegExp(r'<row[^>]*\br="(\d+)"[^>]*\bht="([^"]+)"')
+          .allMatches(xml)
+          .where((row) => int.parse(row.group(1)!) <= count + 8)
+          .fold<double>(0, (sum, row) => sum + double.parse(row.group(2)!));
+      if (total * .90 > 760 && total * .84 <= 760) {
+        candidate = xml;
+        break;
+      }
+    }
+    expect(candidate, isNotNull);
+    expect(_breaks(candidate!), isEmpty);
+  });
   for (final signed in [false, true]) {
-    test('105 personnel occupy two balanced A4 pages (signed: $signed)', () {
+    test('105 personnel fill the first of two A4 pages (signed: $signed)', () {
       final bytes = _single(_rows(105), signed: signed);
       final xml = _worksheet(bytes);
       expect(xml, contains('paperSize="9" orientation="portrait"'));
-      expect(_breaks(xml), [56]);
+      final breakRow = _breaks(xml).single;
       final scale =
           int.parse(RegExp(r'scale="(\d+)"').firstMatch(xml)!.group(1)!);
       expect(scale, inInclusiveRange(84, 90));
+      final firstPageHeight = List.generate(breakRow, (i) => i + 1)
+          .fold<double>(0, (sum, row) => sum + _height(xml, row));
+      final spare = 760 - firstPageHeight * scale / 100;
+      expect(spare, greaterThanOrEqualTo(0));
+      expect(spare, lessThan(_height(xml, breakRow + 1) * scale / 100));
       final workbook = _xml(bytes, 'xl/workbook.xml');
       expect(workbook, contains(r'!$1:$2'));
       expect(workbook, contains(signed ? r'!$A$1:$G$113' : r'!$A$1:$G$107'));
@@ -92,6 +126,35 @@ void main() {
     expect(sheet.rows[breakRow][6]?.value.toString(), isEmpty);
   });
 
+  test('signed Excel uses regular unit text and compact name and rank', () {
+    for (final merge in [false, true]) {
+      final bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
+        faaliyetAdi: 'Sentetik',
+        tarih: '2026-10-06',
+        rows: _rows(10),
+        includeSignatures: true,
+        mergeCells: merge,
+      );
+      final xml = _worksheet(bytes);
+      final excel = Excel.decodeBytes(bytes);
+      final sheet = excel.tables.values.single;
+      expect(
+          sheet.cell(CellIndex.indexByString('B3')).cellStyle!.isBold, false);
+      expect(_height(xml, 16), 14);
+      expect(_height(xml, 17), 14);
+    }
+  });
+  test('compact signed layout admits more short names on one A4', () {
+    final onePage = <int>[];
+    for (var count = 42; count <= 68; count++) {
+      final bytes = _single(_rows(count), signed: true);
+      if (_breaks(_worksheet(bytes)).isEmpty) onePage.add(count);
+    }
+    expect(onePage.last, 52);
+    expect(_breaks(_worksheet(_single(_rows(53), signed: true))), isNotEmpty);
+    // Keep the measured capacity visible in the targeted test output.
+    print('Synthetic signed A4 capacity: ${onePage.last} personnel');
+  });
   test('wrapped signer roles retain their full height inside the print area',
       () {
     final bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
@@ -139,7 +202,7 @@ void main() {
     );
     final xml = _worksheet(bytes);
     expect(_height(xml, 4), greaterThanOrEqualTo(50));
-    expect(_breaks(xml), [55]);
+    expect(_breaks(xml), hasLength(1));
   });
 
   test('105 densely wrapped rows use extra pages without shrinking type', () {

@@ -1,7 +1,6 @@
 part of 'pdf_roster_exporter.dart';
 
 const _rosterPageMargin = pw.EdgeInsets.symmetric(horizontal: 21, vertical: 24);
-const _rosterMinimumTailRows = 5;
 
 void _addRosterPages(
   pw.Document pdf,
@@ -113,20 +112,6 @@ void _addRosterPages(
       throw StateError('Kadro tablosundaki bir satır A4 sayfasına sığmıyor.');
     }
 
-    // Avoid a nearly empty final page when the table and closing block need
-    // one more page. Only rebalance when both resulting pages actually fit.
-    if (closingRows > 0 && rows.length - end < _rosterMinimumTailRows) {
-      for (var split = start + remaining ~/ 2; split < end; split++) {
-        final balancedTail = table(split, rows.length);
-        if (heightOf(balancedTail) + closingHeight > heightBudget) continue;
-        final balancedPage = table(start, split);
-        if (heightOf(balancedPage) <= heightBudget) {
-          addPage(balancedPage, last: false);
-          addPage(balancedTail, last: true);
-          return;
-        }
-      }
-    }
     addPage(pageTable, last: false);
     start = end;
   }

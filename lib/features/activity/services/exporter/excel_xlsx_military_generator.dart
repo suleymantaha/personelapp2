@@ -74,6 +74,7 @@ List<int> _generateMilitaryExcelBytes({
     bottomBorder: _tableBorder,
   );
 
+  final unitStyle = includeSignatures ? cellCenterStyle : cellCenterBoldStyle;
   final cellLeftStyle = CellStyle(
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: includeSignatures ? 10 : 11,
@@ -161,7 +162,7 @@ List<int> _generateMilitaryExcelBytes({
       // Col 1: BİRLİĞİ
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rIndex))
         ..value = j == 0 ? TextCellValue(r.birligi) : null
-        ..cellStyle = cellCenterBoldStyle;
+        ..cellStyle = unitStyle;
 
       // Col 2: RÜTBE
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rIndex))
@@ -199,7 +200,7 @@ List<int> _generateMilitaryExcelBytes({
         startRow: startRowIndex,
         endCol: 1,
         endRow: startRowIndex + mergeCount,
-        baseStyle: cellCenterBoldStyle,
+        baseStyle: unitStyle,
       );
     }
 
@@ -234,7 +235,7 @@ List<int> _generateMilitaryExcelBytes({
   var lastPrintRowNumber = currentRow;
   int? signatureStartRow;
   if (includeSignatures) {
-    sheet.setRowHeight(currentRow, 14);
+    sheet.setRowHeight(currentRow, paginateForPrint ? 10 : 14);
     currentRow += 1;
     signatureStartRow = currentRow;
     lastPrintRowNumber = _writeRosterSignatures(
@@ -290,7 +291,7 @@ List<int> _generateMilitaryExcelBytes({
       );
       final styles = [
         cellCenterStyle,
-        cellCenterBoldStyle,
+        unitStyle,
         cellCenterStyle,
         cellLeftStyle,
         cellLeftStyle,

@@ -39,8 +39,11 @@ _RosterPrint _planRosterPrint(
   }
   final totalHeight = heights.last;
   double capacity(int scale) => _printableHeight * 100 / scale - headerHeight;
-  if (totalHeight <= capacity(_normalPrintScale)) {
-    return (scale: _normalPrintScale, breaks: const []);
+  // Try every readable one-page scale before inserting a page break.
+  for (var scale = _normalPrintScale; scale >= _minimumPrintScale; scale--) {
+    if (totalHeight <= capacity(scale)) {
+      return (scale: scale, breaks: const []);
+    }
   }
 
   final candidates = [
@@ -59,34 +62,18 @@ _RosterPrint _planRosterPrint(
     }
   }
 
-  _RosterPrint? bestTwoPages;
+  // Keep the largest readable scale that fits in two pages. Fill the
+  // first page to the last fitting row instead of balancing the two pages.
   for (var scale = _normalPrintScale; scale >= _minimumPrintScale; scale--) {
     final available = capacity(scale);
     if (totalHeight > 2 * available) continue;
-    int? balanced;
-    int? boundary;
-    var bestImbalance = double.infinity;
-    var boundaryImbalance = double.infinity;
-    for (final row in candidates) {
+    for (final row in candidates.reversed) {
       final firstPage = heights[row];
-      final lastPage = totalHeight - firstPage;
-      if (math.max(firstPage, lastPage) > available) continue;
-      final imbalance = (firstPage - lastPage).abs();
-      if (imbalance < bestImbalance) {
-        bestImbalance = imbalance;
-        balanced = row;
-      }
-      if (!insideMerge.contains(row) && imbalance < boundaryImbalance) {
-        boundaryImbalance = imbalance;
-        boundary = row;
-      }
+      if (firstPage > available) continue;
+      if (totalHeight - firstPage > available) break;
+      return (scale: scale, breaks: [row]);
     }
-    if (boundary != null && boundaryImbalance <= bestImbalance + 100) {
-      return (scale: scale, breaks: [boundary]);
-    }
-    if (balanced != null) bestTwoPages ??= (scale: scale, breaks: [balanced]);
   }
-  if (bestTwoPages != null) return bestTwoPages;
 
   // When two pages are infeasible, keep full type size and fill more pages.
   return (
