@@ -1,5 +1,5 @@
 import 'package:personelapp2/core/widgets/confirm_discard_changes.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../widgets/activity_assignment_details_editor.dart';

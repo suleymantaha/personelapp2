@@ -1,5 +1,5 @@
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_formatters.dart';
 
 class TemgundrapTimeSection extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrolls the outer team list while a nested personnel drag rests at an edge.
 class OrderScrollRegion extends StatefulWidget {

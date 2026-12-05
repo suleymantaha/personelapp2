@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../domain/team_analytics.dart';
 import 'team_report_details.dart';
 

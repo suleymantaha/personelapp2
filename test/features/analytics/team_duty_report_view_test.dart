@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
 import 'package:personelapp2/features/analytics/presentation/team_duty_report_view.dart';

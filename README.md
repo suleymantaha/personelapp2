@@ -2,6 +2,10 @@
 
 Flutter tabanlı, yerel SQLite ile çalışan personel ve görev yönetim uygulaması.
 
+Flutter 3.50.1 kullanılır. ARB çevirileri değiştiğinde proje kökünde
+`python tool/generate_localizations.py` çalıştırılır. Android yayın akışı
+üretilen dosyaların güncelliğini kontrol eder.
+
 ## Modüller
 
 - Personel ve tim yönetimi, komutan kapsamı ve kalıcı sıralama.

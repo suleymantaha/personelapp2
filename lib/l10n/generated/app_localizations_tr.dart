@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1119,7 +1120,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityApproveAllWithConflicts(
-      int approvedCount, int blockedCount, String reasons) {
+    int approvedCount,
+    int blockedCount,
+    String reasons,
+  ) {
     return '$approvedCount onaylandı, $blockedCount çakışma nedeniyle beklemede kaldı: $reasons';
   }
 
@@ -1735,8 +1739,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPreviewVerifiedTitle => 'Doğrulanmış tam yedek';
 
   @override
-  String backupPreviewSummary(String date, int personnelCount,
-      int activityCount, int assignmentCount, int temgundrapCount) {
+  String backupPreviewSummary(
+    String date,
+    int personnelCount,
+    int activityCount,
+    int assignmentCount,
+    int temgundrapCount,
+  ) {
     return '$date • $personnelCount personel • $activityCount faaliyet • $assignmentCount görev kaydı • $temgundrapCount TEMGÜNDRAP';
   }
 
@@ -1780,7 +1789,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupFullRestoreSuccess(
-      int personnelCount, int activityCount, int temgundrapCount) {
+    int personnelCount,
+    int activityCount,
+    int temgundrapCount,
+  ) {
     return 'Geri yükleme tamamlandı: $personnelCount personel, $activityCount faaliyet ve $temgundrapCount TEMGÜNDRAP belgesi.';
   }
 
@@ -1812,7 +1824,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportConfirmSummary(
-      int cardCount, int personnelCount, int dayCount) {
+    int cardCount,
+    int personnelCount,
+    int dayCount,
+  ) {
     return '$cardCount kart, $personnelCount personel, $dayCount gün';
   }
 
@@ -1947,7 +1962,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDuplicateListMessage(
-      String dates, String recordDate, String user, int activeCount) {
+    String dates,
+    String recordDate,
+    String user,
+    int activeCount,
+  ) {
     return '$dates tarihli bu içerik $recordDate tarihinde $user tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait $activeCount personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?';
   }
 
@@ -1982,7 +2001,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportSuccessBanner(
-      int blockCount, int activityCount, int personnelCount) {
+    int blockCount,
+    int activityCount,
+    int personnelCount,
+  ) {
     return '$blockCount blok → $activityCount günlük faaliyet, $personnelCount personel başarıyla eklendi.';
   }
 
@@ -2067,7 +2089,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDeleteAliasConfirm(
-      String rawName, String rank, String name) {
+    String rawName,
+    String rank,
+    String name,
+  ) {
     return '\'$rawName\' ➔ \'$rank $name\' öğrenilmiş takma ad eşleşmesi silinsin mi?';
   }
 
@@ -2187,7 +2212,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportPersonAddedToDbAndMatched(
-      String rank, String name, String team) {
+    String rank,
+    String name,
+    String team,
+  ) {
     return '$rank $name veritabanına ($team) eklendi ve eşleştirildi.';
   }
 
@@ -2483,7 +2511,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkPersonnelDecisionUpdate(
-      int id, String rank, String unit, String passiveSuffix) {
+    int id,
+    String rank,
+    String unit,
+    String passiveSuffix,
+  ) {
     return 'Güncelle: #$id • $rank • $unit$passiveSuffix';
   }
 
@@ -2549,7 +2581,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityArchiveExportSubtitle(
-      String date, int count, String squadText) {
+    String date,
+    int count,
+    String squadText,
+  ) {
     return '$date • $count Faaliyet$squadText';
   }
 
@@ -2703,7 +2738,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityExistingDialogFoundDate(
-      String date, String activityName, int count) {
+    String date,
+    String activityName,
+    int count,
+  ) {
     return '$date tarihinde “$activityName” adlı $count kayıt bulundu.';
   }
 
@@ -2829,7 +2867,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityAssignmentTeamSummary(
-      String teamName, int count, String summary) {
+    String teamName,
+    int count,
+    String summary,
+  ) {
     return '$teamName • $count kişi • $summary';
   }
 
@@ -3333,7 +3374,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportPersonnelAddedAndMatched(
-      String rank, String name, String timName) {
+    String rank,
+    String name,
+    String timName,
+  ) {
     return '$rank $name veritabanına ($timName) eklendi ve eşleştirildi.';
   }
 
@@ -3369,13 +3413,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportMobileSummaryErrors(
-      int cardCount, int personnelCount, int count) {
+    int cardCount,
+    int personnelCount,
+    int count,
+  ) {
     return '$cardCount kart • $personnelCount personel • $count hata';
   }
 
   @override
   String bulkImportMobileSummaryReviews(
-      int cardCount, int personnelCount, int count) {
+    int cardCount,
+    int personnelCount,
+    int count,
+  ) {
     return '$cardCount kart • $personnelCount personel • $count inceleme';
   }
 
@@ -3733,8 +3783,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupVerifiedFullTitle => 'Doğrulanmış tam yedek';
 
   @override
-  String backupPreviewStats(String date, int personnel, int activity,
-      int assignment, int temgundrap) {
+  String backupPreviewStats(
+    String date,
+    int personnel,
+    int activity,
+    int assignment,
+    int temgundrap,
+  ) {
     return '$date • $personnel personel • $activity faaliyet • $assignment görev kaydı • $temgundrap TEMGÜNDRAP';
   }
 
@@ -3820,7 +3875,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDuplicateWarningContent(
-      String dates, String recordDate, String user, int count) {
+    String dates,
+    String recordDate,
+    String user,
+    int count,
+  ) {
     return '$dates tarihli bu içerik $recordDate tarihinde $user tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait $count personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?';
   }
 
@@ -3896,13 +3955,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportProblemPersonnelNotSelected(
-      String prefix, String rank, String name) {
+    String prefix,
+    String rank,
+    String name,
+  ) {
     return '$prefix$rank $name - Personel seçilmedi.';
   }
 
   @override
   String bulkImportProblemConflictingDuty(
-      String prefix, String rank, String name) {
+    String prefix,
+    String rank,
+    String name,
+  ) {
     return '$prefix$rank $name - Çakışan görev ekli.';
   }
 
@@ -3969,7 +4034,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportSuccessMessage(
-      int blockCount, int requestCount, int personnelCount) {
+    int blockCount,
+    int requestCount,
+    int personnelCount,
+  ) {
     return '$blockCount blok → $requestCount günlük faaliyet, $personnelCount personel başarıyla eklendi.';
   }
 

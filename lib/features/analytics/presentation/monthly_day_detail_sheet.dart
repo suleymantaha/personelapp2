@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_day_detail_sections.dart';

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_tr.dart';
@@ -62,7 +64,7 @@ import 'app_localizations_tr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -85,11 +87,11 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
@@ -2097,7 +2099,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{approvedCount} onaylandı, {blockedCount} çakışma nedeniyle beklemede kaldı: {reasons}'**
   String activityApproveAllWithConflicts(
-      int approvedCount, int blockedCount, String reasons);
+    int approvedCount,
+    int blockedCount,
+    String reasons,
+  );
 
   /// No description provided for @activityCreatedBy.
   ///
@@ -3135,8 +3140,13 @@ abstract class AppLocalizations {
   ///
   /// In tr, this message translates to:
   /// **'{date} • {personnelCount} personel • {activityCount} faaliyet • {assignmentCount} görev kaydı • {temgundrapCount} TEMGÜNDRAP'**
-  String backupPreviewSummary(String date, int personnelCount,
-      int activityCount, int assignmentCount, int temgundrapCount);
+  String backupPreviewSummary(
+    String date,
+    int personnelCount,
+    int activityCount,
+    int assignmentCount,
+    int temgundrapCount,
+  );
 
   /// No description provided for @backupConfirmOverwriteTitle.
   ///
@@ -3209,7 +3219,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Geri yükleme tamamlandı: {personnelCount} personel, {activityCount} faaliyet ve {temgundrapCount} TEMGÜNDRAP belgesi.'**
   String backupFullRestoreSuccess(
-      int personnelCount, int activityCount, int temgundrapCount);
+    int personnelCount,
+    int activityCount,
+    int temgundrapCount,
+  );
 
   /// No description provided for @activityDutyForPersonnel.
   ///
@@ -3258,7 +3271,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{cardCount} kart, {personnelCount} personel, {dayCount} gün'**
   String bulkImportConfirmSummary(
-      int cardCount, int personnelCount, int dayCount);
+    int cardCount,
+    int personnelCount,
+    int dayCount,
+  );
 
   /// No description provided for @bulkImportInputRawTitle.
   ///
@@ -3475,7 +3491,11 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{dates} tarihli bu içerik {recordDate} tarihinde {user} tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait {activeCount} personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?'**
   String bulkImportDuplicateListMessage(
-      String dates, String recordDate, String user, int activeCount);
+    String dates,
+    String recordDate,
+    String user,
+    int activeCount,
+  );
 
   /// No description provided for @bulkImportCompleteMissingOrReimport.
   ///
@@ -3518,7 +3538,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{blockCount} blok → {activityCount} günlük faaliyet, {personnelCount} personel başarıyla eklendi.'**
   String bulkImportSuccessBanner(
-      int blockCount, int activityCount, int personnelCount);
+    int blockCount,
+    int activityCount,
+    int personnelCount,
+  );
 
   /// No description provided for @bulkImportSaveButtonSummary.
   ///
@@ -3855,7 +3878,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{rank} {name} veritabanına ({team}) eklendi ve eşleştirildi.'**
   String bulkImportPersonAddedToDbAndMatched(
-      String rank, String name, String team);
+    String rank,
+    String name,
+    String team,
+  );
 
   /// No description provided for @commonNoTeam.
   ///
@@ -4360,7 +4386,11 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güncelle: #{id} • {rank} • {unit}{passiveSuffix}'**
   String bulkPersonnelDecisionUpdate(
-      int id, String rank, String unit, String passiveSuffix);
+    int id,
+    String rank,
+    String unit,
+    String passiveSuffix,
+  );
 
   /// No description provided for @bulkPersonnelPassiveSuffix.
   ///
@@ -4469,7 +4499,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} • {count} Faaliyet{squadText}'**
   String activityArchiveExportSubtitle(
-      String date, int count, String squadText);
+    String date,
+    int count,
+    String squadText,
+  );
 
   /// No description provided for @rosterSelectedCardsEmpty.
   ///
@@ -4722,7 +4755,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} tarihinde “{activityName}” adlı {count} kayıt bulundu.'**
   String activityExistingDialogFoundDate(
-      String date, String activityName, int count);
+    String date,
+    String activityName,
+    int count,
+  );
 
   /// No description provided for @activityExistingDialogNewPersonnelToAdd.
   ///
@@ -4909,7 +4945,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{teamName} • {count} kişi • {summary}'**
   String activityAssignmentTeamSummary(
-      String teamName, int count, String summary);
+    String teamName,
+    int count,
+    String summary,
+  );
 
   /// No description provided for @activityAssignmentPendingApproval.
   ///
@@ -5708,7 +5747,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{rank} {name} veritabanına ({timName}) eklendi ve eşleştirildi.'**
   String bulkImportPersonnelAddedAndMatched(
-      String rank, String name, String timName);
+    String rank,
+    String name,
+    String timName,
+  );
 
   /// No description provided for @bulkImportIssueEmptyBlock.
   ///
@@ -5751,14 +5793,20 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{cardCount} kart • {personnelCount} personel • {count} hata'**
   String bulkImportMobileSummaryErrors(
-      int cardCount, int personnelCount, int count);
+    int cardCount,
+    int personnelCount,
+    int count,
+  );
 
   /// No description provided for @bulkImportMobileSummaryReviews.
   ///
   /// In tr, this message translates to:
   /// **'{cardCount} kart • {personnelCount} personel • {count} inceleme'**
   String bulkImportMobileSummaryReviews(
-      int cardCount, int personnelCount, int count);
+    int cardCount,
+    int personnelCount,
+    int count,
+  );
 
   /// No description provided for @cancelSelectionTooltip.
   ///
@@ -6365,7 +6413,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} • {personnel} personel • {activity} faaliyet • {assignment} görev kaydı • {temgundrap} TEMGÜNDRAP'**
   String backupPreviewStats(
-      String date, int personnel, int activity, int assignment, int temgundrap);
+    String date,
+    int personnel,
+    int activity,
+    int assignment,
+    int temgundrap,
+  );
 
   /// No description provided for @backupLegacyRestoreSuccess.
   ///
@@ -6492,7 +6545,11 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{dates} tarihli bu içerik {recordDate} tarihinde {user} tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait {count} personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?'**
   String bulkImportDuplicateWarningContent(
-      String dates, String recordDate, String user, int count);
+    String dates,
+    String recordDate,
+    String user,
+    int count,
+  );
 
   /// No description provided for @bulkImportDefaultSquad.
   ///
@@ -6607,14 +6664,20 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{prefix}{rank} {name} - Personel seçilmedi.'**
   String bulkImportProblemPersonnelNotSelected(
-      String prefix, String rank, String name);
+    String prefix,
+    String rank,
+    String name,
+  );
 
   /// No description provided for @bulkImportProblemConflictingDuty.
   ///
   /// In tr, this message translates to:
   /// **'{prefix}{rank} {name} - Çakışan görev ekli.'**
   String bulkImportProblemConflictingDuty(
-      String prefix, String rank, String name);
+    String prefix,
+    String rank,
+    String name,
+  );
 
   /// No description provided for @bulkImportProblemCheckTeam.
   ///
@@ -6729,7 +6792,10 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{blockCount} blok → {requestCount} günlük faaliyet, {personnelCount} personel başarıyla eklendi.'**
   String bulkImportSuccessMessage(
-      int blockCount, int requestCount, int personnelCount);
+    int blockCount,
+    int requestCount,
+    int personnelCount,
+  );
 
   /// No description provided for @bulkImportDuplicateDatePersonnelWarning.
   ///
@@ -6901,8 +6967,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../extensions/l10n_extension.dart';
 import '../theme/app_theme.dart';

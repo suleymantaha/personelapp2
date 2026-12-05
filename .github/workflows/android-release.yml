@@ -39,7 +39,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.47.2'
+          flutter-version: '3.50.1'
           cache: true
 
       - name: Show tool versions
@@ -49,6 +49,11 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      - name: Verify generated translations
+        run: |
+          python tool/generate_localizations.py
+          git diff --exit-code -- lib/l10n/generated
 
       - name: Regenerate Drift database
         run: dart run build_runner build --delete-conflicting-outputs

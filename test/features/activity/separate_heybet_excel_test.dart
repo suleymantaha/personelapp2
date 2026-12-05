@@ -5,7 +5,7 @@ import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:excel/excel.dart' hide Border;
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart' hide BorderStyle;
+import 'package:material_ui/material_ui.dart' hide BorderStyle;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

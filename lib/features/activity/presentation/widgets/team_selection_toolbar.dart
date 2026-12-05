@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The detail route hosts the toolbar outside its scrolling content.
 class TeamSelectionNotification extends Notification {
