@@ -41,8 +41,8 @@ GARAJ NÖB.
       3: 'GÜLÜŞKÜR',
       4: 'GARAJ NÖB.'
     });
-    expect(
-        card.personnelAssignments.every((item) => item.note == null), isTrue);
+    expect(card.personnelAssignments.map((item) => item.note),
+        [null, null, null, 'GARAJ NÖB.']);
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     const actor = UserSessionState(username: 'admin', role: UserRole.admin);
@@ -66,6 +66,7 @@ GARAJ NÖB.
     }, {
       for (final item in card.personnelAssignments) item.personnelId: item.duty
     });
-    expect(rows.every((row) => row.aciklama == null), isTrue);
+    expect({for (final row in rows) row.personelId: row.aciklama},
+        {1: null, 2: null, 3: null, 4: 'GARAJ NÖB.'});
   });
 }

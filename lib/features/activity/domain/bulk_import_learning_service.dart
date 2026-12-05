@@ -162,7 +162,7 @@ class BulkImportLearningService {
         if (personnelId == null) continue;
         assignments.add(
           '${block.parsedDate}|'
-          '${importCardName(block.parsedActivityType, block.rawTitle).toUpperCase()}|$personnelId',
+          '${importAssignmentName(block.parsedActivityType, block.rawTitle).toUpperCase()}|$personnelId',
         );
       }
     }
@@ -194,7 +194,8 @@ class BulkImportLearningService {
           return activity.tarih == block.parsedDate &&
               (!isEveningHeybet(block.parsedActivityType, block.rawTitle) ||
                   activity.faaliyetAdi.toUpperCase() ==
-                      importCardName(block.parsedActivityType, block.rawTitle)
+                      importAssignmentName(
+                              block.parsedActivityType, block.rawTitle)
                           .toUpperCase()) &&
               assignment.personelId == pId &&
               assignment.gorevVeyaIzin.trim().toUpperCase() ==

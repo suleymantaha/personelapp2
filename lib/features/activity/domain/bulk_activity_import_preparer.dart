@@ -138,7 +138,7 @@ class BulkActivityImportPreparer {
           continue;
         }
         final key = '${block.parsedDate}:'
-            '${importCardName(block.parsedActivityType, block.rawTitle).toUpperCase()}:$id';
+            '${importAssignmentName(block.parsedActivityType, block.rawTitle).toUpperCase()}:$id';
         final first = seen[key];
         if (first == null) {
           seen[key] = (block: result.length, person: personnel.length);
@@ -211,9 +211,9 @@ class BulkActivityImportPreparer {
         final byDuty = <String,
             ({ParsedActivityBlock block, ParsedPersonnelItem person})>{};
         for (final item in occurrence.value) {
-          final dutyKey =
-              importCardName(item.block.parsedActivityType, item.block.rawTitle)
-                  .toUpperCase();
+          final dutyKey = importAssignmentName(
+                  item.block.parsedActivityType, item.block.rawTitle)
+              .toUpperCase();
           final previous = byDuty[dutyKey];
           final times = {
             ...?previous?.person.sourceTimeRanges,
@@ -265,11 +265,13 @@ class BulkActivityImportPreparer {
               PersonnelAssignmentInput(
                 personnelId: item.person.matchedPersonnelId!,
                 duty: duty,
-                note: isImageImport || duty.toUpperCase() == 'HEYBET'
-                    ? (item.person.sourceTimeRanges.isEmpty
-                        ? null
-                        : 'Saat: ${item.person.sourceTimeRanges.join('; ')}')
-                    : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
+                note: isGuardDuty(duty)
+                    ? duty
+                    : isImageImport || duty.toUpperCase() == 'HEYBET'
+                        ? (item.person.sourceTimeRanges.isEmpty
+                            ? null
+                            : 'Saat: ${item.person.sourceTimeRanges.join('; ')}')
+                        : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
                 teamId: item.block.taskTeamId,
               ),
             );
@@ -293,7 +295,7 @@ class BulkActivityImportPreparer {
 
   static String _assignmentLabel(ParsedActivityBlock block) {
     final time = block.parsedTimeRange?.trim();
-    final card = importCardName(block.parsedActivityType, block.rawTitle);
+    final card = importAssignmentName(block.parsedActivityType, block.rawTitle);
     return time == null || time.isEmpty ? card : '$card ($time)';
   }
 }

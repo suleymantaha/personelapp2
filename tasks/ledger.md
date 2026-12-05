@@ -95,3 +95,4 @@ Bu boş tablo tamamlanmış görev veya uygulama kanıtı değildir.
 - 2026-11-15-personnel-team-history-json: [task](active/2026-11-15-personnel-team-history-json.md). Date-based team selection after JSON restore and Android CI for 10336.
 - 2026-12-05-heybet-evening: DONE — [görev kaydı](active/2026-12-05-heybet-evening.md).
 - 2026-12-05-nizam-10344 — [Nizam 1.0.20, tema, ikon ve Wi-Fi güncellemesi](active/2026-12-05-nizam-10344.md).
+- 2026-12-05 [Eski nöbet kayıtlarının yeniden aktarılması](active/2026-12-05-legacy-guard-import.md).

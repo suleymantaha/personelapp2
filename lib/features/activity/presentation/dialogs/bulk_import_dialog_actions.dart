@@ -187,7 +187,11 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
           PersonnelAssignmentInput(
             personnelId: personnelId,
             duty: duty,
-            note: timeRanges.isEmpty ? null : 'Saat: ${timeRanges.join('; ')}',
+            note: isGuardDuty(duty)
+                ? duty
+                : timeRanges.isEmpty
+                    ? null
+                    : 'Saat: ${timeRanges.join('; ')}',
             teamId: block.taskTeamId,
           ),
         );

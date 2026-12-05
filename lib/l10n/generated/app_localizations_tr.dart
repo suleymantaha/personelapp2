@@ -10,6 +10,29 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get guardImportReviewTitle => 'Eski nöbet kayıtları';
+
+  @override
+  String guardImportReviewCounts(int move, int skip) {
+    return '$move atama Nöbet kartına taşınacak. İnceleme gereken $skip kayıt bu aktarımda atlanacak.';
+  }
+
+  @override
+  String guardImportReviewRow(String name, String date, String duty) {
+    return '$name · $date · $duty';
+  }
+
+  @override
+  String get guardImportMove => 'Taşınacak';
+
+  @override
+  String get guardImportSkip => 'İnceleme gerekiyor';
+
+  @override
+  String get guardImportChanged =>
+      'Nöbet kayıtları önizlemeden sonra değişti. Kaydetmeden önce listeyi yeniden kontrol edin.';
+
+  @override
   String get bulkImportHeybetEveningCard => 'Heybet Akşam';
 
   @override

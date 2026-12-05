@@ -185,6 +185,7 @@ bool _isHeader(String line) {
 
   final withoutParens = cleanLine.replaceAll(RegExp(r'\([^)]*\)'), ' ').trim();
   final folded = _fold(withoutParens);
+  if (_officerHeading.hasMatch(folded)) return true;
   final hasHeaderWord = folded.contains('listesi') ||
       RegExp(r'\bliste\b').hasMatch(folded) ||
       folded.contains('isim list') ||
@@ -272,6 +273,7 @@ String? _extractTeam(String line) {
 
 (String, bool) _extractActivity(String line) {
   final folded = _fold(line);
+  if (_officerHeading.hasMatch(folded)) return (DutyOrLeaveType.nobSb, true);
   final hasMeti = RegExp(r'\bmeti\b').hasMatch(folded);
   for (final entry in _activityDisplayNames.entries) {
     if (hasMeti && (entry.key == 'görev' || entry.key == 'gorev')) {

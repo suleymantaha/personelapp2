@@ -64,6 +64,10 @@ final RegExp _shiftWordPattern = RegExp(
   caseSensitive: false,
 );
 
+final _officerHeading = RegExp(
+  r'^(?:n[öo]b\.?\s*sb\.?|n[öo]bet[çc]i subay[ıi]?)(?:\s+(?:isim\s+)?listesi)?$',
+);
+
 const Map<String, String> _activityTypes = {
   'kazanci': DutyOrLeaveType.kazanci,
   'gülüşkür': DutyOrLeaveType.guluskur,

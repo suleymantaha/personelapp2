@@ -177,6 +177,39 @@ class BulkImportSaveHandler {
     }
 
     final learningService = BulkImportLearningService(database);
+    final review = await activityRepository.previewGuardImport(requests, actor);
+    if (review.isNotEmpty) {
+      if (!context.mounted) return null;
+      final count = review.where((row) => row.movable).length;
+      final consent = await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+                title: Text(l10n.guardImportReviewTitle),
+                content: SingleChildScrollView(
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(l10n.guardImportReviewCounts(
+                      count, review.length - count)),
+                  for (final row in review)
+                    ListTile(
+                        title: Text(l10n.guardImportReviewRow(
+                            row.name,
+                            BulkImportConfirmSection.displayDate(row.date),
+                            row.duty)),
+                        subtitle: Text(row.movable
+                            ? l10n.guardImportMove
+                            : l10n.guardImportSkip)),
+                ])),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(dialog, false),
+                      child: Text(l10n.commonCancel)),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(dialog, true),
+                      child: Text(l10n.commonConfirmAndSave)),
+                ],
+              ));
+      if (consent != true || !context.mounted) return null;
+    }
     final result = await database.transaction(() async {
       final freshActor = currentActor == null ? actor : currentActor();
       if (freshActor != actor) throw StateError('Oturum değişti.');
@@ -184,7 +217,7 @@ class BulkImportSaveHandler {
       final ids =
           await (staged ?? StagedBulkImport()).persist(database, actor, blocks);
       final savedBlocks = StagedBulkImport.remapBlocks(blocks, ids);
-      final result = await activityRepository.createActivitiesWithAssignments([
+      final remapped = [
         for (final r in requests)
           ActivityCreateRequest(
               faaliyetAdi: r.faaliyetAdi,
@@ -194,7 +227,14 @@ class BulkImportSaveHandler {
                 for (final a in r.personnelAssignments)
                   StagedBulkImport.remapAssignment(a, ids)
               ])
-      ], actor: actor);
+      ];
+      late final ActivityBatchCreateResult result;
+      try {
+        result = await activityRepository.saveReviewedGuardImport(
+            remapped, actor, review);
+      } on GuardImportChanged {
+        throw StateError(l10n.guardImportChanged);
+      }
       await learningService.rememberBlockAliases(savedBlocks);
       await learningService.recordImport(
           fingerprint: BulkImportLearningService.fingerprint(savedBlocks),

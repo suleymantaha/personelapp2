@@ -1,4 +1,12 @@
 {
+  "guardImportReviewTitle": "Eski nöbet kayıtları",
+  "guardImportReviewCounts": "{move} atama Nöbet kartına taşınacak. İnceleme gereken {skip} kayıt bu aktarımda atlanacak.",
+  "@guardImportReviewCounts": {"placeholders": {"move": {"type":"int"}, "skip": {"type":"int"}}},
+  "guardImportReviewRow": "{name} · {date} · {duty}",
+  "@guardImportReviewRow": {"placeholders": {"name": {"type":"String"}, "date": {"type":"String"}, "duty": {"type":"String"}}},
+  "guardImportMove": "Taşınacak",
+  "guardImportSkip": "İnceleme gerekiyor",
+  "guardImportChanged": "Nöbet kayıtları önizlemeden sonra değişti. Kaydetmeden önce listeyi yeniden kontrol edin.",
   "bulkImportHeybetEveningCard": "Heybet Akşam",
   "bulkImportCardCountLabel": "{count} kart",
   "@bulkImportCardCountLabel": {"placeholders": {"count": {"type": "int"}}},

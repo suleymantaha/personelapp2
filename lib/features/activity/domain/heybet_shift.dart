@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
@@ -17,12 +18,31 @@ HeybetShift? heybetShift(String? duty, String heading) {
 bool isEveningHeybet(String? duty, String heading) =>
     heybetShift(duty, heading) == HeybetShift.evening;
 
+const _guardDuties = {
+  DutyOrLeaveType.ttzaNob,
+  DutyOrLeaveType.garajNob,
+  DutyOrLeaveType.mebsNob,
+  DutyOrLeaveType.kuleNob,
+  DutyOrLeaveType.kazanci,
+  DutyOrLeaveType.nobetci,
+  DutyOrLeaveType.nobSb,
+  DutyOrLeaveType.heybetKomutani,
+};
+
+bool isGuardDuty(String duty) =>
+    _guardDuties.contains(duty.trim().toUpperCase());
+
+String importAssignmentName(String duty, String heading) =>
+    isEveningHeybet(duty, heading)
+        ? lookupAppLocalizations(const Locale('tr')).bulkImportHeybetEveningCard
+        : duty.trim();
+
 String importCardName(String duty, String heading,
     {bool isImageImport = false}) {
   final labels = lookupAppLocalizations(const Locale('tr'));
   final shift = heybetShift(duty, heading);
   if (shift == HeybetShift.evening) return labels.bulkImportHeybetEveningCard;
-  if (isImageImport && shift == null) {
+  if (isGuardDuty(duty) || (isImageImport && shift == null)) {
     return labels.bulkImportImageRosterCard;
   }
   return duty.trim();

@@ -96,6 +96,42 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
 
+  /// No description provided for @guardImportReviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eski nöbet kayıtları'**
+  String get guardImportReviewTitle;
+
+  /// No description provided for @guardImportReviewCounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'{move} atama Nöbet kartına taşınacak. İnceleme gereken {skip} kayıt bu aktarımda atlanacak.'**
+  String guardImportReviewCounts(int move, int skip);
+
+  /// No description provided for @guardImportReviewRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} · {date} · {duty}'**
+  String guardImportReviewRow(String name, String date, String duty);
+
+  /// No description provided for @guardImportMove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taşınacak'**
+  String get guardImportMove;
+
+  /// No description provided for @guardImportSkip.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnceleme gerekiyor'**
+  String get guardImportSkip;
+
+  /// No description provided for @guardImportChanged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet kayıtları önizlemeden sonra değişti. Kaydetmeden önce listeyi yeniden kontrol edin.'**
+  String get guardImportChanged;
+
   /// No description provided for @bulkImportHeybetEveningCard.
   ///
   /// In tr, this message translates to:

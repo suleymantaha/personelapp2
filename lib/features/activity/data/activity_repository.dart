@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/auth/domain/authorization_exception.dart';
@@ -24,6 +25,7 @@ part 'activity_repository_transfers.dart';
 part 'activity_repository_task_teams.dart';
 part 'activity_repository_copy.dart';
 part 'activity_repository_output.dart';
+part 'activity_repository_guard_import.dart';
 
 class ActivityRepository {
   ActivityRepository(this.db);
