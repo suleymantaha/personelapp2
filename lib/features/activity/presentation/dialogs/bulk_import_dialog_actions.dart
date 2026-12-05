@@ -137,6 +137,7 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
         rawText: _textController.text,
         deduplicatedPersonnelCount: _deduplicatedPersonnelCount,
         skipPreflight: true,
+        isImageImport: widget.isImageImport,
         staged: _staged,
         currentActor: () => ref.read(userSessionProvider),
         onCommitted: () {

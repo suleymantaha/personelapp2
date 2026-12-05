@@ -101,6 +101,9 @@ Iterable<({String text, int lineNumber})> _personnelSourceLines(
 }
 
 String _normalizeLine(String input) => input
+    .replaceFirst(RegExp(r'\\\s*$'), '')
+    .replaceFirstMapped(RegExp(r'^(\s*\d+)\\\)\s*-?\s*'), (m) => '${m[1]}) ')
+    .replaceFirstMapped(RegExp(r'^(\s*\d+)\)\s*-\s*'), (m) => '${m[1]}) ')
     .replaceAll('\u00a0', ' ')
     .replaceAll('\t', ' ')
     .replaceAll(RegExp(r'[\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]'), '')

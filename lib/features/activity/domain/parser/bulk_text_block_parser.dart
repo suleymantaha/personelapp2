@@ -114,9 +114,8 @@ BulkParseResult _parseBulkText(
         final newDate = dateMatch ?? currentDate;
         final newTeam = title.timName;
         final headerTimeMatch = _timeRangePattern.firstMatch(line);
-        final newTimeRange = headerTimeMatch == null
-            ? null
-            : _parseTimeRange(headerTimeMatch);
+        final newTimeRange =
+            headerTimeMatch == null ? null : _parseTimeRange(headerTimeMatch);
         if (headerTimeMatch != null && newTimeRange == null) {
           addIssue(
             line: lineNumber,
@@ -134,6 +133,10 @@ BulkParseResult _parseBulkText(
         // or at the top of a new personnel block (top-labeled header).
         if (personnel.isNotEmpty) {
           final isSameBlock = (newDate == currentDate || dateMatch == null) &&
+              (newActivity == null ||
+                  currentActivity == null ||
+                  heybetShift(currentActivity, currentTitle) ==
+                      heybetShift(newActivity, line)) &&
               newTeam == currentTeam &&
               (currentActivity == null ||
                   newActivity == null ||

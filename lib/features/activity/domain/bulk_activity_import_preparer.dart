@@ -1,3 +1,4 @@
+import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'package:personelapp2/features/activity/domain/models/activity_create_request.dart';
 import 'package:personelapp2/features/activity/domain/models/parsed_activity_block.dart';
 import 'package:personelapp2/features/activity/domain/parser/bulk_text_parser.dart';
@@ -137,7 +138,7 @@ class BulkActivityImportPreparer {
           continue;
         }
         final key = '${block.parsedDate}:'
-            '${block.parsedActivityType.trim().toUpperCase()}:$id';
+            '${importCardName(block.parsedActivityType, block.rawTitle).toUpperCase()}:$id';
         final first = seen[key];
         if (first == null) {
           seen[key] = (block: result.length, person: personnel.length);
@@ -180,7 +181,8 @@ class BulkActivityImportPreparer {
     return (blocks: result, removedCount: removedCount);
   }
 
-  static BulkImportPreparation prepare(Iterable<ParsedActivityBlock> blocks) {
+  static BulkImportPreparation prepare(Iterable<ParsedActivityBlock> blocks,
+      {bool isImageImport = false}) {
     final byDate = <String, List<ParsedActivityBlock>>{};
     for (final block in blocks) {
       byDate.putIfAbsent(block.parsedDate, () => []).add(block);
@@ -209,7 +211,9 @@ class BulkActivityImportPreparer {
         final byDuty = <String,
             ({ParsedActivityBlock block, ParsedPersonnelItem person})>{};
         for (final item in occurrence.value) {
-          final dutyKey = item.block.parsedActivityType.trim().toUpperCase();
+          final dutyKey =
+              importCardName(item.block.parsedActivityType, item.block.rawTitle)
+                  .toUpperCase();
           final previous = byDuty[dutyKey];
           final times = {
             ...?previous?.person.sourceTimeRanges,
@@ -253,14 +257,19 @@ class BulkActivityImportPreparer {
         final item = occurrence.single;
         final duty = item.block.parsedActivityType.trim();
         if (duty.isEmpty) continue;
-        final dutyKey = duty.toUpperCase();
-        displayDutyByKey.putIfAbsent(dutyKey, () => duty);
+        final card = importCardName(duty, item.block.rawTitle,
+            isImageImport: isImageImport);
+        final dutyKey = card.toUpperCase();
+        displayDutyByKey.putIfAbsent(dutyKey, () => card);
         payloadByDuty.putIfAbsent(dutyKey, () => []).add(
               PersonnelAssignmentInput(
                 personnelId: item.person.matchedPersonnelId!,
                 duty: duty,
-                note:
-                    'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
+                note: isImageImport || duty.toUpperCase() == 'HEYBET'
+                    ? (item.person.sourceTimeRanges.isEmpty
+                        ? null
+                        : 'Saat: ${item.person.sourceTimeRanges.join('; ')}')
+                    : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
                 teamId: item.block.taskTeamId,
               ),
             );
@@ -284,8 +293,7 @@ class BulkActivityImportPreparer {
 
   static String _assignmentLabel(ParsedActivityBlock block) {
     final time = block.parsedTimeRange?.trim();
-    return time == null || time.isEmpty
-        ? block.parsedActivityType
-        : '${block.parsedActivityType} ($time)';
+    final card = importCardName(block.parsedActivityType, block.rawTitle);
+    return time == null || time.isEmpty ? card : '$card ($time)';
   }
 }

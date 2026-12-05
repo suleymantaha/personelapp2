@@ -128,12 +128,14 @@ class BulkImportSaveHandler {
     required String rawText,
     required int deduplicatedPersonnelCount,
     bool skipPreflight = false,
+    bool isImageImport = false,
     StagedBulkImport? staged,
     UserSessionState? Function()? currentActor,
     VoidCallback? onCommitted,
   }) async {
     final l10n = context.l10n;
-    final preparation = BulkActivityImportPreparer.prepare(blocks);
+    final preparation = BulkActivityImportPreparer.prepare(blocks,
+        isImageImport: isImageImport);
     if (!skipPreflight) {
       final confirmed = await confirmSavePreflight(
         context: context,

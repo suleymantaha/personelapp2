@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/activity/domain/models/parsed_activity_block.dart';
@@ -17,6 +18,7 @@ class BulkImportConfirmSection extends StatelessWidget {
     required this.onSave,
     required this.onReturnToPreview,
     this.targetActivityName,
+    this.isImageImport = false,
     this.targetActivityDate,
     super.key,
   });
@@ -29,6 +31,7 @@ class BulkImportConfirmSection extends StatelessWidget {
   final VoidCallback onSave;
   final VoidCallback onReturnToPreview;
   final String? targetActivityName;
+  final bool isImageImport;
   final String? targetActivityDate;
 
   static String displayDate(String rawDate) {
@@ -51,6 +54,17 @@ class BulkImportConfirmSection extends StatelessWidget {
               block.parsedActivityType.trim().isEmpty,
         );
     final totalDays = blocks.map((block) => block.parsedDate).toSet().length;
+    final cardCount = targetActivityName != null
+        ? 1
+        : blocks
+            .map((b) => (
+                  b.parsedDate,
+                  importCardName(b.parsedActivityType, b.rawTitle,
+                          isImageImport: isImageImport)
+                      .toUpperCase()
+                ))
+            .toSet()
+            .length;
     final totalAssignments = blocks.fold<int>(
       0,
       (count, block) => count + block.personnelList.length,
@@ -92,8 +106,11 @@ class BulkImportConfirmSection extends StatelessWidget {
                         hasBlocking
                             ? context.l10n.bulkImportConfirmResolveIssues
                             : targetActivityName == null
-                                ? 'Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve '
-                                    'görevde kart varsa mevcut kart tamamlanır.'
+                                ? isImageImport
+                                    ? context
+                                        .l10n.bulkImportImageCardExplanation
+                                    : 'Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve '
+                                        'görevde kart varsa mevcut kart tamamlanır.'
                                 : 'Bu kartlar henüz kaydedilmemiş önizlemedir. '
                                     'Mevcut karta eklenecek: $targetActivityName • '
                                     '${displayDate(targetActivityDate ?? '')}. '
@@ -116,7 +133,7 @@ class BulkImportConfirmSection extends StatelessWidget {
                         child: Row(
                           children: [
                             _SummaryMetric(
-                              value: '${blocks.length}',
+                              value: '$cardCount',
                               label: 'kart',
                               icon: Icons.description_outlined,
                             ),
@@ -148,7 +165,7 @@ class BulkImportConfirmSection extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            '${blocks.length} kart',
+                            context.l10n.bulkImportCardCountLabel(cardCount),
                             style: TextStyle(
                               color: context.textSecondary,
                               fontSize: 12,
@@ -178,6 +195,10 @@ class BulkImportConfirmSection extends StatelessWidget {
                         child: _ConfirmRecordRow(
                           key: Key('bulk-import-confirm-record-$index'),
                           block: block,
+                          displayDuty: targetActivityName != null
+                              ? block.parsedActivityType
+                              : importCardName(
+                                  block.parsedActivityType, block.rawTitle),
                         ),
                       );
                     },
@@ -201,7 +222,9 @@ class BulkImportConfirmSection extends StatelessWidget {
 }
 
 class _ConfirmRecordRow extends StatelessWidget {
-  const _ConfirmRecordRow({required this.block, super.key});
+  const _ConfirmRecordRow(
+      {required this.block, required this.displayDuty, super.key});
+  final String displayDuty;
 
   final ParsedActivityBlock block;
 
@@ -243,7 +266,11 @@ class _ConfirmRecordRow extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  '${block.personnelList.length} personel • ${block.parsedActivityType.isEmpty ? 'Görev belirtilmedi' : block.parsedActivityType}',
+                  context.l10n.bulkImportRecordDutySummary(
+                      block.personnelList.length,
+                      displayDuty.isEmpty
+                          ? context.l10n.bulkImportDutyUnspecified
+                          : displayDuty),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(fontSize: 12, color: context.textSecondary),

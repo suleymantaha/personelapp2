@@ -696,6 +696,7 @@ class _BulkImportDialogState extends ConsumerState<BulkImportDialog> {
       isSaving: _isSaving,
       isMobile: isMobile,
       targetActivityName: widget.targetActivity?.faaliyetAdi,
+      isImageImport: widget.isImageImport,
       targetActivityDate: widget.targetActivity?.tarih,
       onSave: _saveAllToFaaliyet,
       onReturnToPreview: () {

@@ -10,6 +10,29 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get bulkImportHeybetEveningCard => 'Heybet Akşam';
+
+  @override
+  String bulkImportCardCountLabel(int count) {
+    return '$count kart';
+  }
+
+  @override
+  String bulkImportRecordDutySummary(int count, String duty) {
+    return '$count personel • $duty';
+  }
+
+  @override
+  String get bulkImportDutyUnspecified => 'Görev belirtilmedi';
+
+  @override
+  String get bulkImportImageRosterCard => 'Nöbet';
+
+  @override
+  String get bulkImportImageCardExplanation =>
+      'Sabah Heybet personeli HEYBET kartına, akşam personeli Heybet Akşam kartına eklenir. Diğer nöbetler aynı tarihin Nöbet kartında toplanır.';
+
+  @override
   String get rosterImageAction => 'Uzun görsel olarak kaydet';
 
   @override

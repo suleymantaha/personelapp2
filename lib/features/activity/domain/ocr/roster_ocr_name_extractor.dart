@@ -6,12 +6,18 @@ class RosterOcrExtractedName {
     required this.sourceLineNumber,
     this.rawRank,
     this.activityHint,
+    this.sectionDuty,
+    this.date,
+    this.shift,
   });
 
   final String rawName;
   final int sourceLineNumber;
   final String? rawRank;
   final String? activityHint;
+  final String? sectionDuty;
+  final String? date;
+  final String? shift;
 }
 
 class RosterOcrExtractionResult {
@@ -32,20 +38,23 @@ class RosterOcrExtractionResult {
   String toBulkImportText() {
     if (names.isEmpty) return '';
 
-    final grouped = <String, List<RosterOcrExtractedName>>{};
+    final grouped = <(String?, String), List<RosterOcrExtractedName>>{};
     for (final name in names) {
-      final activity = _activityFor(name.activityHint) ??
-          titleActivity ??
-          (defaultDate == null ? '' : 'GÖREVLİ');
-      grouped.putIfAbsent(activity, () => <RosterOcrExtractedName>[]).add(name);
+      final activity =
+          _activityFor(name.activityHint) ?? name.sectionDuty ?? 'HEYBET';
+      final heading = activity == 'HEYBET' && name.shift != null
+          ? '$activity (${name.shift})'
+          : activity;
+      grouped.putIfAbsent((name.date ?? defaultDate, heading),
+          () => <RosterOcrExtractedName>[]).add(name);
     }
 
     var fallbackIndex = 1;
     final buffer = StringBuffer();
     for (final entry in grouped.entries) {
       final titleParts = <String>[
-        if (defaultDate != null) _formatDisplayDate(defaultDate!),
-        if (entry.key.trim().isNotEmpty) entry.key,
+        if (entry.key.$1 != null) _formatDisplayDate(entry.key.$1!),
+        entry.key.$2,
         'İsim Listesi',
       ];
       if (buffer.isNotEmpty) buffer.writeln();
@@ -62,6 +71,9 @@ class RosterOcrExtractionResult {
 
   static String? _activityFor(String? hint) {
     final folded = RosterOcrNameExtractor.fold(hint ?? '');
+    if (folded == 'hazir kita') return 'HAZIR KITA';
+    if (folded == 'guluskur' || folded == 'gulusukur') return 'GÜLÜŞKÜR';
+    if (folded == 'heybet') return 'HEYBET';
     if (folded == 'meti') return 'METİ';
     if (folded == 'kazanci') return 'KAZANCI';
     if (folded.contains('garaj')) return 'GARAJ NÖB.';
@@ -85,6 +97,9 @@ class RosterOcrNameExtractor {
     var ignored = 0;
     String? defaultDate;
     String? titleActivity;
+    String? sectionDuty;
+    String? sectionShift;
+    String? currentDate;
 
     final lines =
         rawText.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
@@ -97,17 +112,38 @@ class RosterOcrNameExtractor {
         continue;
       }
 
-      defaultDate ??= _extractDate(normalized);
+      final date = _extractDate(normalized);
+      if (date != null) {
+        currentDate = date;
+        defaultDate ??= date;
+        sectionDuty = null;
+        sectionShift = null;
+      }
+      final lineShift = _shift(normalized);
 
-      if (_isNonPersonnelLine(normalized)) {
-        titleActivity ??= _extractTitleActivity(normalized);
+      final section = _specialSection(fold(normalized));
+      if (section != null ||
+          _isNonPersonnelLine(normalized) ||
+          (lineShift != null && fold(normalized) == fold(lineShift))) {
+        if (lineShift != null) sectionShift = lineShift;
+        final heading = section ?? _extractTitleActivity(normalized);
+        if (heading != null) {
+          sectionDuty = heading;
+          sectionShift = lineShift;
+          titleActivity ??= heading;
+        }
         ignored++;
         continue;
       }
 
       final candidate = _extractNameCandidate(normalized, lineNumber);
       if (candidate == null) {
-        titleActivity ??= _extractTitleActivity(normalized);
+        final heading = _extractTitleActivity(normalized);
+        if (heading != null) {
+          sectionDuty = heading;
+          sectionShift = lineShift;
+          titleActivity ??= heading;
+        }
         if (names.isNotEmpty && _isPotentialSurnameLine(normalized)) {
           final prev = names.removeLast();
           names.add(
@@ -115,6 +151,9 @@ class RosterOcrNameExtractor {
               rawName: '${prev.rawName} ${normalized.trim()}',
               rawRank: prev.rawRank,
               activityHint: prev.activityHint,
+              sectionDuty: prev.sectionDuty,
+              shift: prev.shift,
+              date: prev.date,
               sourceLineNumber: prev.sourceLineNumber,
             ),
           );
@@ -124,7 +163,15 @@ class RosterOcrNameExtractor {
         continue;
       }
 
-      names.add(candidate);
+      names.add(RosterOcrExtractedName(
+        rawName: candidate.rawName,
+        rawRank: candidate.rawRank,
+        sourceLineNumber: candidate.sourceLineNumber,
+        activityHint: candidate.activityHint,
+        sectionDuty: sectionDuty,
+        date: currentDate,
+        shift: lineShift ?? sectionShift,
+      ));
     }
 
     return RosterOcrExtractionResult(
@@ -133,6 +180,12 @@ class RosterOcrNameExtractor {
       defaultDate: defaultDate,
       titleActivity: titleActivity,
     );
+  }
+
+  static String? _shift(String text) {
+    final match = RegExp(r'\b(sabah|aksam)\b').firstMatch(fold(text));
+    if (match == null) return null;
+    return match[1] == 'sabah' ? 'SABAH' : 'AKŞAM';
   }
 
   static String fold(String input) {
@@ -161,6 +214,8 @@ class RosterOcrNameExtractor {
   }
 
   static String _normalizeLine(String input) => input
+      .replaceFirst(RegExp(r'\\\s*$'), '')
+      .replaceAll(r'\)', ')')
       .replaceAll('\u00a0', ' ')
       .replaceAll('\t', ' ')
       .replaceAll(
@@ -229,7 +284,7 @@ class RosterOcrNameExtractor {
     int lineNumber,
   ) {
     var working = line;
-    working = working.replaceFirst(RegExp(r'^\s*\d+\s*[.)\-:]?\s*'), '');
+    working = working.replaceFirst(RegExp(r'^\s*\d+\s*(?:[.)\-:]\s*)*'), '');
 
     var activityHint = _extractActivityHint(working);
     if (activityHint != null) {
@@ -247,6 +302,23 @@ class RosterOcrNameExtractor {
     if (rankMatch != null) {
       rank = MilitaryRankNormalizer.normalizeRank(rankMatch.group(0)!);
       working = working.substring(rankMatch.end).trim();
+    } else if (RegExp(r'^uzm\s*\.?\s*j\b', caseSensitive: false)
+        .hasMatch(working)) {
+      final parsed = MilitaryRankNormalizer.extractRankAndName(working);
+      rank = parsed.standardRank;
+      working = parsed.cleanName;
+    }
+
+    final specialCell = RegExp(
+      r'\s+(hazir kita|guluskur|gulusukur|heybet|nobetci)$',
+    ).firstMatch(fold(working));
+    if (specialCell != null) {
+      final name = working.substring(0, specialCell.start).trim();
+      if (_looksLikePersonName(name)) {
+        working = name;
+        activityHint = _specialSection(specialCell[1]!) ??
+            (specialCell[1] == 'nobetci' ? 'NÖBETÇİ' : 'HEYBET');
+      }
     }
 
     final withoutMetiCells =
@@ -303,7 +375,7 @@ class RosterOcrNameExtractor {
   }
 
   static final RegExp _activityHintPattern = RegExp(
-    r'\b(?:GARAJ\s+N[ÖO]B[.]?|TTZA\s+N[ÖO]B[.]?|MEBS\s+N[ÖO]B[.]?|KULE\s+N[ÖO]B[.]?|SABAH|AKŞAM|AKSAM|GECE|GÜNDÜZ|GUNDUZ)\b[.]?',
+    r'\b(?:(?:GARAJ|TTZA|MEBS|KULE)\s+N[ÖO]B(?:ET[İIıi]?)?|SABAH|AKŞAM|AKSAM|GECE|GÜNDÜZ|GUNDUZ)\b[.]?',
     caseSensitive: false,
   );
 
@@ -317,15 +389,26 @@ class RosterOcrNameExtractor {
     caseSensitive: false,
   );
 
+  static String? _specialSection(String value) {
+    if (value == 'hazir kita') return 'HAZIR KITA';
+    if (value == 'guluskur' || value == 'gulusukur') return 'GÜLÜŞKÜR';
+    return null;
+  }
+
   static String? _extractTitleActivity(String line) {
     final folded = fold(line);
+    final guardDuty =
+        RosterOcrExtractionResult._activityFor(_extractActivityHint(line));
+    if (guardDuty != null) return guardDuty;
     if (folded.contains('heybet')) return 'HEYBET';
     if (folded.contains('hazir kita')) return 'HAZIR KITA';
-    if (folded.contains('guluskur')) return 'GÜLÜŞKÜR';
-    if (folded.contains('nobet')) return 'NÖBETÇİ';
+    if (folded.contains('guluskur') || folded.contains('gulusukur')) {
+      return 'GÜLÜŞKÜR';
+    }
     if (_metiPattern.hasMatch(line)) return 'METİ';
     if (RegExp(r'\bkazanci\b').hasMatch(folded)) return 'KAZANCI';
-    if (folded.contains('gorev')) return 'GÖREVLİ';
+    if (folded.contains('nobet')) return 'HEYBET';
+    if (folded.contains('gorev')) return 'HEYBET';
     return null;
   }
 
@@ -387,7 +470,13 @@ class RosterOcrNameExtractor {
     final result = <RosterOcrExtractedName>[];
     for (final name in names) {
       final key = fold(name.rawName).replaceAll(RegExp(r'[^a-z0-9]'), '');
-      if (seen.add(key)) result.add(name);
+      final duty = RosterOcrExtractionResult._activityFor(name.activityHint) ??
+          name.sectionDuty ??
+          'HEYBET';
+      final shift = duty == 'HEYBET' ? name.shift : null;
+      if (seen.add('$key|$duty|${name.date}|$shift')) {
+        result.add(name);
+      }
     }
     return result;
   }

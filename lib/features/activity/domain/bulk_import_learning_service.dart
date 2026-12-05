@@ -1,3 +1,4 @@
+import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
@@ -10,20 +11,19 @@ class BulkImportLearningService {
 
   final AppDatabase database;
 
-  static String normalizeName(String input) =>
-      input
-          .replaceAll('I', 'ı')
-          .replaceAll('İ', 'i')
-          .toLowerCase()
-          .replaceAll('ı', 'i')
-          .replaceAll('ğ', 'g')
-          .replaceAll('ü', 'u')
-          .replaceAll('ş', 's')
-          .replaceAll('ö', 'o')
-          .replaceAll('ç', 'c')
-          .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .trim();
+  static String normalizeName(String input) => input
+      .replaceAll('I', 'ı')
+      .replaceAll('İ', 'i')
+      .toLowerCase()
+      .replaceAll('ı', 'i')
+      .replaceAll('ğ', 'g')
+      .replaceAll('ü', 'u')
+      .replaceAll('ş', 's')
+      .replaceAll('ö', 'o')
+      .replaceAll('ç', 'c')
+      .replaceAll(RegExp(r'[^a-z0-9\s]'), '')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 
   static String normalizeTeam(String team) {
     final match = RegExp(r'(\d{1,2})\s*[-/ ]\s*([a-zA-Z])').firstMatch(team);
@@ -69,14 +69,13 @@ class BulkImportLearningService {
   }) async {
     final normalized = aliasKey(rawName, teamName: teamName);
     if (normalized.isEmpty) return;
-    final existing =
-        await (database.select(database.personelIsimTakmaAdTable)..where(
-          (table) => table.normalizeTakmaAd.equals(normalized),
-        )).getSingleOrNull();
+    final existing = await (database.select(database.personelIsimTakmaAdTable)
+          ..where(
+            (table) => table.normalizeTakmaAd.equals(normalized),
+          ))
+        .getSingleOrNull();
     if (existing == null) {
-      await database
-          .into(database.personelIsimTakmaAdTable)
-          .insert(
+      await database.into(database.personelIsimTakmaAdTable).insert(
             PersonelIsimTakmaAdTableCompanion.insert(
               normalizeTakmaAd: normalized,
               gorunenTakmaAd: rawName.trim(),
@@ -87,7 +86,8 @@ class BulkImportLearningService {
       return;
     }
     await (database.update(database.personelIsimTakmaAdTable)
-      ..where((table) => table.id.equals(existing.id))).write(
+          ..where((table) => table.id.equals(existing.id)))
+        .write(
       PersonelIsimTakmaAdTableCompanion(
         gorunenTakmaAd: Value(rawName.trim()),
         personelId: Value(personnelId),
@@ -150,7 +150,8 @@ class BulkImportLearningService {
 
   Future<void> deleteAlias(int aliasId) async {
     await (database.delete(database.personelIsimTakmaAdTable)
-      ..where((table) => table.id.equals(aliasId))).go();
+          ..where((table) => table.id.equals(aliasId)))
+        .go();
   }
 
   static String fingerprint(Iterable<ParsedActivityBlock> blocks) {
@@ -161,7 +162,7 @@ class BulkImportLearningService {
         if (personnelId == null) continue;
         assignments.add(
           '${block.parsedDate}|'
-          '${block.parsedActivityType.trim().toUpperCase()}|$personnelId',
+          '${importCardName(block.parsedActivityType, block.rawTitle).toUpperCase()}|$personnelId',
         );
       }
     }
@@ -191,6 +192,10 @@ class BulkImportLearningService {
           final activity = row.readTable(database.gunlukFaaliyetTable);
           final assignment = row.readTable(database.faaliyetPersonelAtamaTable);
           return activity.tarih == block.parsedDate &&
+              (!isEveningHeybet(block.parsedActivityType, block.rawTitle) ||
+                  activity.faaliyetAdi.toUpperCase() ==
+                      importCardName(block.parsedActivityType, block.rawTitle)
+                          .toUpperCase()) &&
               assignment.personelId == pId &&
               assignment.gorevVeyaIzin.trim().toUpperCase() ==
                   block.parsedActivityType.trim().toUpperCase();
@@ -203,13 +208,16 @@ class BulkImportLearningService {
 
   Future<void> deleteImportRecord(String fingerprint) async {
     await (database.delete(database.topluAktarimGecmisiTable)
-      ..where((table) => table.parmakIzi.equals(fingerprint))).go();
+          ..where((table) => table.parmakIzi.equals(fingerprint)))
+        .go();
   }
 
   Future<TopluAktarimGecmisiTableData?> findImport(String fingerprint) =>
-      (database.select(database.topluAktarimGecmisiTable)..where(
-        (table) => table.parmakIzi.equals(fingerprint),
-      )).getSingleOrNull();
+      (database.select(database.topluAktarimGecmisiTable)
+            ..where(
+              (table) => table.parmakIzi.equals(fingerprint),
+            ))
+          .getSingleOrNull();
 
   Future<void> recordImport({
     required String fingerprint,
@@ -217,8 +225,8 @@ class BulkImportLearningService {
     required String actor,
     String? rawText,
   }) async {
-    final dates =
-        blocks.map((block) => block.parsedDate).toSet().toList()..sort();
+    final dates = blocks.map((block) => block.parsedDate).toSet().toList()
+      ..sort();
     final personnel = <int>{};
     for (final block in blocks) {
       personnel.addAll(
@@ -236,9 +244,7 @@ class BulkImportLearningService {
       kayitTarihi: DateTime.now().toIso8601String(),
       hamMetin: Value(rawText),
     );
-    await database
-        .into(database.topluAktarimGecmisiTable)
-        .insert(
+    await database.into(database.topluAktarimGecmisiTable).insert(
           record,
           onConflict: DoUpdate(
             (_) => record,

@@ -96,6 +96,42 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
 
+  /// No description provided for @bulkImportHeybetEveningCard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Heybet Akşam'**
+  String get bulkImportHeybetEveningCard;
+
+  /// No description provided for @bulkImportCardCountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kart'**
+  String bulkImportCardCountLabel(int count);
+
+  /// No description provided for @bulkImportRecordDutySummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} personel • {duty}'**
+  String bulkImportRecordDutySummary(int count, String duty);
+
+  /// No description provided for @bulkImportDutyUnspecified.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev belirtilmedi'**
+  String get bulkImportDutyUnspecified;
+
+  /// No description provided for @bulkImportImageRosterCard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet'**
+  String get bulkImportImageRosterCard;
+
+  /// No description provided for @bulkImportImageCardExplanation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sabah Heybet personeli HEYBET kartına, akşam personeli Heybet Akşam kartına eklenir. Diğer nöbetler aynı tarihin Nöbet kartında toplanır.'**
+  String get bulkImportImageCardExplanation;
+
   /// No description provided for @rosterImageAction.
   ///
   /// In tr, this message translates to:

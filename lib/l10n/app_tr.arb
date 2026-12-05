@@ -1,4 +1,12 @@
 {
+  "bulkImportHeybetEveningCard": "Heybet Akşam",
+  "bulkImportCardCountLabel": "{count} kart",
+  "@bulkImportCardCountLabel": {"placeholders": {"count": {"type": "int"}}},
+  "bulkImportRecordDutySummary": "{count} personel • {duty}",
+  "@bulkImportRecordDutySummary": {"placeholders": {"count": {"type": "int"}, "duty": {"type": "String"}}},
+  "bulkImportDutyUnspecified": "Görev belirtilmedi",
+  "bulkImportImageRosterCard": "Nöbet",
+  "bulkImportImageCardExplanation": "Sabah Heybet personeli HEYBET kartına, akşam personeli Heybet Akşam kartına eklenir. Diğer nöbetler aynı tarihin Nöbet kartında toplanır.",
   "rosterImageAction": "Uzun görsel olarak kaydet",
   "rosterImageSubtitle": "Excel görünümünde listenin tamamı, tek PNG",
   "rosterImageSaving": "Uzun görsel hazırlanıyor…",

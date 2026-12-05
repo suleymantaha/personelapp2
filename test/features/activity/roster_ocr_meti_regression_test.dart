@@ -131,7 +131,7 @@ METİ
 ''');
     expect(result.titleActivity, isNull);
     expect(result.toBulkImportText().split('\n').first,
-        '04.11.2026 GÖREVLİ İsim Listesi');
+        '04.11.2026 HEYBET İsim Listesi');
   });
 
   test('a two-word name ending in Meti is not a duty cell', () {
@@ -142,6 +142,6 @@ METİ
     expect(result.names.single.rawName, 'Ali METİ');
     expect(result.names.single.activityHint, isNull);
     expect(result.toBulkImportText().split('\n').first,
-        '04.11.2026 GÖREVLİ İsim Listesi');
+        '04.11.2026 HEYBET İsim Listesi');
   });
 }

@@ -41,7 +41,7 @@ final RegExp _rankPattern = RegExp(
   r'(?:'
   r'(?:Alb|Yb|Yrb|Bnb|Yzb|Ütğm|Utgm|Tğm|Tgm|Astğm|Astgm)|'
   r'(?:(?:Asb|Astsb|Asts)\s*[.]?\s*(?:Kd\s*[.]?\s*)?(?:Bçvş|Bcvs|Ü[.]?Çvş|U[.]?Cv[sş]|Üçvş|Ucv[sş]?|Çvş|Cv[sş]?))|'
-  r'(?:Uzm\s*[.]?\s*J\s*[.]?)|'
+  r'(?:Uzm\s*[.]?\s*J\s*[.]?(?:\s*VII\s*[.]?\s*Kad\s*[.]?\s*Çvş[.]?)?)|'
   r'(?:(?:Uzm|Uz)\s*[.]?\s*(?:Çvş|Cv[sş]?|Onb))|'
   r'(?:Söz\s*[.]?\s*Er)|'
   r'Er'
