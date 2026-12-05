@@ -50,6 +50,7 @@ void main() {
   for (final exists in [true, false]) {
     test('moves reviewed row in place, existing target=$exists', () async {
       final target = exists ? await card('Nöbet') : null;
+      final unrelatedEmpty = await card('GARAJ NÖB.');
       final preview = await repo.previewGuardImport([request], actor);
       expect(preview.single.movable, isTrue);
       await repo.saveReviewedGuardImport([request], actor, preview);
@@ -62,8 +63,32 @@ void main() {
             ..where((t) => t.faaliyetAdi.equals('Nöbet')))
           .getSingle();
       expect(saved.faaliyetId, target ?? dest.id);
+      final cards = await db.select(db.gunlukFaaliyetTable).get();
+      expect(cards.map((card) => card.id),
+          unorderedEquals([dest.id, unrelatedEmpty]));
     });
   }
+  test('keeps a source card with a remaining assignment', () async {
+    final source = await db.select(db.gunlukFaaliyetTable).getSingle();
+    final second = await db.into(db.personelTable).insert(
+        PersonelTableCompanion.insert(
+            adSoyad: 'Test İki',
+            rutbe: 'Test',
+            birlik: 'Test',
+            kayitTarihi: date));
+    await db.into(db.faaliyetPersonelAtamaTable).insert(
+        FaaliyetPersonelAtamaTableCompanion.insert(
+            faaliyetId: source.id,
+            personelId: second,
+            gorevVeyaIzin: 'TTZA NÖB.',
+            durum: 'beklemede'));
+    final preview = await repo.previewGuardImport([request], actor);
+    await repo.saveReviewedGuardImport([request], actor, preview);
+    final remaining = await (db.select(db.faaliyetPersonelAtamaTable)
+          ..where((r) => r.faaliyetId.equals(source.id)))
+        .getSingle();
+    expect(remaining.personelId, second);
+  });
   for (final situation in ['note', 'different duty', 'duplicate']) {
     test('protects $situation and rejects stale consent', () async {
       final original = await repo.previewGuardImport([request], actor);

@@ -7,6 +7,7 @@ typedef GuardImportRow = ({
   String rank,
   String duty,
   int? source,
+  int sourceCardId,
   int? target,
   bool movable,
 });
@@ -72,6 +73,7 @@ extension GuardImportRepository on ActivityRepository {
           rank: person.rutbe,
           duty: guard.duty,
           source: old.id,
+          sourceCardId: old.faaliyetId,
           target: targets.length == 1 ? targets.single.id : null,
           movable:
               sameDuty && safeNote && matches.length == 1 && targets.length <= 1
@@ -95,6 +97,7 @@ extension GuardImportRepository on ActivityRepository {
         final remaining = <ActivityCreateRequest>[];
         final outcomes = <ActivityImportOutcome>[];
         final targetIds = <int>{};
+        final movedFrom = <int>{};
         for (final request in requests) {
           await _requirePersonnelScope(actor, request.personnelAssignments);
           final pending = <PersonnelAssignmentInput>[];
@@ -125,6 +128,7 @@ extension GuardImportRepository on ActivityRepository {
                   .write(FaaliyetPersonelAtamaTableCompanion(
                       faaliyetId: Value(target), aciklama: Value(a.duty)));
               if (count != 1) throw GuardImportChanged();
+              movedFrom.add(match.sourceCardId);
               targetIds.add(target);
             }
             outcomes.add(ActivityImportOutcome(
@@ -148,6 +152,15 @@ extension GuardImportRepository on ActivityRepository {
         }
         final normal =
             await createActivitiesWithAssignments(remaining, actor: actor);
+        if (movedFrom.isNotEmpty) {
+          final assignments = db.faaliyetPersonelAtamaTable;
+          final occupied = db.selectOnly(assignments)
+            ..addColumns([assignments.faaliyetId]);
+          await (db.delete(db.gunlukFaaliyetTable)
+                ..where((card) =>
+                    card.id.isIn(movedFrom) & card.id.isNotInQuery(occupied)))
+              .go();
+        }
         return ActivityBatchCreateResult(
             activityIds: {...targetIds, ...normal.activityIds}.toList(),
             addedAssignmentCount: normal.addedAssignmentCount +
