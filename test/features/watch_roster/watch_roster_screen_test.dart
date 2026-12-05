@@ -28,6 +28,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(observed!.start, '2026-10-01');
     expect(observed!.end, '2026-10-31');
+    await tester.tap(find.byTooltip('Dışa aktar'));
+    await tester.pumpAndSettle();
+    for (final label in ['Excel', 'PDF', 'Uzun görsel (PNG)']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.tapAt(const Offset(5, 300));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('watch-day-2026-10-01')));
     await tester.pumpAndSettle();
     expect(find.text('MEBS'), findsWidgets);

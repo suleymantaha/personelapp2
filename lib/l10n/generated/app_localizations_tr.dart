@@ -10,6 +10,47 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get watchExportAction => 'Dışa aktar';
+
+  @override
+  String get watchExportExcel => 'Excel';
+
+  @override
+  String get watchExportPdf => 'PDF';
+
+  @override
+  String get watchExportPng => 'Uzun görsel (PNG)';
+
+  @override
+  String get watchExportCalendar => 'Aylık Çizelge';
+
+  @override
+  String get watchExportDetails => 'Nöbet Detayı';
+
+  @override
+  String watchExportTitle(String month) {
+    return '$month Nöbet Çizelgesi';
+  }
+
+  @override
+  String get watchExportLegend => '* Onaylı nöbet kaydı bulunan gün';
+
+  @override
+  String get watchExportDuty => 'Nöbet türü';
+
+  @override
+  String get watchExportPerson => 'Personel';
+
+  @override
+  String get watchExportTeam => 'Tim';
+
+  @override
+  String get watchExportUnknownTeam => 'Timi bilinmiyor';
+
+  @override
+  String get watchExportFailed => 'Çizelge dışa aktarılamadı. Tekrar deneyin.';
+
+  @override
   String get guardImportReviewTitle => 'Eski nöbet kayıtları';
 
   @override

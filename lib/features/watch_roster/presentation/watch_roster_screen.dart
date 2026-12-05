@@ -5,6 +5,13 @@ import '../../analytics/domain/team_analytics.dart';
 import '../../analytics/presentation/team_analytics_provider.dart';
 import '../domain/watch_roster.dart';
 import 'watch_roster_days.dart';
+import 'watch_export_action.dart';
+
+final _watchRosterProvider =
+    Provider.autoDispose.family<AsyncValue<WatchRoster>, AnalyticsFilter>(
+  (ref, filter) =>
+      ref.watch(teamAnalyticsProvider(filter)).whenData(WatchRoster.new),
+);
 
 class WatchRosterScreen extends ConsumerStatefulWidget {
   const WatchRosterScreen({super.key, this.initialMonth});
@@ -91,9 +98,11 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
         end: DateTime(_month.year, _month.month + 1, 0)
             .toIso8601String()
             .substring(0, 10));
-    final data = ref.watch(teamAnalyticsProvider(filter));
+    final data = ref.watch(_watchRosterProvider(filter));
     return Scaffold(
-        appBar: AppBar(title: const Text('NÖBET')),
+        appBar: AppBar(title: const Text('NÖBET'), actions: [
+          WatchExportAction(month: _month, roster: data.asData?.value),
+        ]),
         body: Column(children: [
           Padding(
               padding: const EdgeInsets.all(8),
@@ -138,8 +147,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                       ref.invalidate(teamAnalyticsProvider(filter)),
                   child: const Text('Tekrar dene')),
             ]))),
-            data: (value) =>
-                WatchRosterDays(month: _month, roster: WatchRoster(value)),
+            data: (roster) => WatchRosterDays(month: _month, roster: roster),
           )),
         ]));
   }

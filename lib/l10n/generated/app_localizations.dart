@@ -96,6 +96,84 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
 
+  /// No description provided for @watchExportAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar'**
+  String get watchExportAction;
+
+  /// No description provided for @watchExportExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel'**
+  String get watchExportExcel;
+
+  /// No description provided for @watchExportPdf.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF'**
+  String get watchExportPdf;
+
+  /// No description provided for @watchExportPng.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzun görsel (PNG)'**
+  String get watchExportPng;
+
+  /// No description provided for @watchExportCalendar.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Çizelge'**
+  String get watchExportCalendar;
+
+  /// No description provided for @watchExportDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet Detayı'**
+  String get watchExportDetails;
+
+  /// No description provided for @watchExportTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month} Nöbet Çizelgesi'**
+  String watchExportTitle(String month);
+
+  /// No description provided for @watchExportLegend.
+  ///
+  /// In tr, this message translates to:
+  /// **'* Onaylı nöbet kaydı bulunan gün'**
+  String get watchExportLegend;
+
+  /// No description provided for @watchExportDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet türü'**
+  String get watchExportDuty;
+
+  /// No description provided for @watchExportPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel'**
+  String get watchExportPerson;
+
+  /// No description provided for @watchExportTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim'**
+  String get watchExportTeam;
+
+  /// No description provided for @watchExportUnknownTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi bilinmiyor'**
+  String get watchExportUnknownTeam;
+
+  /// No description provided for @watchExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizelge dışa aktarılamadı. Tekrar deneyin.'**
+  String get watchExportFailed;
+
   /// No description provided for @guardImportReviewTitle.
   ///
   /// In tr, this message translates to:
