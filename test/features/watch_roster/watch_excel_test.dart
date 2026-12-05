@@ -8,17 +8,19 @@ import 'package:personelapp2/features/watch_roster/services/watch_export_data.da
 // ignore: depend_on_referenced_packages
 import 'package:xml/xml.dart';
 
-WatchExportData fixture({bool empty = false}) => WatchExportData(
+WatchExportData fixture({bool empty = false, List<List<String>>? weeks}) =>
+    WatchExportData(
       title: 'Aralık 2026 nöbet çizelgesi',
       legend: '* Görevli personel',
       calendarLabel: 'Takvim',
       detailLabel: 'Ayrıntılar',
       weekdays: const ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
       headers: const ['Tarih', 'Nöbet', 'Faaliyet', 'Personel', 'Tim'],
-      weeks: const [
-        ['', '1\n* Gece\nİpek Şahin', '2', '3', '4', '5', '6'],
-        ['7', '8', '9', '10', '11', '12', '13'],
-      ],
+      weeks: weeks ??
+          const [
+            ['', '1\n* Gece\nİpek Şahin', '2', '3', '4', '5', '6'],
+            ['7', '8', '9', '10', '11', '12', '13'],
+          ],
       rows: empty
           ? const []
           : const [
@@ -31,6 +33,50 @@ String value(Sheet sheet, String address) =>
     sheet.cell(CellIndex.indexByString(address)).value?.toString() ?? '';
 
 void main() {
+  test('wraps long calendar lines without losing Unicode text', () {
+    final name = List.filled(80, 'Ş').join();
+    final calendar = Excel.decodeBytes(generateWatchExcel(fixture(weeks: [
+      ['1 *\n$name', '2', '3', '4', '5', '6', '7'],
+    ])))['Takvim'];
+    final lines = value(calendar, 'A5').split('\n');
+    expect(lines.skip(1).join(), name);
+    expect(lines.every((line) => line.runes.length <= 18), isTrue);
+    expect(calendar.getRowHeight(4), greaterThan(72));
+  });
+
+  test('expands multiline calendar weeks and splits crowded weeks safely', () {
+    final names = List.generate(70, (i) => 'Person $i');
+    final bytes = generateWatchExcel(fixture(weeks: [
+      ['1 *\nDuty\n${names.join('\n')}', '2', '3', '4', '5', '6', '7'],
+      ['8', '9', '10', '11', '12', '13', '14'],
+    ]));
+    final calendar = Excel.decodeBytes(bytes)['Takvim'];
+    expect(calendar.maxRows, greaterThan(6));
+    final contents = [
+      for (var row = 4; row < calendar.maxRows; row++)
+        value(calendar, 'A${row + 1}'),
+    ].join('\n');
+    for (final name in names) {
+      expect(contents.split('\n'), contains(name));
+    }
+    final archive = ZipDecoder().decodeBytes(bytes);
+    final document = archive.files
+        .where((file) =>
+            RegExp(r'^xl/worksheets/sheet\d+\.xml$').hasMatch(file.name))
+        .map(
+            (file) => XmlDocument.parse(utf8.decode(file.content as List<int>)))
+        .singleWhere((sheet) => sheet.findAllElements('autoFilter').isEmpty);
+    for (final row in document
+        .findAllElements('row')
+        .where((row) => int.parse(row.getAttribute('r')!) >= 5)) {
+      expect(double.parse(row.getAttribute('ht')!), lessThanOrEqualTo(409.5));
+    }
+    final first = document
+        .findAllElements('row')
+        .firstWhere((row) => row.getAttribute('r') == '5');
+    expect(double.parse(first.getAttribute('ht')!), greaterThan(72));
+  });
+
   test('exports localized calendar and every assignment in detail sheet', () {
     final workbook = Excel.decodeBytes(generateWatchExcel(fixture()));
     expect(workbook.tables.keys, ['Takvim', 'Ayrıntılar']);

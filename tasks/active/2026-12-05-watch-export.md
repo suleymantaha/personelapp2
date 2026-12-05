@@ -15,3 +15,10 @@ Tier 2. Aylık takvim ve onaylı gün detayları Excel, PDF ve PNG dosyalarında
 - nizam-nobet-test üzerinde mevcut 10346 üzerine 10347 kurulumu ve açılış PASS. İki sentetik personel kaydı içeren veritabanı ve koyu tema ayar dosyası bayt düzeyinde korundu.
 - Wi-Fi telefonunda üzerine kurulum ve açılış PASS. İlk kurulum tarihi korundu. Kurulu base.apk hash değeri teslim edilen dosyayla eşleşti. Kişisel kayıtlar incelenmedi. Yerel kanıtlar build/release-10347 altında.
 - Bağımsız kod incelemesinde yayın engeli bulunmadı. Fiziksel telefonda çıktı paylaşım menüsü denenmedi.
+
+## 1.0.25+10349 takvim hücreleri ve telefon güncellemesi
+
+- Takvim gün kutularına nöbet türü ve personel isimleri eklendi. PNG artık aylık isimli takvimi verir. PDF yatay A4'te isimleri takvim hücrelerine koyar; 31 günlük sentetik örnek tek sayfaya sığdı. XLSX takviminde uzun haftalar devam satırlarına bölünür, ayrıntı sayfası filtresi korunur. KAZANCI kapsam dışıdır.
+- 2026-12-05 21:16 UTC. flutter test --no-pub test/features/watch_roster PASS (24); isimli 31 günlük örnek dosya üretimi PASS; flutter analyze --no-pub temiz. APK build PASS.
+- İmzalı APK SHA-256 E308DFF2295B9190A5671D3EA69602FD89168E79C08CC0348B07F7124EF28A7B. nizam-nobet-test üzerinde 10348 → 10349 kurulum/açılış PASS; DB ve tercihler 10348 kanıtındaki sentetik durumla bayt düzeyinde eşleşti. ELI-NX9 üzerinde 10348 → 10349 kurulum/açılış PASS, ilk kurulum zamanı ve kurulu APK hash'i korundu.
+- GitHub main güncellemesi aynı teslim isteğinin parçasıdır, commit/push henüz tamamlanmadı.

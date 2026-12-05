@@ -2,7 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
 import 'package:personelapp2/features/watch_roster/domain/watch_roster.dart';
 
-AnalyticsEntry entry(int activity, int person, String date, {int? team = 1}) =>
+AnalyticsEntry entry(int activity, int person, String date,
+        {int? team = 1, String duty = 'MEBS NÖB.'}) =>
     AnalyticsEntry(
         activityId: activity,
         activityName: 'Görev $activity',
@@ -11,7 +12,7 @@ AnalyticsEntry entry(int activity, int person, String date, {int? team = 1}) =>
         personnelName: 'Personel $person',
         teamId: team,
         teamName: '',
-        duty: 'MEBS NÖB.',
+        duty: duty,
         status: 'onaylandi',
         coveredDates: [date, '2026-11-01']);
 

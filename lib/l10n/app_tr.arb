@@ -1,4 +1,8 @@
 {
+  "watchOfficer": "NÖB. SB.",
+  "watchMebs": "MEBS NÖB.",
+  "watchGarage": "GARAJ NÖB.",
+  "watchTtza": "TTZA NÖB.",
   "watchExportAction": "Dışa aktar",
   "watchExportExcel": "Excel",
   "watchExportPdf": "PDF",

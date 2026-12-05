@@ -96,6 +96,30 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
 
+  /// No description provided for @watchOfficer.
+  ///
+  /// In tr, this message translates to:
+  /// **'NÖB. SB.'**
+  String get watchOfficer;
+
+  /// No description provided for @watchMebs.
+  ///
+  /// In tr, this message translates to:
+  /// **'MEBS NÖB.'**
+  String get watchMebs;
+
+  /// No description provided for @watchGarage.
+  ///
+  /// In tr, this message translates to:
+  /// **'GARAJ NÖB.'**
+  String get watchGarage;
+
+  /// No description provided for @watchTtza.
+  ///
+  /// In tr, this message translates to:
+  /// **'TTZA NÖB.'**
+  String get watchTtza;
+
   /// No description provided for @watchExportAction.
   ///
   /// In tr, this message translates to:

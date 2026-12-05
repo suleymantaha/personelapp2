@@ -56,10 +56,12 @@ Uint8List generateWatchExcel(WatchExportData data) {
       }
       write(sheet, 0, row, row == 0 ? data.title : data.legend,
           row == 0 ? title : normal);
-      sheet.merge(
-        CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row),
-        CellIndex.indexByColumnRow(columnIndex: columns - 1, rowIndex: row),
-      );
+      if (columns > 1) {
+        sheet.merge(
+          CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row),
+          CellIndex.indexByColumnRow(columnIndex: columns - 1, rowIndex: row),
+        );
+      }
       sheet.setRowHeight(row, row == 0 ? 32 : 28);
     }
   }
@@ -70,20 +72,35 @@ Uint8List generateWatchExcel(WatchExportData data) {
     write(calendar, column, 3, data.weekdays[column], header);
   }
   calendar.setRowHeight(3, 25);
-  for (var week = 0; week < data.weeks.length; week++) {
-    for (var day = 0; day < data.weeks[week].length; day++) {
-      final value = data.weeks[week][day];
-      write(calendar, day, week + 4, value,
-          value.contains('*') ? marked : normal);
+  var calendarRow = 4;
+  for (final week in data.weeks) {
+    final days = week.map(_calendarLines).toList();
+    // One repeated day heading plus at most 18 body lines stays below Excel's
+    // 409.5 pt row limit, even for weeks with many assignments.
+    final chunks = days.fold<int>(1, (count, lines) {
+      final needed = (lines.length - 1 + 17) ~/ 18;
+      return needed > count ? needed : count;
+    });
+    for (var chunk = 0; chunk < chunks; chunk++) {
+      var heightLines = 1;
+      for (var day = 0; day < days.length; day++) {
+        final lines = days[day];
+        final content = [
+          lines.first,
+          ...lines.skip(1 + chunk * 18).take(18),
+        ];
+        if (content.length > heightLines) heightLines = content.length;
+        write(calendar, day, calendarRow, content.join('\n'),
+            week[day].contains('*') ? marked : normal);
+      }
+      calendar.setRowHeight(calendarRow++, heightLines * 18.0 + 12);
     }
-    calendar.setRowHeight(week + 4, 72);
   }
 
   heading(details, data.headers.length);
-  const widths = [18.0, 24.0, 44.0, 32.0, 24.0];
+
   for (var column = 0; column < data.headers.length; column++) {
-    details.setColumnWidth(
-        column, column < widths.length ? widths[column] : 24);
+    details.setColumnWidth(column, column == 0 ? 22 : 32);
     write(details, column, 3, data.headers[column], header);
   }
   details.setRowHeight(3, 25);
@@ -93,6 +110,23 @@ Uint8List generateWatchExcel(WatchExportData data) {
     }
   }
   return _addDetailFilter(workbook.encode()!, data);
+}
+
+List<String> _calendarLines(String text) {
+  final result = <String>[];
+  for (final line in text.split('\n')) {
+    var remaining = line;
+    // Reserve room for wide uppercase letters in the 22-character columns.
+    while (remaining.runes.length > 18) {
+      final prefix = String.fromCharCodes(remaining.runes.take(18));
+      final space = prefix.lastIndexOf(' ');
+      final end = space > 0 ? space : prefix.length;
+      result.add(remaining.substring(0, end));
+      remaining = remaining.substring(end).trimLeft();
+    }
+    result.add(remaining);
+  }
+  return result;
 }
 
 Uint8List _addDetailFilter(List<int> bytes, WatchExportData data) {
@@ -116,7 +150,8 @@ Uint8List _addDetailFilter(List<int> bytes, WatchExportData data) {
   document.rootElement.children.insert(
       document.rootElement.children.indexOf(sheetData) + 1,
       XmlElement(XmlName('autoFilter'), [
-        XmlAttribute(XmlName('ref'), 'A4:E${data.rows.length + 4}'),
+        XmlAttribute(XmlName('ref'),
+            'A4:${String.fromCharCode(64 + data.headers.length)}${data.rows.length + 4}'),
       ]));
   final filtered = utf8.encode(document.toXmlString());
   archive.addFile(ArchiveFile(path, filtered.length, filtered));

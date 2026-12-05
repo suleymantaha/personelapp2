@@ -10,6 +10,18 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get watchOfficer => 'NÖB. SB.';
+
+  @override
+  String get watchMebs => 'MEBS NÖB.';
+
+  @override
+  String get watchGarage => 'GARAJ NÖB.';
+
+  @override
+  String get watchTtza => 'TTZA NÖB.';
+
+  @override
   String get watchExportAction => 'Dışa aktar';
 
   @override

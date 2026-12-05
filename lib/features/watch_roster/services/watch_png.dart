@@ -39,8 +39,8 @@ TextPainter _text(String value, double width, {bool bold = false}) =>
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: width);
 
-/// Calendar first, then complete detail rows at a fixed readable font size.
-/// Images are bounded to 5.8 megapixels; even a single tall row is continued.
+/// Complete calendar day/duty/personnel cells at a fixed readable font size.
+/// Images are bounded to 5.8 megapixels; even a single tall week is continued.
 Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
   await (_fonts ??= _loadFonts());
   final result = <Uint8List>[];
@@ -48,7 +48,7 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
   late ui.Canvas canvas;
   var y = _margin;
   const contentWidth = _width - 2 * _margin;
-  const widths = [192.0, 180.0, 328.0, 408.0, 228.0];
+  final widths = List.filled(7, contentWidth / 7);
 
   void label(String value, {bool bold = false}) {
     final painter = _text(value, contentWidth, bold: bold);
@@ -57,25 +57,16 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
     painter.dispose();
   }
 
-  void cells(List<String> values, List<double> columns,
-      {bool heading = false, bool calendar = false}) {
+  void weekdayHeader() {
     final painters = [
-      for (var i = 0; i < columns.length; i++)
-        _text(i < values.length ? values[i] : '', columns[i] - 24,
-            bold: heading)
+      for (final weekday in data.weekdays)
+        _text(weekday, widths.first - 24, bold: true)
     ];
     final height = painters.fold(0.0, (h, p) => math.max(h, p.height)) + 24;
     var x = _margin;
-    for (var i = 0; i < columns.length; i++) {
-      final rect = ui.Rect.fromLTWH(x, y, columns[i], height);
-      canvas.drawRect(
-          rect,
-          ui.Paint()
-            ..color = heading
-                ? _header
-                : calendar && i < values.length && values[i].contains('*')
-                    ? const ui.Color(0xFFFFF9C4)
-                    : _paper);
+    for (var i = 0; i < painters.length; i++) {
+      final rect = ui.Rect.fromLTWH(x, y, widths[i], height);
+      canvas.drawRect(rect, ui.Paint()..color = _header);
       canvas.drawRect(
           rect,
           ui.Paint()
@@ -83,29 +74,20 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
             ..style = ui.PaintingStyle.stroke);
       painters[i].paint(canvas, ui.Offset(x + 12, y + 12));
       painters[i].dispose();
-      x += columns[i];
+      x += widths[i];
     }
     y += height;
   }
 
-  void start({required bool first}) {
+  void start() {
     recorder = ui.PictureRecorder();
     canvas = ui.Canvas(recorder);
     canvas.drawColor(_paper, ui.BlendMode.src);
     y = _margin;
     label(data.title, bold: true);
-    if (first) {
-      label(data.calendarLabel, bold: true);
-      final columns = List.filled(7, contentWidth / 7);
-      cells(data.weekdays, columns, heading: true);
-      for (final week in data.weeks) {
-        cells(week, columns, calendar: true);
-      }
-      y += 16;
-      label(data.legend);
-    }
-    label(data.detailLabel, bold: true);
-    cells(data.headers, widths, heading: true);
+    label(data.calendarLabel, bold: true);
+    label(data.legend);
+    weekdayHeader();
   }
 
   Future<void> finish() async {
@@ -125,8 +107,8 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
     }
   }
 
-  start(first: true);
-  for (final row in data.rows) {
+  start();
+  for (final row in data.weeks) {
     final painters = [
       for (var i = 0; i < widths.length; i++)
         _text(i < row.length ? row[i] : '', widths[i] - 24)
@@ -138,12 +120,18 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
         final room = ((_maxHeight - _margin - y - 24) / _line).floor() * _line;
         if (room < _line || (offset == 0 && height > room && height < 3000)) {
           await finish();
-          start(first: false);
+          start();
           continue;
         }
         final slice = math.min(height - offset, room);
         var x = _margin;
         for (var i = 0; i < widths.length; i++) {
+          canvas.drawRect(
+              ui.Rect.fromLTWH(x, y, widths[i], slice + 24),
+              ui.Paint()
+                ..color = i < row.length && row[i].contains('*')
+                    ? const ui.Color(0xFFFFF9C4)
+                    : _paper);
           canvas.drawRect(
               ui.Rect.fromLTWH(x, y, widths[i], slice + 24),
               ui.Paint()

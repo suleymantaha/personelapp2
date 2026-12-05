@@ -14,6 +14,8 @@ void main() {
       filter: AnalyticsFilter(start: '2024-02-01', end: '2024-02-29'),
       entries: [
         entry(1, 1, '2024-02-29'),
+        entry(3, 4, '2024-02-29', duty: 'NÖB. SB.'),
+        entry(4, 5, '2024-02-28', duty: 'KAZANCI'),
         entry(1, 1, '2024-02-29'),
         entry(2, 2, '2024-03-01')
       ],
@@ -24,8 +26,17 @@ void main() {
     expect(data.title, contains('Şubat 2024'));
     expect(data.weekdays.first, 'Pzt');
     expect(data.weeks.first, ['', '', '', '1', '2', '3', '4']);
-    expect(data.weeks.last, ['26', '27', '28', '29 *', '', '', '']);
-    expect(data.rows.map((row) => row[3]), ['Personel 1', 'Personel 3']);
-    expect(data.rows.last.last, 'Timi bilinmiyor');
+    expect(data.weeks.last, [
+      '26',
+      '27',
+      '28',
+      '29 *\nNÖB. SB.\nPersonel 4\nMEBS NÖB.\nPersonel 1\nPersonel 3',
+      '',
+      '',
+      ''
+    ]);
+    expect(data.headers, ['Tarih', 'NÖB. SB.', 'MEBS NÖB.']);
+    expect(data.rows.map((row) => row.last), ['Personel 1', 'Personel 3']);
+    expect(data.rows.every((row) => row.first == '29.02.2024'), isTrue);
   });
 }

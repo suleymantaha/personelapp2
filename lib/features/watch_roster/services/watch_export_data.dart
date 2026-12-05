@@ -26,6 +26,16 @@ class WatchExportData {
     final weeks =
         List.generate((days + offset + 6) ~/ 7, (_) => List.filled(7, ''));
     final dates = roster.dates.toSet();
+    final labels = {
+      'NÖB. SB.': l10n.watchOfficer,
+      'MEBS NÖB.': l10n.watchMebs,
+      'GARAJ NÖB.': l10n.watchGarage,
+      'TTZA NÖB.': l10n.watchTtza,
+    };
+    final duties = labels.keys
+        .where((duty) =>
+            dates.any((date) => roster.records(date, duty).isNotEmpty))
+        .toList();
     final rows = <List<String>>[];
     final locale = l10n.localeName;
     final dateFormat = DateFormat.yMd(locale);
@@ -38,20 +48,29 @@ class WatchExportData {
       weeks[index ~/ 7][index % 7] =
           '${dayFormat.format(day)}${marked ? ' *' : ''}';
       if (!marked) continue;
-      for (final duty in watchDuties.entries) {
-        for (final record in roster.records(key, duty.key)) {
-          for (final person in record.personnel) {
-            rows.add([
-              dateFormat.format(date),
-              duty.value,
-              record.activityName,
-              person.personnelName,
-              person.teamName.isEmpty
-                  ? l10n.watchExportUnknownTeam
-                  : person.teamName
-            ]);
-          }
-        }
+      final columns = [
+        for (final duty in duties)
+          [
+            for (final record in roster.records(key, duty))
+              for (final person in record.personnel) person.personnelName,
+          ],
+      ];
+      final week = weeks[index ~/ 7];
+      final weekday = index % 7;
+      week[weekday] = [
+        week[weekday],
+        for (var column = 0; column < duties.length; column++)
+          if (columns[column].isNotEmpty) ...[
+            labels[duties[column]]!,
+            ...columns[column],
+          ],
+      ].join('\n');
+      final count = columns.fold<int>(0, (n, c) => c.length > n ? c.length : n);
+      for (var i = 0; i < count; i++) {
+        rows.add([
+          dateFormat.format(date),
+          for (final column in columns) i < column.length ? column[i] : ''
+        ]);
       }
     }
     final weekdayFormat = DateFormat.E(locale);
@@ -62,13 +81,7 @@ class WatchExportData {
       detailLabel: l10n.watchExportDetails,
       weekdays: List.generate(
           7, (i) => weekdayFormat.format(DateTime.utc(2024, 1, i + 1))),
-      headers: [
-        l10n.activityDate,
-        l10n.watchExportDuty,
-        l10n.commonActivity,
-        l10n.watchExportPerson,
-        l10n.watchExportTeam
-      ],
+      headers: [l10n.activityDate, for (final duty in duties) labels[duty]!],
       weeks: weeks,
       rows: rows,
     );
