@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:personelapp2/features/activity/services/roster_share_file.dart';
@@ -37,8 +38,9 @@ class ExcelXmlGenerator {
       bold: true,
       fontFamily: getFontFamily(FontFamily.Calibri),
       fontSize: 10,
-      fontColorHex: ExcelColor.fromHexString('#FFFFFF'),
-      backgroundColorHex: ExcelColor.fromHexString('#4A5D36'),
+      fontColorHex: ExcelColor.fromHexString(DocumentPalette.paperHex),
+      backgroundColorHex:
+          ExcelColor.fromHexString(DocumentPalette.matrixHeaderHex),
       horizontalAlign: HorizontalAlign.Center,
       verticalAlign: VerticalAlign.Center,
     );
@@ -53,7 +55,7 @@ class ExcelXmlGenerator {
     final cellGorevliStyle = CellStyle(
       fontFamily: getFontFamily(FontFamily.Calibri),
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#C8E6C9'),
+      backgroundColorHex: ExcelColor.fromHexString(DocumentPalette.dutyHex),
       horizontalAlign: HorizontalAlign.Center,
       verticalAlign: VerticalAlign.Center,
     );
@@ -61,7 +63,7 @@ class ExcelXmlGenerator {
     final cellIzinliStyle = CellStyle(
       fontFamily: getFontFamily(FontFamily.Calibri),
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#E0E0E0'),
+      backgroundColorHex: ExcelColor.fromHexString(DocumentPalette.leaveHex),
       horizontalAlign: HorizontalAlign.Center,
       verticalAlign: VerticalAlign.Center,
     );
@@ -69,7 +71,7 @@ class ExcelXmlGenerator {
     final cellRaporluStyle = CellStyle(
       fontFamily: getFontFamily(FontFamily.Calibri),
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#FFCDD2'),
+      backgroundColorHex: ExcelColor.fromHexString(DocumentPalette.reportHex),
       horizontalAlign: HorizontalAlign.Center,
       verticalAlign: VerticalAlign.Center,
     );
@@ -77,7 +79,7 @@ class ExcelXmlGenerator {
     final cellBekleyenStyle = CellStyle(
       fontFamily: getFontFamily(FontFamily.Calibri),
       fontSize: 10,
-      backgroundColorHex: ExcelColor.fromHexString('#FFF9C4'),
+      backgroundColorHex: ExcelColor.fromHexString(DocumentPalette.pendingHex),
       horizontalAlign: HorizontalAlign.Center,
       verticalAlign: VerticalAlign.Center,
     );

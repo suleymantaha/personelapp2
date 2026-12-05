@@ -28,8 +28,9 @@ List<int> _generateMilitaryExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: 14,
-    fontColorHex: ExcelColor.fromHexString('#1B365D'),
-    backgroundColorHex: ExcelColor.fromHexString('#E8EEF5'),
+    fontColorHex: ExcelColor.fromHexString(DocumentPalette.titleTextHex),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.titleBackgroundHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -39,7 +40,8 @@ List<int> _generateMilitaryExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: includeSignatures ? 10 : 11,
-    backgroundColorHex: ExcelColor.fromHexString('#D9D9D9'),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.tableHeaderHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -90,7 +92,8 @@ List<int> _generateMilitaryExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: includeSignatures ? 10 : 11,
-    backgroundColorHex: ExcelColor.fromHexString('#D9D9D9'),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.tableHeaderHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,

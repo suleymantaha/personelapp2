@@ -8,7 +8,7 @@ const _summaryGroups = [
 
 final _tableBorder = Border(
   borderStyle: BorderStyle.Thin,
-  borderColorHex: ExcelColor.fromHexString('#000000'),
+  borderColorHex: ExcelColor.fromHexString(DocumentPalette.inkHex),
 );
 
 final _noneBorder = Border(borderStyle: BorderStyle.None);

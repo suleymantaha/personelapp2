@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -137,7 +138,7 @@ class TemgundrapPdfExporter {
               pw.TableRow(
                 repeat: true,
                 decoration: const pw.BoxDecoration(
-                  color: PdfColors.grey200,
+                  color: DocumentPalette.pdfStripe,
                 ),
                 children: [
                   cell(localizations.temgundrapExportColSequence, bold: true),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:personelapp2/features/dashboard/presentation/widgets/dashboard_menu_card.dart';
+import 'package:personelapp2/features/dashboard/presentation/widgets/dashboard_action_tone.dart';
 
 void main() {
   Future<void> pumpDashboard(
@@ -57,6 +58,13 @@ void main() {
     expect(find.text('Metinden Toplu Aktar'), findsOneWidget);
     expect(find.text('Görselden Toplu Aktar'), findsOneWidget);
     expect(find.text('Bekleyen Onaylar'), findsNothing);
+
+    for (final title in ['Personel & Tim', 'Görselden Toplu Aktar', 'Metinden Toplu Aktar']) {
+      final card = tester.widget<DashboardMenuCard>(
+        find.widgetWithText(DashboardMenuCard, title),
+      );
+      expect(card.tone, DashboardActionTone.neutral);
+    }
 
     final tiles = find.byType(DashboardMenuCard);
     final expectedTitles = [

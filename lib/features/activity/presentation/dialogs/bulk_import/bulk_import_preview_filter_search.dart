@@ -165,7 +165,7 @@ class _FilterButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected
               ? context.accentOrOlive.withValues(alpha: 0.12)
-              : Colors.transparent,
+              : VisualPalette.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: FittedBox(

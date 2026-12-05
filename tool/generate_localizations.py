@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as temporary:
     (project / "pubspec.yaml").write_text(
         "name: translations\nflutter:\n  generate: true\n", encoding="utf-8"
     )
-    shutil.copyfile(root / "l10n.yaml", project / "l10n.yaml")
+    shutil.copyfile(root / "tool" / "l10n.yaml", project / "l10n.yaml")
     (project / locale_dir).mkdir(parents=True)
     for arb in (root / locale_dir).glob("*.arb"):
         shutil.copyfile(arb, project / locale_dir / arb.name)

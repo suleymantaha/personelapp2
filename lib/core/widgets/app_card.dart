@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
@@ -51,7 +52,7 @@ class AppCard extends StatelessWidget {
         boxShadow: elevation > 0
             ? [
                 BoxShadow(
-                  color: Colors.black.withValues(
+                  color: VisualPalette.black.withValues(
                     alpha: context.isDarkMode ? 0.35 : 0.05,
                   ),
                   blurRadius: elevation * 2,
@@ -64,7 +65,7 @@ class AppCard extends StatelessWidget {
       child: Stack(
         children: [
           Material(
-            color: Colors.transparent,
+            color: VisualPalette.transparent,
             child: onTap != null || onLongPress != null
                 ? InkWell(
                     borderRadius: effectiveRadius,

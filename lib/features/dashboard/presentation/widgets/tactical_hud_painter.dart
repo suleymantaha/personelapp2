@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
@@ -59,13 +60,13 @@ class TacticalHudPainter extends CustomPainter {
 
     final flagPaint = Paint()
       ..color = isDarkMode
-          ? const Color(0xFFE53935).withValues(alpha: 0.14)
-          : const Color(0xFFD32F2F).withValues(alpha: 0.09)
+          ? VisualPalette.flagDark.withValues(alpha: 0.14)
+          : VisualPalette.flagLight.withValues(alpha: 0.09)
       ..style = PaintingStyle.fill;
 
     final flagGlowPaint = Paint()
       ..color =
-          const Color(0xFFE53935).withValues(alpha: isDarkMode ? 0.09 : 0.05)
+          VisualPalette.flagDark.withValues(alpha: isDarkMode ? 0.09 : 0.05)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, emblemScale * 0.45);
 
     // Large Crescent (Büyük Hilal)
@@ -118,7 +119,7 @@ class TacticalHudPainter extends CustomPainter {
         end: Alignment.bottomRight,
         colors: [
           accentColor.withValues(alpha: isDarkMode ? 0.09 : 0.04),
-          Colors.transparent,
+          VisualPalette.transparent,
           accentColor.withValues(alpha: isDarkMode ? 0.05 : 0.02),
         ],
         stops: const [0.0, 0.5, 1.0],

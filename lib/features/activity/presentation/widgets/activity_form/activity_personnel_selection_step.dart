@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
@@ -256,7 +257,7 @@ class _PersonnelSelectionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? context.accentSubtleBg : Colors.transparent,
+      color: selected ? context.accentSubtleBg : VisualPalette.transparent,
       child: InkWell(
         key: ValueKey('personnel-select-${person.id}'),
         onTap: onToggle,

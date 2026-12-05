@@ -72,14 +72,7 @@ extension _PersonnelGroupList on _PersonnelManagementScreenState {
 
   Widget _buildTeamCard(int? id, String name, List<PersonelTableData> people,
       bool isAdmin, bool searching) {
-    const colors = [
-      Color(0xFF4E6D86),
-      Color(0xFF657D57),
-      Color(0xFF88734F),
-      Color(0xFF78688E),
-      Color(0xFF4C8080),
-      Color(0xFF936A60)
-    ];
+    final colors = context.isDarkMode ? VisualPalette.chartDark : VisualPalette.chartLight;
     final color = colors[(id ?? 0).abs() % colors.length];
     final expanded = searching || _expandedTeamIds.contains(id);
     return Container(

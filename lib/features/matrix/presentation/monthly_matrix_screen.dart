@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:drift/drift.dart' show Value;
 
 import 'package:material_ui/material_ui.dart';

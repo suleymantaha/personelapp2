@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
@@ -21,7 +22,7 @@ Future<bool> showBackupRestoreSurface({
           isScrollControlled: true,
           enableDrag: false,
           useSafeArea: true,
-          backgroundColor: Colors.transparent,
+          backgroundColor: VisualPalette.transparent,
           builder: (context) =>
               BackupRestoreDialog(database: database, isBottomSheet: true),
         ) ??
@@ -326,7 +327,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     }
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      backgroundColor: Colors.transparent,
+      backgroundColor: VisualPalette.transparent,
       child: surface,
     );
   }

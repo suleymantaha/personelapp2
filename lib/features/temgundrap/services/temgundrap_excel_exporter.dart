@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:excel/excel.dart';
@@ -23,7 +24,7 @@ class TemgundrapExcelExporter {
 
     final thin = Border(
       borderStyle: BorderStyle.Thin,
-      borderColorHex: ExcelColor.fromHexString('#000000'),
+      borderColorHex: ExcelColor.fromHexString(DocumentPalette.inkHex),
     );
     CellStyle style({bool bold = false, int size = 10}) => CellStyle(
           bold: bold,

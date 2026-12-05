@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/dashboard/presentation/widgets/dashboard_action_tone.dart';
@@ -43,7 +44,8 @@ class DashboardMenuCard extends StatelessWidget {
                 offset: const Offset(0, 5),
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.40 : 0.08),
+                color:
+                    VisualPalette.black.withValues(alpha: dark ? 0.40 : 0.08),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -92,7 +94,7 @@ class DashboardMenuCard extends StatelessWidget {
                   ),
                 ),
                 Material(
-                  color: Colors.transparent,
+                  color: VisualPalette.transparent,
                   child: InkWell(
                     onTap: onTap,
                     splashColor: palette.content.withValues(alpha: 0.18),
@@ -155,7 +157,7 @@ class DashboardMenuCard extends StatelessWidget {
                                         shadows: dark
                                             ? [
                                                 Shadow(
-                                                  color: Colors.black
+                                                  color: VisualPalette.black
                                                       .withValues(alpha: 0.6),
                                                   blurRadius: 3,
                                                   offset: const Offset(0, 1),

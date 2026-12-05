@@ -167,9 +167,9 @@ class DashboardSettings {
                         ListTile(
                           leading: CircleAvatar(
                             backgroundColor: context.accentOrOlive,
-                            child: const Icon(
+                            child: Icon(
                               Icons.person,
-                              color: Colors.white,
+                              color: context.onAccentOrOlive,
                             ),
                           ),
                           title: Text(
@@ -386,8 +386,9 @@ class DashboardSettings {
                                       ElevatedButton(
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
-                                              context.rejectedColor,
-                                          foregroundColor: Colors.white,
+                                              context.colorScheme.error,
+                                          foregroundColor:
+                                              context.colorScheme.onError,
                                         ),
                                         onPressed: () =>
                                             Navigator.pop(dCtx, true),

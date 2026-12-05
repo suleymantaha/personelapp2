@@ -100,7 +100,7 @@ pw.Widget _buildSummaryColumn(String title, RankSummaryCounts counts) {
       children: [
         pw.Container(
           padding: const pw.EdgeInsets.all(5),
-          color: PdfColors.grey300,
+          color: DocumentPalette.pdfHeader,
           child: pw.Text(
             title,
             textAlign: pw.TextAlign.center,

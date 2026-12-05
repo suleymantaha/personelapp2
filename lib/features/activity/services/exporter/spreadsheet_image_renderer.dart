@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:excel/excel.dart';
@@ -33,7 +34,7 @@ class SpreadsheetImageRenderer {
     final recorder = ui.PictureRecorder();
     final canvas = ui.Canvas(recorder)..scale(scale);
     canvas.drawRect(ui.Rect.fromLTWH(0, 0, layout.width, layout.height),
-        ui.Paint()..color = const ui.Color(0xffffffff));
+        ui.Paint()..color = DocumentPalette.paper);
     for (final cell in layout.cells) {
       _paintCell(canvas, cell);
     }
@@ -59,7 +60,7 @@ class SpreadsheetImageRenderer {
         cell.rect,
         ui.Paint()
           ..color = spreadsheetColor(
-              cell.style?.backgroundColor, const ui.Color(0xffffffff)));
+              cell.style?.backgroundColor, DocumentPalette.paper));
     final r = cell.rect;
     final corners = [
       r.bottomLeft,
@@ -82,7 +83,7 @@ class SpreadsheetImageRenderer {
                 border.borderColorHex == null
                     ? null
                     : ExcelColor.fromHexString(border.borderColorHex!),
-                const ui.Color(0xff000000))
+                DocumentPalette.ink)
             ..strokeWidth = 0.8);
     }
     final painter = spreadsheetText(cell.text, cell.style, r.width - 8);

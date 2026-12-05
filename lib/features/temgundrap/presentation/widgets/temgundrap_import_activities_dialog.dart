@@ -192,16 +192,16 @@ class _TemgundrapImportActivitiesDialogState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.event_busy,
                           size: 48,
-                          color: Colors.grey,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         const SizedBox(height: 12),
                         Text(
                           l10n.temgundrapImportDialogNoActivities,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.grey),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -213,9 +213,9 @@ class _TemgundrapImportActivitiesDialogState
                         children: [
                           Text(
                             l10n.temgundrapImportDialogSubtitle,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                           TextButton(
@@ -250,14 +250,14 @@ class _TemgundrapImportActivitiesDialogState
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: isAdded && !isSelected
-                                      ? Colors.grey
+                                      ? Theme.of(context).colorScheme.onSurfaceVariant
                                       : null,
                                 ),
                               ),
                               subtitle: Text(
                                 '$personCount Personel Görevli${isAdded ? ' • (Zaten Eklendi)' : ''}',
                                 style: TextStyle(
-                                  color: isAdded ? Colors.teal : null,
+                                  color: isAdded ? Theme.of(context).colorScheme.primary : null,
                                 ),
                               ),
                               onChanged: isAdded

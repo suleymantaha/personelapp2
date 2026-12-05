@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -9,8 +10,8 @@ class ExcelHtmlGenerator {
     required String tarih,
     required List<MilitaryRosterRow> rows,
   }) {
-    final titleHeader =
-        MilitaryRosterExporter.escapeXml(OfficialRosterTitle.format(faaliyetAdi, tarih));
+    final titleHeader = MilitaryRosterExporter.escapeXml(
+        OfficialRosterTitle.format(faaliyetAdi, tarih));
 
     final sb = StringBuffer()
       ..writeln('<!DOCTYPE html>')
@@ -40,19 +41,19 @@ class ExcelHtmlGenerator {
         '  table { border-collapse: collapse; font-family: Calibri, sans-serif; font-size: 11pt; width: 100%; }',
       )
       ..writeln(
-        '  th { border: 1px solid #000000; background-color: #D9D9D9; font-weight: bold; text-align: center; vertical-align: middle; height: 26px; }',
+        '  th { border: 1px solid ${DocumentPalette.inkHex}; background-color: ${DocumentPalette.tableHeaderHex}; font-weight: bold; text-align: center; vertical-align: middle; height: 26px; }',
       )
       ..writeln(
-        '  td { border: 1px solid #000000; vertical-align: middle; padding: 5px 8px; }',
+        '  td { border: 1px solid ${DocumentPalette.inkHex}; vertical-align: middle; padding: 5px 8px; }',
       )
       ..writeln('  .center { text-align: center; }')
       ..writeln('  .left { text-align: left; }')
       ..writeln('  .bold { font-weight: bold; }')
       ..writeln(
-        '  .title { font-size: 14pt; font-weight: bold; text-align: center; background-color: #E8EEF5; height: 34px; border: 1px solid #000000; }',
+        '  .title { font-size: 14pt; font-weight: bold; text-align: center; background-color: ${DocumentPalette.titleBackgroundHex}; height: 34px; border: 1px solid ${DocumentPalette.inkHex}; }',
       )
       ..writeln(
-        '  .summary-hdr { font-weight: bold; background-color: #F2F2F2; border: 1px solid #000000; padding: 6px; }',
+        '  .summary-hdr { font-weight: bold; background-color: ${DocumentPalette.summaryBackgroundHex}; border: 1px solid ${DocumentPalette.inkHex}; padding: 6px; }',
       )
       ..writeln('</style>')
       ..writeln('</head>')
@@ -121,8 +122,10 @@ class ExcelHtmlGenerator {
         // Column C: RÜTBE
         // Column D: ADI SOYADI
         sb
-          ..writeln('    <td class="center">${MilitaryRosterExporter.escapeXml(r.rutbe)}</td>')
-          ..writeln('    <td class="left">${MilitaryRosterExporter.escapeXml(r.adSoyad)}</td>');
+          ..writeln(
+              '    <td class="center">${MilitaryRosterExporter.escapeXml(r.rutbe)}</td>')
+          ..writeln(
+              '    <td class="left">${MilitaryRosterExporter.escapeXml(r.adSoyad)}</td>');
 
         // Column E: DİĞER (Merged vertically for Hazır Kıta & Gülüşkür, normal for others)
         if (isSpecialGroup) {
@@ -132,7 +135,8 @@ class ExcelHtmlGenerator {
             );
           }
         } else {
-          sb.writeln('    <td class="left">${MilitaryRosterExporter.escapeXml(r.diger)}</td>');
+          sb.writeln(
+              '    <td class="left">${MilitaryRosterExporter.escapeXml(r.diger)}</td>');
         }
 
         sb.writeln('  </tr>');
@@ -162,8 +166,10 @@ class ExcelHtmlGenerator {
       );
 
     final dutySummaryItems = [
-      MilitaryRosterExporter.specialDutyRankSummary('Hazır Kıta', 'HAZIR_KITA', rows),
-      MilitaryRosterExporter.specialDutyRankSummary('Gülüşkür', 'GULUSKUR', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Hazır Kıta', 'HAZIR_KITA', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Gülüşkür', 'GULUSKUR', rows),
       'Diğer Görevler: $digerCount Personel',
     ];
     for (final item in dutySummaryItems) {
@@ -173,8 +179,10 @@ class ExcelHtmlGenerator {
     }
 
     final summaryItems = [
-      MilitaryRosterExporter.specialDutyRankSummary('Hazır Kıta', 'HAZIR_KITA', rows),
-      MilitaryRosterExporter.specialDutyRankSummary('Gülüşkür', 'GULUSKUR', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Hazır Kıta', 'HAZIR_KITA', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Gülüşkür', 'GULUSKUR', rows),
       if (counts.subayCount > 0) 'Subay: ${counts.subayCount}',
       if (counts.astsubayCount > 0) 'Astsubay: ${counts.astsubayCount}',
       if (counts.uzmanJandarmaCount > 0)

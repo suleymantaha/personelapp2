@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
@@ -236,7 +237,7 @@ class _TransferSquadDialogState extends ConsumerState<TransferSquadDialog> {
                                             ? context.accentOrOlive.withValues(
                                                 alpha: 0.10,
                                               )
-                                            : Colors.transparent,
+                                            : VisualPalette.transparent,
                                         borderRadius: BorderRadius.circular(10),
                                         border: Border.all(
                                           color: isSelected

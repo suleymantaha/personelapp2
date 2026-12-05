@@ -25,18 +25,18 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
               autofocus: true,
               onChanged: (value) => _updateState(() => _searchQuery = value),
               textInputAction: TextInputAction.search,
-              style: TextStyle(color: Theme.of(context).colorScheme.onPrimary),
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: context.l10n.matrixSearchHint,
                 hintStyle: TextStyle(
                   color: Theme.of(context)
                       .colorScheme
-                      .onPrimary
+                      .onSurface
                       .withValues(alpha: 0.7),
                 ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: Theme.of(context).colorScheme.onPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
                 suffixIcon: _searchQuery.isEmpty
                     ? null
@@ -45,11 +45,11 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
                         onPressed: _clearSearch,
                         icon: Icon(
                           Icons.close_rounded,
-                          color: Theme.of(context).colorScheme.onPrimary,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                 filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.14),
+                fillColor: context.colorScheme.onSurface.withValues(alpha: 0.14),
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -216,9 +216,9 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
           onPressed: onExport,
           icon: const Icon(Icons.file_download_outlined),
           style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.14),
-            foregroundColor: Colors.white,
-            disabledForegroundColor: Colors.white38,
+            backgroundColor: context.colorScheme.onSurface.withValues(alpha: 0.14),
+            foregroundColor: context.colorScheme.onSurface,
+            disabledForegroundColor: context.colorScheme.onSurface.withValues(alpha: .38),
           ),
         ),
         const SizedBox(width: 12),

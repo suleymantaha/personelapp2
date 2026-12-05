@@ -99,15 +99,10 @@ extension ThemeContext on BuildContext {
 
   /// Select a readable foreground for a solid status-colored control.
   Color onStatusColor(Color background) {
-    const light = Colors.white;
-    const dark = AppColors.textPrimaryLight;
     final luminance = background.computeLuminance();
-    final darkLuminance = dark.computeLuminance();
-    final lightContrast = 1.05 / (luminance + 0.05);
-    final darkContrast = luminance > darkLuminance
-        ? (luminance + 0.05) / (darkLuminance + 0.05)
-        : (darkLuminance + 0.05) / (luminance + 0.05);
-    return lightContrast >= darkContrast ? light : dark;
+    final whiteContrast = 1.05 / (luminance + 0.05);
+    final blackContrast = (luminance + 0.05) / 0.05;
+    return whiteContrast >= blackContrast ? AppColors.white : AppColors.black;
   }
 
   /// Slate / Blue Grey accent color

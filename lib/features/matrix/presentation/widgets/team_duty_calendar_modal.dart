@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
@@ -21,7 +22,7 @@ class TeamDutyCalendarModal extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: VisualPalette.transparent,
       builder: (context) => TeamDutyCalendarModal(calendarData: calendarData),
     );
   }

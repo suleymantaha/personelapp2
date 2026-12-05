@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
@@ -61,9 +62,10 @@ class _TurkishFlagWatermarkBackgroundState
           child: AnimatedBuilder(
             animation: _pulseAnimation,
             builder: (context, _) {
-              final pulseFactor = (widget.enableBreathing && !_isTestEnvironment)
-                  ? 0.75 + (_pulseAnimation.value * 0.50)
-                  : 1.0;
+              final pulseFactor =
+                  (widget.enableBreathing && !_isTestEnvironment)
+                      ? 0.75 + (_pulseAnimation.value * 0.50)
+                      : 1.0;
               return CustomPaint(
                 painter: _TurkishFlagBackgroundPainter(
                   isDarkMode: context.isDarkMode,
@@ -98,19 +100,24 @@ class _TurkishFlagBackgroundPainter extends CustomPainter {
     final alpha = (baseAlpha * opacityMultiplier).clamp(0.0, 1.0);
 
     final flagPaint = Paint()
-      ..color = (isDarkMode ? const Color(0xFFE53935) : const Color(0xFFD32F2F))
+      ..color = (isDarkMode ? VisualPalette.flagDark : VisualPalette.flagLight)
           .withValues(alpha: alpha)
       ..style = PaintingStyle.fill;
 
     final flagGlowPaint = Paint()
-      ..color = const Color(0xFFE53935).withValues(alpha: alpha * 0.8)
+      ..color = VisualPalette.flagDark.withValues(alpha: alpha * 0.8)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, emblemScale * 0.4);
 
     // Large Crescent (Büyük Hilal)
     final crescentOuter = Path()
-      ..addOval(Rect.fromCircle(center: Offset(flagX - emblemScale * 0.25, flagY), radius: emblemScale));
+      ..addOval(Rect.fromCircle(
+          center: Offset(flagX - emblemScale * 0.25, flagY),
+          radius: emblemScale));
     final crescentInner = Path()
-      ..addOval(Rect.fromCircle(center: Offset(flagX - emblemScale * 0.25 + emblemScale * 0.28, flagY), radius: emblemScale * 0.79));
+      ..addOval(Rect.fromCircle(
+          center:
+              Offset(flagX - emblemScale * 0.25 + emblemScale * 0.28, flagY),
+          radius: emblemScale * 0.79));
     final crescentPath = Path.combine(
       PathOperation.difference,
       crescentOuter,
@@ -118,7 +125,8 @@ class _TurkishFlagBackgroundPainter extends CustomPainter {
     );
 
     // Large 5-Pointed Star (Büyük 5 Köşeli Yıldız)
-    final starCenter = Offset(flagX - emblemScale * 0.25 + emblemScale * 1.18, flagY - emblemScale * 0.06);
+    final starCenter = Offset(flagX - emblemScale * 0.25 + emblemScale * 1.18,
+        flagY - emblemScale * 0.06);
     final starPath = Path();
     const points = 5;
     final starRadius = emblemScale * 0.42;

@@ -36,7 +36,7 @@ class ActivityFormHeader extends StatelessWidget {
         border: Border.all(color: context.cardBorderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .05),
+            color: context.shadowColor,
             blurRadius: 18,
             offset: const Offset(0, 5),
           ),

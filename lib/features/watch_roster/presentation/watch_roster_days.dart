@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import '../domain/watch_roster.dart';
 import 'watch_roster_details.dart';
@@ -139,7 +140,7 @@ class _WatchRosterDaysState extends State<WatchRosterDays> {
                             shape: BoxShape.circle,
                             color: marked
                                 ? (selected ? colors.onPrimary : colors.primary)
-                                : Colors.transparent)),
+                                : VisualPalette.transparent)),
                   ],
                 )),
           ),

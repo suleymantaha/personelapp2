@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GlassMirrorSheenPainter extends CustomPainter {
@@ -28,9 +29,9 @@ class GlassMirrorSheenPainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Colors.white.withValues(alpha: isDarkMode ? 0.16 : 0.45),
-          Colors.white.withValues(alpha: isDarkMode ? 0.04 : 0.15),
-          Colors.white.withValues(alpha: 0.0),
+          VisualPalette.white.withValues(alpha: isDarkMode ? 0.16 : 0.45),
+          VisualPalette.white.withValues(alpha: isDarkMode ? 0.04 : 0.15),
+          VisualPalette.white.withValues(alpha: 0.0),
         ],
         stops: const [0.0, 0.45, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
@@ -56,9 +57,9 @@ class GlassMirrorSheenPainter extends CustomPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          Colors.white.withValues(alpha: isDarkMode ? 0.45 : 0.80),
+          VisualPalette.white.withValues(alpha: isDarkMode ? 0.45 : 0.80),
           accentColor.withValues(alpha: isDarkMode ? 0.40 : 0.50),
-          Colors.transparent,
+          VisualPalette.transparent,
         ],
         stops: const [0.0, 0.45, 0.95],
       ).createShader(Rect.fromLTWH(0, 0, size.width, 1.5))

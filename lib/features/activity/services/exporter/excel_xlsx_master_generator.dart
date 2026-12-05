@@ -16,8 +16,9 @@ List<int> _generateMasterDailyExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: 14,
-    fontColorHex: ExcelColor.fromHexString('#1B365D'),
-    backgroundColorHex: ExcelColor.fromHexString('#E8EEF5'),
+    fontColorHex: ExcelColor.fromHexString(DocumentPalette.titleTextHex),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.titleBackgroundHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -27,8 +28,9 @@ List<int> _generateMasterDailyExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: 12,
-    fontColorHex: ExcelColor.fromHexString('#2D5A27'),
-    backgroundColorHex: ExcelColor.fromHexString('#E2EFCB'),
+    fontColorHex: ExcelColor.fromHexString(DocumentPalette.sectionTextHex),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.sectionBackgroundHex),
     horizontalAlign: HorizontalAlign.Left,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -42,7 +44,8 @@ List<int> _generateMasterDailyExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: 11,
-    backgroundColorHex: ExcelColor.fromHexString('#D9D9D9'),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.tableHeaderHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,
@@ -93,7 +96,8 @@ List<int> _generateMasterDailyExcelBytes({
     bold: true,
     fontFamily: getFontFamily(FontFamily.Calibri),
     fontSize: 11,
-    backgroundColorHex: ExcelColor.fromHexString('#D9D9D9'),
+    backgroundColorHex:
+        ExcelColor.fromHexString(DocumentPalette.tableHeaderHex),
     horizontalAlign: HorizontalAlign.Center,
     verticalAlign: VerticalAlign.Center,
     textWrapping: TextWrapping.WrapText,

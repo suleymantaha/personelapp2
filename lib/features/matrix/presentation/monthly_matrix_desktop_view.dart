@@ -293,7 +293,7 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                             color: dutyCount > 0
                                                 ? context.accentOrOlive
                                                     .withValues(alpha: 0.15)
-                                                : Colors.transparent,
+                                                : VisualPalette.transparent,
                                             borderRadius:
                                                 BorderRadius.circular(6),
                                           ),

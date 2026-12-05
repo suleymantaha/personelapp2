@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import '../domain/team_analytics.dart';
@@ -6,14 +7,6 @@ import 'analytics_colors.dart';
 class AnalyticsMetricsView extends StatelessWidget {
   const AnalyticsMetricsView({super.key, required this.metrics});
   final AnalyticsMetrics metrics;
-
-  static const List<Color> _metricColors = [
-    AnalyticsColors.teamParticipation, // Askeri Haki / Zeytin
-    Color(0xFF1D4ED8), // Görev Çeliği / Mavi
-    Color(0xFF047857), // Zümrüt Yeşili
-    Color(0xFFB45309), // Kehribar / Bronz
-    Color(0xFF6D28D9), // Mor / İndigo
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -26,40 +19,41 @@ class AnalyticsMetricsView extends StatelessWidget {
                 ? (constraints.maxWidth - 24) / 3
                 : (constraints.maxWidth - 48) / 5;
 
+        final metricColors = AnalyticsColors.series(context);
         final items = [
           (
             'Tim Katılımı',
             metrics.participations,
             Icons.flag_rounded,
-            _metricColors[0],
+            metricColors[0],
             'En az bir tim personelinin görevlendirildiği faaliyet; tam tim demek değildir'
           ),
           (
             'Görev Günü',
             metrics.dutyDays,
             Icons.calendar_month_rounded,
-            _metricColors[1],
+            metricColors[1],
             'Görevlendirme bulunan benzersiz takvim günü'
           ),
           (
             'Benzersiz Personel',
             metrics.uniquePersonnel,
             Icons.groups_rounded,
-            _metricColors[2],
+            metricColors[2],
             'Görev alan kişi sayısı'
           ),
           (
             'Kişi–Görev',
             metrics.personnelTasks,
             Icons.assignment_ind_rounded,
-            _metricColors[3],
+            metricColors[3],
             'Kişi-faaliyet tekil ataması'
           ),
           (
             'Personel–Gün',
             metrics.personnelDays,
             Icons.event_available_rounded,
-            _metricColors[4],
+            metricColors[4],
             'Adam-gün toplam yükü'
           ),
         ];
@@ -128,7 +122,8 @@ class _MetricCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: accentColor.withValues(alpha: isDark ? 0.25 : 0.12),
+                      color:
+                          accentColor.withValues(alpha: isDark ? 0.25 : 0.12),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(icon, color: accentColor, size: 16),
@@ -141,7 +136,9 @@ class _MetricCard extends StatelessWidget {
                         style: theme.textTheme.headlineMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           letterSpacing: -0.5,
-                          color: isDark ? Colors.white : theme.colorScheme.onSurface,
+                          color: isDark
+                              ? VisualPalette.white
+                              : theme.colorScheme.onSurface,
                         ),
                       ),
                     ),
@@ -170,16 +167,6 @@ class _MetricCard extends StatelessWidget {
 class AnalyticsCharts extends StatelessWidget {
   const AnalyticsCharts({super.key, required this.data});
   final TeamAnalytics data;
-
-  static const List<Color> _palette = [
-    AnalyticsColors.teamParticipation,
-    AnalyticsColors.days,
-    Color(0xFF0D9488),
-    Color(0xFFD97706),
-    Color(0xFF8B5CF6),
-    Color(0xFFDC2626),
-    Color(0xFF475569),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +263,12 @@ class AnalyticsCharts extends StatelessWidget {
               )
             else
               for (var i = 0; i < rows.length; i++) ...[
-                _dutyRow(context, rows[i], max, _palette[i % _palette.length]),
+                _dutyRow(
+                    context,
+                    rows[i],
+                    max,
+                    AnalyticsColors.series(
+                        context)[i % AnalyticsColors.series(context).length]),
                 if (i != rows.length - 1) const SizedBox(height: 12),
               ],
           ],
@@ -356,8 +348,8 @@ class AnalyticsCharts extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor:
-                  theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+              backgroundColor: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),
@@ -372,7 +364,9 @@ class AnalyticsCharts extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final maxParticipation = months.fold<int>(
-        0, (m, item) => item.metrics.participations > m ? item.metrics.participations : m);
+        0,
+        (m, item) =>
+            item.metrics.participations > m ? item.metrics.participations : m);
 
     return Card(
       elevation: 1,
@@ -398,8 +392,9 @@ class AnalyticsCharts extends StatelessWidget {
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     )),
-                _legendChip('Tim katılımı', AnalyticsColors.teamParticipation),
-                _legendChip('Gün', AnalyticsColors.days),
+                _legendChip(
+                    'Tim katılımı', AnalyticsColors.teamParticipation(context)),
+                _legendChip('Gün', AnalyticsColors.days(context)),
               ],
             ),
             const SizedBox(height: 16),
@@ -476,15 +471,16 @@ class AnalyticsCharts extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AnalyticsColors.teamParticipation.withValues(alpha: 0.12),
+                  color: AnalyticsColors.teamParticipation(context)
+                      .withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '$pCount k.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
-                    color: AnalyticsColors.teamParticipation,
+                    color: AnalyticsColors.teamParticipation(context),
                   ),
                 ),
               ),
@@ -492,15 +488,15 @@ class AnalyticsCharts extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AnalyticsColors.days.withValues(alpha: 0.12),
+                  color: AnalyticsColors.days(context).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   '$dCount g.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
-                    color: AnalyticsColors.days,
+                    color: AnalyticsColors.days(context),
                   ),
                 ),
               ),
@@ -512,10 +508,10 @@ class AnalyticsCharts extends StatelessWidget {
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor:
-                  theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(AnalyticsColors.teamParticipation),
+              backgroundColor: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                  AnalyticsColors.teamParticipation(context)),
             ),
           ),
         ],

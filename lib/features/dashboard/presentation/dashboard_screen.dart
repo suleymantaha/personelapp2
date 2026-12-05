@@ -34,7 +34,7 @@ class DashboardScreen extends ConsumerWidget {
         subtitle: isAdmin
             ? context.l10n.dashboardRegisterAndAuth
             : context.l10n.dashboardRosterStatus,
-        tone: DashboardActionTone.personnel,
+        tone: DashboardActionTone.neutral,
         onTap: () => AppNavigator.toPersonnelManagement(context),
       ),
       DashboardActionItem(
@@ -55,7 +55,7 @@ class DashboardScreen extends ConsumerWidget {
           icon: Icons.image_search_rounded,
           title: context.l10n.dashboardBulkImportImage,
           subtitle: context.l10n.dashboardOcrNameMatch,
-          tone: DashboardActionTone.pending,
+          tone: DashboardActionTone.neutral,
           onTap: () async {
             final l10n = context.l10n;
             final service = RosterImageImportService();
@@ -103,7 +103,7 @@ class DashboardScreen extends ConsumerWidget {
           icon: Icons.paste_rounded,
           title: context.l10n.dashboardBulkImportText,
           subtitle: context.l10n.dashboardWhatsAppListUpload,
-          tone: DashboardActionTone.import,
+          tone: DashboardActionTone.neutral,
           onTap: () async {
             final db = ref.read(databaseProvider);
             final activityRepo = ref.read(activityRepositoryProvider);

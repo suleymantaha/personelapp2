@@ -1,7 +1,8 @@
 part of 'pdf_roster_exporter.dart';
 
 const _compactRosterRowHeight = 13.0;
-const _rosterGridLine = pw.BorderSide(width: 0.45, color: PdfColors.grey800);
+const _rosterGridLine =
+    pw.BorderSide(width: 0.45, color: DocumentPalette.pdfGrid);
 
 String _normalizeGroupLabel(String value) => value
     .trim()
@@ -53,7 +54,7 @@ pw.Table pdfBuildTable(
     children: [
       pw.TableRow(
         repeat: true,
-        decoration: const pw.BoxDecoration(color: PdfColors.grey300),
+        decoration: const pw.BoxDecoration(color: DocumentPalette.pdfHeader),
         children: [
           for (final label in [
             'S. NU',
@@ -118,8 +119,8 @@ pw.TableRow _buildRosterRow(
   final band = style == PdfRosterStyle.headerBand && index == unitBlock.first;
   final detail = row.diger.trim().isEmpty && !compact ? '-' : row.diger;
   return pw.TableRow(
-    decoration:
-        pw.BoxDecoration(color: band ? PdfColors.grey200 : PdfColors.white),
+    decoration: pw.BoxDecoration(
+        color: band ? DocumentPalette.pdfStripe : DocumentPalette.pdfPaper),
     children: [
       _rosterCell(
         '${row.sNu > 0 ? row.sNu : rowOffset + index + 1}',

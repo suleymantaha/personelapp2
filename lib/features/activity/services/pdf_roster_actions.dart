@@ -76,6 +76,7 @@ Future<void> pdfShowStylePickerAndShare(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (ctx) {
+      final colors = Theme.of(ctx).colorScheme;
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -87,19 +88,19 @@ Future<void> pdfShowStylePickerAndShare(
                 style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Çıktı almak istediğiniz resmi PDF düzenini seçin:',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.indigoAccent,
+                leading: CircleAvatar(
+                  backgroundColor: colors.primaryContainer,
                   child: Icon(
                     Icons.dashboard_customize,
-                    color: Colors.white,
+                    color: colors.onPrimaryContainer,
                     size: 20,
                   ),
                 ),
@@ -116,9 +117,9 @@ Future<void> pdfShowStylePickerAndShare(
               const Divider(height: 1),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.teal,
-                  child: Icon(Icons.table_rows, color: Colors.white, size: 20),
+                leading: CircleAvatar(
+                  backgroundColor: colors.secondaryContainer,
+                  child: Icon(Icons.table_rows, color: colors.onSecondaryContainer, size: 20),
                 ),
                 title: const Text(
                   'Stil 2: Akıllı Sayfa Kırılımı Formatı',
@@ -133,9 +134,9 @@ Future<void> pdfShowStylePickerAndShare(
               const Divider(height: 1),
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: const CircleAvatar(
-                  backgroundColor: Colors.amber,
-                  child: Icon(Icons.view_day, color: Colors.white, size: 20),
+                leading: CircleAvatar(
+                  backgroundColor: colors.tertiaryContainer,
+                  child: Icon(Icons.view_day, color: colors.onTertiaryContainer, size: 20),
                 ),
                 title: const Text(
                   'Stil 3: Askeri Şerit Başlık Formatı',

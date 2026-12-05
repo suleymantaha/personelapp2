@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:math' as math;
 import 'package:excel/excel.dart';
 import 'package:flutter/painting.dart' as f;
@@ -107,8 +108,7 @@ f.TextPainter spreadsheetText(String text, CellStyle? style, double width) =>
             fontStyle: style?.isItalic == true
                 ? f.FontStyle.italic
                 : f.FontStyle.normal,
-            color:
-                spreadsheetColor(style?.fontColor, const f.Color(0xff000000)),
+            color: spreadsheetColor(style?.fontColor, DocumentPalette.ink),
           )),
       textDirection: f.TextDirection.ltr,
       textAlign: switch (style?.horizontalAlignment) {

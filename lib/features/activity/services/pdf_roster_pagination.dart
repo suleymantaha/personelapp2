@@ -136,7 +136,7 @@ void _addRosterPages(
 pw.Widget _buildPageTitle(String title) => pw.Container(
       padding: const pw.EdgeInsets.all(5),
       decoration: pw.BoxDecoration(
-        color: PdfColors.grey200,
+        color: DocumentPalette.pdfStripe,
         border: pw.Border.all(width: 0.6),
       ),
       child: pw.Text(
@@ -154,11 +154,13 @@ pw.Widget _buildRosterFooter(String pageLabel, {required bool signed}) =>
         children: [
           pw.Text(
             signed ? '' : 'Düzenleyen: Jandarma Görev Takip',
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+            style: const pw.TextStyle(
+                fontSize: 8, color: DocumentPalette.pdfMutedText),
           ),
           pw.Text(
             pageLabel,
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
+            style: const pw.TextStyle(
+                fontSize: 8, color: DocumentPalette.pdfMutedText),
           ),
         ],
       ),

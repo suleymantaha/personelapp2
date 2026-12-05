@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
@@ -26,9 +27,9 @@ class TeamDutyDayDetails extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: VisualPalette.transparent,
       // Do not dim the already-open calendar a second time.
-      barrierColor: Colors.transparent,
+      barrierColor: VisualPalette.transparent,
       builder: (context) => TeamDutyDayDetails(
         day: day,
         monthName: monthName,

@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -9,8 +10,8 @@ class ExcelXmlGenerator {
     required String tarih,
     required List<MilitaryRosterRow> rows,
   }) {
-    final titleHeader =
-        MilitaryRosterExporter.escapeXml(OfficialRosterTitle.format(faaliyetAdi, tarih));
+    final titleHeader = MilitaryRosterExporter.escapeXml(
+        OfficialRosterTitle.format(faaliyetAdi, tarih));
 
     final buffer = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="utf-8"?>')
@@ -26,41 +27,44 @@ class ExcelXmlGenerator {
       ..writeln('  <Style ss:ID="Default" ss:Name="Normal">')
       ..writeln('   <Alignment ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#000000"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="MainTitle">')
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#1B365D"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="${DocumentPalette.titleTextHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.titleBackgroundHex}" ss:Pattern="Solid"/>')
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="SubTitle">')
       ..writeln('   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#2D5A27"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="${DocumentPalette.sectionTextHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#F0F4EF" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.sectionMutedBackgroundHex}" ss:Pattern="Solid"/>')
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="TableHeader">')
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.tableHeaderHex}" ss:Pattern="Solid"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -68,16 +72,16 @@ class ExcelXmlGenerator {
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -86,16 +90,16 @@ class ExcelXmlGenerator {
       ..writeln('   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -103,16 +107,16 @@ class ExcelXmlGenerator {
       ..writeln('   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -229,8 +233,10 @@ class ExcelXmlGenerator {
       ..writeln('   </Row>');
 
     final summaryItems = [
-      MilitaryRosterExporter.specialDutyRankSummary('Hazır Kıta', 'HAZIR_KITA', rows),
-      MilitaryRosterExporter.specialDutyRankSummary('Gülüşkür', 'GULUSKUR', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Hazır Kıta', 'HAZIR_KITA', rows),
+      MilitaryRosterExporter.specialDutyRankSummary(
+          'Gülüşkür', 'GULUSKUR', rows),
       if (counts.subayCount > 0) 'Subay: ${counts.subayCount}',
       if (counts.astsubayCount > 0) 'Astsubay: ${counts.astsubayCount}',
       if (counts.uzmanJandarmaCount > 0)
@@ -285,41 +291,44 @@ class ExcelXmlGenerator {
       ..writeln('  <Style ss:ID="Default" ss:Name="Normal">')
       ..writeln('   <Alignment ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="#000000"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="MainTitle">')
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="#1B365D"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="${DocumentPalette.titleTextHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.titleBackgroundHex}" ss:Pattern="Solid"/>')
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="SectionHeader">')
       ..writeln('   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#2D5A27"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="${DocumentPalette.sectionTextHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#E2EFCB" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.sectionBackgroundHex}" ss:Pattern="Solid"/>')
       ..writeln('  </Style>')
       ..writeln('  <Style ss:ID="TableHeader">')
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln(
-        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="#000000"/>',
+        '   <Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
-      ..writeln('   <Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/>')
+      ..writeln(
+          '   <Interior ss:Color="${DocumentPalette.tableHeaderHex}" ss:Pattern="Solid"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.inkHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -327,16 +336,16 @@ class ExcelXmlGenerator {
       ..writeln('   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
@@ -344,16 +353,16 @@ class ExcelXmlGenerator {
       ..writeln('   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>')
       ..writeln('   <Borders>')
       ..writeln(
-        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln(
-        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#B0B0B0"/>',
+        '    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="${DocumentPalette.gridHex}"/>',
       )
       ..writeln('   </Borders>')
       ..writeln('  </Style>')

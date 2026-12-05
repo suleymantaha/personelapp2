@@ -22,24 +22,43 @@ void main() {
       },
     );
   }
-  test('light theme uses the slate and emerald palette', () {
+  for (final theme in [AppTheme.militaryTheme, AppTheme.darkMilitaryTheme]) {
+    test(
+        'interactive and header foregrounds remain readable (${theme.brightness})',
+        () {
+      final scheme = theme.colorScheme;
+      final custom = theme.extension<AppCustomColors>()!;
+      for (final pair in [
+        (scheme.onPrimary, scheme.primary),
+        (scheme.onSecondary, scheme.secondary),
+        (scheme.onSurfaceVariant, scheme.surface),
+        (custom.onAccentOrOlive, custom.accentOrOlive),
+        (custom.squadBadgeText, custom.squadBadgeBg),
+        (const Color(0xFFFFFFFF), custom.headerBg),
+        (const Color(0xFFFFFFFF), custom.headerBgSecondary),
+      ]) {
+        expect(contrastRatio(pair.$1, pair.$2), greaterThanOrEqualTo(4.5));
+      }
+    });
+  }
+  test('light theme uses the graphite and iris palette', () {
     final theme = AppTheme.militaryTheme;
 
-    expect(theme.colorScheme.primary, const Color(0xFF0F766E));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F7FA));
-    expect(theme.colorScheme.onSurface, const Color(0xFF0F172A));
+    expect(theme.colorScheme.primary, const Color(0xFF5048C8));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFFF5F6FB));
+    expect(theme.colorScheme.onSurface, const Color(0xFF202331));
     expect(
       contrastRatio(theme.colorScheme.onSurface, theme.colorScheme.surface),
       greaterThanOrEqualTo(4.5),
     );
   });
 
-  test('dark theme uses deep slate surfaces and a bright emerald accent', () {
+  test('dark theme uses graphite surfaces and a light iris accent', () {
     final theme = AppTheme.darkMilitaryTheme;
 
-    expect(theme.colorScheme.primary, const Color(0xFF5EEAD4));
-    expect(theme.scaffoldBackgroundColor, const Color(0xFF0B1220));
-    expect(theme.colorScheme.surface, const Color(0xFF111827));
+    expect(theme.colorScheme.primary, const Color(0xFFA8A3FF));
+    expect(theme.scaffoldBackgroundColor, const Color(0xFF101218));
+    expect(theme.colorScheme.surface, const Color(0xFF1B1E28));
     expect(
       contrastRatio(theme.colorScheme.onSurface, theme.colorScheme.surface),
       greaterThanOrEqualTo(4.5),

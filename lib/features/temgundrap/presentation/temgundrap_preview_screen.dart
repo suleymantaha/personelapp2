@@ -58,7 +58,7 @@ class _TemgundrapPreviewScreenState extends State<TemgundrapPreviewScreen> {
     setState(() => _outputPending = true);
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Row(
           children: [
             SizedBox(
@@ -66,7 +66,7 @@ class _TemgundrapPreviewScreenState extends State<TemgundrapPreviewScreen> {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Colors.white,
+                color: Theme.of(context).colorScheme.onInverseSurface,
               ),
             ),
             SizedBox(width: 12),
@@ -84,8 +84,8 @@ class _TemgundrapPreviewScreenState extends State<TemgundrapPreviewScreen> {
         messenger.hideCurrentSnackBar();
         messenger.showSnackBar(
           SnackBar(
-            content: Text(context.l10n.temgundrapOutputPrepareError('$error')),
-            backgroundColor: Colors.red.shade800,
+            content: Text(context.l10n.temgundrapOutputPrepareError('$error'), style: TextStyle(color: context.colorScheme.onError)),
+            backgroundColor: context.colorScheme.error,
           ),
         );
       }
@@ -280,7 +280,7 @@ class _DocumentHeader extends StatelessWidget {
               radius: 28,
               backgroundColor: context.accentOrOlive,
               child:
-                  const Icon(Icons.description_outlined, color: Colors.white),
+                  Icon(Icons.description_outlined, color: context.onAccentOrOlive),
             ),
             const SizedBox(width: 16),
             Expanded(

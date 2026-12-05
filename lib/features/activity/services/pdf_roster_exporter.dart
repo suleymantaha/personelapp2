@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/document_palette.dart';
 import 'roster_share_file.dart';
 import 'roster_signature.dart';
 import 'roster_print_gateway.dart';

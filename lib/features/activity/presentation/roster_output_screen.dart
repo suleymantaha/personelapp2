@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -308,7 +309,9 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
           VoidCallback onTap) =>
       Expanded(
         child: Material(
-          color: selected ? const Color(0xFF244A52) : Colors.transparent,
+          color: selected
+              ? Theme.of(context).colorScheme.primaryContainer
+              : VisualPalette.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
             key: Key(
@@ -322,11 +325,15 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: selected ? const Color(0xFFC0FCF1) : null)),
+                        color: selected
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
+                            : null)),
                 Text('$count kart seçili',
                     style: TextStyle(
                         fontSize: 10,
-                        color: selected ? const Color(0xFF8CEBDC) : null)),
+                        color: selected
+                            ? Theme.of(context).colorScheme.onPrimaryContainer
+                            : null)),
               ]),
             ),
           ),
@@ -337,7 +344,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
       GunlukFaaliyetTableData card, List<int> ids, String prefix, bool ready) {
     final selected = ids.contains(card.id);
     final colors = Theme.of(context).colorScheme;
-    final teal = const Color(0xFF58DECC);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 9),
       child: Material(
@@ -347,7 +354,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
         shape: RoundedRectangleBorder(
           side: BorderSide(
               color: selected
-                  ? teal.withValues(alpha: 0.65)
+                  ? colors.primary.withValues(alpha: 0.65)
                   : colors.outlineVariant),
           borderRadius: BorderRadius.circular(14),
         ),
@@ -373,13 +380,14 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                 height: 36,
                 decoration: BoxDecoration(
                   color: selected
-                      ? const Color(0xFF146864)
+                      ? colors.primary
                       : colors.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(selected ? Icons.check : Icons.add,
                     size: 22,
-                    color: selected ? Colors.white : colors.onSurfaceVariant),
+                    color:
+                        selected ? colors.onPrimary : colors.onSurfaceVariant),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -399,7 +407,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: selected ? teal : colors.onSurface)),
+                      color: selected ? colors.primary : colors.onSurface)),
             ]),
           ),
         ),
@@ -573,10 +581,6 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
             padding: const EdgeInsets.all(16),
             child: FilledButton.icon(
               key: const Key('roster-preview'),
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF5CE1CE),
-                foregroundColor: const Color(0xFF062A2D),
-              ),
               onPressed: _loading ||
                       _working ||
                       _currentIds.isEmpty && _previousIds.isEmpty

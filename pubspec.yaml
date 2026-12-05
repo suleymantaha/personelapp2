@@ -2,7 +2,7 @@ name: personelapp2
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.19+10338
+version: 1.0.20+10344
 
 environment:
   sdk: ^3.5.0
@@ -55,17 +55,21 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/branding/app_icon_modern_1024.png
+  image_path: assets/branding/nizam_icon.png
+  image_path_android: assets/branding/nizam_logo.png
+  adaptive_icon_foreground: assets/branding/nizam_logo.png
+  adaptive_icon_background: "#202124"
+  adaptive_icon_foreground_inset: 16
   remove_alpha_ios: true
   web:
     generate: true
-    image_path: assets/branding/app_icon_modern_1024.png
-    background_color: "#24301C"
-    theme_color: "#4A5D36"
+    image_path: assets/branding/nizam_icon.png
+    background_color: "#F5F6FB"
+    theme_color: "#5048C8"
   windows:
     generate: true
-    image_path: assets/branding/app_icon_modern_1024.png
+    image_path: assets/branding/nizam_icon.png
     icon_size: 256
   macos:
     generate: true
-    image_path: assets/branding/app_icon_modern_1024.png
+    image_path: assets/branding/nizam_icon.png
