@@ -42,7 +42,7 @@ String importCardName(String duty, String heading,
   final labels = lookupAppLocalizations(const Locale('tr'));
   final shift = heybetShift(duty, heading);
   if (shift == HeybetShift.evening) return labels.bulkImportHeybetEveningCard;
-  if (isGuardDuty(duty) || (isImageImport && shift == null)) {
+  if (isGuardDuty(duty)) {
     return labels.bulkImportImageRosterCard;
   }
   return duty.trim();

@@ -97,3 +97,4 @@ Bu boş tablo tamamlanmış görev veya uygulama kanıtı değildir.
 - 2026-12-05-nizam-10344 — [Nizam 1.0.20, tema, ikon ve Wi-Fi güncellemesi](active/2026-12-05-nizam-10344.md).
 - 2026-12-05 [Eski nöbet kayıtlarının yeniden aktarılması](active/2026-12-05-legacy-guard-import.md).
 - 2026-12-05 [Aylık NÖBET çizelgesi çıktıları](active/2026-12-05-watch-export.md).
+- 2026-12-06 [Görsel aktarımda yalnızca nöbet görevlerini Nöbet kartında toplama ve APK 10350](active/2026-12-06-image-import-card-split.md) — DONE (1158 PASS / 1 SKIP, analyze PASS, imzalı 1.0.26+10350 nizam-nobet-test veri koruyan güncelleme, bağımsız denetim, özel Drive yüklemesi ve GitHub main push PASS).

@@ -21,4 +21,5 @@ Tier 2. Aylık takvim ve onaylı gün detayları Excel, PDF ve PNG dosyalarında
 - Takvim gün kutularına nöbet türü ve personel isimleri eklendi. PNG artık aylık isimli takvimi verir. PDF yatay A4'te isimleri takvim hücrelerine koyar; 31 günlük sentetik örnek tek sayfaya sığdı. XLSX takviminde uzun haftalar devam satırlarına bölünür, ayrıntı sayfası filtresi korunur. KAZANCI kapsam dışıdır.
 - 2026-12-05 21:16 UTC. flutter test --no-pub test/features/watch_roster PASS (24); isimli 31 günlük örnek dosya üretimi PASS; flutter analyze --no-pub temiz. APK build PASS.
 - İmzalı APK SHA-256 E308DFF2295B9190A5671D3EA69602FD89168E79C08CC0348B07F7124EF28A7B. nizam-nobet-test üzerinde 10348 → 10349 kurulum/açılış PASS; DB ve tercihler 10348 kanıtındaki sentetik durumla bayt düzeyinde eşleşti. ELI-NX9 üzerinde 10348 → 10349 kurulum/açılış PASS, ilk kurulum zamanı ve kurulu APK hash'i korundu.
-- GitHub main güncellemesi aynı teslim isteğinin parçasıdır, commit/push henüz tamamlanmadı.
+- Commit c8c686b ve GitHub main push PASS; remote başı c8c686b7cacba8bcf3cb0b9432306017588072c4 ile eşleşiyor. Working tree'de yalnız önceden var olan android/build/reports/problems/problems-report.html değişikliği kaldı.
+- GitHub Actions 47570280775 FAILED; iş hesabın faturalandırma kilidi nedeniyle başlatılmadı. Yerel test, analiz, imzalı APK ve cihaz/AVD güncelleme kanıtları mevcut.

@@ -267,7 +267,7 @@ abstract class AppLocalizations {
   /// No description provided for @bulkImportImageCardExplanation.
   ///
   /// In tr, this message translates to:
-  /// **'Sabah Heybet personeli HEYBET kartına, akşam personeli Heybet Akşam kartına eklenir. Diğer nöbetler aynı tarihin Nöbet kartında toplanır.'**
+  /// **'Nöbet görevleri aynı tarihin Nöbet kartında toplanır; Heybet Akşam kendi kartına, diğer görevler ise kendi faaliyet kartlarına eklenir.'**
   String get bulkImportImageCardExplanation;
 
   /// No description provided for @rosterImageAction.

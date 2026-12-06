@@ -80,6 +80,10 @@ class RosterOcrExtractionResult {
     if (folded.contains('ttza')) return 'TTZA NÖB.';
     if (folded.contains('mebs')) return 'MEBS NÖB.';
     if (folded.contains('kule')) return 'KULE NÖB.';
+    if (folded.contains('nob') &&
+        (folded.contains('sb') || folded.contains('subay'))) {
+      return 'NÖB. SB.';
+    }
     if (folded.contains('nob') || folded.contains('nobet')) return 'NÖBETÇİ';
     return null;
   }
@@ -275,6 +279,11 @@ class RosterOcrNameExtractor {
       'ttza nobet',
       'mebs nob',
       'kule nob',
+      'nob sb',
+      'nobetci subay',
+      'nobetci subayi',
+      'nobetci',
+      'heybet komutani',
     };
     return activityWords.contains(folded.replaceAll(RegExp(r'\s+'), ' '));
   }
@@ -371,11 +380,15 @@ class RosterOcrNameExtractor {
     if (folded.contains('garaj')) return 'GARAJ NÖB.';
     if (folded.contains('mebs')) return 'MEBS NÖB.';
     if (folded.contains('kule')) return 'KULE NÖB.';
+    if (folded.contains('nob') &&
+        (folded.contains('sb') || folded.contains('subay'))) {
+      return 'NÖB. SB.';
+    }
     return value;
   }
 
   static final RegExp _activityHintPattern = RegExp(
-    r'\b(?:(?:GARAJ|TTZA|MEBS|KULE)\s+N[ÖO]B(?:ET[İIıi]?)?|SABAH|AKŞAM|AKSAM|GECE|GÜNDÜZ|GUNDUZ)\b[.]?',
+    r'\b(?:(?:GARAJ|TTZA|MEBS|KULE)\s+N[ÖO]B(?:ET[İIıi]?)?|N[ÖO]B\.?\s*SB\.?|N[ÖO]BET[ÇC][İI]\s+SUBAY[İIıi]?|SABAH|AKŞAM|AKSAM|GECE|GÜNDÜZ|GUNDUZ)\b[.]?',
     caseSensitive: false,
   );
 
@@ -400,6 +413,7 @@ class RosterOcrNameExtractor {
     final guardDuty =
         RosterOcrExtractionResult._activityFor(_extractActivityHint(line));
     if (guardDuty != null) return guardDuty;
+    if (folded.contains('heybet komutani')) return 'HEYBET KOMUTANI';
     if (folded.contains('heybet')) return 'HEYBET';
     if (folded.contains('hazir kita')) return 'HAZIR KITA';
     if (folded.contains('guluskur') || folded.contains('gulusukur')) {
@@ -458,6 +472,8 @@ class RosterOcrNameExtractor {
       'garaj',
       'ttza',
       'nob',
+      'nobet',
+      'nobetci',
     };
     if (folded.any(blocked.contains)) return false;
     return true;

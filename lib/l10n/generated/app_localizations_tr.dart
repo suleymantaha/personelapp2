@@ -106,7 +106,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get bulkImportImageCardExplanation =>
-      'Sabah Heybet personeli HEYBET kartına, akşam personeli Heybet Akşam kartına eklenir. Diğer nöbetler aynı tarihin Nöbet kartında toplanır.';
+      'Nöbet görevleri aynı tarihin Nöbet kartında toplanır; Heybet Akşam kendi kartına, diğer görevler ise kendi faaliyet kartlarına eklenir.';
 
   @override
   String get rosterImageAction => 'Uzun görsel olarak kaydet';
