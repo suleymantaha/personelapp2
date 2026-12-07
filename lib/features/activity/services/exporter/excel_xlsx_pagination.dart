@@ -1,24 +1,29 @@
 part of 'excel_xlsx_generator.dart';
 
-// A4 portrait has about 770 pt after the sheet's half-inch margins.
-// Leave room for rounding and printer margins. At 90% the table also fits
-// inside the printable width. At 84%, 10 pt personnel type still prints at 8.4 pt.
-const _printableHeight = 760.0;
+// A4 portrait has ~791.5 pt printable height with 0.35 in top/bottom margins.
+// Keep ~19.5 pt margin for Excel rounding and printer hardware limits.
+// At 90% the table fits A4 width; down to 84%, 10 pt type prints at 8.4 pt.
+const _printableHeight = 772.0;
 const _normalPrintScale = 90;
 const _minimumPrintScale = 84;
 const _rosterHeaderHeight = 24.0;
 
 typedef _RosterPrint = ({int? scale, List<int> breaks});
 
+// Excel snaps row heights to 96-DPI pixel boundaries (0.75 pt steps).
+double _printedRowHeight(double height) => (height / 0.75).ceil() * 0.75;
+
 bool _needsCompactRosterRows(
   List<MilitaryRosterRow> rows,
   double titleHeight, {
   double sectionHeight = 0,
 }) {
-  var height = titleHeight + _rosterHeaderHeight + sectionHeight;
+  var height = _printedRowHeight(titleHeight) +
+      _printedRowHeight(_rosterHeaderHeight) +
+      sectionHeight;
   final onePage = _printableHeight * 100 / _normalPrintScale;
   for (final row in rows) {
-    height += _rosterRowHeight(row, compact: false);
+    height += _printedRowHeight(_rosterRowHeight(row, compact: false));
     if (height > onePage) return true;
   }
   return height > onePage;
@@ -32,15 +37,17 @@ _RosterPrint _planRosterPrint(
   Set<int> keepWithPrevious = const {},
 }) {
   if (!fixedScale) return (scale: null, breaks: const []);
-  final headerHeight = sheet.getRowHeight(0) + sheet.getRowHeight(1);
+  final headerHeight =
+      _printedRowHeight(sheet.getRowHeight(0)) +
+      _printedRowHeight(sheet.getRowHeight(1));
   final heights = List.filled(endRow + 1, 0.0);
   for (var row = 2; row < endRow; row++) {
-    heights[row + 1] = heights[row] + sheet.getRowHeight(row);
+    heights[row + 1] = heights[row] + _printedRowHeight(sheet.getRowHeight(row));
   }
   final totalHeight = heights.last;
   double capacity(int scale) => _printableHeight * 100 / scale - headerHeight;
-  if (totalHeight <= capacity(_normalPrintScale)) {
-    return (scale: _normalPrintScale, breaks: const []);
+  if (totalHeight <= capacity(_minimumPrintScale)) {
+    return (scale: null, breaks: const []);
   }
 
   final candidates = [

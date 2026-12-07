@@ -345,10 +345,10 @@ List<int> _applyPrintSettings(
     );
     worksheetXml = worksheetXml.replaceFirst(
       RegExp(r'<pageMargins\b[^>]*/>'),
-      '<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" '
-      'header="0.2" footer="0.2"/>'
+      '<pageMargins left="0.25" right="0.25" top="0.35" bottom="0.35" '
+      'header="0.15" footer="0.15"/>'
       '<pageSetup paperSize="9" orientation="portrait" '
-      '${printScale == null ? 'fitToWidth="1" fitToHeight="0"' : 'scale="$printScale"'}/>',
+      '${printScale == null ? 'fitToWidth="1" fitToHeight="1"' : 'scale="$printScale"'}/>',
     );
     if (!worksheetXml.contains('<printOptions')) {
       worksheetXml = worksheetXml.replaceFirst(

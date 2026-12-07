@@ -174,4 +174,46 @@ void main() {
     );
     expect(_breaks(_worksheet(_single(rows))), [54, 106]);
   });
+
+  for (final count in [18, 35, 38, 45, 55]) {
+    test('unsigned $count personnel fit on a single 1x1 A4 page', () {
+      final xml = _worksheet(_single(_rows(count)));
+      expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+      expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+      expect(_breaks(xml), isEmpty);
+    });
+  }
+
+  for (final count in [1, 30, 48]) {
+    test('signed $count personnel fit on a single 1x1 A4 page', () {
+      final xml = _worksheet(_single(_rows(count), signed: true));
+      expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+      expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+      expect(_breaks(xml), isEmpty);
+    });
+  }
+
+  test('master daily Excel with 36 personnel fits on a single 1x1 A4 page', () {
+    final bytes = MilitaryRosterExporter.generateMasterDailyExcelBytes(
+      title: 'Sentetik Günlük Liste',
+      activities: [
+        MasterActivityData(
+          faaliyetAdi: 'Birinci Görev',
+          tarih: '2026-10-06',
+          olusturanKullanici: 'test',
+          rows: _rows(18),
+        ),
+        MasterActivityData(
+          faaliyetAdi: 'İkinci Görev',
+          tarih: '2026-10-06',
+          olusturanKullanici: 'test',
+          rows: _rows(18),
+        ),
+      ],
+    );
+    final xml = _worksheet(bytes);
+    expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+    expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+    expect(_breaks(xml), isEmpty);
+  });
 }

@@ -491,7 +491,7 @@ void main() {
       worksheetXml,
       contains(
         '<pageSetup paperSize="9" orientation="portrait" '
-        'fitToWidth="1" fitToHeight="0"/>',
+        'fitToWidth="1" fitToHeight="1"/>',
       ),
     );
   });

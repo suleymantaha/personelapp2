@@ -92,9 +92,29 @@ void main() {
   );
 
   test(
+    'signed Excel fits 48 personnel onto a single A4 page without breaks',
+    () {
+      final bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
+        faaliyetAdi: 'Heybet',
+        tarih: '2026-10-06',
+        rows: roster(48),
+        mergeCells: false,
+        includeSignatures: true,
+      );
+      final zip = ZipDecoder().decodeBytes(bytes);
+      final xml = utf8.decode(
+        zip.findFile('xl/worksheets/sheet1.xml')!.content as List<int>,
+      );
+      expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+      expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+      expect(xml, isNot(contains('<rowBreaks')));
+    },
+  );
+
+  test(
     'signed Excel expands multiline names and protects signature pagination',
     () {
-      final rows = roster(48);
+      final rows = roster(50);
       rows[0] = MilitaryRosterRow(
         sNu: 1,
         birligi: rows[0].birligi,
