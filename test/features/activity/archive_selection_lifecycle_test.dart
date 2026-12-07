@@ -101,4 +101,34 @@ void main() {
     await db.close();
     await tester.pump(const Duration(milliseconds: 50));
   });
+  testWidgets(
+      'detail route renders initial activity on first frame without loading flash',
+      (tester) async {
+    final db = await _fixture();
+    final activity = await (db.select(db.gunlukFaaliyetTable)
+          ..where((t) => t.id.equals(1)))
+        .getSingle();
+    final rows = await db.select(db.faaliyetPersonelAtamaTable).get();
+    await tester.pumpWidget(ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          userSessionProvider.overrideWith((_) => _admin),
+        ],
+        child: MaterialApp(
+            home: ActivityDetailScreen(
+                activityId: 1,
+                initialActivity: activity,
+                initialAssignments: rows,
+                actionsBuilder: (context, ref, activity, rows) =>
+                    const SizedBox.shrink()))));
+    await tester.pump();
+    expect(find.text('Yükleniyor…'), findsNothing);
+    expect(find.byKey(const Key('activity-detail-screen')), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 50));
+    await db.close();
+    await tester.pump(const Duration(milliseconds: 50));
+  });
 }

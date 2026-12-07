@@ -348,6 +348,8 @@ class ActivityCard extends ConsumerWidget {
                         builder: (_) => ActivityDetailScreen(
                               activityId: activity.id,
                               selectedSquadId: selectedSquadId,
+                              initialActivity: activity,
+                              initialAssignments: snapshot.data,
                               actionsBuilder: (ctx, r, current, assignments) =>
                                   ActivityCard(
                                 activity: current,
