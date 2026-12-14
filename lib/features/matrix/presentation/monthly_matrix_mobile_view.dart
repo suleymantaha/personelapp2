@@ -8,6 +8,7 @@ extension _MonthlyMatrixMobileView on _MonthlyMatrixScreenState {
     required List<PersonelTableData> personnelList,
     required Map<int, Map<int, MatrixDayCell>> matrixData,
     required int daysInMonth,
+    required UserSessionState? session,
   }) {
     if (context.isMobile) {
       return ListView(
@@ -175,19 +176,19 @@ extension _MonthlyMatrixMobileView on _MonthlyMatrixScreenState {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Divider(color: context.cardBorderColor),
-                            Text(
-                              context.l10n.matrixMonthlyScheduleDays(daysInMonth),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            _buildMobileCalendar(
-                              context: context,
+                            MatrixInteractiveCalendar(
                               person: p,
-                              statusByDay: pStatusMap,
+                              selectedMonth: _selectedMonth,
                               daysInMonth: daysInMonth,
+                              statusByDay: pStatusMap,
+                              session: session,
+                              onTapDay: (day, cell) => _showCellDetails(
+                                context,
+                                p,
+                                day,
+                                cell,
+                                statusByDay: pStatusMap,
+                              ),
                             ),
                           ],
                         ),

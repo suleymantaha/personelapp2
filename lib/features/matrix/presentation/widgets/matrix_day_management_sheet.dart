@@ -9,6 +9,7 @@ import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_add_dialog.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_copy_move_sheet.dart';
 
 class MatrixDayManagementSheet extends ConsumerStatefulWidget {
   const MatrixDayManagementSheet({
@@ -17,12 +18,14 @@ class MatrixDayManagementSheet extends ConsumerStatefulWidget {
     required this.date,
     required this.cell,
     required this.session,
+    this.statusByDay = const {},
   });
 
   final PersonelTableData person;
   final DateTime date;
   final MatrixDayCell? cell;
   final UserSessionState? session;
+  final Map<int, MatrixDayCell> statusByDay;
 
   static Future<void> show(
     BuildContext context, {
@@ -30,6 +33,7 @@ class MatrixDayManagementSheet extends ConsumerStatefulWidget {
     required DateTime date,
     required MatrixDayCell? cell,
     required UserSessionState? session,
+    Map<int, MatrixDayCell> statusByDay = const {},
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -40,6 +44,7 @@ class MatrixDayManagementSheet extends ConsumerStatefulWidget {
         date: date,
         cell: cell,
         session: session,
+        statusByDay: statusByDay,
       ),
     );
   }
@@ -72,6 +77,20 @@ class _MatrixDayManagementSheetState
       session: session,
     );
     if (saved && mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _copyOrMoveEntry(MatrixDayEntry entry) async {
+    final session = widget.session;
+    if (session == null || !_canAdd) return;
+    final done = await MatrixDayCopyMoveSheet.show(
+      context,
+      person: widget.person,
+      sourceDate: widget.date,
+      entry: entry,
+      statusByDay: widget.statusByDay,
+      session: session,
+    );
+    if (done && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _editEntry(MatrixDayEntry entry) async {
@@ -286,6 +305,12 @@ class _MatrixDayManagementSheetState
                         entry.isPending ? 'B' : 'X',
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
+                      if (_canAdd)
+                        IconButton(
+                          tooltip: 'Başka güne kopyala / taşı',
+                          icon: const Icon(Icons.copy_all_outlined, size: 20),
+                          onPressed: _busy ? null : () => _copyOrMoveEntry(entry),
+                        ),
                       if (_isAdmin && entry.assignmentId != null) ...[
                         IconButton(
                           tooltip: 'Görevi düzenle',

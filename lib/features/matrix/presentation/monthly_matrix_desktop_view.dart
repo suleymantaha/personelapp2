@@ -404,6 +404,7 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                                 p,
                                                 day,
                                                 cell,
+                                                statusByDay: pStatusMap,
                                               ),
                                               child: Container(
                                                 margin: const EdgeInsets.all(

@@ -45,8 +45,9 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
     BuildContext context,
     PersonelTableData person,
     int day,
-    MatrixDayCell? cell,
-  ) {
+    MatrixDayCell? cell, {
+    Map<int, MatrixDayCell> statusByDay = const {},
+  }) {
     final date = DateTime(_selectedMonth.year, _selectedMonth.month, day);
     final storedSession = ref.read(userSessionProvider);
     final authorizedTeam = storedSession?.isAdmin == false
@@ -65,6 +66,7 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
       date: date,
       cell: cell,
       session: session,
+      statusByDay: statusByDay,
     );
   }
 
@@ -228,123 +230,6 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
               ],
             );
           },
-        );
-      },
-    );
-  }
-
-  Widget _buildMobileCalendar({
-    required BuildContext context,
-    required PersonelTableData person,
-    required Map<int, MatrixDayCell> statusByDay,
-    required int daysInMonth,
-  }) {
-    final weekdayLabels = List.generate(7, (i) {
-      final date = DateTime(2024, 1, 1 + i);
-      return DateFormat.E('tr_TR').format(date);
-    });
-    final leadingEmptyCells =
-        DateTime(_selectedMonth.year, _selectedMonth.month).weekday - 1;
-    final cellCount = ((leadingEmptyCells + daysInMonth + 6) ~/ 7) * 7;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final cellExtent = (constraints.maxWidth - 36) / 7;
-        return Column(
-          key: const ValueKey('monthly-calendar-grid'),
-          children: [
-            Row(
-              children: weekdayLabels
-                  .map(
-                    (label) => Expanded(
-                      child: Center(
-                        child: Text(
-                          label,
-                          style: TextStyle(
-                            color: context.textMuted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 6),
-            GridView.builder(
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: cellCount,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                crossAxisSpacing: 6,
-                mainAxisSpacing: 6,
-                mainAxisExtent: cellExtent.clamp(34, 46),
-              ),
-              itemBuilder: (context, index) {
-                final day = index - leadingEmptyCells + 1;
-                if (day < 1 || day > daysInMonth) {
-                  return const SizedBox.shrink();
-                }
-
-                final cell = statusByDay[day];
-                final status = _statusForColor(cell);
-                final label = _getAbbreviation(cell);
-                final isToday = DateTime.now().year == _selectedMonth.year &&
-                    DateTime.now().month == _selectedMonth.month &&
-                    DateTime.now().day == day;
-                final hasStatus = cell != null;
-                final textColor = context.getStatusTextColor(status);
-
-                return Semantics(
-                  button: true,
-                  label: context.l10n.matrixDayNumber(day, hasStatus ? ', $label' : context.l10n.matrixEmpty),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => _showCellDetails(context, person, day, cell),
-                    child: Ink(
-                      decoration: BoxDecoration(
-                        color: hasStatus
-                            ? context.getStatusBgColor(status)
-                            : context.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: context.cellBorderColor(isToday: isToday),
-                          width: isToday ? 2 : 1,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            '$day',
-                            style: TextStyle(
-                              color: hasStatus ? textColor : context.textMuted,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          if (hasStatus)
-                            Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.fade,
-                              style: TextStyle(
-                                color: textColor,
-                                fontSize: 9,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
         );
       },
     );
