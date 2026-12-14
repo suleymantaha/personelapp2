@@ -30,8 +30,8 @@ class MatrixBatchToolbar extends StatelessWidget {
   final MatrixBatchActionMode mode;
   final bool canRemove;
   final List<String> duties;
-  final String selectedDuty;
-  final String selectedCardName;
+  final String? selectedDuty;
+  final String? selectedCardName;
   final int selectedCount;
   final bool busy;
   final ValueChanged<MatrixBatchActionMode> onModeChanged;
@@ -89,6 +89,7 @@ class MatrixBatchToolbar extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: selectedDuty,
+                    hint: const Text('Görev seç'),
                     isDense: true,
                     decoration: const InputDecoration(
                       labelText: 'Görev',
@@ -112,9 +113,8 @@ class MatrixBatchToolbar extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    initialValue: quickCardNames.contains(selectedCardName)
-                        ? selectedCardName
-                        : quickCardNames.first,
+                    initialValue: selectedCardName,
+                    hint: const Text('Kart seç'),
                     isDense: true,
                     decoration: const InputDecoration(
                       labelText: 'Kart (yoksa)',
@@ -166,7 +166,12 @@ class MatrixBatchToolbar extends StatelessWidget {
                         foregroundColor: cs.onError,
                       )
                     : null,
-                onPressed: (busy || selectedCount == 0) ? null : onApply,
+                onPressed: (busy ||
+                        selectedCount == 0 ||
+                        (!isRemove &&
+                            (selectedDuty == null || selectedCardName == null)))
+                    ? null
+                    : onApply,
                 icon: Icon(
                   isRemove ? Icons.delete_sweep_outlined : Icons.check,
                   size: 16,

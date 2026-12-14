@@ -41,8 +41,8 @@ class _MatrixInteractiveCalendarState
   bool _batchMode = false;
   MatrixBatchActionMode _batchAction = MatrixBatchActionMode.add;
   final Set<int> _selectedDays = {};
-  late String _selectedDuty;
-  String _selectedCardName = MatrixBatchToolbar.quickCardNames.first;
+  String? _selectedDuty;
+  String? _selectedCardName;
   bool _busy = false;
   int? _draggingDay;
 
@@ -56,7 +56,6 @@ class _MatrixInteractiveCalendarState
   @override
   void initState() {
     super.initState();
-    _selectedDuty = _duties.first;
   }
 
   String _statusForColor(MatrixDayCell? cell) {
@@ -170,6 +169,9 @@ class _MatrixInteractiveCalendarState
       return;
     }
 
+    final duty = _selectedDuty;
+    final cardName = _selectedCardName;
+    if (duty == null || cardName == null) return;
     setState(() => _busy = true);
     final dates = sorted
         .map((d) => DateTime(widget.selectedMonth.year, widget.selectedMonth.month, d))
@@ -178,8 +180,8 @@ class _MatrixInteractiveCalendarState
       repo: ref.read(activityRepositoryProvider),
       person: widget.person,
       targetDates: dates,
-      duty: _selectedDuty,
-      fallbackActivityName: _selectedCardName,
+      duty: duty,
+      fallbackActivityName: cardName,
       session: session,
     );
     if (!mounted) return;

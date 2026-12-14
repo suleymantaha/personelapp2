@@ -2,7 +2,7 @@ name: personelapp2
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.28+10352
+version: 1.0.29+10353
 
 environment:
   sdk: ^3.5.0

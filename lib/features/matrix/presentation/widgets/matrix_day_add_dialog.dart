@@ -51,9 +51,11 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   bool _loadingActivities = true;
   bool _useExistingCard = false;
   int? _selectedActivityId;
-  late String _selectedDuty;
+  String? _selectedDuty;
   bool _saving = false;
   String? _nameError;
+  String? _cardError;
+  String? _dutyError;
 
   String get _dateStr => DateFormat('yyyy-MM-dd').format(widget.date);
 
@@ -63,7 +65,6 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   @override
   void initState() {
     super.initState();
-    _selectedDuty = _availableDuties.first;
     _loadExistingActivities();
   }
 
@@ -81,9 +82,16 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
     setState(() {
       _existingActivities = list;
       _useExistingCard = list.isNotEmpty;
-      _selectedActivityId = list.isNotEmpty ? list.first.id : null;
+      _selectedActivityId = null;
       _loadingActivities = false;
     });
+  }
+
+  bool get _canSubmit {
+    if (_loadingActivities || _saving) return false;
+    if (_selectedDuty == null) return false;
+    if (_useExistingCard) return _selectedActivityId != null;
+    return _nameController.text.trim().isNotEmpty;
   }
 
   Future<void> _submit() async {
@@ -93,14 +101,22 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
       setState(() => _nameError = 'Faaliyet kartı adı girin.');
       return;
     }
-    if (_useExistingCard && _selectedActivityId == null) return;
+    if (_useExistingCard && _selectedActivityId == null) {
+      setState(() => _cardError = 'Faaliyet kartı seçin.');
+      return;
+    }
+    final duty = _selectedDuty;
+    if (duty == null) {
+      setState(() => _dutyError = 'Görev veya durum seçin.');
+      return;
+    }
 
     final noteText = _noteController.text.trim();
     final repo = ref.read(activityRepositoryProvider);
     final initialPayload = [
       PersonnelAssignmentInput(
         personnelId: widget.person.id,
-        duty: _selectedDuty,
+        duty: duty,
         note: noteText.isEmpty ? null : noteText,
       ),
     ];
@@ -223,9 +239,11 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 if (_useExistingCard)
                   DropdownButtonFormField<int>(
                     initialValue: _selectedActivityId,
-                    decoration: const InputDecoration(
+                    hint: const Text('Faaliyet kartı seçin'),
+                    decoration: InputDecoration(
                       labelText: 'Günün Faaliyet Kartı',
-                      border: OutlineInputBorder(),
+                      errorText: _cardError,
+                      border: const OutlineInputBorder(),
                     ),
                     items: _existingActivities
                         .map(
@@ -236,7 +254,10 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                           ),
                         )
                         .toList(),
-                    onChanged: (v) => setState(() => _selectedActivityId = v),
+                    onChanged: (v) => setState(() {
+                      _selectedActivityId = v;
+                      _cardError = null;
+                    }),
                   )
                 else ...[
                   TextField(
@@ -247,9 +268,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                       errorText: _nameError,
                       border: const OutlineInputBorder(),
                     ),
-                    onChanged: (_) {
-                      if (_nameError != null) setState(() => _nameError = null);
-                    },
+                    onChanged: (_) => setState(() => _nameError = null),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -261,9 +280,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                             label: Text(n, style: const TextStyle(fontSize: 11)),
                             onPressed: () {
                               _nameController.text = n;
-                              if (_nameError != null) {
-                                setState(() => _nameError = null);
-                              }
+                              setState(() => _nameError = null);
                             },
                           ),
                         )
@@ -273,16 +290,19 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedDuty,
-                  decoration: const InputDecoration(
+                  hint: const Text('Görev / durum seçin'),
+                  decoration: InputDecoration(
                     labelText: 'Görev / Durum',
-                    border: OutlineInputBorder(),
+                    errorText: _dutyError,
+                    border: const OutlineInputBorder(),
                   ),
                   items: _availableDuties
                       .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                       .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _selectedDuty = v);
-                  },
+                  onChanged: (v) => setState(() {
+                    _selectedDuty = v;
+                    _dutyError = null;
+                  }),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -303,7 +323,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
           child: const Text('İptal'),
         ),
         FilledButton(
-          onPressed: (_loadingActivities || _saving) ? null : _submit,
+          onPressed: _canSubmit ? _submit : null,
           child: _saving
               ? const SizedBox(
                   width: 16,

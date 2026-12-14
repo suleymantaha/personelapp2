@@ -56,7 +56,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
   List<GunlukFaaliyetTableData> _targetActivities = const [];
   bool _loading = true;
   bool _busy = false;
-  late String _selectedDuty;
+  String? _selectedDuty;
   bool _moveMode = false;
 
   MatrixDayEntry? get _primarySource =>
@@ -76,9 +76,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
     super.initState();
     final sourceDuty = _primarySource?.duty;
     _selectedDuty =
-        (sourceDuty != null && _duties.contains(sourceDuty))
-            ? sourceDuty
-            : _duties.first;
+        (sourceDuty != null && _duties.contains(sourceDuty)) ? sourceDuty : null;
     _loadTargetActivities();
   }
 
@@ -99,6 +97,11 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
     String? targetActivityName,
   }) async {
     if (_busy) return;
+    final duty = _selectedDuty;
+    if (duty == null) {
+      AppNotifications.warning('Önce görev veya durum seçin.');
+      return;
+    }
     setState(() => _busy = true);
     final repo = ref.read(activityRepositoryProvider);
     final source = _primarySource;
@@ -113,14 +116,14 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
             session: widget.session,
             targetActivityId: targetActivityId,
             targetActivityName: targetActivityName,
-            overrideDuty: _selectedDuty,
+            overrideDuty: duty,
             preferExistingSingleCard: targetActivityId == null,
           )
         : await MatrixDayTransferService.assignToDate(
             repo: repo,
             person: widget.person,
             targetDate: widget.targetDate,
-            duty: _selectedDuty,
+            duty: duty,
             session: widget.session,
             existingActivityId: targetActivityId,
             newActivityName: targetActivityName,
@@ -216,6 +219,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _selectedDuty,
+                    hint: const Text('Görev seçin'),
                     isDense: true,
                     decoration: const InputDecoration(
                       labelText: 'Görev / Durum',
@@ -226,9 +230,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                         .toList(),
                     onChanged: _busy
                         ? null
-                        : (v) {
-                            if (v != null) setState(() => _selectedDuty = v);
-                          },
+                        : (v) => setState(() => _selectedDuty = v),
                   ),
                 ),
                 if (_canMove) ...[
@@ -263,7 +265,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                       (act) => ActionChip(
                         avatar: const Icon(Icons.assignment_turned_in_outlined, size: 16),
                         label: Text(act.faaliyetAdi),
-                        onPressed: _busy
+                        onPressed: (_busy || _selectedDuty == null)
                             ? null
                             : () => _execute(
                                   move: _moveMode,
