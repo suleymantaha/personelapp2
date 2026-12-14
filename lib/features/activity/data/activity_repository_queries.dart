@@ -59,6 +59,24 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
         .watch();
   }
 
+  /// Fetch all activity cards on a specific date (`yyyy-MM-dd`).
+  Future<List<GunlukFaaliyetTableData>> getActivitiesByDate(String dateStr) {
+    return (db.select(db.gunlukFaaliyetTable)
+          ..where((tbl) => tbl.tarih.equals(dateStr))
+          ..orderBy([
+            (tbl) => OrderingTerm(expression: tbl.id, mode: OrderingMode.desc),
+          ]))
+        .get();
+  }
+
+  /// Count remaining assignments attached to an activity card.
+  Future<int> countAssignmentsForActivity(int activityId) async {
+    final rows = await (db.select(db.faaliyetPersonelAtamaTable)
+          ..where((tbl) => tbl.faaliyetId.equals(activityId)))
+        .get();
+    return rows.length;
+  }
+
   /// Watch all duty assignments for a given date
   Stream<List<FaaliyetPersonelAtamaTableData>> watchAssignmentsByDate(
     String dateStr,

@@ -399,14 +399,12 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                           return SizedBox(
                                             width: 44,
                                             child: GestureDetector(
-                                              onTap: cell == null
-                                                  ? null
-                                                  : () => _showCellDetails(
-                                                        context,
-                                                        p,
-                                                        day,
-                                                        cell,
-                                                      ),
+                                              onTap: () => _showCellDetails(
+                                                context,
+                                                p,
+                                                day,
+                                                cell,
+                                              ),
                                               child: Container(
                                                 margin: const EdgeInsets.all(
                                                   2,

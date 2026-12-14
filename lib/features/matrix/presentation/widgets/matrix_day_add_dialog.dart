@@ -1,0 +1,318 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/notifications/app_notification.dart';
+import 'package:personelapp2/core/providers/providers.dart';
+import 'package:personelapp2/features/activity/data/activity_repository.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
+import 'package:personelapp2/features/activity/presentation/dialogs/task_team_confirmation.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/activity_form/existing_activity_dialog.dart';
+
+class MatrixDayAddDialog extends ConsumerStatefulWidget {
+  const MatrixDayAddDialog({
+    super.key,
+    required this.person,
+    required this.date,
+    required this.session,
+  });
+
+  final PersonelTableData person;
+  final DateTime date;
+  final UserSessionState session;
+
+  static Future<bool> show(
+    BuildContext context, {
+    required PersonelTableData person,
+    required DateTime date,
+    required UserSessionState session,
+  }) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => MatrixDayAddDialog(
+        person: person,
+        date: date,
+        session: session,
+      ),
+    );
+    return saved == true;
+  }
+
+  @override
+  ConsumerState<MatrixDayAddDialog> createState() => _MatrixDayAddDialogState();
+}
+
+class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
+  static const _quickNames = ['HEYBET', 'HAZIR KITA', 'GÜLÜŞKÜR', 'NÖBET', 'İZİN / RAPOR'];
+
+  final _nameController = TextEditingController();
+  final _noteController = TextEditingController();
+  List<GunlukFaaliyetTableData> _existingActivities = const [];
+  bool _loadingActivities = true;
+  bool _useExistingCard = false;
+  int? _selectedActivityId;
+  late String _selectedDuty;
+  bool _saving = false;
+  String? _nameError;
+
+  String get _dateStr => DateFormat('yyyy-MM-dd').format(widget.date);
+
+  List<String> get _availableDuties =>
+      DutyOrLeaveType.dutiesForRole(isAdmin: widget.session.isAdmin);
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDuty = _availableDuties.first;
+    _loadExistingActivities();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadExistingActivities() async {
+    final list =
+        await ref.read(activityRepositoryProvider).getActivitiesByDate(_dateStr);
+    if (!mounted) return;
+    setState(() {
+      _existingActivities = list;
+      _useExistingCard = list.isNotEmpty;
+      _selectedActivityId = list.isNotEmpty ? list.first.id : null;
+      _loadingActivities = false;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    final cardName = _nameController.text.trim();
+    if (!_useExistingCard && cardName.isEmpty) {
+      setState(() => _nameError = 'Faaliyet kartı adı girin.');
+      return;
+    }
+    if (_useExistingCard && _selectedActivityId == null) return;
+
+    final noteText = _noteController.text.trim();
+    final repo = ref.read(activityRepositoryProvider);
+    final initialPayload = [
+      PersonnelAssignmentInput(
+        personnelId: widget.person.id,
+        duty: _selectedDuty,
+        note: noteText.isEmpty ? null : noteText,
+      ),
+    ];
+
+    setState(() => _saving = true);
+    try {
+      final confirmed = await confirmTaskTeams(
+        context: context,
+        repository: repo,
+        date: _dateStr,
+        assignments: initialPayload,
+        actor: widget.session,
+      );
+      if (confirmed == null || confirmed.isEmpty || !mounted) return;
+      final item = confirmed.first;
+
+      if (_useExistingCard) {
+        await repo.addSingleAssignment(
+          faaliyetId: _selectedActivityId!,
+          personelId: item.personnelId,
+          gorevVeyaIzin: item.duty,
+          tarih: _dateStr,
+          taskTeamId: item.teamId,
+          isOutsideTeam: item.isOutsideTeam,
+          aciklama: item.note,
+          actor: widget.session,
+        );
+      } else {
+        final matches = await repo.findMatchingActivities(
+          faaliyetAdi: cardName,
+          tarih: _dateStr,
+          personnelAssignments: confirmed,
+        );
+        if (!mounted) return;
+        if (matches.isNotEmpty) {
+          final choice = await ExistingActivityDialog.show(context, matches);
+          if (choice == null || !mounted) return;
+          if (choice.action == ExistingActivityAction.merge) {
+            await repo.mergeAssignmentsIntoActivity(
+              expectedDate: _dateStr,
+              activityId: choice.activityId!,
+              personnelAssignments: confirmed,
+              updateDifferentAssignments: choice.updateDifferentAssignments,
+              actor: widget.session,
+            );
+          } else {
+            await repo.createActivityWithAssignments(
+              faaliyetAdi: cardName,
+              tarih: _dateStr,
+              olusturanKullanici: widget.session.username,
+              personnelAssignments: confirmed,
+              actor: widget.session,
+            );
+          }
+        } else {
+          await repo.createActivityWithAssignments(
+            faaliyetAdi: cardName,
+            tarih: _dateStr,
+            olusturanKullanici: widget.session.username,
+            personnelAssignments: confirmed,
+            actor: widget.session,
+          );
+        }
+      }
+
+      ref.invalidate(filteredActivitiesProvider);
+      ref.invalidate(pendingAssignmentsProvider);
+      if (!mounted) return;
+      final isCommander = !widget.session.isAdmin;
+      AppNotifications.approvalResult(
+        isCommander
+            ? 'Kayıt yönetici onayına gönderildi.'
+            : '${widget.person.adSoyad} için kayıt eklendi.',
+        pendingApproval: isCommander,
+      );
+      Navigator.of(context).pop(true);
+    } on AssignmentConflictException {
+      if (!mounted) return;
+      AppNotifications.warning(
+        'Çakışma: ${widget.person.adSoyad} için $_dateStr tarihinde başka bir kayıt veya rapor var.',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      AppNotifications.error('Kayıt eklenemedi: $e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final formattedDate = DateFormat('dd.MM.yyyy').format(widget.date);
+    return AlertDialog(
+      title: Text('${widget.person.adSoyad} • $formattedDate'),
+      content: SingleChildScrollView(
+        child: SizedBox(
+          width: 360,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_loadingActivities)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...[
+                if (_existingActivities.isNotEmpty) ...[
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: true, label: Text('Mevcut Kart')),
+                      ButtonSegment(value: false, label: Text('Yeni Kart')),
+                    ],
+                    selected: {_useExistingCard},
+                    onSelectionChanged: (s) =>
+                        setState(() => _useExistingCard = s.first),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_useExistingCard)
+                  DropdownButtonFormField<int>(
+                    initialValue: _selectedActivityId,
+                    decoration: const InputDecoration(
+                      labelText: 'Günün Faaliyet Kartı',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: _existingActivities
+                        .map(
+                          (a) => DropdownMenuItem(
+                            value: a.id,
+                            child: Text(a.faaliyetAdi,
+                                overflow: TextOverflow.ellipsis),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (v) => setState(() => _selectedActivityId = v),
+                  )
+                else ...[
+                  TextField(
+                    controller: _nameController,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(
+                      labelText: 'Faaliyet Kartı Adı',
+                      errorText: _nameError,
+                      border: const OutlineInputBorder(),
+                    ),
+                    onChanged: (_) {
+                      if (_nameError != null) setState(() => _nameError = null);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: _quickNames
+                        .map(
+                          (n) => ActionChip(
+                            label: Text(n, style: const TextStyle(fontSize: 11)),
+                            onPressed: () {
+                              _nameController.text = n;
+                              if (_nameError != null) {
+                                setState(() => _nameError = null);
+                              }
+                            },
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _selectedDuty,
+                  decoration: const InputDecoration(
+                    labelText: 'Görev / Durum',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: _availableDuties
+                      .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _selectedDuty = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _noteController,
+                  decoration: const InputDecoration(
+                    labelText: 'Açıklama (opsiyonel)',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('İptal'),
+        ),
+        FilledButton(
+          onPressed: (_loadingActivities || _saving) ? null : _submit,
+          child: _saving
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Kaydet'),
+        ),
+      ],
+    );
+  }
+}

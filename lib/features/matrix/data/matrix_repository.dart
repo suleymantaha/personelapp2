@@ -76,6 +76,7 @@ class MatrixRepository {
               .add(
                 MatrixDayEntry(
                   activityId: activity.id,
+                  assignmentId: assignment.id,
                   activityName: activity.faaliyetAdi,
                   duty: assignment.gorevVeyaIzin,
                   assignmentStatus: assignment.durum,

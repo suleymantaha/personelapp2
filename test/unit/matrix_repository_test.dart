@@ -115,4 +115,43 @@ void main() {
     expect(august[pId]?[1]?.displayCode, 'X');
     expect(august[pId]?[1]?.entries.single.isContinuationDay, isTrue);
   });
+
+  test('Matrix entry exposes assignmentId and supports date card lookup & removal',
+      () async {
+    final pId = await db.into(db.personelTable).insert(
+          PersonelTableCompanion.insert(
+            adSoyad: 'Serdar Yıldız',
+            rutbe: 'J.Yb.',
+            birlik: 'K.H',
+            kayitTarihi: '2026-12-01',
+          ),
+        );
+    final activityId = await actRepo.createActivityWithAssignments(
+      faaliyetAdi: 'HEYBET',
+      tarih: '2026-12-31',
+      olusturanKullanici: 'admin',
+      personnelAssignments: [
+        PersonnelAssignmentInput(
+          isOutsideTeam: true,
+          personnelId: pId,
+          duty: 'HEYBET',
+        ),
+      ],
+      actor: admin,
+    );
+
+    final dayActivities = await actRepo.getActivitiesByDate('2026-12-31');
+    expect(dayActivities.map((a) => a.id), contains(activityId));
+
+    final matrixBefore = await matrixRepo.watchMonthlyMatrix('2026-12').first;
+    final entry = matrixBefore[pId]?[31]?.entries.single;
+    expect(entry, isNotNull);
+    expect(entry!.assignmentId, isNotNull);
+
+    await actRepo.deleteAssignment(entry.assignmentId!, actor: admin);
+    expect(await actRepo.countAssignmentsForActivity(activityId), 0);
+
+    final matrixAfter = await matrixRepo.watchMonthlyMatrix('2026-12').first;
+    expect(matrixAfter[pId]?[31], isNull);
+  });
 }

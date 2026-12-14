@@ -8,11 +8,13 @@ class MatrixDayEntry {
     required this.assignmentStatus,
     required this.sourceDate,
     required this.isContinuationDay,
+    this.assignmentId,
     this.note,
     this.taskTeamId,
   });
 
   final int activityId;
+  final int? assignmentId;
   final String activityName;
   final String duty;
   final String assignmentStatus;

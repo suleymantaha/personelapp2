@@ -45,44 +45,26 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
     BuildContext context,
     PersonelTableData person,
     int day,
-    MatrixDayCell cell,
+    MatrixDayCell? cell,
   ) {
     final date = DateTime(_selectedMonth.year, _selectedMonth.month, day);
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${person.adSoyad} • ${DateFormat('dd.MM.yyyy').format(date)}',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              ...cell.entries.map(
-                (entry) => ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(entry.activityName),
-                  subtitle: Text(
-                    context.l10n.monthlyMatrixOriginalDate(
-                      entry.duty,
-                      entry.sourceDate,
-                    ) +
-                        (entry.isContinuationDay
-                            ? '\n${context.l10n.monthlyMatrixContinuedFromPreviousDay}'
-                            : ''),
-                  ),
-                  trailing: Text(entry.isPending ? 'B' : 'X'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final storedSession = ref.read(userSessionProvider);
+    final authorizedTeam = storedSession?.isAdmin == false
+        ? ref.read(commanderAuthorityProvider).valueOrNull
+        : null;
+    final session = storedSession != null && !storedSession.isAdmin
+        ? UserSessionState(
+            username: storedSession.username,
+            role: storedSession.role,
+            timId: authorizedTeam,
+          )
+        : storedSession;
+    return MatrixDayManagementSheet.show(
+      context,
+      person: person,
+      date: date,
+      cell: cell,
+      session: session,
     );
   }
 
@@ -317,13 +299,11 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
                 final textColor = context.getStatusTextColor(status);
 
                 return Semantics(
-                  button: hasStatus,
+                  button: true,
                   label: context.l10n.matrixDayNumber(day, hasStatus ? ', $label' : context.l10n.matrixEmpty),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: cell == null
-                        ? null
-                        : () => _showCellDetails(context, person, day, cell),
+                    onTap: () => _showCellDetails(context, person, day, cell),
                     child: Ink(
                       decoration: BoxDecoration(
                         color: hasStatus
