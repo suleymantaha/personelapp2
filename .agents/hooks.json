@@ -1,0 +1,19 @@
+{
+  "project-learning-memory": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./hooks/session-start-memory.ps1",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./hooks/stop-learning-reminder.ps1",
+        "timeout": 10
+      }
+    ]
+  }
+}
