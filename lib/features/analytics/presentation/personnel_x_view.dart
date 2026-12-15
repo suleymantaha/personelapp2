@@ -62,7 +62,6 @@ class PersonnelXView extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
-    final avgFmt = NumberFormat('0.0', 'tr_TR');
     final allPeople = summary.personnel;
     final maxScale = allPeople.fold<int>(
       summary.totalDays,
@@ -108,7 +107,6 @@ class PersonnelXView extends StatelessWidget {
             allPeople,
             maxScale,
             countFmt,
-            avgFmt,
             isDark,
           ),
       ],
@@ -120,7 +118,6 @@ class PersonnelXView extends StatelessWidget {
     List<PersonnelXRow> people,
     int maxScale,
     NumberFormat countFmt,
-    NumberFormat avgFmt,
     bool isDark,
   ) {
     final theme = Theme.of(context);
@@ -147,8 +144,6 @@ class PersonnelXView extends StatelessWidget {
             });
           final teamInfo = tid == null ? null : summary.teamById(tid);
           final teamName = teamInfo?.teamName ?? members.first.teamName;
-          final totalX = members.fold<int>(0, (s, p) => s + p.xDays);
-          final avgX = members.isEmpty ? 0.0 : totalX / members.length;
 
           return Card(
             key: ValueKey('x-group-${tid ?? 'none'}'),
@@ -176,22 +171,6 @@ class PersonnelXView extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      '${countFmt.format(totalX)} X',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
                   if (tid != null)
                     IconButton(
                       key: ValueKey('x-team-cal-$tid'),
@@ -207,7 +186,7 @@ class PersonnelXView extends StatelessWidget {
                 ],
               ),
               subtitle: Text(
-                '${members.length} kişi · Ort. ${avgFmt.format(avgX)} X',
+                '${members.length} kişi',
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -238,7 +217,6 @@ class PersonnelXView extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final pct = (person.effectiveRate * 100).round();
     final dutyEntries = person.dutyDays.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final breakdownText = dutyEntries
@@ -309,41 +287,22 @@ class PersonnelXView extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                        child: Text(
-                          '${countFmt.format(person.xDays)} X',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: scheme.onPrimaryContainer,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Text(
+                      '${countFmt.format(person.xDays)} X',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w800,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '%$pct Fiili',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.calendar_today_outlined,
-                    size: 16,
-                    color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
