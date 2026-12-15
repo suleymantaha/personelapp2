@@ -177,9 +177,28 @@ void main() {
 
     expect(find.byKey(const ValueKey('analytics-balance-hero')), findsOneWidget);
     expect(find.byKey(const ValueKey('team-load-range-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('x-group-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('x-group-2')), findsOneWidget);
+    expect(find.byKey(const ValueKey('x-person-10')), findsNothing);
+    expect(find.text('10 X'), findsOneWidget);
+
+    // Expand 1-B Timi group card to reveal Zeynep and her ribbon.
+    final group1 = find.byKey(const ValueKey('x-group-1'));
+    await tester.ensureVisible(group1);
+    await tester.pumpAndSettle();
+    await tester.tap(group1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('x-person-10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('x-ribbon-10')), findsOneWidget);
+
+    // Switch to flat list mode to verify cross-team sorting.
+    final flatMode = find.byKey(const ValueKey('x-mode-flat'));
+    await tester.ensureVisible(flatMode);
+    await tester.pumpAndSettle();
+    await tester.tap(flatMode);
+    await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('x-ribbon-10')), findsOneWidget);
     expect(find.byKey(const ValueKey('x-ribbon-20')), findsOneWidget);
-    expect(find.text('10 X'), findsOneWidget);
 
     // Default sort: most X first -> Ahmet (6 X) above Zeynep (4 X).
     expect(
@@ -188,7 +207,10 @@ void main() {
     );
 
     // Sort by effective rate -> Zeynep (67%) above Ahmet (19%).
-    await tester.tap(find.byKey(const ValueKey('x-sort-effective')));
+    final sortEffective = find.byKey(const ValueKey('x-sort-effective'));
+    await tester.ensureVisible(sortEffective);
+    await tester.pumpAndSettle();
+    await tester.tap(sortEffective);
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(find.byKey(const ValueKey('x-person-10'))).dy,

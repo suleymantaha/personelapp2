@@ -108,6 +108,7 @@ void main() {
         await tester.scrollUntilVisible(tabDetails, -400,
             scrollable: find.byType(Scrollable).first);
         await tester.ensureVisible(tabDetails);
+        await tester.pumpAndSettle();
         await tester.tap(tabDetails);
         await tester.pumpAndSettle();
         for (final key in [

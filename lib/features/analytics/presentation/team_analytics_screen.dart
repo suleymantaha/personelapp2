@@ -302,26 +302,39 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
     );
   }
 
-  Widget _tabs() => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (final tab in [
-              (0, 'overview', 'Timler'),
-              (1, 'personnel', 'Çarpı (X)'),
-              (2, 'monthly', 'Aylık Döküm'),
-              (3, 'details', 'Kayıt Ayrıntısı'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  key: ValueKey('tab-${tab.$2}'),
-                  label: Text(tab.$3),
-                  selected: selectedTab == tab.$1,
-                  onSelected: (_) => _selectTab(tab.$1),
+  Widget _tabs() {
+    final scheme = Theme.of(context).colorScheme;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          for (final tab in [
+            (0, 'overview', 'Timler'),
+            (1, 'personnel', 'Çarpı (X)'),
+            (2, 'monthly', 'Aylık Döküm'),
+            (3, 'details', 'Kayıt Ayrıntısı'),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                key: ValueKey('tab-${tab.$2}'),
+                label: Text(tab.$3),
+                selected: selectedTab == tab.$1,
+                selectedColor: scheme.primaryContainer,
+                checkmarkColor: scheme.onPrimaryContainer,
+                labelStyle: TextStyle(
+                  color: selectedTab == tab.$1
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                  fontWeight: selectedTab == tab.$1
+                      ? FontWeight.w700
+                      : FontWeight.w500,
                 ),
+                onSelected: (_) => _selectTab(tab.$1),
               ),
-          ],
-        ),
-      );
+            ),
+        ],
+      ),
+    );
+  }
 }

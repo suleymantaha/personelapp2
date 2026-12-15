@@ -57,9 +57,10 @@ class TeamDutyReportView extends StatelessWidget {
     final teamX = summary.teamById(id);
     final avgText = teamX == null
         ? ''
-        : ' · ${teamX.totalXDays} X (Ort. ${NumberFormat('0.0', 'tr_TR').format(teamX.averageXPerPerson)} X)';
+        : ' · Ort. ${NumberFormat('0.0', 'tr_TR').format(teamX.averageXPerPerson)} X';
     final name = data.teams[id] ?? 'Tim #$id';
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final duties = slice.duties
       ..sort((a, b) {
         final order = MilitaryStructureHelper.getDutyCategoryOrder(a)
@@ -70,10 +71,10 @@ class TeamDutyReportView extends StatelessWidget {
       key: ValueKey('report-team-$id'),
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
-      color: theme.colorScheme.surfaceContainerLow,
+      color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: theme.colorScheme.outlineVariant)),
+          side: BorderSide(color: scheme.outlineVariant)),
       child: ExpansionTile(
           key: ValueKey('report-team-toggle-$id'),
           leading: IconButton(
@@ -81,13 +82,43 @@ class TeamDutyReportView extends StatelessWidget {
               tooltip: 'Tim detayları',
               onPressed: () => showTeamReportDetails(context,
                   title: name, data: slice, teamId: id),
-              icon: Icon(Icons.list_alt_outlined,
-                  color: theme.colorScheme.primary)),
-          title: Text(name,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold)),
-          subtitle: Text('${reportRecords(slice.entries).length} görev kaydı · '
-              '${reportPeople(slice.entries)} farklı kişi$avgText'),
+              icon: Icon(Icons.list_alt_outlined, color: scheme.primary)),
+          title: Row(children: [
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            if (teamX != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: scheme.primaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  '${teamX.totalXDays} X',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onPrimaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ]),
+          subtitle: Text(
+            '${reportRecords(slice.entries).length} görev · '
+            '${reportPeople(slice.entries)} kişi$avgText',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: scheme.onSurfaceVariant),
+          ),
           children: [
             Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
