@@ -210,9 +210,21 @@ List<int> _generateMasterDailyExcelBytes({
               ? TextCellValue(r.diger)
               : null
           ..cellStyle = isSpecialGroup ? cellCenterBoldStyle : cellLeftStyle;
+        final mergedDiger = isSpecialGroup &&
+            ((rowIndex + offset > 0 &&
+                    act.rows[rowIndex + offset - 1].groupCode ==
+                        currentGroup) ||
+                (rowIndex + offset + 1 < act.rows.length &&
+                    act.rows[rowIndex + offset + 1].groupCode ==
+                        currentGroup));
         sheet.setRowHeight(
           currentRow,
-          _rosterRowHeight(r, compact: compactRows),
+          _rosterRowHeight(
+            r,
+            compact: compactRows,
+            includeBirligi: groupLength <= 1,
+            includeDiger: !mergedDiger,
+          ),
         );
         currentRow++;
       }
@@ -225,6 +237,13 @@ List<int> _generateMasterDailyExcelBytes({
           endCol: 1,
           endRow: startRowIndex + groupLength - 1,
           baseStyle: cellCenterBoldStyle,
+        );
+        _ensureMergedGroupHeight(
+          sheet,
+          startRow: startRowIndex,
+          endRow: startRowIndex + groupLength - 1,
+          text: currentBirlik,
+          width: 114,
         );
       }
       rowIndex += groupLength;
@@ -247,6 +266,13 @@ List<int> _generateMasterDailyExcelBytes({
             endCol: 4,
             endRow: sectionDataStartRow + spEnd,
             baseStyle: cellCenterBoldStyle,
+          );
+          _ensureMergedGroupHeight(
+            sheet,
+            startRow: sectionDataStartRow + spIdx,
+            endRow: sectionDataStartRow + spEnd,
+            text: act.rows[spIdx].diger,
+            width: 126,
           );
         }
         spIdx = spEnd + 1;

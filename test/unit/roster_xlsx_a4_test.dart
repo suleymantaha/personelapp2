@@ -216,4 +216,54 @@ void main() {
     expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
     expect(_breaks(xml), isEmpty);
   });
+
+  test('merged long unit name does not inflate every row onto two pages', () {
+    final rows = List.generate(
+      45,
+      (i) => MilitaryRosterRow(
+        sNu: i + 1,
+        birligi: 'J.Komd.Öz.Hrk.Tb.Klığı',
+        rutbe: 'J.Uzm.Çvş.',
+        adSoyad: 'Deneme Personel ${i + 1}',
+        diger: '',
+      ),
+    );
+    final xml = _worksheet(_single(rows));
+    expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+    expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+    expect(_breaks(xml), isEmpty);
+  });
+
+  test('signed 55 personnel with time range fit on a single 1x1 A4 page', () {
+    final bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
+      faaliyetAdi: 'Heybet',
+      tarih: '2026-10-06',
+      timeRange: '06.00-08.00',
+      rows: List.generate(
+        55,
+        (i) => MilitaryRosterRow(
+          sNu: i + 1,
+          birligi: 'J.Komd.Öz.Hrk.Tb.Klığı',
+          rutbe: 'J.Uzm.Çvş.',
+          adSoyad: 'Deneme Personel ${i + 1}',
+          diger: '',
+        ),
+      ),
+      mergeCells: false,
+      includeSignatures: true,
+    );
+    final xml = _worksheet(bytes);
+    expect(xml, contains('<pageSetUpPr fitToPage="1"/>'));
+    expect(xml, contains('fitToWidth="1" fitToHeight="1"'));
+    expect(_breaks(xml), isEmpty);
+  });
+
+  test('two-page roster fills first page instead of splitting in half', () {
+    final xml = _worksheet(_single(_rows(70)));
+    final breaks = _breaks(xml);
+    expect(breaks, hasLength(1));
+    // First page must be filled near capacity (at least 50 personnel rows),
+    // not split 35/35 leaving the bottom half of page 1 blank.
+    expect(breaks.single, greaterThanOrEqualTo(52));
+  });
 }

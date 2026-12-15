@@ -2,10 +2,12 @@ part of 'excel_xlsx_generator.dart';
 
 // A4 portrait has ~791.5 pt printable height with 0.35 in top/bottom margins.
 // Keep ~19.5 pt margin for Excel rounding and printer hardware limits.
-// At 90% the table fits A4 width; down to 84%, 10 pt type prints at 8.4 pt.
+// At 90% the table fits A4 width; single-page exports allow down to 75%
+// (8.25 pt on 11 pt body, 7.5 pt on 10 pt signed body) via fitToPage 1x1.
 const _printableHeight = 772.0;
 const _normalPrintScale = 90;
 const _minimumPrintScale = 84;
+const _singlePageMinScale = 75;
 const _rosterHeaderHeight = 24.0;
 
 typedef _RosterPrint = ({int? scale, List<int> breaks});
@@ -46,7 +48,7 @@ _RosterPrint _planRosterPrint(
   }
   final totalHeight = heights.last;
   double capacity(int scale) => _printableHeight * 100 / scale - headerHeight;
-  if (totalHeight <= capacity(_minimumPrintScale)) {
+  if (totalHeight <= capacity(_singlePageMinScale)) {
     return (scale: null, breaks: const []);
   }
 
@@ -54,7 +56,7 @@ _RosterPrint _planRosterPrint(
     for (var row = 3; row <= (lastBreakRow ?? endRow - 1); row++)
       if (!keepWithPrevious.contains(row)) row,
   ];
-  // Avoid breaking unit and duty merges where a reasonably balanced boundary
+  // Avoid breaking unit and duty merges where a reasonably filled boundary
   // is available. Horizontal spans cannot constrain a row break.
   final insideMerge = <int>{};
   for (final range in sheet.spannedItems) {
@@ -70,28 +72,27 @@ _RosterPrint _planRosterPrint(
   for (var scale = _normalPrintScale; scale >= _minimumPrintScale; scale--) {
     final available = capacity(scale);
     if (totalHeight > 2 * available) continue;
-    int? balanced;
-    int? boundary;
-    var bestImbalance = double.infinity;
-    var boundaryImbalance = double.infinity;
+    int? bestFill;
+    int? boundaryFill;
+    var bestFirstPage = -1.0;
+    var boundaryFirstPage = -1.0;
     for (final row in candidates) {
       final firstPage = heights[row];
       final lastPage = totalHeight - firstPage;
       if (math.max(firstPage, lastPage) > available) continue;
-      final imbalance = (firstPage - lastPage).abs();
-      if (imbalance < bestImbalance) {
-        bestImbalance = imbalance;
-        balanced = row;
+      if (firstPage > bestFirstPage) {
+        bestFirstPage = firstPage;
+        bestFill = row;
       }
-      if (!insideMerge.contains(row) && imbalance < boundaryImbalance) {
-        boundaryImbalance = imbalance;
-        boundary = row;
+      if (!insideMerge.contains(row) && firstPage > boundaryFirstPage) {
+        boundaryFirstPage = firstPage;
+        boundaryFill = row;
       }
     }
-    if (boundary != null && boundaryImbalance <= bestImbalance + 100) {
-      return (scale: scale, breaks: [boundary]);
+    if (boundaryFill != null && boundaryFirstPage >= available * 0.85) {
+      return (scale: scale, breaks: [boundaryFill]);
     }
-    if (balanced != null) bestTwoPages ??= (scale: scale, breaks: [balanced]);
+    if (bestFill != null) bestTwoPages ??= (scale: scale, breaks: [bestFill]);
   }
   if (bestTwoPages != null) return bestTwoPages;
 

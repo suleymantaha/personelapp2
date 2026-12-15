@@ -64,20 +64,46 @@ double _rosterRowHeight(
   required bool compact,
   bool signed = false,
   bool legacy = false,
+  bool includeBirligi = true,
+  bool includeDiger = true,
 }) {
   final fontRatio = signed ? 1.0 : 1.1;
   int lines(String text, double width) =>
       _rosterTextLines(text, width, fontRatio: fontRatio, legacy: legacy);
   final maxLines = [
-    lines(row.birligi, 114),
+    if (includeBirligi) lines(row.birligi, 114),
     lines(row.rutbe, 90),
     lines(row.adSoyad, 153),
-    lines(row.diger, 126),
+    if (includeDiger) lines(row.diger, 126),
   ].reduce(math.max);
   final wrappedHeight = signed ? maxLines * 12.0 + 2 : maxLines * 13.2 + 1;
   return compact
       ? wrappedHeight
       : math.max(_excelRowHeightFor(row), wrappedHeight);
+}
+
+void _ensureMergedGroupHeight(
+  Sheet sheet, {
+  required int startRow,
+  required int endRow,
+  required String text,
+  required double width,
+  bool signed = false,
+  bool legacy = false,
+}) {
+  if (endRow <= startRow || text.trim().isEmpty) return;
+  final fontRatio = signed ? 1.0 : 1.1;
+  final lines = _rosterTextLines(text, width, fontRatio: fontRatio, legacy: legacy);
+  final needed = signed ? lines * 12.0 + 2 : lines * 13.2 + 1;
+  var current = 0.0;
+  for (var r = startRow; r <= endRow; r++) {
+    current += sheet.getRowHeight(r);
+  }
+  if (current >= needed) return;
+  final extraPerRow = (needed - current) / (endRow - startRow + 1);
+  for (var r = startRow; r <= endRow; r++) {
+    sheet.setRowHeight(r, sheet.getRowHeight(r) + extraPerRow);
+  }
 }
 
 int _rosterTextLines(

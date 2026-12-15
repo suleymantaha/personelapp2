@@ -114,7 +114,7 @@ void main() {
   test(
     'signed Excel expands multiline names and protects signature pagination',
     () {
-      final rows = roster(50);
+      final rows = roster(62);
       rows[0] = MilitaryRosterRow(
         sNu: 1,
         birligi: rows[0].birligi,

@@ -182,6 +182,11 @@ List<int> _generateMilitaryExcelBytes({
             ? TextCellValue(r.diger)
             : null
         ..cellStyle = isSpecialGroup ? cellCenterBoldStyle : cellLeftStyle;
+      final mergedBirligi = mergeCells && mergeCount > 0;
+      final mergedDiger = mergeCells &&
+          isSpecialGroup &&
+          ((i + j > 0 && rows[i + j - 1].groupCode == currentGroup) ||
+              (i + j + 1 < n && rows[i + j + 1].groupCode == currentGroup));
       sheet.setRowHeight(
         rIndex,
         !paginateForPrint && !includeSignatures
@@ -191,6 +196,8 @@ List<int> _generateMilitaryExcelBytes({
                 compact: compactRows,
                 signed: includeSignatures,
                 legacy: !paginateForPrint,
+                includeBirligi: !mergedBirligi,
+                includeDiger: !mergedDiger,
               ),
       );
     }
@@ -204,6 +211,17 @@ List<int> _generateMilitaryExcelBytes({
         endRow: startRowIndex + mergeCount,
         baseStyle: cellCenterBoldStyle,
       );
+      if (mergeCells && (paginateForPrint || includeSignatures)) {
+        _ensureMergedGroupHeight(
+          sheet,
+          startRow: startRowIndex,
+          endRow: startRowIndex + mergeCount,
+          text: currentBirlik,
+          width: 114,
+          signed: includeSignatures,
+          legacy: !paginateForPrint,
+        );
+      }
     }
 
     currentRow += mergeCount + 1;
@@ -227,6 +245,17 @@ List<int> _generateMilitaryExcelBytes({
           endRow: dataStartRow + spEnd,
           baseStyle: cellCenterBoldStyle,
         );
+        if (mergeCells && (paginateForPrint || includeSignatures)) {
+          _ensureMergedGroupHeight(
+            sheet,
+            startRow: dataStartRow + spIdx,
+            endRow: dataStartRow + spEnd,
+            text: rows[spIdx].diger,
+            width: 126,
+            signed: includeSignatures,
+            legacy: !paginateForPrint,
+          );
+        }
       }
       spIdx = spEnd + 1;
     } else {
