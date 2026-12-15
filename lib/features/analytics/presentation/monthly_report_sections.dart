@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_personnel_summary.dart';
 
@@ -6,20 +7,8 @@ class MonthlyReportSections extends StatelessWidget {
   const MonthlyReportSections({super.key, required this.report});
   final MonthlyAnalyticsReport report;
 
-  Color _dutyBarColor(String duty, ColorScheme scheme) {
-    final u = duty.toUpperCase();
-    if (u.contains('METİ') || u.contains('METI')) return const Color(0xFF5FA626);
-    if (u.contains('HEYBET')) return const Color(0xFF3B82F6);
-    if (u.contains('HAZIR')) return const Color(0xFFE09F1F);
-    if (u.contains('GÜLÜŞKÜR') || u.contains('GULUSKUR')) {
-      return const Color(0xFF06B6D4);
-    }
-    if (u.contains('NÖB') || u.contains('NOB')) return const Color(0xFFEF4444);
-    if (u.contains('EĞİTİM') || u.contains('EGITIM')) {
-      return const Color(0xFF8B5CF6);
-    }
-    return scheme.primary;
-  }
+  Color _dutyBarColor(String duty, bool isDark) =>
+      DutyColorPalette.colorFor(duty, isDark: isDark);
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +78,7 @@ class MonthlyReportSections extends StatelessWidget {
     final scheme = theme.colorScheme;
     final ratio =
         report.assignmentCount == 0 ? 0.0 : duty.count / report.assignmentCount;
-    final color = _dutyBarColor(duty.duty, scheme);
+    final color = _dutyBarColor(duty.duty, theme.brightness == Brightness.dark);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

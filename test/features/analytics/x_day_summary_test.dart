@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
 import 'package:personelapp2/features/analytics/domain/x_day_summary.dart';
 import 'package:personelapp2/features/analytics/presentation/analytics_balance_hero.dart';
@@ -191,32 +193,29 @@ void main() {
     expect(find.byKey(const ValueKey('x-person-10')), findsOneWidget);
     expect(find.byKey(const ValueKey('x-ribbon-10')), findsOneWidget);
 
-    // Switch to flat list mode to verify cross-team sorting.
-    final flatMode = find.byKey(const ValueKey('x-mode-flat'));
-    await tester.ensureVisible(flatMode);
+    // Expand 2-B Timi group card to reveal Ahmet and his ribbon.
+    final group2 = find.byKey(const ValueKey('x-group-2'));
+    await tester.ensureVisible(group2);
     await tester.pumpAndSettle();
-    await tester.tap(flatMode);
+    await tester.tap(group2);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('x-ribbon-10')), findsOneWidget);
+    expect(find.byKey(const ValueKey('x-person-20')), findsOneWidget);
     expect(find.byKey(const ValueKey('x-ribbon-20')), findsOneWidget);
-
-    // Default sort: most X first -> Ahmet (6 X) above Zeynep (4 X).
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('x-person-20'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const ValueKey('x-person-10'))).dy),
-    );
-
-    // Sort by effective rate -> Zeynep (67%) above Ahmet (19%).
-    final sortEffective = find.byKey(const ValueKey('x-sort-effective'));
-    await tester.ensureVisible(sortEffective);
-    await tester.pumpAndSettle();
-    await tester.tap(sortEffective);
-    await tester.pumpAndSettle();
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('x-person-10'))).dy,
-      lessThan(tester.getTopLeft(find.byKey(const ValueKey('x-person-20'))).dy),
-    );
     expect(tester.takeException(), isNull);
+  });
+
+  test('DutyColorPalette assigns stable colors for every duty and custom names',
+      () {
+    for (final duty in DutyOrLeaveType.allDuties) {
+      final dark = DutyColorPalette.colorFor(duty, isDark: true);
+      final light = DutyColorPalette.colorFor(duty, isDark: false);
+      expect(dark.a, greaterThan(0.9));
+      expect(light.a, greaterThan(0.9));
+    }
+    expect(
+      DutyColorPalette.colorFor('ÖZEL YENİ GÖREV', isDark: true),
+      DutyColorPalette.colorFor('özel yeni görev', isDark: true),
+    );
   });
 
   test('16:9 landscape PDF briefing exporter produces valid PDF bytes',

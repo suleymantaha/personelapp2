@@ -6,6 +6,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/utils/duty_abbreviation_mapper.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_transfer_service.dart';
@@ -70,6 +71,13 @@ class _MatrixInteractiveCalendarState
           (_batchAction == MatrixBatchActionMode.remove &&
               widget.statusByDay[d] == null),
     );
+  }
+
+  String _shortDutyCode(String duty) {
+    final abbr = DutyAbbreviationMapper.getAbbreviation(duty).trim();
+    if (abbr.isNotEmpty && abbr.length <= 4) return abbr;
+    final clean = duty.trim();
+    return clean.length <= 4 ? clean : clean.substring(0, 4);
   }
 
   String _statusForColor(MatrixDayCell? cell) {
@@ -328,7 +336,11 @@ class _MatrixInteractiveCalendarState
                       return const SizedBox.shrink();
                     }
                     final cell = widget.statusByDay[day];
-                    final label = cell?.displayCode ?? '-';
+                    final label = cell == null
+                        ? '-'
+                        : (cell.displayCode == 'X' && cell.entries.isNotEmpty
+                            ? _shortDutyCode(cell.entries.first.duty)
+                            : cell.displayCode);
                     final now = DateTime.now();
                     final isToday = now.year == widget.selectedMonth.year &&
                         now.month == widget.selectedMonth.month &&

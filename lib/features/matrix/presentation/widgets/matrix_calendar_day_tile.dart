@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 
 class MatrixCalendarDayTile extends StatelessWidget {
@@ -36,13 +37,32 @@ class MatrixCalendarDayTile extends StatelessWidget {
   final ValueChanged<int?> onDragStateChanged;
 
   Widget _buildBox(BuildContext context, {bool isDropHover = false, double opacity = 1}) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final hasStatus = cell != null;
-    final textColor = context.getStatusTextColor(statusKey);
+    final primaryDuty =
+        cell != null && cell!.displayCode == 'X' && cell!.entries.isNotEmpty
+            ? cell!.entries.first.duty
+            : null;
+    final dutyAccent = primaryDuty == null
+        ? null
+        : DutyColorPalette.colorFor(primaryDuty, isDark: isDark);
+    final textColor = dutyAccent != null
+        ? (isDark
+            ? Color.lerp(dutyAccent, Colors.white, 0.35)!
+            : Color.lerp(dutyAccent, Colors.black, 0.25)!)
+        : context.getStatusTextColor(statusKey);
     final disabledInRemove = batchMode && isRemoveMode && !hasStatus;
 
-    Color bg = hasStatus ? context.getStatusBgColor(statusKey) : cs.surface;
-    Color border = context.cellBorderColor(isToday: isToday);
+    Color bg = dutyAccent != null
+        ? dutyAccent.withValues(alpha: isDark ? 0.24 : 0.16)
+        : (hasStatus ? context.getStatusBgColor(statusKey) : cs.surface);
+    Color border = isToday
+        ? (dutyAccent ?? context.cellBorderColor(isToday: true))
+        : (dutyAccent != null
+            ? dutyAccent.withValues(alpha: isDark ? 0.65 : 0.5)
+            : context.cellBorderColor(isToday: false));
     double borderWidth = isToday ? 2 : 1;
 
     if (isDropHover) {

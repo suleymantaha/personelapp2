@@ -1,26 +1,56 @@
 import 'dart:math' as math;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
+import 'package:personelapp2/core/providers/providers.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/core/utils/duty_abbreviation_mapper.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/team_duty_calendar_modal.dart';
+import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
+import 'personnel_calendar_sheet.dart';
 
-enum _PersonnelSort { mostX, effectiveRate, leastX, name }
-
-class PersonnelXView extends StatefulWidget {
+class PersonnelXView extends StatelessWidget {
   const PersonnelXView({super.key, required this.summary});
 
   final AnalyticsExecutiveSummary summary;
 
-  @override
-  State<PersonnelXView> createState() => _PersonnelXViewState();
-}
-
-class _PersonnelXViewState extends State<PersonnelXView> {
-  _PersonnelSort _sort = _PersonnelSort.mostX;
-  bool _groupByTeam = true;
-  int? _teamFilter;
-  final Set<int?> _expandedTeams = {};
+  Future<void> _openTeamCalendar(
+    BuildContext context,
+    int teamId,
+    String teamName,
+  ) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    try {
+      final session = container.read(userSessionProvider);
+      if (session?.isAdmin != true) {
+        final team = session == null
+            ? null
+            : await container
+                .read(personnelRepositoryProvider)
+                .currentCommanderTeam(session.username);
+        if (team != teamId) return;
+      }
+      if (!context.mounted) return;
+      final monthDate = analyticsDate(summary.start);
+      final calendarData =
+          await container.read(matrixRepositoryProvider).getTeamMonthlyCalendar(
+                timId: teamId,
+                timAdi: teamName,
+                year: monthDate.year,
+                month: monthDate.month,
+              );
+      if (!context.mounted) return;
+      await TeamDutyCalendarModal.show(context, calendarData: calendarData);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Tim takvimi açılamadı: $e')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,24 +58,12 @@ class _PersonnelXViewState extends State<PersonnelXView> {
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
-    final allPeople = widget.summary.personnel;
-    final teamIds = widget.summary.teams.map((t) => t.teamId).toSet();
-    final activeTeamFilter =
-        _teamFilter != null && teamIds.contains(_teamFilter)
-            ? _teamFilter
-            : null;
-
-    final people = allPeople
-        .where((p) => activeTeamFilter == null || p.teamId == activeTeamFilter)
-        .toList();
-    people.sort(_comparator);
-
+    final allPeople = summary.personnel;
     final maxScale = allPeople.fold<int>(
-      widget.summary.totalDays,
+      summary.totalDays,
       (m, p) => math.max(m, p.xDays + p.leaveDays),
     );
-    final legendDuties =
-        widget.summary.duties.take(5).map((d) => d.duty).toList();
+    final legendDuties = summary.duties.map((d) => d.duty).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,98 +85,18 @@ class _PersonnelXViewState extends State<PersonnelXView> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            _chip(
-              context,
-              key: const ValueKey('x-mode-grouped'),
-              label: 'Timlere göre',
-              selected: _groupByTeam,
-              onSelected: () => setState(() => _groupByTeam = true),
-            ),
-            _chip(
-              context,
-              key: const ValueKey('x-mode-flat'),
-              label: 'Tüm liste',
-              selected: !_groupByTeam,
-              onSelected: () => setState(() => _groupByTeam = false),
-            ),
-            _chip(
-              context,
-              key: const ValueKey('x-sort-desc'),
-              label: 'En çok X',
-              selected: _sort == _PersonnelSort.mostX,
-              onSelected: () => setState(() => _sort = _PersonnelSort.mostX),
-            ),
-            _chip(
-              context,
-              key: const ValueKey('x-sort-effective'),
-              label: 'Fiili %',
-              selected: _sort == _PersonnelSort.effectiveRate,
-              onSelected: () =>
-                  setState(() => _sort = _PersonnelSort.effectiveRate),
-            ),
-            _chip(
-              context,
-              key: const ValueKey('x-sort-asc'),
-              label: 'En az X',
-              selected: _sort == _PersonnelSort.leastX,
-              onSelected: () => setState(() => _sort = _PersonnelSort.leastX),
-            ),
-            _chip(
-              context,
-              key: const ValueKey('x-sort-name'),
-              label: 'İsim (A-Z)',
-              selected: _sort == _PersonnelSort.name,
-              onSelected: () => setState(() => _sort = _PersonnelSort.name),
-            ),
-          ],
-        ),
-        if (!_groupByTeam && widget.summary.teams.length > 1) ...[
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: _chip(
-                    context,
-                    key: const ValueKey('x-team-all'),
-                    label: 'Tüm timler',
-                    selected: activeTeamFilter == null,
-                    onSelected: () => setState(() => _teamFilter = null),
-                  ),
-                ),
-                for (final team in widget.summary.teams)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _chip(
-                      context,
-                      key: ValueKey('x-team-filter-${team.teamId}'),
-                      label: '${team.teamName} (${team.totalXDays} X)',
-                      selected: activeTeamFilter == team.teamId,
-                      onSelected: () => setState(() => _teamFilter =
-                          activeTeamFilter == team.teamId
-                              ? null
-                              : team.teamId),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
         if (legendDuties.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 10,
-            runSpacing: 4,
+            runSpacing: 6,
             children: [
               for (final duty in legendDuties)
-                _legendDot(context, duty, _dutyColor(context, duty, isDark)),
+                _legendDot(
+                  context,
+                  duty,
+                  DutyColorPalette.colorFor(duty, isDark: isDark),
+                ),
               _legendDot(
                 context,
                 'İZ/RAP',
@@ -167,17 +105,21 @@ class _PersonnelXViewState extends State<PersonnelXView> {
             ],
           ),
         ],
-        const SizedBox(height: 10),
-        if (people.isEmpty)
+        const SizedBox(height: 12),
+        if (allPeople.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
             child: Text('Seçilen dönemde çarpı (X) kaydı bulunamadı.'),
           )
-        else if (_groupByTeam)
-          ..._buildGroupedTeams(context, people, maxScale, countFmt, avgFmt, isDark)
         else
-          for (var i = 0; i < people.length; i++)
-            _personTile(context, i + 1, people[i], maxScale, countFmt, isDark),
+          ..._buildGroupedTeams(
+            context,
+            allPeople,
+            maxScale,
+            countFmt,
+            avgFmt,
+            isDark,
+          ),
       ],
     );
   }
@@ -191,82 +133,103 @@ class _PersonnelXViewState extends State<PersonnelXView> {
     bool isDark,
   ) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final byTeam = <int?, List<PersonnelXRow>>{};
     for (final p in people) {
       byTeam.putIfAbsent(p.teamId, () => []).add(p);
     }
+
     final orderedTeamIds = <int?>[
-      for (final t in widget.summary.teams)
+      for (final t in summary.teams)
         if (byTeam.containsKey(t.teamId)) t.teamId,
-      if (byTeam.containsKey(null)) null,
+      for (final key in byTeam.keys)
+        if (!summary.teams.any((t) => t.teamId == key)) key,
     ];
 
     return [
       for (final tid in orderedTeamIds)
         Builder(builder: (context) {
-          final members = byTeam[tid]!;
-          final teamInfo = tid == null ? null : widget.summary.teamById(tid);
-          final title = teamInfo?.teamName ?? members.first.teamName;
-          final totalX = teamInfo?.totalXDays ??
-              members.fold<int>(0, (s, p) => s + p.xDays);
+          final members = List<PersonnelXRow>.from(byTeam[tid]!)
+            ..sort((a, b) {
+              final c = b.xDays.compareTo(a.xDays);
+              return c != 0 ? c : a.personnelName.compareTo(b.personnelName);
+            });
+          final teamInfo = tid == null ? null : summary.teamById(tid);
+          final teamName = teamInfo?.teamName ?? members.first.teamName;
+          final totalX = members.fold<int>(0, (s, p) => s + p.xDays);
           final avgX = members.isEmpty ? 0.0 : totalX / members.length;
+
           return Card(
             key: ValueKey('x-group-${tid ?? 'none'}'),
-            margin: const EdgeInsets.only(bottom: 8),
+            margin: const EdgeInsets.only(bottom: 10),
             clipBehavior: Clip.antiAlias,
-            color: theme.colorScheme.surfaceContainerLow,
+            color: scheme.surfaceContainerLow,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: theme.colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: scheme.outlineVariant),
             ),
             child: ExpansionTile(
-              initiallyExpanded: _expandedTeams.contains(tid),
-              onExpansionChanged: (open) => setState(() {
-                if (open) {
-                  _expandedTeams.add(tid);
-                } else {
-                  _expandedTeams.remove(tid);
-                }
-              }),
+              initiallyExpanded: false,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              tilePadding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
+              childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               title: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      title,
+                      teamName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
+                  const SizedBox(width: 6),
                   Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '${countFmt.format(totalX)} X',
                       style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onPrimaryContainer,
                         fontWeight: FontWeight.w800,
-                        color: theme.colorScheme.onPrimaryContainer,
                       ),
                     ),
                   ),
+                  if (tid != null)
+                    IconButton(
+                      key: ValueKey('x-team-cal-$tid'),
+                      tooltip: 'Tim aylık takvimi',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => _openTeamCalendar(context, tid, teamName),
+                      icon: Icon(
+                        Icons.calendar_month_outlined,
+                        size: 20,
+                        color: scheme.primary,
+                      ),
+                    ),
                 ],
               ),
               subtitle: Text(
                 '${members.length} kişi · Ort. ${avgFmt.format(avgX)} X',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                style: theme.textTheme.bodySmall
+                    ?.copyWith(color: scheme.onSurfaceVariant),
               ),
-              childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
               children: [
                 for (var i = 0; i < members.length; i++)
                   _personTile(
-                      context, i + 1, members[i], maxScale, countFmt, isDark),
+                    context,
+                    i + 1,
+                    members[i],
+                    maxScale,
+                    countFmt,
+                    isDark,
+                  ),
               ],
             ),
           );
@@ -279,138 +242,139 @@ class _PersonnelXViewState extends State<PersonnelXView> {
     int rank,
     PersonnelXRow person,
     int maxScale,
-    NumberFormat fmt,
+    NumberFormat countFmt,
     bool isDark,
   ) {
     final theme = Theme.of(context);
-    final effPct = (person.effectiveRate * 100).round();
-    final dutyEntries = person.dutyDays.entries.toList();
-    final dutySum = dutyEntries.fold<int>(0, (s, e) => s + e.value);
-    final remaining = math.max(0, maxScale - (dutySum + person.leaveDays));
+    final scheme = theme.colorScheme;
+    final pct = (person.effectiveRate * 100).round();
+    final dutyEntries = person.dutyDays.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+    final breakdownText = dutyEntries
+        .take(4)
+        .map((e) => '${e.key}: ${e.value}g')
+        .join(' · ');
 
     return Card(
       key: ValueKey('x-person-${person.personnelId}'),
-      margin: const EdgeInsets.only(top: 6),
+      margin: const EdgeInsets.only(bottom: 8),
       clipBehavior: Clip.antiAlias,
-      color: theme.colorScheme.surface,
+      color: scheme.surfaceContainerLowest,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
-        ),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
       ),
       child: InkWell(
-        onTap: () => AppNavigator.toMonthlyMatrix(context),
+        onTap: () => PersonnelCalendarSheet.show(
+          context,
+          personSummary: person,
+          initialMonth: analyticsDate(summary.start),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  SizedBox(
-                    width: 24,
+                  CircleAvatar(
+                    radius: 13,
+                    backgroundColor: scheme.surfaceContainerHighest,
                     child: Text(
-                      '$rank.',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: theme.colorScheme.primary,
+                      '$rank',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      person.personnelName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          person.personnelName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          [
+                            '${countFmt.format(person.taskCount)} görev',
+                            if (person.maxConsecutiveXDays >= 2)
+                              '${person.maxConsecutiveXDays}g seri',
+                            if (person.leaveDays > 0) '${person.leaveDays}g iz/rap',
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Text(
-                    '${fmt.format(person.xDays)} X',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: theme.colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    person.leaveDays > 0
-                        ? '%$effPct · ${person.leaveDays} İZ'
-                        : '%$effPct',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(Icons.chevron_right_rounded,
-                      size: 18, color: theme.colorScheme.onSurfaceVariant),
-                ],
-              ),
-              const SizedBox(height: 7),
-              ClipRRect(
-                key: ValueKey('x-ribbon-${person.personnelId}'),
-                borderRadius: BorderRadius.circular(5),
-                child: SizedBox(
-                  height: 18,
-                  child: Row(
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      for (final item in dutyEntries)
-                        Expanded(
-                          flex: item.value,
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 1.5),
-                            color: _dutyColor(context, item.key, isDark),
-                            alignment: Alignment.center,
-                            child: Text(
-                              item.value >= 3
-                                  ? '${DutyAbbreviationMapper.getAbbreviation(item.key)} ${item.value}'
-                                  : '${item.value}',
-                              maxLines: 1,
-                              overflow: TextOverflow.clip,
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Text(
+                          '${countFmt.format(person.xDays)} X',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      if (person.leaveDays > 0)
-                        Expanded(
-                          flex: person.leaveDays,
-                          child: Container(
-                            margin: const EdgeInsets.only(right: 1.5),
-                            color: theme.colorScheme.outline
-                                .withValues(alpha: 0.55),
-                            alignment: Alignment.center,
-                            child: Text(
-                              person.leaveDays >= 3
-                                  ? 'İZ ${person.leaveDays}'
-                                  : '${person.leaveDays}',
-                              maxLines: 1,
-                              overflow: TextOverflow.clip,
-                              style: const TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '%$pct Fiili',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
                         ),
-                      if (remaining > 0)
-                        Expanded(
-                          flex: remaining,
-                          child: Container(
-                            color: theme.colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.65),
-                          ),
-                        ),
+                      ),
                     ],
                   ),
-                ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.calendar_today_outlined,
+                    size: 16,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ],
               ),
+              const SizedBox(height: 8),
+              _dutyGroupedRibbon(
+                context,
+                person,
+                dutyEntries,
+                maxScale,
+                isDark,
+              ),
+              if (breakdownText.isNotEmpty) ...[
+                const SizedBox(height: 5),
+                Text(
+                  breakdownText,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -418,29 +382,75 @@ class _PersonnelXViewState extends State<PersonnelXView> {
     );
   }
 
-  Widget _chip(
-    BuildContext context, {
-    required Key key,
-    required String label,
-    required bool selected,
-    required VoidCallback onSelected,
-  }) {
-    final theme = Theme.of(context);
-    return ChoiceChip(
-      key: key,
-      label: Text(
-        label,
-        style: TextStyle(
-          color: selected
-              ? theme.colorScheme.onPrimaryContainer
-              : theme.colorScheme.onSurface,
-          fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+  Widget _dutyGroupedRibbon(
+    BuildContext context,
+    PersonnelXRow person,
+    List<MapEntry<String, int>> dutyEntries,
+    int maxScale,
+    bool isDark,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final used = dutyEntries.fold<int>(0, (s, e) => s + e.value) + person.leaveDays;
+    final scale = math.max(maxScale, math.max(used, 1));
+    final empty = math.max(0, scale - used);
+
+    return ClipRRect(
+      key: ValueKey('x-ribbon-${person.personnelId}'),
+      borderRadius: BorderRadius.circular(7),
+      child: Container(
+        height: 22,
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        child: Row(
+          children: [
+            for (final entry in dutyEntries)
+              if (entry.value > 0)
+                Expanded(
+                  flex: entry.value,
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 1),
+                    color: DutyColorPalette.colorFor(entry.key, isDark: isDark),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '${_shortDuty(entry.key)} ${entry.value}',
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            if (person.leaveDays > 0)
+              Expanded(
+                flex: person.leaveDays,
+                child: Container(
+                  margin: const EdgeInsets.only(right: 1),
+                  color: scheme.outline.withValues(alpha: 0.45),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'İZ ${person.leaveDays}',
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: scheme.onSurface,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            if (empty > 0) Spacer(flex: empty),
+          ],
         ),
       ),
-      selected: selected,
-      selectedColor: theme.colorScheme.primaryContainer,
-      checkmarkColor: theme.colorScheme.onPrimaryContainer,
-      onSelected: (_) => onSelected(),
     );
   }
 
@@ -453,49 +463,19 @@ class _PersonnelXViewState extends State<PersonnelXView> {
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 4),
-          Text(label, style: Theme.of(context).textTheme.labelSmall),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+          ),
         ],
       );
 
-  Color _dutyColor(BuildContext context, String duty, bool isDark) {
-    final upper = duty.toUpperCase();
-    if (upper.contains('METİ') || upper.contains('METI')) {
-      return isDark ? const Color(0xFF6B9E28) : const Color(0xFF4D771A);
-    }
-    if (upper.contains('HEYBET')) {
-      return isDark ? const Color(0xFF3B82F6) : const Color(0xFF2563EB);
-    }
-    if (upper.contains('HAZIR KITA')) {
-      return isDark ? const Color(0xFFD98B0A) : const Color(0xFFB4690E);
-    }
-    if (upper.contains('GÜLÜŞKÜR') || upper.contains('GULUSKUR')) {
-      return isDark ? const Color(0xFF0EA5E9) : const Color(0xFF0284C7);
-    }
-    if (upper.contains('NÖB') || upper.contains('NOB')) {
-      return isDark ? const Color(0xFFDC2626) : const Color(0xFFB91C1C);
-    }
-    return Theme.of(context).colorScheme.secondary;
-  }
-
-  int _comparator(PersonnelXRow a, PersonnelXRow b) => switch (_sort) {
-        _PersonnelSort.mostX => _compareDesc(a, b),
-        _PersonnelSort.effectiveRate => _compareEffective(a, b),
-        _PersonnelSort.leastX => _compareAsc(a, b),
-        _PersonnelSort.name => a.personnelName.compareTo(b.personnelName),
-      };
-
-  int _compareDesc(PersonnelXRow a, PersonnelXRow b) {
-    final byX = b.xDays.compareTo(a.xDays);
-    return byX != 0 ? byX : a.personnelName.compareTo(b.personnelName);
-  }
-
-  int _compareEffective(PersonnelXRow a, PersonnelXRow b) {
-    final byEff = b.effectiveRate.compareTo(a.effectiveRate);
-    return byEff != 0 ? byEff : _compareDesc(a, b);
-  }
-
-  int _compareAsc(PersonnelXRow a, PersonnelXRow b) {
-    final byX = a.xDays.compareTo(b.xDays);
-    return byX != 0 ? byX : a.personnelName.compareTo(b.personnelName);
+  String _shortDuty(String duty) {
+    final abbr = DutyAbbreviationMapper.getAbbreviation(duty).trim();
+    if (abbr.isNotEmpty && abbr.length <= 5) return abbr;
+    final clean = duty.trim();
+    return clean.length <= 4 ? clean : clean.substring(0, 4);
   }
 }
