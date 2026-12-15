@@ -1,7 +1,10 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/theme/document_palette.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Helper module for generating SpreadsheetML XML (.xml/.xls) documents
 class ExcelXmlGenerator {
@@ -10,6 +13,7 @@ class ExcelXmlGenerator {
     required String tarih,
     required List<MilitaryRosterRow> rows,
   }) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final titleHeader = MilitaryRosterExporter.escapeXml(
         OfficialRosterTitle.format(faaliyetAdi, tarih));
 
@@ -121,7 +125,7 @@ class ExcelXmlGenerator {
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
       ..writeln(' </Styles>')
-      ..writeln(' <Worksheet ss:Name="İsim Listesi">')
+      ..writeln(' <Worksheet ss:Name="${l10n.rosterExportSheetName}">')
       ..writeln('  <Table>')
       ..writeln('   <Column ss:Width="45"/>')
       ..writeln('   <Column ss:Width="120"/>')
@@ -136,19 +140,19 @@ class ExcelXmlGenerator {
       ..writeln('   <Row ss:Height="10"/>')
       ..writeln('   <Row ss:Height="22">')
       ..writeln(
-        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">S. NU</Data></Cell>',
+        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderSerialNo}</Data></Cell>',
       )
       ..writeln(
-        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">BİRLİĞİ</Data></Cell>',
+        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderUnit}</Data></Cell>',
       )
       ..writeln(
-        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">RÜTBE</Data></Cell>',
+        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderRank}</Data></Cell>',
       )
       ..writeln(
-        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">ADI SOYADI</Data></Cell>',
+        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderFullName}</Data></Cell>',
       )
       ..writeln(
-        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">DİĞER</Data></Cell>',
+        '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderOther}</Data></Cell>',
       )
       ..writeln('   </Row>');
 
@@ -228,22 +232,24 @@ class ExcelXmlGenerator {
       ..writeln('   <Row ss:Height="12"/>')
       ..writeln('   <Row ss:Height="22">')
       ..writeln(
-        '    <Cell ss:MergeAcross="4" ss:StyleID="SubTitle"><Data ss:Type="String">GÖREV VE MEVCUT ÖZETİ</Data></Cell>',
+        '    <Cell ss:MergeAcross="4" ss:StyleID="SubTitle"><Data ss:Type="String">${l10n.rosterSummarySectionTitle}</Data></Cell>',
       )
       ..writeln('   </Row>');
 
     final summaryItems = [
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Hazır Kıta', 'HAZIR_KITA', rows),
+          l10n.activityTemplateHazirKita, 'HAZIR_KITA', rows),
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Gülüşkür', 'GULUSKUR', rows),
-      if (counts.subayCount > 0) 'Subay: ${counts.subayCount}',
-      if (counts.astsubayCount > 0) 'Astsubay: ${counts.astsubayCount}',
+          l10n.activityTemplateGuluskur, 'GULUSKUR', rows),
+      if (counts.subayCount > 0) l10n.rosterRankCountOfficer(counts.subayCount),
+      if (counts.astsubayCount > 0)
+        l10n.rosterRankCountNco(counts.astsubayCount),
       if (counts.uzmanJandarmaCount > 0)
-        'Uzman Jandarma: ${counts.uzmanJandarmaCount}',
-      if (counts.uzmanErbasCount > 0) 'Uzman Erbaş: ${counts.uzmanErbasCount}',
-      if (counts.erCount > 0) 'Er / Erbaş: ${counts.erCount}',
-      'TOPLAM MEVCUT: ${counts.totalCount}',
+        l10n.rosterRankCountSpecialistGendarmerie(counts.uzmanJandarmaCount),
+      if (counts.uzmanErbasCount > 0)
+        l10n.rosterRankCountSpecialistSergeant(counts.uzmanErbasCount),
+      if (counts.erCount > 0) l10n.rosterRankCountEnlisted(counts.erCount),
+      l10n.rosterTotalStrengthCount(counts.totalCount),
     ];
 
     for (final item in summaryItems) {
@@ -277,6 +283,7 @@ class ExcelXmlGenerator {
     required String title,
     required List<MasterActivityData> activities,
   }) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final buffer = StringBuffer()
       ..writeln('<?xml version="1.0" encoding="utf-8"?>')
       ..writeln('<?mso-application progid="Excel.Sheet"?>')
@@ -367,7 +374,7 @@ class ExcelXmlGenerator {
       ..writeln('   </Borders>')
       ..writeln('  </Style>')
       ..writeln(' </Styles>')
-      ..writeln(' <Worksheet ss:Name="Tüm Faaliyetler">')
+      ..writeln(' <Worksheet ss:Name="${l10n.rosterExportMasterSheetName}">')
       ..writeln('  <Table>')
       ..writeln('   <Column ss:Width="45"/>')
       ..writeln('   <Column ss:Width="120"/>')
@@ -390,19 +397,19 @@ class ExcelXmlGenerator {
         ..writeln('   </Row>')
         ..writeln('   <Row ss:Height="20">')
         ..writeln(
-          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">S. NU</Data></Cell>',
+          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderSerialNo}</Data></Cell>',
         )
         ..writeln(
-          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">BİRLİĞİ</Data></Cell>',
+          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderUnit}</Data></Cell>',
         )
         ..writeln(
-          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">RÜTBE</Data></Cell>',
+          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderRank}</Data></Cell>',
         )
         ..writeln(
-          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">ADI SOYADI</Data></Cell>',
+          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderFullName}</Data></Cell>',
         )
         ..writeln(
-          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">DİĞER</Data></Cell>',
+          '    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">${l10n.rosterHeaderOther}</Data></Cell>',
         )
         ..writeln('   </Row>');
 

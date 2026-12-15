@@ -117,7 +117,9 @@ extension _PersonnelGroupList on _PersonnelManagementScreenState {
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700)),
                                       const SizedBox(height: 4),
-                                      Text('${people.length} personel',
+                                      Text(
+                                          context.l10n
+                                              .personnelCountLabel(people.length),
                                           style: TextStyle(
                                               color: context.textSecondary,
                                               fontSize: 12))
@@ -130,9 +132,9 @@ extension _PersonnelGroupList on _PersonnelManagementScreenState {
                               ])))),
                   if (expanded) ...[
                     if (people.isEmpty)
-                      const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('Bu timde personel yok.')),
+                      Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Text(context.l10n.personnelEmptyTeam)),
                     for (var index = 0; index < people.length; index++) ...[
                       Divider(height: 1, color: color.withValues(alpha: 0.22)),
                       _buildMemberTile(people[index], index, isAdmin, color),

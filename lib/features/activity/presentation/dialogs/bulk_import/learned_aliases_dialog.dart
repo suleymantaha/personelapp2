@@ -111,12 +111,14 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
     );
 
     if (confirmed == true) {
+      if (!mounted) return;
+      final sessionChangedMsg = context.l10n.bulkImportSessionChangedError;
       final actor = ref.read(userSessionProvider);
       if (actor?.isAdmin != true) return;
       await widget.database.transaction(() async {
         await StagedBulkImport.requireActor(widget.database, actor);
         if (actor != ref.read(userSessionProvider)) {
-          throw StateError('Oturum değişti.');
+          throw StateError(sessionChangedMsg);
         }
         await _learningService.deleteAlias(item.id);
       });

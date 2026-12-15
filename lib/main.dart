@@ -47,7 +47,9 @@ class PersonelApp extends ConsumerWidget {
     final router = ref.watch(appRouterProvider);
 
     return MaterialApp.router(
-      title: 'Nizam',
+      onGenerateTitle: (context) =>
+          AppLocalizations.of(context)?.appTitle ??
+          lookupAppLocalizations(const Locale('tr')).appTitle,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.militaryTheme,
       darkTheme: AppTheme.darkMilitaryTheme,

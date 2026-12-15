@@ -25,7 +25,7 @@ extension ActivityRepositoryCopyOperations on ActivityRepository {
             activityId, 'activityId', 'Activity not found');
       }
       if (expectedDate != null && expectedDate != source.tarih) {
-        throw StateError('Faaliyet tarihi değişti; kaydı yenileyin.');
+        throw StateError(_l10n.activityRepoDateChangedRefreshError);
       }
       if (source.tarih == newDate) {
         throw ArgumentError.value(
@@ -50,14 +50,14 @@ extension ActivityRepositoryCopyOperations on ActivityRepository {
       final expected = {for (final row in expectedAssignments) row.id: row};
       if (rows.length != expectedAssignments.length ||
           rows.any((row) => expected[row.id] != row)) {
-        throw StateError('Atama listesi değişti; kaydı yenileyin.');
+        throw StateError(_l10n.activityRepoAssignmentListChangedError);
       }
     }
     final choices = {for (final item in confirmations) item.personnelId: item};
     final personnelIds = rows.map((row) => row.personelId).toSet();
     if (choices.length != confirmations.length ||
         choices.keys.any((id) => !personnelIds.contains(id))) {
-      throw StateError('Atama listesi değişti; kaydı yenileyin.');
+      throw StateError(_l10n.activityRepoAssignmentListChangedError);
     }
     return [
       for (final row in rows)

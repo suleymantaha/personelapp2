@@ -197,8 +197,8 @@ class ActivityCard extends ConsumerWidget {
           ModernPopupMenuItem(
             option: ModernActionOption(
               value: _ActivityAdminAction.copy,
-              title: 'Başka Güne Kopyala',
-              subtitle: 'Aynı personelleri ve görevleri seçilen güne ekle',
+              title: context.l10n.activityCopyToAnotherDayTitle,
+              subtitle: context.l10n.activityCopyToAnotherDaySubtitle,
               icon: Icons.copy_outlined,
             ),
           ),
@@ -383,18 +383,22 @@ class ActivityCard extends ConsumerWidget {
                   Text(activity.faaliyetAdi,
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 3),
-                  Text('${rows.map((r) => r.gorevTimId).toSet().length} tim · '
-                      '${rows.map((r) => r.personelId).toSet().length} personel'),
+                  Text(context.l10n.activityTeamPersonnelCountSummary(
+                    rows.map((r) => r.gorevTimId).toSet().length,
+                    rows.map((r) => r.personelId).toSet().length,
+                  )),
                   if (pending > 0 || rejected > 0) ...[
                     const SizedBox(height: 4),
                     Wrap(spacing: 8, children: [
                       if (pending > 0)
                         _buildStatusBadge(
-                            label: '$pending bekleyen',
+                            label:
+                                context.l10n.activityCardPendingBadge(pending),
                             color: context.pendingColor),
                       if (rejected > 0)
                         _buildStatusBadge(
-                            label: '$rejected reddedilen',
+                            label: context.l10n
+                                .activityCardRejectedBadge(rejected),
                             color: context.rejectedColor),
                     ]),
                   ],

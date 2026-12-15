@@ -90,7 +90,7 @@ class BulkImportProblemWizard {
     for (final blockEntry in blocks.asMap().entries) {
       if (blockEntry.value.personnelList.isEmpty) {
         final title = blockEntry.value.parsedActivityType.trim().isEmpty
-            ? 'Kart #${blockEntry.key + 1}'
+            ? localizations.bulkImportCardFallbackTitle(blockEntry.key + 1)
             : blockEntry.value.parsedActivityType;
         final description = localizations.bulkImportProblemNoPersonnelInCard(title);
         locs.add(

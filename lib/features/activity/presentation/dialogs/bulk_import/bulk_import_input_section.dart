@@ -99,7 +99,7 @@ class BulkImportInputSection extends StatelessWidget {
                 childrenPadding: EdgeInsets.zero,
                 initiallyExpanded: false,
                 title: Text(
-                  'Gelişmiş seçenekler',
+                  context.l10n.bulkImportAdvancedOptions,
                   style: TextStyle(fontSize: 12, color: context.textSecondary),
                 ),
                 children: [

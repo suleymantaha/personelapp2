@@ -16,14 +16,16 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
       )..where((tbl) => tbl.id.equals(sourceActivityId)))
           .getSingleOrNull();
       if (sourceActivity == null) {
-        throw ArgumentError('Kaynak faaliyet bulunamadı: $sourceActivityId');
+        throw ArgumentError(
+            _l10n.activityRepoSourceNotFoundError(sourceActivityId));
       }
       final targetActivity = await (db.select(
         db.gunlukFaaliyetTable,
       )..where((tbl) => tbl.id.equals(targetActivityId)))
           .getSingleOrNull();
       if (targetActivity == null) {
-        throw ArgumentError('Hedef faaliyet bulunamadı: $targetActivityId');
+        throw ArgumentError(
+            _l10n.activityRepoTargetNotFoundError(targetActivityId));
       }
 
       // Find source assignments that belong to the given squad
@@ -119,7 +121,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
     _requireAdmin(actor);
     final trimmedName = activityName.trim();
     if (trimmedName.isEmpty) {
-      throw ArgumentError.value(activityName, 'activityName', 'Boş olamaz.');
+      throw ArgumentError.value(
+          activityName, 'activityName', _l10n.activityRepoCannotBeEmptyError);
     }
     return db.transaction(() async {
       await requireOutputAuthority(actor);
@@ -129,7 +132,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
             ))
           .getSingleOrNull();
       if (source == null) {
-        throw ArgumentError('Kaynak faaliyet bulunamadı: $sourceActivityId');
+        throw ArgumentError(
+            _l10n.activityRepoSourceNotFoundError(sourceActivityId));
       }
       final targetId = await _createActivityWithinTransaction(
         ActivityCreateRequest(
@@ -178,7 +182,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
             ..where((tbl) => tbl.id.equals(assignmentId)))
           .getSingleOrNull();
       if (assignment == null) {
-        throw ArgumentError('Atama bulunamadı: $assignmentId');
+        throw ArgumentError(
+            _l10n.activityRepoAssignmentNotFoundError(assignmentId));
       }
 
       // 2. Hedef faaliyeti yükle
@@ -187,7 +192,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
       )..where((tbl) => tbl.id.equals(targetActivityId)))
           .getSingleOrNull();
       if (target == null) {
-        throw ArgumentError('Hedef faaliyet bulunamadı: $targetActivityId');
+        throw ArgumentError(
+            _l10n.activityRepoTargetNotFoundError(targetActivityId));
       }
 
       // 3. Hedefte zaten var mı?
@@ -199,10 +205,10 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
             ))
           .getSingleOrNull();
       if (alreadyInTarget != null) {
-        return const PersonnelTransferResult(
+        return PersonnelTransferResult(
           moved: false,
           reasonCode: 'already_in_target',
-          reason: 'Bu personel zaten hedef faaliyette mevcut.',
+          reason: _l10n.transferPersonnelAlreadyInTarget,
         );
       }
 
@@ -249,7 +255,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
     _requireAdmin(actor);
     final trimmedName = activityName.trim();
     if (trimmedName.isEmpty) {
-      throw ArgumentError.value(activityName, 'activityName', 'Boş olamaz.');
+      throw ArgumentError.value(
+          activityName, 'activityName', _l10n.activityRepoCannotBeEmptyError);
     }
     return db.transaction(() async {
       await requireOutputAuthority(actor);
@@ -258,7 +265,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
       )..where((table) => table.id.equals(assignmentId)))
           .getSingleOrNull();
       if (assignment == null) {
-        throw ArgumentError('Atama bulunamadı: $assignmentId');
+        throw ArgumentError(
+            _l10n.activityRepoAssignmentNotFoundError(assignmentId));
       }
       final source = await (db.select(db.gunlukFaaliyetTable)
             ..where(
@@ -267,7 +275,7 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
           .getSingleOrNull();
       if (source == null) {
         throw ArgumentError(
-          'Kaynak faaliyet bulunamadı: ${assignment.faaliyetId}',
+          _l10n.activityRepoSourceNotFoundError(assignment.faaliyetId),
         );
       }
       final targetId = await _createActivityWithinTransaction(
@@ -349,7 +357,7 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
   }) {
     final normalizedDuty = duty.trim();
     if (normalizedDuty.isEmpty) {
-      throw ArgumentError.value(duty, 'duty', 'Görev boş olamaz.');
+      throw ArgumentError.value(duty, 'duty', _l10n.activityRepoDutyEmptyError);
     }
     return db.transaction(() async {
       await requireOutputAuthority(actor);
@@ -360,10 +368,13 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
               ..where((t) => t.id.equals(moveFromAssignmentId)))
             .getSingleOrNull();
         if (sourceAssignment == null) {
-          throw ArgumentError('Kaynak atama bulunamadı: $moveFromAssignmentId');
+          throw ArgumentError(
+              _l10n.activityRepoSourceAssignmentNotFoundError(
+                  moveFromAssignmentId));
         }
         if (sourceAssignment.personelId != personelId) {
-          throw ArgumentError('Kaynak atama personeli eşleşmiyor.');
+          throw ArgumentError(
+              _l10n.activityRepoSourceAssignmentPersonMismatchError);
         }
       }
 
@@ -424,10 +435,11 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
               ..where((t) => t.id.equals(targetActivityId!)))
             .getSingleOrNull();
         if (targetAct == null) {
-          throw ArgumentError('Hedef faaliyet bulunamadı: $targetActivityId');
+          throw ArgumentError(
+              _l10n.activityRepoTargetNotFoundError(targetActivityId));
         }
         if (targetAct.tarih != targetDate) {
-          throw StateError('Faaliyet tarihi değişti; kaydı yenileyin.');
+          throw StateError(_l10n.activityRepoDateChangedRefreshError);
         }
       } else {
         final dayActivities = await getActivitiesByDate(targetDate);

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 import 'task_team_repair_audit.dart';
 import 'task_team_repair_sequences.dart';
 
@@ -6,9 +7,12 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/personnel/services/personnel_backup_service.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppBackupService {
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
   AppBackupService(this.db, {Future<SharedPreferences> Function()? preferences})
       : _preferences = preferences ?? SharedPreferences.getInstance;
 
@@ -156,8 +160,7 @@ class AppBackupService {
     };
     if (computeCanonicalChecksum(restored) !=
         computeCanonicalChecksum(payload)) {
-      throw StateError(
-          'Yedek geri yüklenirken veri değişeceği için onarım yapılamaz.');
+      throw StateError(_l10n.backupLosslessVerificationError);
     }
   }
 
@@ -225,9 +228,7 @@ class AppBackupService {
   _ParsedBackup _parseAndValidate(String input) {
     final decoded = _decode(input);
     if (decoded['format'] != format || decoded['version'] != backupVersion) {
-      throw const FormatException(
-        'Bu yedek biçimi veya sürümü desteklenmiyor.',
-      );
+      throw FormatException(_l10n.backupUnsupportedFormatError);
     }
     final payload = _object(decoded['payload'], 'payload');
     final expectedChecksum = _string(decoded['checksum'], 'checksum');
@@ -236,9 +237,7 @@ class AppBackupService {
         sha256.convert(utf8.encode(jsonEncode(payload))).toString();
     if (expectedChecksum != canonicalChecksum &&
         expectedChecksum != legacyChecksum) {
-      throw const FormatException(
-        'Yedek dosyasının bütünlük kontrolü başarısız. Dosya bozulmuş olabilir.',
-      );
+      throw FormatException(_l10n.backupChecksumMismatchError);
     }
 
     TaskTeamRepairAudit.parse(payload['taskTeamRepairAudit']);
@@ -304,12 +303,12 @@ class AppBackupService {
     _requireReferences(
       rawAssignments.map((row) => row.faaliyetId),
       activityIds,
-      'Faaliyet-atama bağlantısı',
+      _l10n.backupActivityAssignmentRefLabel,
     );
     _requireReferences(
       rawAssignments.map((row) => row.personelId),
       personnelIds,
-      'Personel-atama bağlantısı',
+      _l10n.backupPersonnelAssignmentRefLabel,
     );
 
     // Otomatik güvenli temizleme (Sanitization):
@@ -354,7 +353,7 @@ class AppBackupService {
       _string(decoded['exportedAt'], 'exportedAt'),
     );
     if (exportedAt == null) {
-      throw const FormatException('Yedek tarihi geçersiz.');
+      throw FormatException(_l10n.backupInvalidDateError);
     }
     return _ParsedBackup(
       users: users,
@@ -435,7 +434,7 @@ class AppBackupService {
   ) async {
     for (final key in {..._savedPreferenceKeys(prefs), ...values.keys}) {
       if (prefs.containsKey(key) && !await prefs.remove(key)) {
-        throw StateError('$key tercihi temizlenemedi.');
+        throw StateError(_l10n.backupPreferenceClearError(key));
       }
     }
     for (final entry in values.entries) {
@@ -449,10 +448,10 @@ class AppBackupService {
             entry.key,
             v.map((item) => item as String).toList(),
           ),
-        _ => throw FormatException('${entry.key} tercihi geçersiz.'),
+        _ => throw FormatException(_l10n.backupPreferenceInvalidError(entry.key)),
       };
       if (!await saved) {
-        throw StateError('${entry.key} tercihi kaydedilemedi.');
+        throw StateError(_l10n.backupPreferenceSaveError(entry.key));
       }
     }
   }
@@ -460,7 +459,7 @@ class AppBackupService {
   Map<String, Object?> _decode(String rawInput) {
     final input = _sanitizeInput(rawInput);
     if (utf8.encode(input).length > maxBackupBytes) {
-      throw const FormatException('Yedek dosyası izin verilen boyutu aşıyor.');
+      throw FormatException(_l10n.backupMaxSizeExceededError);
     }
     try {
       final decoded = jsonDecode(input);
@@ -468,7 +467,7 @@ class AppBackupService {
     } on FormatException {
       rethrow;
     } on Object {
-      throw const FormatException('Yedek dosyası geçerli JSON içermiyor.');
+      throw FormatException(_l10n.backupInvalidJsonError);
     }
   }
 
@@ -525,14 +524,14 @@ class AppBackupService {
 
   Map<String, Object?> _object(Object? value, String field) {
     if (value is! Map<Object?, Object?>) {
-      throw FormatException('$field alanı geçersiz.');
+      throw FormatException(_l10n.backupInvalidFieldError(field));
     }
     return value.map((key, item) => MapEntry(key.toString(), item));
   }
 
   String _string(Object? value, String field) {
     if (value is! String || value.isEmpty) {
-      throw FormatException('$field alanı geçersiz.');
+      throw FormatException(_l10n.backupInvalidFieldError(field));
     }
     return value;
   }
@@ -544,7 +543,7 @@ class AppBackupService {
   ) {
     final raw = tables[key];
     if (raw is! List<Object?> || raw.length > maxRecordsPerTable) {
-      throw FormatException('$key kayıtları geçersiz veya çok büyük.');
+      throw FormatException(_l10n.backupTableRecordsInvalidError(key));
     }
     try {
       return raw
@@ -553,7 +552,7 @@ class AppBackupService {
     } on FormatException {
       rethrow;
     } on Object {
-      throw FormatException('$key kayıtlarından biri geçersiz.');
+      throw FormatException(_l10n.backupTableRecordItemInvalidError(key));
     }
   }
 
@@ -577,7 +576,9 @@ class AppBackupService {
           entry.value is String ||
           (entry.value is List<Object?> &&
               (entry.value as List<Object?>).every((item) => item is String));
-      if (!valid) throw FormatException('${entry.key} tercihi geçersiz.');
+      if (!valid) {
+        throw FormatException(_l10n.backupPreferenceInvalidError(entry.key));
+      }
     }
     final signers = preferences['roster_signers_v1'];
     if (signers != null) {
@@ -592,7 +593,7 @@ class AppBackupService {
           throw const FormatException();
         }
       } catch (_) {
-        throw const FormatException('Görev imzacı ayarları geçersiz.');
+        throw FormatException(_l10n.backupInvalidRosterSignersError);
       }
     }
     final defaults = preferences['temgundrap_approver_defaults_v1'];
@@ -603,7 +604,7 @@ class AppBackupService {
           throw const FormatException();
         }
       } catch (_) {
-        throw const FormatException('Onaylayan varsayılanları geçersiz.');
+        throw FormatException(_l10n.backupInvalidApproverDefaultsError);
       }
     }
     for (final entry in preferences.entries.where(
@@ -612,7 +613,7 @@ class AppBackupService {
       final value = entry.value;
       if (value is! List<Object?> ||
           value.any((id) => id is! String || int.tryParse(id) == null)) {
-        throw const FormatException('Faaliyet kart sıralaması geçersiz.');
+        throw FormatException(_l10n.backupInvalidCardOrderError);
       }
     }
     _temgundrapCount(preferences);
@@ -622,25 +623,25 @@ class AppBackupService {
     final raw = preferences['temgundrap_documents_v1'];
     if (raw == null) return 0;
     if (raw is! String) {
-      throw const FormatException('TEMGÜNDRAP verisi geçersiz.');
+      throw FormatException(_l10n.backupInvalidTemgundrapError);
     }
     try {
       final documents = jsonDecode(raw);
       if (documents is! List<Object?>) {
-        throw const FormatException('TEMGÜNDRAP verisi geçersiz.');
+        throw FormatException(_l10n.backupInvalidTemgundrapError);
       }
       return documents.length;
     } on FormatException {
       rethrow;
     } on Object {
-      throw const FormatException('TEMGÜNDRAP verisi geçersiz.');
+      throw FormatException(_l10n.backupInvalidTemgundrapError);
     }
   }
 
   void _requireUniqueIds(String table, Iterable<int> ids) {
     final list = ids.toList();
     if (list.toSet().length != list.length) {
-      throw FormatException('$table tablosunda yinelenen kimlik var.');
+      throw FormatException(_l10n.backupDuplicateIdError(table));
     }
   }
 
@@ -650,7 +651,7 @@ class AppBackupService {
     String label,
   ) {
     if (references.any((id) => !validIds.contains(id))) {
-      throw FormatException('$label yedekte eksik bir kayda işaret ediyor.');
+      throw FormatException(_l10n.backupMissingReferenceError(label));
     }
   }
 }

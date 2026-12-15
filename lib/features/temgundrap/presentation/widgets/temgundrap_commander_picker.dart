@@ -181,7 +181,7 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   labelText: context.l10n.temgundrapPhoneToUse,
-                  hintText: '533 158 35 97',
+                  hintText: context.l10n.commonPhoneHint,
                   helperText: context.l10n.temgundrapPhoneAutoMatchesNextTime,
                   suffixIcon: IconButton(
                     key: const Key('pick-commander-contact'),

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/auth/domain/user_session.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import '../task_team_confirmation.dart';
 import 'staged_bulk_import.dart';
@@ -30,13 +31,13 @@ Future<List<PersonnelAssignmentInput>?> confirmBulkTaskTeams({
     final choice = await showDialog<int>(
         context: context,
         builder: (context) => SimpleDialog(
-                title: Text('Görev tarihindeki timi doğrula: $date'),
+                title: Text(context.l10n.stagedTaskTeamConfirmTitle(date)),
                 children: [
                   Padding(
                       padding: const EdgeInsets.all(16),
                       child: Text(staged
                               .people[assignment.personnelId]?.adSoyad.value ??
-                          'Yeni personel')),
+                          context.l10n.stagedTaskTeamNewPersonnel)),
                   for (final team in teams
                       .where((t) => actor.isAdmin || t.id == actor.timId))
                     SimpleDialogOption(
@@ -45,10 +46,10 @@ Future<List<PersonnelAssignmentInput>?> confirmBulkTaskTeams({
                   if (actor.isAdmin)
                     SimpleDialogOption(
                         onPressed: () => Navigator.pop(context, -1),
-                        child: const Text('Tim dışı')),
+                        child: Text(context.l10n.commonOutOfSquad)),
                   SimpleDialogOption(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('İptal')),
+                      child: Text(context.l10n.commonCancel)),
                 ]));
     if (choice == null) return null;
     result.add(PersonnelAssignmentInput(

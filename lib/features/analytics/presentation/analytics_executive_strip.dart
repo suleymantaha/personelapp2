@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/x_day_summary.dart';
 
 class AnalyticsExecutiveStrip extends StatelessWidget {
@@ -9,45 +10,56 @@ class AnalyticsExecutiveStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
     final peopleLabel = summary.currentHeadcount == null
-        ? '${countFmt.format(summary.uniquePersonnel)} kişi'
-        : '${countFmt.format(summary.uniquePersonnel)} / '
-            '${countFmt.format(summary.currentHeadcount!)} kişi';
+        ? l10n.analyticsPeopleFormattedCount(
+            countFmt.format(summary.uniquePersonnel),
+          )
+        : l10n.analyticsPeopleOutOfHeadcount(
+            countFmt.format(summary.uniquePersonnel),
+            countFmt.format(summary.currentHeadcount!),
+          );
 
     final cards = [
       (
         key: 'kpi-total-x',
         icon: Icons.close_rounded,
-        title: 'Toplam Çarpı (X)',
-        value: '${countFmt.format(summary.totalXDays)} X',
-        subtitle: 'Ort. ${avgFmt.format(summary.averageXPerPerson)} X / kişi',
+        title: l10n.analyticsKpiTotalXTitle,
+        value: l10n.analyticsXCountValue(countFmt.format(summary.totalXDays)),
+        subtitle: l10n.analyticsAvgXPerPerson(
+          avgFmt.format(summary.averageXPerPerson),
+        ),
       ),
       (
         key: 'kpi-total-tasks',
         icon: Icons.task_alt_rounded,
-        title: 'Yapılan Görev',
-        value: '${countFmt.format(summary.totalTasks)} görev',
+        title: l10n.analyticsHeroCompactCompletedTasks,
+        value: l10n.analyticsTasksFormattedCount(
+          countFmt.format(summary.totalTasks),
+        ),
         subtitle: summary.topDuty == null
-            ? 'Kayıt yok'
-            : 'En yoğun: ${summary.topDuty}',
+            ? l10n.commonNoRecord
+            : l10n.analyticsTopDutyLabel(summary.topDuty!),
       ),
       (
         key: 'kpi-active-teams',
         icon: Icons.groups_2_outlined,
-        title: 'Aktif Tim',
-        value: '${countFmt.format(summary.teams.length)} tim',
+        title: l10n.analyticsActiveTeamTitle,
+        value: l10n.analyticsTeamsFormattedCount(
+          countFmt.format(summary.teams.length),
+        ),
         subtitle: peopleLabel,
       ),
       (
         key: 'kpi-recorded-days',
         icon: Icons.calendar_today_outlined,
-        title: 'Faaliyet Günü',
+        title: l10n.analyticsActivityDayTitle,
         value: '${countFmt.format(summary.recordedDays)} / '
             '${countFmt.format(summary.totalDays)}',
-        subtitle: 'Seçili aralıkta aktif gün',
+        subtitle: l10n.analyticsActiveDaysInSelectedRange,
       ),
     ];
 

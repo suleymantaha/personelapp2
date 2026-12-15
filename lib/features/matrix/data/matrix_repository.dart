@@ -1,3 +1,4 @@
+import 'dart:ui' show Locale;
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 import 'package:personelapp2/core/database/database.dart';
@@ -6,6 +7,7 @@ import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/domain/duty_coverage.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/team_duty_analytics_dto.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class MatrixRepository {
   MatrixRepository(this.db);
@@ -59,6 +61,7 @@ class MatrixRepository {
     Set<int>? personnelIds,
   }) {
     return db.transaction(() async {
+      final l10n = lookupAppLocalizations(const Locale('tr'));
       var effectiveTimId = timId;
       if (commanderUsername != null) {
         final commanderRows = await (db.select(db.kullaniciTable).join([
@@ -191,7 +194,7 @@ class MatrixRepository {
           personDays.putIfAbsent(d.day, () => []).add(
                 MatrixDayEntry(
                   activityId: -report.id,
-                  activityName: 'Tıbbi Rapor',
+                  activityName: l10n.matrixMedicalReportCardName,
                   duty: DutyOrLeaveType.raporlu,
                   assignmentStatus: AssignmentStatus.onaylandi,
                   sourceDate: report.raporBaslangic,
@@ -222,6 +225,7 @@ class MatrixRepository {
     required int month,
   }) {
     return db.transaction(() async {
+      final l10n = lookupAppLocalizations(const Locale('tr'));
       final yearMonth = '$year-${month.toString().padLeft(2, '0')}';
       final daysInMonth = DateTime(year, month + 1, 0).day;
       final prevMonthEnd = DateTime(year, month, 0);
@@ -384,13 +388,13 @@ class MatrixRepository {
                   ? ''
                   : groups.length == 1
                   ? DutyAbbreviationMapper.getAbbreviation(groups.single.gorev)
-                  : '${groups.length} grup',
+                  : l10n.matrixGroupCountLabel(groups.length),
           gorevTamAdi:
               groups.isEmpty
-                  ? 'Boş / Serbest'
+                  ? l10n.matrixFreeOrEmptyDay
                   : groups.length == 1
                   ? groups.single.gorev
-                  : '${groups.length} görev / durum',
+                  : l10n.matrixDutyStatusGroupCount(groups.length),
           gorevliPersonelAdlari:
               allIds.map((id) => personnelById[id]!.adSoyad).toList(),
           gorevGruplari: groups,

@@ -70,7 +70,7 @@ class _TemgundrapPreviewScreenState extends State<TemgundrapPreviewScreen> {
               ),
             ),
             SizedBox(width: 12),
-            Expanded(child: Text('Belge hazırlanıyor...')),
+            Expanded(child: Text(context.l10n.temgundrapPreparingDocument)),
           ],
         ),
         duration: Duration(seconds: 4),
@@ -296,13 +296,22 @@ class _DocumentHeader extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '$date • ${document.operations.length} operasyon',
+                    context.l10n.temgundrapDateAndOperationCount(
+                      date,
+                      document.operations.length,
+                    ),
                     style: TextStyle(color: context.textSecondary),
                   ),
                 ],
               ),
             ),
-            Chip(label: Text(document.isDraft ? 'TASLAK' : 'TAMAMLANDI')),
+            Chip(
+              label: Text(
+                document.isDraft
+                    ? context.l10n.temgundrapStatusDraft
+                    : context.l10n.temgundrapStatusCompleted,
+              ),
+            ),
           ],
         ),
       );
@@ -371,7 +380,7 @@ class _OperationCard extends StatelessWidget {
             ),
             _InfoRow(
               icon: Icons.flag_outlined,
-              label: 'Maksat',
+              label: context.l10n.temgundrapPurposeShortLabel,
               value: operation.purpose,
             ),
             if (operation.description.isNotEmpty)
@@ -479,7 +488,7 @@ class _OutputBar extends StatelessWidget {
               key: const Key('preview-excel'),
               onPressed: onExcel,
               icon: Icons.table_view_outlined,
-              label: 'Excel',
+              label: context.l10n.watchExportExcel,
             ),
             const SizedBox(width: 8),
             action(

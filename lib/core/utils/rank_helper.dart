@@ -1,3 +1,7 @@
+const String kDefaultRank = 'J.Er';
+const String kFallbackSpecialistRank = 'J.Uzm.Çvş.';
+const String kCustomRankOption = 'DİĞER / ÖZEL RÜTBE';
+
 /// Standart askeri rütbe seçenekleri listesi (Jandarma kısaltmalı format, kıdem sırasına göre).
 const List<String> kAskeriRutbeler = [
   'J.Alb.',
@@ -14,10 +18,10 @@ const List<String> kAskeriRutbeler = [
   'J.Asb.Kd.Çvş.',
   'J.Asb.Çvş.',
   'Uzm.J.',
-  'J.Uzm.Çvş.',
+  kFallbackSpecialistRank,
   'J.Söz.Er',
-  'J.Er',
-  'DİĞER / ÖZEL RÜTBE',
+  kDefaultRank,
+  kCustomRankOption,
 ];
 
 /// Rütbe metnini standart formata dönüştürür.

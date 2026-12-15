@@ -10,8 +10,9 @@ List<int> _generateMilitaryExcelBytes({
   String? timeRange,
   required bool paginateForPrint,
 }) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final excel = Excel.createExcel();
-  const sheetName = 'İsim Listesi';
+  final sheetName = l10n.rosterExportSheetName;
   final sheet = excel[sheetName];
   excel.setDefaultSheet(sheetName);
   if (excel.tables.containsKey('Sheet1')) {
@@ -120,7 +121,13 @@ List<int> _generateMilitaryExcelBytes({
   sheet.setRowHeight(0, titleHeight);
 
   // Row 1: Table Headers
-  final headers = ['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'];
+  final headers = [
+    l10n.rosterHeaderSerialNo,
+    l10n.rosterHeaderUnit,
+    l10n.rosterHeaderRank,
+    l10n.rosterHeaderFullName,
+    l10n.rosterHeaderOther,
+  ];
   for (var c = 0; c < headers.length; c++) {
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 1))
       ..value = TextCellValue(headers[c])

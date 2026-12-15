@@ -1,8 +1,10 @@
+import 'dart:ui' show Locale;
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:personelapp2/core/theme/document_palette.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
 
@@ -22,6 +24,7 @@ class MonthlyAnalyticsPdfExporter {
     final bold = pw.Font.ttf(
       await rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
     );
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final now = generatedAt ?? DateTime.now();
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
@@ -30,13 +33,14 @@ class MonthlyAnalyticsPdfExporter {
         : '${DateFormat('dd.MM.yyyy').format(analyticsDate(summary.start))} - '
             '${DateFormat('dd.MM.yyyy').format(analyticsDate(summary.end))}';
     final teamScope = data.filter.teamId == null
-        ? 'Tüm Timler'
-        : (data.teams[data.filter.teamId] ?? 'Tim #${data.filter.teamId}');
-    final dutyScope = data.filter.duty ?? 'Tüm Görevler';
+        ? l10n.analyticsPdfAllTeams
+        : (data.teams[data.filter.teamId] ??
+            l10n.analyticsTeamFallbackName(data.filter.teamId!));
+    final dutyScope = data.filter.duty ?? l10n.analyticsPdfAllDuties;
 
     final document = pw.Document(
       theme: pw.ThemeData.withFont(base: regular, bold: bold),
-      title: 'Aylık Görev, Tim ve Çarpı (X) Brifing Raporu',
+      title: l10n.analyticsPdfDocTitle,
     );
 
     document.addPage(
@@ -57,7 +61,7 @@ class MonthlyAnalyticsPdfExporter {
                 mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
                   pw.Text(
-                    'AYLIK GÖREV, TİM VE ÇARPI (X) BRİFİNG RAPORU',
+                    l10n.analyticsPdfHeaderTitle,
                     style: pw.TextStyle(
                         fontSize: 13, fontWeight: pw.FontWeight.bold),
                   ),
@@ -75,17 +79,22 @@ class MonthlyAnalyticsPdfExporter {
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
             pw.Text(
-              'NİZAM · Oluşturma: ${DateFormat('dd.MM.yyyy HH:mm').format(now)}',
+              l10n.analyticsPdfFooterGenerated(
+                DateFormat('dd.MM.yyyy HH:mm').format(now),
+              ),
               style: const pw.TextStyle(fontSize: 8),
             ),
             pw.Text(
-              'Sayfa ${context.pageNumber} / ${context.pagesCount}',
+              l10n.analyticsPdfFooterPage(
+                context.pageNumber,
+                context.pagesCount,
+              ),
               style: const pw.TextStyle(fontSize: 8),
             ),
           ],
         ),
         build: (_) => [
-          _kpiRow(summary, countFmt, avgFmt),
+          _kpiRow(summary, countFmt, avgFmt, l10n),
           if (summary.insights.isNotEmpty) ...[
             pw.SizedBox(height: 8),
             pw.Container(
@@ -97,7 +106,9 @@ class MonthlyAnalyticsPdfExporter {
                 borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
               ),
               child: pw.Text(
-                'Ay Sonu Tespitleri: ${summary.insights.join('  •  ')}',
+                l10n.analyticsPdfEndOfMonthInsights(
+                  summary.insights.join('  •  '),
+                ),
                 style:
                     pw.TextStyle(fontSize: 8.5, fontWeight: pw.FontWeight.bold),
               ),
@@ -112,19 +123,19 @@ class MonthlyAnalyticsPdfExporter {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                   children: [
-                    _sectionTitle('1. Tim Yük ve Denge Analizi'),
+                    _sectionTitle(l10n.analyticsPdfSection1Title),
                     if (summary.teams.isEmpty)
-                      pw.Text('Tim kaydı yok.',
+                      pw.Text(l10n.analyticsPdfNoTeamRecords,
                           style: const pw.TextStyle(fontSize: 9))
                     else
                       _table(
-                        headers: const [
-                          'Tim',
-                          'Görev',
-                          'Toplam X',
-                          'Min–Ort–Max',
-                          'İZ/RAP',
-                          'Fiili %',
+                        headers: [
+                          l10n.monthlyReportColTeam,
+                          l10n.analyticsDutyFieldLabel,
+                          l10n.matrixExcelColTotalX,
+                          l10n.analyticsPdfColMinAvgMax,
+                          l10n.personnelXLeaveReportLegend,
+                          l10n.analyticsPdfColEffectivePct,
                         ],
                         rows: [
                           for (final t in summary.teams)
@@ -133,7 +144,7 @@ class MonthlyAnalyticsPdfExporter {
                               countFmt.format(t.taskCount),
                               countFmt.format(t.totalXDays),
                               '${t.minX}–${avgFmt.format(t.averageXPerPerson)}–${t.maxX}',
-                              '${t.leaveDays}g',
+                              l10n.analyticsDaysShortValue(t.leaveDays),
                               '%${(t.effectiveRate * 100).round()}',
                             ],
                         ],
@@ -147,18 +158,18 @@ class MonthlyAnalyticsPdfExporter {
                 child: pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                   children: [
-                    _sectionTitle('2. Görev Türü Dağılımı'),
+                    _sectionTitle(l10n.analyticsPdfSection2Title),
                     if (summary.duties.isEmpty)
-                      pw.Text('Görev kaydı yok.',
+                      pw.Text(l10n.analyticsPdfNoDutyRecords,
                           style: const pw.TextStyle(fontSize: 9))
                     else
                       _table(
-                        headers: const [
-                          'Görev Türü',
-                          'Görev',
-                          'Toplam X',
-                          'Kişi',
-                          'Tim',
+                        headers: [
+                          l10n.analyticsPdfColDutyType,
+                          l10n.analyticsDutyFieldLabel,
+                          l10n.matrixExcelColTotalX,
+                          l10n.analyticsPdfColPerson,
+                          l10n.monthlyReportColTeam,
                         ],
                         rows: [
                           for (final d in summary.duties)
@@ -177,21 +188,21 @@ class MonthlyAnalyticsPdfExporter {
             ],
           ),
           pw.SizedBox(height: 14),
-          _sectionTitle('3. Personel Net Çarpı (X) ve Görev Kırılımı'),
+          _sectionTitle(l10n.analyticsPdfSection3Title),
           if (summary.personnel.isEmpty)
-            pw.Text('Seçilen dönemde personel çarpı kaydı bulunamadı.',
+            pw.Text(l10n.analyticsPdfNoPersonnelXRecords,
                 style: const pw.TextStyle(fontSize: 9))
           else
             _table(
-              headers: const [
-                'S.No',
-                'Personel',
-                'Tim',
-                'Net X',
-                'İZ/RAP',
-                'Fiili %',
-                'Görev',
-                'Görev Türü Gün Kırılımı',
+              headers: [
+                l10n.matrixExcelColSequence,
+                l10n.watchExportPerson,
+                l10n.monthlyReportColTeam,
+                l10n.analyticsPdfColNetX,
+                l10n.personnelXLeaveReportLegend,
+                l10n.analyticsPdfColEffectivePct,
+                l10n.analyticsDutyFieldLabel,
+                l10n.analyticsPdfColDutyDayBreakdown,
               ],
               rows: [
                 for (var i = 0; i < summary.personnel.length; i++)
@@ -200,12 +211,14 @@ class MonthlyAnalyticsPdfExporter {
                     summary.personnel[i].personnelName,
                     summary.personnel[i].teamName,
                     countFmt.format(summary.personnel[i].xDays),
-                    '${summary.personnel[i].leaveDays}g',
+                    l10n.analyticsDaysShortValue(
+                      summary.personnel[i].leaveDays,
+                    ),
                     '%${(summary.personnel[i].effectiveRate * 100).round()}',
                     countFmt.format(summary.personnel[i].taskCount),
                     summary.personnel[i].dutyDays.entries
                         .take(4)
-                        .map((e) => '${e.key}: ${e.value}g')
+                        .map((e) => l10n.personnelXBreakdownDayItem(e.key, e.value))
                         .join(' · '),
                   ],
               ],
@@ -220,6 +233,7 @@ class MonthlyAnalyticsPdfExporter {
     AnalyticsExecutiveSummary s,
     NumberFormat countFmt,
     NumberFormat avgFmt,
+    AppLocalizations l10n,
   ) {
     pw.Widget box(String label, String value, String sub) => pw.Expanded(
           child: pw.Container(
@@ -245,19 +259,37 @@ class MonthlyAnalyticsPdfExporter {
 
     return pw.Row(
       children: [
-        box('TOPLAM ÇARPI', '${countFmt.format(s.totalXDays)} X',
-            'Ort. ${avgFmt.format(s.averageXPerPerson)} X / kişi'),
+        box(
+          l10n.analyticsPdfKpiTotalX,
+          l10n.analyticsXCountValue(countFmt.format(s.totalXDays)),
+          l10n.analyticsAvgXPerPerson(avgFmt.format(s.averageXPerPerson)),
+        ),
         pw.SizedBox(width: 6),
-        box('YAPILAN GÖREV', countFmt.format(s.totalTasks),
-            s.topDuty ?? 'Kayıt yok'),
+        box(
+          l10n.analyticsPdfKpiCompletedTasks,
+          countFmt.format(s.totalTasks),
+          s.topDuty ?? l10n.commonNoRecord,
+        ),
         pw.SizedBox(width: 6),
-        box('AKTİF TİM / KİŞİ', '${s.teams.length} tim',
-            '${countFmt.format(s.uniquePersonnel)} farklı kişi'),
+        box(
+          l10n.analyticsPdfKpiActiveTeamPerson,
+          l10n.analyticsTeamsFormattedCount('${s.teams.length}'),
+          l10n.monthlyDetailUniquePeoplePill(
+            countFmt.format(s.uniquePersonnel),
+          ),
+        ),
         pw.SizedBox(width: 6),
-        box('FİİLİ ORAN', '%${(s.effectiveRate * 100).round()}',
-            'Müsait güne oran'),
+        box(
+          l10n.analyticsPdfKpiEffectiveRate,
+          '%${(s.effectiveRate * 100).round()}',
+          l10n.analyticsPdfKpiAvailableDayRatio,
+        ),
         pw.SizedBox(width: 6),
-        box('DENGE SKORU', '${s.balanceScore} / 100', s.balanceLabel),
+        box(
+          l10n.analyticsPdfKpiBalanceScore,
+          l10n.analyticsScoreOutOf100(s.balanceScore),
+          s.balanceLabel,
+        ),
       ],
     );
   }

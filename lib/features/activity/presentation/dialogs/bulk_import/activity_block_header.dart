@@ -134,7 +134,10 @@ class ActivityBlockHeader extends StatelessWidget {
                             ? context.l10n.bulkImportBlockPersonnelCount(
                                 block.personnelList.length,
                               )
-                            : '$problemCount sorun / ${block.personnelList.length} p.',
+                            : context.l10n.bulkImportProblemCountPill(
+                                problemCount,
+                                block.personnelList.length,
+                              ),
                       ),
                       if (isBlockFocused)
                         Container(

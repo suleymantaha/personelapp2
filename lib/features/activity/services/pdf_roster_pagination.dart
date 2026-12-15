@@ -11,6 +11,7 @@ void _addRosterPages(
   required String date,
   required List<RosterSigner>? signers,
 }) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   const format = PdfPageFormat.a4;
   final pageWidth = format.width - _rosterPageMargin.horizontal;
   final measureContext = pw.Context(document: pdf.document)
@@ -26,11 +27,12 @@ void _addRosterPages(
         child: _buildPageTitle(title),
       );
   pw.Widget footer(int number, int total) => _buildRosterFooter(
-        'Sayfa $number / $total • Tarih: $date',
+        l10n.pdfRosterPageFooter(number, total, date),
         signed: signers != null,
+        preparedBy: l10n.pdfRosterPreparedBy,
       );
   pw.Widget closing() => signers == null
-      ? _buildRosterSummary(rows)
+      ? _buildRosterSummary(rows, l10n.rosterSummarySectionTitle)
       : _buildRosterSignatures(signers);
   pw.Table table(int start, int end) => pdfBuildTable(
         rows.sublist(start, end),
@@ -110,7 +112,7 @@ void _addRosterPages(
       }
     }
     if (pageTable == null) {
-      throw StateError('Kadro tablosundaki bir satır A4 sayfasına sığmıyor.');
+      throw StateError(l10n.pdfRosterRowOverflowError);
     }
 
     // Avoid a nearly empty final page when the table and closing block need
@@ -146,14 +148,18 @@ pw.Widget _buildPageTitle(String title) => pw.Container(
       ),
     );
 
-pw.Widget _buildRosterFooter(String pageLabel, {required bool signed}) =>
+pw.Widget _buildRosterFooter(
+  String pageLabel, {
+  required bool signed,
+  required String preparedBy,
+}) =>
     pw.Padding(
       padding: const pw.EdgeInsets.only(top: 4),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
           pw.Text(
-            signed ? '' : 'Düzenleyen: Jandarma Görev Takip',
+            signed ? '' : preparedBy,
             style: const pw.TextStyle(
                 fontSize: 8, color: DocumentPalette.pdfMutedText),
           ),
@@ -166,13 +172,15 @@ pw.Widget _buildRosterFooter(String pageLabel, {required bool signed}) =>
       ),
     );
 
-pw.Widget _buildRosterSummary(List<MilitaryRosterRow> rows) => pw.Padding(
+pw.Widget _buildRosterSummary(
+        List<MilitaryRosterRow> rows, String summaryTitle) =>
+    pw.Padding(
       padding: const pw.EdgeInsets.only(top: 8),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
           pw.Text(
-            'GÖREV VE MEVCUT ÖZETİ',
+            summaryTitle,
             style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),

@@ -4,8 +4,9 @@ List<int> _generateMasterDailyExcelBytes({
   required String title,
   required List<MasterActivityData> activities,
 }) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final excel = Excel.createExcel();
-  const sheetName = 'Tüm Faaliyetler';
+  final sheetName = l10n.rosterExportMasterSheetName;
   final sheet = excel[sheetName];
   excel.setDefaultSheet(sheetName);
   if (excel.tables.containsKey('Sheet1')) {
@@ -123,7 +124,13 @@ List<int> _generateMasterDailyExcelBytes({
   sheet.setRowHeight(0, titleHeight);
 
   // Row 1: Common Column Headers
-  final headers = ['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'];
+  final headers = [
+    l10n.rosterHeaderSerialNo,
+    l10n.rosterHeaderUnit,
+    l10n.rosterHeaderRank,
+    l10n.rosterHeaderFullName,
+    l10n.rosterHeaderOther,
+  ];
   for (var c = 0; c < headers.length; c++) {
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: c, rowIndex: 1))
       ..value = TextCellValue(headers[c])

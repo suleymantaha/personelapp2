@@ -21,11 +21,12 @@ extension ActivityOutputQueries on ActivityRepository {
   /// Recheck persisted account role and current commander ownership.
   /// Call within the transaction that reads or mutates protected output data.
   Future<int?> requireOutputAuthority(UserSessionState actor) async {
+    final l10n = ActivityRepository._repoL10n;
     final account = await (db.select(db.kullaniciTable)
           ..where((u) => u.kullaniciAdi.equals(actor.username)))
         .getSingleOrNull();
     if (account == null || account.rol != actor.role.storageValue) {
-      throw const AuthorizationException('Oturum yetkisi artık geçerli değil.');
+      throw AuthorizationException(l10n.activityRepoSessionAuthorityInvalidError);
     }
     if (actor.isAdmin) return null;
     final teams = await (db.select(db.timTable)
@@ -38,8 +39,8 @@ extension ActivityOutputQueries on ActivityRepository {
     if (teamId == null ||
         teamId != actor.timId ||
         team?.timKomutaniId != account.id) {
-      throw const AuthorizationException(
-          'Tim komutanı yetkisi artık geçerli değil.');
+      throw AuthorizationException(
+          l10n.activityRepoCommanderAuthorityInvalidError);
     }
     return teamId;
   }
@@ -51,6 +52,7 @@ extension ActivityOutputQueries on ActivityRepository {
     int? selectedSquadId,
   }) =>
       db.transaction(() async {
+        final l10n = ActivityRepository._repoL10n;
         final teamId = await requireOutputAuthority(actor);
         final sourceById = {for (final source in sources) source.id: source};
         final activities = await (db.select(db.gunlukFaaliyetTable)
@@ -61,7 +63,7 @@ extension ActivityOutputQueries on ActivityRepository {
               final old = sourceById[a.id]!;
               return a.tarih != old.tarih || a.faaliyetAdi != old.faaliyetAdi;
             })) {
-          throw StateError('Faaliyet değişti. Çıktı seçimini yeniden açın.');
+          throw StateError(l10n.activityRepoChangedReopenOutputError);
         }
         final ids = selectedAssignmentIds.toSet();
         final selected = await (db.select(db.faaliyetPersonelAtamaTable)
@@ -70,7 +72,7 @@ extension ActivityOutputQueries on ActivityRepository {
         if (selected.length != ids.length ||
             selected.any((a) => !sourceById.containsKey(a.faaliyetId))) {
           throw StateError(
-              'Seçilen atamalar değişti. Çıktı seçimini yeniden açın.');
+              l10n.activityRepoSelectedAssignmentsChangedError);
         }
         final assignments = selected
             .where((a) =>
@@ -84,7 +86,7 @@ extension ActivityOutputQueries on ActivityRepository {
             .get();
         final pMap = {for (final p in people) p.id: p};
         if (assignments.any((a) => !pMap.containsKey(a.personelId))) {
-          throw StateError('Seçilen personel artık bulunamıyor.');
+          throw StateError(l10n.activityRepoSelectedPersonnelMissingError);
         }
         final freshById = {for (final a in activities) a.id: a};
         return ActivityOutputSnapshot(

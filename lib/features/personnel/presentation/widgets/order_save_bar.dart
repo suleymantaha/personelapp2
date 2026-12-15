@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 
 class OrderSaveBar extends StatelessWidget {
   const OrderSaveBar(
@@ -16,19 +17,22 @@ class OrderSaveBar extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (dirty)
-              const Padding(
-                  padding: EdgeInsets.only(bottom: 8),
-                  child: Text('Değişiklikler kaydedilmedi',
-                      style: TextStyle(fontSize: 12))),
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(context.l10n.personnelOrderUnsavedChanges,
+                      style: const TextStyle(fontSize: 12))),
             Row(children: [
               Expanded(
                   child: OutlinedButton(
-                      onPressed: onCancel, child: const Text('Vazgeç'))),
+                      onPressed: onCancel,
+                      child: Text(context.l10n.commonDismiss))),
               const SizedBox(width: 12),
               Expanded(
                   child: FilledButton(
                       onPressed: onSave,
-                      child: Text(saving ? 'Kaydediliyor…' : 'Kaydet')))
+                      child: Text(saving
+                          ? context.l10n.commonSavingEllipsis
+                          : context.l10n.commonSave)))
             ]),
           ])));
 }

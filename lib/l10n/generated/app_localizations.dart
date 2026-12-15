@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
@@ -64,7 +62,7 @@ import 'app_localizations_tr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -79,19 +77,16 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('tr')];
@@ -2273,10 +2268,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{approvedCount} onaylandı, {blockedCount} çakışma nedeniyle beklemede kaldı: {reasons}'**
   String activityApproveAllWithConflicts(
-    int approvedCount,
-    int blockedCount,
-    String reasons,
-  );
+      int approvedCount, int blockedCount, String reasons);
 
   /// No description provided for @activityCreatedBy.
   ///
@@ -3314,13 +3306,8 @@ abstract class AppLocalizations {
   ///
   /// In tr, this message translates to:
   /// **'{date} • {personnelCount} personel • {activityCount} faaliyet • {assignmentCount} görev kaydı • {temgundrapCount} TEMGÜNDRAP'**
-  String backupPreviewSummary(
-    String date,
-    int personnelCount,
-    int activityCount,
-    int assignmentCount,
-    int temgundrapCount,
-  );
+  String backupPreviewSummary(String date, int personnelCount,
+      int activityCount, int assignmentCount, int temgundrapCount);
 
   /// No description provided for @backupConfirmOverwriteTitle.
   ///
@@ -3393,10 +3380,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Geri yükleme tamamlandı: {personnelCount} personel, {activityCount} faaliyet ve {temgundrapCount} TEMGÜNDRAP belgesi.'**
   String backupFullRestoreSuccess(
-    int personnelCount,
-    int activityCount,
-    int temgundrapCount,
-  );
+      int personnelCount, int activityCount, int temgundrapCount);
 
   /// No description provided for @activityDutyForPersonnel.
   ///
@@ -3445,10 +3429,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{cardCount} kart, {personnelCount} personel, {dayCount} gün'**
   String bulkImportConfirmSummary(
-    int cardCount,
-    int personnelCount,
-    int dayCount,
-  );
+      int cardCount, int personnelCount, int dayCount);
 
   /// No description provided for @bulkImportInputRawTitle.
   ///
@@ -3665,11 +3646,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{dates} tarihli bu içerik {recordDate} tarihinde {user} tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait {activeCount} personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?'**
   String bulkImportDuplicateListMessage(
-    String dates,
-    String recordDate,
-    String user,
-    int activeCount,
-  );
+      String dates, String recordDate, String user, int activeCount);
 
   /// No description provided for @bulkImportCompleteMissingOrReimport.
   ///
@@ -3712,10 +3689,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{blockCount} blok → {activityCount} günlük faaliyet, {personnelCount} personel başarıyla eklendi.'**
   String bulkImportSuccessBanner(
-    int blockCount,
-    int activityCount,
-    int personnelCount,
-  );
+      int blockCount, int activityCount, int personnelCount);
 
   /// No description provided for @bulkImportSaveButtonSummary.
   ///
@@ -4052,10 +4026,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{rank} {name} veritabanına ({team}) eklendi ve eşleştirildi.'**
   String bulkImportPersonAddedToDbAndMatched(
-    String rank,
-    String name,
-    String team,
-  );
+      String rank, String name, String team);
 
   /// No description provided for @commonNoTeam.
   ///
@@ -4560,11 +4531,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Güncelle: #{id} • {rank} • {unit}{passiveSuffix}'**
   String bulkPersonnelDecisionUpdate(
-    int id,
-    String rank,
-    String unit,
-    String passiveSuffix,
-  );
+      int id, String rank, String unit, String passiveSuffix);
 
   /// No description provided for @bulkPersonnelPassiveSuffix.
   ///
@@ -4673,10 +4640,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} • {count} Faaliyet{squadText}'**
   String activityArchiveExportSubtitle(
-    String date,
-    int count,
-    String squadText,
-  );
+      String date, int count, String squadText);
 
   /// No description provided for @rosterSelectedCardsEmpty.
   ///
@@ -4929,10 +4893,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} tarihinde “{activityName}” adlı {count} kayıt bulundu.'**
   String activityExistingDialogFoundDate(
-    String date,
-    String activityName,
-    int count,
-  );
+      String date, String activityName, int count);
 
   /// No description provided for @activityExistingDialogNewPersonnelToAdd.
   ///
@@ -5119,10 +5080,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{teamName} • {count} kişi • {summary}'**
   String activityAssignmentTeamSummary(
-    String teamName,
-    int count,
-    String summary,
-  );
+      String teamName, int count, String summary);
 
   /// No description provided for @activityAssignmentPendingApproval.
   ///
@@ -5921,10 +5879,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{rank} {name} veritabanına ({timName}) eklendi ve eşleştirildi.'**
   String bulkImportPersonnelAddedAndMatched(
-    String rank,
-    String name,
-    String timName,
-  );
+      String rank, String name, String timName);
 
   /// No description provided for @bulkImportIssueEmptyBlock.
   ///
@@ -5967,20 +5922,14 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{cardCount} kart • {personnelCount} personel • {count} hata'**
   String bulkImportMobileSummaryErrors(
-    int cardCount,
-    int personnelCount,
-    int count,
-  );
+      int cardCount, int personnelCount, int count);
 
   /// No description provided for @bulkImportMobileSummaryReviews.
   ///
   /// In tr, this message translates to:
   /// **'{cardCount} kart • {personnelCount} personel • {count} inceleme'**
   String bulkImportMobileSummaryReviews(
-    int cardCount,
-    int personnelCount,
-    int count,
-  );
+      int cardCount, int personnelCount, int count);
 
   /// No description provided for @cancelSelectionTooltip.
   ///
@@ -6489,7 +6438,7 @@ abstract class AppLocalizations {
   /// No description provided for @temgundrapApproverNameHint.
   ///
   /// In tr, this message translates to:
-  /// **'Örn: İhsan DAĞLI'**
+  /// **'Örn: Ad Soyad'**
   String get temgundrapApproverNameHint;
 
   /// No description provided for @temgundrapApproverRankHint.
@@ -6587,12 +6536,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{date} • {personnel} personel • {activity} faaliyet • {assignment} görev kaydı • {temgundrap} TEMGÜNDRAP'**
   String backupPreviewStats(
-    String date,
-    int personnel,
-    int activity,
-    int assignment,
-    int temgundrap,
-  );
+      String date, int personnel, int activity, int assignment, int temgundrap);
 
   /// No description provided for @backupLegacyRestoreSuccess.
   ///
@@ -6719,11 +6663,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{dates} tarihli bu içerik {recordDate} tarihinde {user} tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait {count} personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?'**
   String bulkImportDuplicateWarningContent(
-    String dates,
-    String recordDate,
-    String user,
-    int count,
-  );
+      String dates, String recordDate, String user, int count);
 
   /// No description provided for @bulkImportDefaultSquad.
   ///
@@ -6838,20 +6778,14 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{prefix}{rank} {name} - Personel seçilmedi.'**
   String bulkImportProblemPersonnelNotSelected(
-    String prefix,
-    String rank,
-    String name,
-  );
+      String prefix, String rank, String name);
 
   /// No description provided for @bulkImportProblemConflictingDuty.
   ///
   /// In tr, this message translates to:
   /// **'{prefix}{rank} {name} - Çakışan görev ekli.'**
   String bulkImportProblemConflictingDuty(
-    String prefix,
-    String rank,
-    String name,
-  );
+      String prefix, String rank, String name);
 
   /// No description provided for @bulkImportProblemCheckTeam.
   ///
@@ -6966,10 +6900,7 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{blockCount} blok → {requestCount} günlük faaliyet, {personnelCount} personel başarıyla eklendi.'**
   String bulkImportSuccessMessage(
-    int blockCount,
-    int requestCount,
-    int personnelCount,
-  );
+      int blockCount, int requestCount, int personnelCount);
 
   /// No description provided for @bulkImportDuplicateDatePersonnelWarning.
   ///
@@ -7114,6 +7045,4626 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'İmza bilgileri yüklenemedi. Tekrar deneyin.'**
   String get rosterSignaturesLoadError;
+
+  /// No description provided for @commonPhoneHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'5XX XXX XX XX'**
+  String get commonPhoneHint;
+
+  /// No description provided for @commonTryAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get commonTryAgain;
+
+  /// No description provided for @commonApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get commonApply;
+
+  /// No description provided for @commonUpdateLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncelle'**
+  String get commonUpdateLabel;
+
+  /// No description provided for @commonSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü seç'**
+  String get commonSelectAll;
+
+  /// No description provided for @commonDeselectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kaldır'**
+  String get commonDeselectAll;
+
+  /// No description provided for @commonSelectAllTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü Seç'**
+  String get commonSelectAllTitle;
+
+  /// No description provided for @commonDeselectAllTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi Kaldır'**
+  String get commonDeselectAllTitle;
+
+  /// No description provided for @commonMoveUp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yukarı taşı'**
+  String get commonMoveUp;
+
+  /// No description provided for @commonMoveDown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aşağı taşı'**
+  String get commonMoveDown;
+
+  /// No description provided for @commonUnknown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmiyor'**
+  String get commonUnknown;
+
+  /// No description provided for @commonNoRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok'**
+  String get commonNoRecord;
+
+  /// No description provided for @commonUnknownTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi bilinmiyor'**
+  String get commonUnknownTeam;
+
+  /// No description provided for @commonOutsideTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim dışı'**
+  String get commonOutsideTeam;
+
+  /// No description provided for @commonSavingEllipsis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydediliyor…'**
+  String get commonSavingEllipsis;
+
+  /// No description provided for @commonLoadingEllipsis.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor…'**
+  String get commonLoadingEllipsis;
+
+  /// No description provided for @commonOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer'**
+  String get commonOther;
+
+  /// No description provided for @notificationDismissTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bildirimi kapat'**
+  String get notificationDismissTooltip;
+
+  /// No description provided for @startupStorageUnavailableMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıcı ve güvenli tarayıcı depolaması kullanılamıyor. Gizli pencere yerine normal bir tarayıcı penceresi kullanın ve site depolamasına izin verin. Sorun sürerse Android uygulamasını kullanın.'**
+  String get startupStorageUnavailableMessage;
+
+  /// No description provided for @startupGenericFailureMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nizam başlatılamadı. Mevcut kayıtlar silinmedi. Uygulamayı yeniden açın; sorun sürerse destek alın.'**
+  String get startupGenericFailureMessage;
+
+  /// No description provided for @backupFileTypeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nizam yedek dosyası'**
+  String get backupFileTypeLabel;
+
+  /// No description provided for @backupShareSubject.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nizam uygulama yedeği'**
+  String get backupShareSubject;
+
+  /// No description provided for @backupShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dosyayı cihazın yerel depolamasında güvenli bir klasöre kaydedin.'**
+  String get backupShareText;
+
+  /// No description provided for @backupConfirmSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedeği kaydet'**
+  String get backupConfirmSaveButton;
+
+  /// No description provided for @backupConfirmPickButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedeği seç'**
+  String get backupConfirmPickButton;
+
+  /// No description provided for @backupLibraryName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nizam yedekleme'**
+  String get backupLibraryName;
+
+  /// No description provided for @dashboardTeamAnalyticsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Görev Analizi'**
+  String get dashboardTeamAnalyticsTitle;
+
+  /// No description provided for @dashboardTeamAnalyticsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım, görev günleri ve karşılaştırmalar'**
+  String get dashboardTeamAnalyticsSubtitle;
+
+  /// No description provided for @dashboardTemgundrapTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEMGÜNDRAP'**
+  String get dashboardTemgundrapTitle;
+
+  /// No description provided for @dashboardRepairTaskTeamTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev timi geçmişini onar'**
+  String get dashboardRepairTaskTeamTitle;
+
+  /// No description provided for @dashboardRepairTaskTeamSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizleme ve doğrulanmış tam yedek ile güvenli onarım'**
+  String get dashboardRepairTaskTeamSubtitle;
+
+  /// No description provided for @watchRosterAppBarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'NÖBET'**
+  String get watchRosterAppBarTitle;
+
+  /// No description provided for @watchRosterSelectMonthTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay seç'**
+  String get watchRosterSelectMonthTitle;
+
+  /// No description provided for @watchRosterPreviousYearTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki yıl'**
+  String get watchRosterPreviousYearTooltip;
+
+  /// No description provided for @watchRosterNextYearTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki yıl'**
+  String get watchRosterNextYearTooltip;
+
+  /// No description provided for @watchRosterIntroText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet başlangıç tarihine göre onaylı kayıtlar. Personeli görmek için takvimden bir gün seçin.'**
+  String get watchRosterIntroText;
+
+  /// No description provided for @watchRosterLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet kayıtları yüklenemedi.'**
+  String get watchRosterLoadFailed;
+
+  /// No description provided for @watchRosterApprovedDayLegend.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı nöbet kaydı bulunan gün'**
+  String get watchRosterApprovedDayLegend;
+
+  /// No description provided for @watchRosterEmptyMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu ay için görüntülenebilir onaylı nöbet kaydı yok.'**
+  String get watchRosterEmptyMonth;
+
+  /// No description provided for @watchRosterDayHasRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet kaydı var'**
+  String get watchRosterDayHasRecord;
+
+  /// No description provided for @weekdayShortMon.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pzt'**
+  String get weekdayShortMon;
+
+  /// No description provided for @weekdayShortTue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sal'**
+  String get weekdayShortTue;
+
+  /// No description provided for @weekdayShortWed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çar'**
+  String get weekdayShortWed;
+
+  /// No description provided for @weekdayShortThu.
+  ///
+  /// In tr, this message translates to:
+  /// **'Per'**
+  String get weekdayShortThu;
+
+  /// No description provided for @weekdayShortFri.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cum'**
+  String get weekdayShortFri;
+
+  /// No description provided for @weekdayShortSat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Cmt'**
+  String get weekdayShortSat;
+
+  /// No description provided for @weekdayShortSun.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paz'**
+  String get weekdayShortSun;
+
+  /// No description provided for @temgundrapAllSelectedAlreadyAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen tüm faaliyetler zaten formda ekli.'**
+  String get temgundrapAllSelectedAlreadyAdded;
+
+  /// No description provided for @temgundrapPreparingDocument.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belge hazırlanıyor...'**
+  String get temgundrapPreparingDocument;
+
+  /// No description provided for @temgundrapDateAndOperationCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} • {count} operasyon'**
+  String temgundrapDateAndOperationCount(String date, int count);
+
+  /// No description provided for @temgundrapStatusDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'TASLAK'**
+  String get temgundrapStatusDraft;
+
+  /// No description provided for @temgundrapStatusCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'TAMAMLANDI'**
+  String get temgundrapStatusCompleted;
+
+  /// No description provided for @temgundrapPurposeShortLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Maksat'**
+  String get temgundrapPurposeShortLabel;
+
+  /// No description provided for @temgundrapImportPersonnelAssigned.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Personel Görevli'**
+  String temgundrapImportPersonnelAssigned(int count);
+
+  /// No description provided for @temgundrapImportPersonnelAssignedAlreadyAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Personel Görevli • (Zaten Eklendi)'**
+  String temgundrapImportPersonnelAssignedAlreadyAdded(int count);
+
+  /// No description provided for @temgundrapStrengthTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut'**
+  String get temgundrapStrengthTitle;
+
+  /// No description provided for @temgundrapStrengthTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'TOPLAM: {total}'**
+  String temgundrapStrengthTotal(int total);
+
+  /// No description provided for @personnelCountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} personel'**
+  String personnelCountLabel(int count);
+
+  /// No description provided for @personnelEmptyTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu timde personel yok.'**
+  String get personnelEmptyTeam;
+
+  /// No description provided for @personnelCloseSearchTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı kapat'**
+  String get personnelCloseSearchTooltip;
+
+  /// No description provided for @personnelCreateNewRecordSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni personel kaydı oluştur'**
+  String get personnelCreateNewRecordSubtitle;
+
+  /// No description provided for @personnelEditOrderTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralamayı düzenle'**
+  String get personnelEditOrderTitle;
+
+  /// No description provided for @personnelSearchFieldHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel, rütbe veya tim ara'**
+  String get personnelSearchFieldHint;
+
+  /// No description provided for @personnelClearSearchTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aramayı temizle'**
+  String get personnelClearSearchTooltip;
+
+  /// No description provided for @personnelOrderSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralama kaydedildi.'**
+  String get personnelOrderSaved;
+
+  /// No description provided for @personnelOrderSaveFailedRetry.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. İptal edip listeyi yeniden açın.'**
+  String get personnelOrderSaveFailedRetry;
+
+  /// No description provided for @personnelOrderDialogInstruction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sürükleyin veya oklarla taşıyın. Kaydet ile uygulayın.'**
+  String get personnelOrderDialogInstruction;
+
+  /// No description provided for @personnelOrderEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralanacak kayıt yok.'**
+  String get personnelOrderEmpty;
+
+  /// No description provided for @personnelOrderUnsavedChanges.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değişiklikler kaydedilmedi'**
+  String get personnelOrderUnsavedChanges;
+
+  /// No description provided for @personnelOrderLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste yüklenemedi. Tekrar deneyin.'**
+  String get personnelOrderLoadFailed;
+
+  /// No description provided for @personnelOrderInlineSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. Taslağınız korunuyor; gerekirse vazgeçip yeniden açın.'**
+  String get personnelOrderInlineSaveFailed;
+
+  /// No description provided for @personnelOrderInlineInstruction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timleri ve personelleri sağdaki tutamaçtan sürükleyin.'**
+  String get personnelOrderInlineInstruction;
+
+  /// No description provided for @personnelOrderUnassignedGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Time atanmamış personel'**
+  String get personnelOrderUnassignedGroup;
+
+  /// No description provided for @personnelOrderUnknownTeamGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bilinmeyen tim'**
+  String get personnelOrderUnknownTeamGroup;
+
+  /// No description provided for @personnelOrderSortTeamSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} timini sırala'**
+  String personnelOrderSortTeamSemantics(String name);
+
+  /// No description provided for @personnelOrderSortPersonSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} sırasını değiştir'**
+  String personnelOrderSortPersonSemantics(String name);
+
+  /// No description provided for @bulkPersonnelSampleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. J.Asb.Çvş. Örnek PERSONEL\n2. J.Uzm.Çvş. Ali YILMAZ'**
+  String get bulkPersonnelSampleHint;
+
+  /// No description provided for @taskTeamRepairAdminRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için yönetici yetkisi gerekir.'**
+  String get taskTeamRepairAdminRequired;
+
+  /// No description provided for @taskTeamRepairRepairedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt onarıldı.'**
+  String taskTeamRepairRepairedCount(int count);
+
+  /// No description provided for @taskTeamRepairRefreshPreview.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizlemeyi yenile'**
+  String get taskTeamRepairRefreshPreview;
+
+  /// No description provided for @taskTeamRepairVerifySavedBackup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilen yedeği doğrula'**
+  String get taskTeamRepairVerifySavedBackup;
+
+  /// No description provided for @taskTeamRepairActionFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem tamamlanamadı. Yetkinizi ve verileri kontrol edip önizlemeyi yenileyin.'**
+  String get taskTeamRepairActionFailed;
+
+  /// No description provided for @taskTeamRepairReselectToVerify.
+  ///
+  /// In tr, this message translates to:
+  /// **'Şimdi kaydettiğiniz yedeği yeniden seçip doğrulayın.'**
+  String get taskTeamRepairReselectToVerify;
+
+  /// No description provided for @taskTeamRepairBackupNotSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek kaydedilmedi. Hiçbir kayıt değiştirilmedi.'**
+  String get taskTeamRepairBackupNotSaved;
+
+  /// No description provided for @taskTeamRepairBackupVerified.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek doğrulandı. Onarımı Uygula ile başlatabilirsiniz.'**
+  String get taskTeamRepairBackupVerified;
+
+  /// No description provided for @taskTeamRepairBackupVerifyFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek doğrulanamadı. Kaydettiğiniz dosyayı seçin. Hiçbir kayıt değiştirilmedi.'**
+  String get taskTeamRepairBackupVerifyFailed;
+
+  /// No description provided for @taskTeamRepairPreviewDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız güvenilir tarihçesi bulunan boş görev timleri doldurulur. Dolu alanlar ve belirsiz kayıtlar korunur. Henüz hiçbir veri değiştirilmedi.'**
+  String get taskTeamRepairPreviewDescription;
+
+  /// No description provided for @taskTeamRepairPreviewCounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belirsiz: {unknownCount} (korunur). Tim dışı: {outsideCount}.'**
+  String taskTeamRepairPreviewCounts(int unknownCount, int outsideCount);
+
+  /// No description provided for @taskTeamRepairNoCandidates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarılabilecek kayıt yok.'**
+  String get taskTeamRepairNoCandidates;
+
+  /// No description provided for @taskTeamRepairSuggestedHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt için önerilen görev timi:'**
+  String taskTeamRepairSuggestedHeader(int count);
+
+  /// No description provided for @taskTeamRepairCandidateTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama #{assignmentId} · Faaliyet #{activityId} · Personel #{personnelId}'**
+  String taskTeamRepairCandidateTitle(
+      int assignmentId, int activityId, int personnelId);
+
+  /// No description provided for @taskTeamRepairCandidateSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} → {teamName} (Tim ID: {teamId})'**
+  String taskTeamRepairCandidateSubtitle(
+      String date, String teamName, String teamId);
+
+  /// No description provided for @taskTeamRepairNoneId.
+  ///
+  /// In tr, this message translates to:
+  /// **'yok'**
+  String get taskTeamRepairNoneId;
+
+  /// No description provided for @taskTeamRepairSecurityNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam yedek hassas bilgiler içerir. Güvenli bir konuma kaydedin; ardından aynı dosyayı yeniden seçip doğrulayın. Uygula seçilene kadar onarım yapılmaz.'**
+  String get taskTeamRepairSecurityNotice;
+
+  /// No description provided for @matrixQuickCardHeybet.
+  ///
+  /// In tr, this message translates to:
+  /// **'HEYBET'**
+  String get matrixQuickCardHeybet;
+
+  /// No description provided for @matrixQuickCardReadyForce.
+  ///
+  /// In tr, this message translates to:
+  /// **'HAZIR KITA'**
+  String get matrixQuickCardReadyForce;
+
+  /// No description provided for @matrixQuickCardGuluskur.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÜLÜŞKÜR'**
+  String get matrixQuickCardGuluskur;
+
+  /// No description provided for @matrixQuickCardWatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'NÖBET'**
+  String get matrixQuickCardWatch;
+
+  /// No description provided for @matrixQuickCardLeaveReport.
+  ///
+  /// In tr, this message translates to:
+  /// **'İZİN / RAPOR'**
+  String get matrixQuickCardLeaveReport;
+
+  /// No description provided for @matrixBatchAddSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seri Ekle'**
+  String get matrixBatchAddSegment;
+
+  /// No description provided for @matrixBatchRemoveSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seri Çıkar'**
+  String get matrixBatchRemoveSegment;
+
+  /// No description provided for @matrixBatchSelectDutyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev seç'**
+  String get matrixBatchSelectDutyHint;
+
+  /// No description provided for @matrixBatchDutyLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev'**
+  String get matrixBatchDutyLabel;
+
+  /// No description provided for @matrixBatchSelectCardHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart seç'**
+  String get matrixBatchSelectCardHint;
+
+  /// No description provided for @matrixBatchFallbackCardLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart (yoksa)'**
+  String get matrixBatchFallbackCardLabel;
+
+  /// No description provided for @matrixBatchTapDaysToAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklemek istediğiniz günlere dokunun (günde tek kart varsa ona eklenir).'**
+  String get matrixBatchTapDaysToAdd;
+
+  /// No description provided for @matrixBatchTapDaysToRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarmak istediğiniz dolu günlere dokunun.'**
+  String get matrixBatchTapDaysToRemove;
+
+  /// No description provided for @matrixBatchRemoveCountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar ({count})'**
+  String matrixBatchRemoveCountButton(int count);
+
+  /// No description provided for @matrixBatchAddCountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle ({count})'**
+  String matrixBatchAddCountButton(int count);
+
+  /// No description provided for @matrixDayEnterCardNameError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet kartı adı girin.'**
+  String get matrixDayEnterCardNameError;
+
+  /// No description provided for @matrixDaySelectCardError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet kartı seçin.'**
+  String get matrixDaySelectCardError;
+
+  /// No description provided for @matrixDaySelectDutyOrStatusError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev veya durum seçin.'**
+  String get matrixDaySelectDutyOrStatusError;
+
+  /// No description provided for @matrixDayRecordSentForApproval.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yönetici onayına gönderildi.'**
+  String get matrixDayRecordSentForApproval;
+
+  /// No description provided for @matrixDayRecordAddedForPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için kayıt eklendi.'**
+  String matrixDayRecordAddedForPerson(String name);
+
+  /// No description provided for @matrixDayConflictWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çakışma: {name} için {date} tarihinde başka bir kayıt veya rapor var.'**
+  String matrixDayConflictWarning(String name, String date);
+
+  /// No description provided for @matrixDayAddFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt eklenemedi: {error}'**
+  String matrixDayAddFailed(String error);
+
+  /// No description provided for @matrixDayExistingCardSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut Kart'**
+  String get matrixDayExistingCardSegment;
+
+  /// No description provided for @matrixDayNewCardSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Kart'**
+  String get matrixDayNewCardSegment;
+
+  /// No description provided for @matrixDaySelectActivityCardHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet kartı seçin'**
+  String get matrixDaySelectActivityCardHint;
+
+  /// No description provided for @matrixDayDailyActivityCardLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün Faaliyet Kartı'**
+  String get matrixDayDailyActivityCardLabel;
+
+  /// No description provided for @matrixDayActivityCardNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet Kartı Adı'**
+  String get matrixDayActivityCardNameLabel;
+
+  /// No description provided for @matrixDaySelectDutyStatusHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev / durum seçin'**
+  String get matrixDaySelectDutyStatusHint;
+
+  /// No description provided for @matrixDayDutyStatusLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev / Durum'**
+  String get matrixDayDutyStatusLabel;
+
+  /// No description provided for @matrixDayOptionalNoteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama (opsiyonel)'**
+  String get matrixDayOptionalNoteLabel;
+
+  /// No description provided for @matrixDayMovedToDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihine taşındı.'**
+  String matrixDayMovedToDate(String date);
+
+  /// No description provided for @matrixDayTargetConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çakışma: hedef günde başka bir kayıt var.'**
+  String get matrixDayTargetConflict;
+
+  /// No description provided for @matrixDayMoveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taşınamadı: {error}'**
+  String matrixDayMoveFailed(String error);
+
+  /// No description provided for @matrixDayCopiedDaysPart.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} güne kopyalandı'**
+  String matrixDayCopiedDaysPart(int count);
+
+  /// No description provided for @matrixDayConflictDaysPart.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün çakışma'**
+  String matrixDayConflictDaysPart(int count);
+
+  /// No description provided for @matrixDayFailedDaysPart.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün hata'**
+  String matrixDayFailedDaysPart(int count);
+
+  /// No description provided for @matrixDayCopyFailedSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyalanamadı ({summary})'**
+  String matrixDayCopyFailedSummary(String summary);
+
+  /// No description provided for @matrixDayCopyMultiSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyala (Çoklu)'**
+  String get matrixDayCopyMultiSegment;
+
+  /// No description provided for @matrixDayMoveSingleSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taşı (Tek Gün)'**
+  String get matrixDayMoveSingleSegment;
+
+  /// No description provided for @matrixDayMoveToSelectedButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili Güne Taşı'**
+  String get matrixDayMoveToSelectedButton;
+
+  /// No description provided for @matrixDayCopyToSelectedCountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili {count} Güne Kopyala'**
+  String matrixDayCopyToSelectedCountButton(int count);
+
+  /// No description provided for @matrixDropSelectDutyFirst.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önce görev veya durum seçin.'**
+  String get matrixDropSelectDutyFirst;
+
+  /// No description provided for @matrixDropSentForApproval.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} kaydı yönetici onayına gönderildi.'**
+  String matrixDropSentForApproval(String date);
+
+  /// No description provided for @matrixDropAddedToDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihine eklendi.'**
+  String matrixDropAddedToDate(String date);
+
+  /// No description provided for @matrixDropConflictPersonTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çakışma: {name} için hedef günde başka bir kayıt var.'**
+  String matrixDropConflictPersonTarget(String name);
+
+  /// No description provided for @matrixDropActionFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'İşlem başarısız: {error}'**
+  String matrixDropActionFailed(String error);
+
+  /// No description provided for @matrixDropSourceInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak: {activityName} ({duty})'**
+  String matrixDropSourceInfo(String activityName, String duty);
+
+  /// No description provided for @matrixDropCopySegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyala'**
+  String get matrixDropCopySegment;
+
+  /// No description provided for @matrixDropMoveSegment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taşı'**
+  String get matrixDropMoveSegment;
+
+  /// No description provided for @matrixDropSelectDutyHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev seçin'**
+  String get matrixDropSelectDutyHint;
+
+  /// No description provided for @matrixDropMoveHereButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buraya Taşı'**
+  String get matrixDropMoveHereButton;
+
+  /// No description provided for @matrixDropCopyHereButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Buraya Kopyala'**
+  String get matrixDropCopyHereButton;
+
+  /// No description provided for @matrixDropTargetDayCardsHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef Günün Görev Kartları'**
+  String get matrixDropTargetDayCardsHeader;
+
+  /// No description provided for @matrixDropNoCardsOnDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu günde henüz faaliyet kartı yok.'**
+  String get matrixDropNoCardsOnDay;
+
+  /// No description provided for @matrixDropCreateNewCardButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Görev Kartı Oluştur'**
+  String get matrixDropCreateNewCardButton;
+
+  /// No description provided for @matrixManageEditDutyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevi Düzenle • {activityName}'**
+  String matrixManageEditDutyTitle(String activityName);
+
+  /// No description provided for @matrixManageNoteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama'**
+  String get matrixManageNoteLabel;
+
+  /// No description provided for @matrixManageAssignmentUpdated.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama güncellendi.'**
+  String get matrixManageAssignmentUpdated;
+
+  /// No description provided for @matrixManageConflictOnDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çakışma: bu personelin {date} tarihinde başka bir kaydı var.'**
+  String matrixManageConflictOnDate(String date);
+
+  /// No description provided for @matrixManageUpdateFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncellenemedi: {error}'**
+  String matrixManageUpdateFailed(String error);
+
+  /// No description provided for @matrixManageRemoveContinuationWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, \"{activityName}\" kartından çıkarılacak.\n\nUyarı: Bu kayıt {sourceDate} tarihli görevden devrediyor; çıkarırsanız her iki gündeki kayıt da silinir.'**
+  String matrixManageRemoveContinuationWarning(
+      String name, String activityName, String sourceDate);
+
+  /// No description provided for @matrixManageRemoveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}, \"{activityName}\" ({sourceDate}) kartından çıkarılsın mı?'**
+  String matrixManageRemoveConfirm(
+      String name, String activityName, String sourceDate);
+
+  /// No description provided for @matrixManageRemovePersonTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personeli Çıkar'**
+  String get matrixManageRemovePersonTitle;
+
+  /// No description provided for @matrixManageRemoveAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkar'**
+  String get matrixManageRemoveAction;
+
+  /// No description provided for @matrixManageCleanEmptyCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş Kartı Temizle'**
+  String get matrixManageCleanEmptyCardTitle;
+
+  /// No description provided for @matrixManageCleanEmptyCardConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'\"{activityName}\" kartında başka personel kalmadı. Boş faaliyet kartını da silmek ister misiniz?'**
+  String matrixManageCleanEmptyCardConfirm(String activityName);
+
+  /// No description provided for @matrixManageKeepCard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalsın'**
+  String get matrixManageKeepCard;
+
+  /// No description provided for @matrixManageDeleteCard.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartı Sil'**
+  String get matrixManageDeleteCard;
+
+  /// No description provided for @matrixManagePersonRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} karttan çıkarıldı.'**
+  String matrixManagePersonRemoved(String name);
+
+  /// No description provided for @matrixManageRemoveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarılamadı: {error}'**
+  String matrixManageRemoveFailed(String error);
+
+  /// No description provided for @matrixManageNoRecordsOnDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tarihte kayıtlı görev veya izin yok.'**
+  String get matrixManageNoRecordsOnDate;
+
+  /// No description provided for @matrixManageNotePrefix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Not: {note}'**
+  String matrixManageNotePrefix(String note);
+
+  /// No description provided for @matrixManageCopyMoveTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka güne kopyala / taşı'**
+  String get matrixManageCopyMoveTooltip;
+
+  /// No description provided for @matrixManageEditDutyTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevi düzenle'**
+  String get matrixManageEditDutyTooltip;
+
+  /// No description provided for @matrixManageRemovePersonTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personeli çıkar'**
+  String get matrixManageRemovePersonTooltip;
+
+  /// No description provided for @matrixManageAddRecordToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Güne Kayıt Ekle'**
+  String get matrixManageAddRecordToday;
+
+  /// No description provided for @matrixManageAddAnotherRecordToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Güne Başka Kayıt Ekle'**
+  String get matrixManageAddAnotherRecordToday;
+
+  /// No description provided for @matrixCalendarRemoveRecordTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı Çıkar'**
+  String get matrixCalendarRemoveRecordTitle;
+
+  /// No description provided for @matrixCalendarRemoveDayConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} • {day}.{month} tarihindeki {count} kayıt çıkarılsın mı?'**
+  String matrixCalendarRemoveDayConfirm(
+      String name, int day, int month, int count);
+
+  /// No description provided for @matrixCalendarRecordsRemoved.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kayıt çıkarıldı.'**
+  String matrixCalendarRecordsRemoved(int count);
+
+  /// No description provided for @matrixCalendarRemoveSingleFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt çıkarılamadı.'**
+  String get matrixCalendarRemoveSingleFailed;
+
+  /// No description provided for @matrixCalendarBatchRemoveTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu Çıkar'**
+  String get matrixCalendarBatchRemoveTitle;
+
+  /// No description provided for @matrixCalendarBatchRemoveConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name} için seçili {count} gündeki kayıtlar çıkarılsın mı?'**
+  String matrixCalendarBatchRemoveConfirm(String name, int count);
+
+  /// No description provided for @matrixCalendarRecordsRemovedPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'{removed} kayıt çıkarıldı, {failed} kayıt çıkarılamadı.'**
+  String matrixCalendarRecordsRemovedPartial(int removed, int failed);
+
+  /// No description provided for @matrixCalendarRecordsRemoveFailedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{failed} kayıt çıkarılamadı.'**
+  String matrixCalendarRecordsRemoveFailedCount(int failed);
+
+  /// No description provided for @matrixCalendarAddedDaysPart.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} güne eklendi'**
+  String matrixCalendarAddedDaysPart(int count);
+
+  /// No description provided for @matrixCalendarAddFailedSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt eklenemedi ({summary})'**
+  String matrixCalendarAddFailedSummary(String summary);
+
+  /// No description provided for @matrixCalendarBatchOpenChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seri Açık'**
+  String get matrixCalendarBatchOpenChip;
+
+  /// No description provided for @matrixCalendarBatchToggleChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seri Ekle/Çıkar'**
+  String get matrixCalendarBatchToggleChip;
+
+  /// No description provided for @matrixCalendarDropToRemove.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıkarmak için buraya bırak'**
+  String get matrixCalendarDropToRemove;
+
+  /// No description provided for @matrixGroupCountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} grup'**
+  String matrixGroupCountLabel(int count);
+
+  /// No description provided for @matrixFreeOrEmptyDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş / Serbest'**
+  String get matrixFreeOrEmptyDay;
+
+  /// No description provided for @matrixDutyStatusGroupCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görev / durum'**
+  String matrixDutyStatusGroupCount(int count);
+
+  /// No description provided for @matrixExcelSheetName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Faaliyet Matrisi'**
+  String get matrixExcelSheetName;
+
+  /// No description provided for @matrixExcelColSequence.
+  ///
+  /// In tr, this message translates to:
+  /// **'S.No'**
+  String get matrixExcelColSequence;
+
+  /// No description provided for @matrixExcelColRank.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rütbesi'**
+  String get matrixExcelColRank;
+
+  /// No description provided for @matrixExcelColFullName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adı Soyadı'**
+  String get matrixExcelColFullName;
+
+  /// No description provided for @matrixExcelColTotalX.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam X'**
+  String get matrixExcelColTotalX;
+
+  /// No description provided for @matrixExcelShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nizam - Aylık Faaliyet Matrisi Excel Çıktısı'**
+  String get matrixExcelShareText;
+
+  /// No description provided for @matrixMedicalReportCardName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tıbbi Rapor'**
+  String get matrixMedicalReportCardName;
+
+  /// No description provided for @analyticsXCountValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} X'**
+  String analyticsXCountValue(String count);
+
+  /// No description provided for @analyticsHeroTotalXLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam Çarpı · Ort. {avg} X'**
+  String analyticsHeroTotalXLabel(String avg);
+
+  /// No description provided for @analyticsHeroTotalTasksValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Görev'**
+  String analyticsHeroTotalTasksValue(String count);
+
+  /// No description provided for @analyticsHeroActiveTeamsOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Aktif Tim'**
+  String analyticsHeroActiveTeamsOnly(int count);
+
+  /// No description provided for @analyticsHeroTeamsAndTopDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Tim · En yoğun: {duty}'**
+  String analyticsHeroTeamsAndTopDuty(int count, String duty);
+
+  /// No description provided for @analyticsEffectivePercentValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{pct} Fiili'**
+  String analyticsEffectivePercentValue(int pct);
+
+  /// No description provided for @analyticsHeroEffectiveSublabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müsait güne oran · {recorded}/{total} aktif gün'**
+  String analyticsHeroEffectiveSublabel(int recorded, int total);
+
+  /// No description provided for @analyticsHeroCompactTotalX.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam Çarpı'**
+  String get analyticsHeroCompactTotalX;
+
+  /// No description provided for @analyticsHeroCompactCompletedTasks.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yapılan Görev'**
+  String get analyticsHeroCompactCompletedTasks;
+
+  /// No description provided for @analyticsHeroCompactEffectiveRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiili Oran'**
+  String get analyticsHeroCompactEffectiveRate;
+
+  /// No description provided for @analyticsInsightsBanner.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Tespit: {insights}'**
+  String analyticsInsightsBanner(int count, String insights);
+
+  /// No description provided for @analyticsUnitBalanceScoreTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'BİRLİK DENGE SKORU'**
+  String get analyticsUnitBalanceScoreTitle;
+
+  /// No description provided for @analyticsScoreOutOf100.
+  ///
+  /// In tr, this message translates to:
+  /// **'{score} / 100'**
+  String analyticsScoreOutOf100(int score);
+
+  /// No description provided for @analyticsPeopleFormattedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi'**
+  String analyticsPeopleFormattedCount(String count);
+
+  /// No description provided for @analyticsPeopleOutOfHeadcount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{unique} / {headcount} kişi'**
+  String analyticsPeopleOutOfHeadcount(String unique, String headcount);
+
+  /// No description provided for @analyticsKpiTotalXTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam Çarpı (X)'**
+  String get analyticsKpiTotalXTitle;
+
+  /// No description provided for @analyticsAvgXPerPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ort. {avg} X / kişi'**
+  String analyticsAvgXPerPerson(String avg);
+
+  /// No description provided for @analyticsTasksFormattedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} görev'**
+  String analyticsTasksFormattedCount(String count);
+
+  /// No description provided for @analyticsTopDutyLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yoğun: {duty}'**
+  String analyticsTopDutyLabel(String duty);
+
+  /// No description provided for @analyticsActiveTeamTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Tim'**
+  String get analyticsActiveTeamTitle;
+
+  /// No description provided for @analyticsTeamsFormattedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} tim'**
+  String analyticsTeamsFormattedCount(String count);
+
+  /// No description provided for @analyticsActivityDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet Günü'**
+  String get analyticsActivityDayTitle;
+
+  /// No description provided for @analyticsActiveDaysInSelectedRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili aralıkta aktif gün'**
+  String get analyticsActiveDaysInSelectedRange;
+
+  /// No description provided for @analyticsMetricTeamParticipationTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Katılımı'**
+  String get analyticsMetricTeamParticipationTitle;
+
+  /// No description provided for @analyticsMetricTeamParticipationTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'En az bir tim personelinin görevlendirildiği faaliyet; tam tim demek değildir'**
+  String get analyticsMetricTeamParticipationTooltip;
+
+  /// No description provided for @analyticsMetricDutyDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Günü'**
+  String get analyticsMetricDutyDayTitle;
+
+  /// No description provided for @analyticsMetricDutyDayTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevlendirme bulunan benzersiz takvim günü'**
+  String get analyticsMetricDutyDayTooltip;
+
+  /// No description provided for @analyticsMetricUniquePersonnelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Benzersiz Personel'**
+  String get analyticsMetricUniquePersonnelTitle;
+
+  /// No description provided for @analyticsMetricUniquePersonnelTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev alan kişi sayısı'**
+  String get analyticsMetricUniquePersonnelTooltip;
+
+  /// No description provided for @analyticsMetricPersonTaskTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi–Görev'**
+  String get analyticsMetricPersonTaskTitle;
+
+  /// No description provided for @analyticsMetricPersonTaskTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi-faaliyet tekil ataması'**
+  String get analyticsMetricPersonTaskTooltip;
+
+  /// No description provided for @analyticsMetricPersonDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel–Gün'**
+  String get analyticsMetricPersonDayTitle;
+
+  /// No description provided for @analyticsMetricPersonDayTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Adam-gün toplam yükü'**
+  String get analyticsMetricPersonDayTooltip;
+
+  /// No description provided for @analyticsDutyComparisonTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Karşılaştırması'**
+  String get analyticsDutyComparisonTitle;
+
+  /// No description provided for @analyticsParticipationShareLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katılım Payı'**
+  String get analyticsParticipationShareLabel;
+
+  /// No description provided for @analyticsNoDutyDataToShow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gösterilecek görev verisi yok.'**
+  String get analyticsNoDutyDataToShow;
+
+  /// No description provided for @analyticsDutyParticipationSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty}: {count} katılım (%{pct})'**
+  String analyticsDutyParticipationSemantics(
+      String duty, int count, String pct);
+
+  /// No description provided for @analyticsTeamParticipationsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} tim katılımı'**
+  String analyticsTeamParticipationsCount(int count);
+
+  /// No description provided for @analyticsMonthlyTrendTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Trend'**
+  String get analyticsMonthlyTrendTitle;
+
+  /// No description provided for @analyticsLegendTeamParticipation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim katılımı'**
+  String get analyticsLegendTeamParticipation;
+
+  /// No description provided for @analyticsLegendDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün'**
+  String get analyticsLegendDay;
+
+  /// No description provided for @analyticsNoMonthlyTrendToShow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gösterilecek aylık trend yok.'**
+  String get analyticsNoMonthlyTrendToShow;
+
+  /// No description provided for @analyticsMonthRowSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month}: {participations} katılım, {days} gün'**
+  String analyticsMonthRowSemantics(String month, int participations, int days);
+
+  /// No description provided for @analyticsParticipationsAbbrev.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} k.'**
+  String analyticsParticipationsAbbrev(int count);
+
+  /// No description provided for @analyticsDaysAbbrev.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} g.'**
+  String analyticsDaysAbbrev(int count);
+
+  /// No description provided for @analyticsNoDutyDetailsFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açılımı yapılacak görev detayı bulunamadı.'**
+  String get analyticsNoDutyDetailsFound;
+
+  /// No description provided for @analyticsDutyDetailBreakdownTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim ve Personel Görev Detay Açılımı'**
+  String get analyticsDutyDetailBreakdownTitle;
+
+  /// No description provided for @analyticsTeamFallbackName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim #{id}'**
+  String analyticsTeamFallbackName(int id);
+
+  /// No description provided for @analyticsTeamCardSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{participations} Katılım · {days} Gün · {people} Kişi · {tasks} Personel–Görev'**
+  String analyticsTeamCardSubtitle(
+      int participations, int days, int people, int tasks);
+
+  /// No description provided for @analyticsDutyTileSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{participations} Katılım · {days} Gün · {people} Kişi'**
+  String analyticsDutyTileSubtitle(int participations, int days, int people);
+
+  /// No description provided for @analyticsActivitiesCountLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Faaliyet'**
+  String analyticsActivitiesCountLabel(int count);
+
+  /// No description provided for @analyticsActivitySubtitleSameDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Personel · Durum: {status}'**
+  String analyticsActivitySubtitleSameDay(int count, String status);
+
+  /// No description provided for @analyticsActivitySubtitleWithSourceDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Personel · Durum: {status} · Başlangıç: {sourceDate}'**
+  String analyticsActivitySubtitleWithSourceDate(
+      int count, String status, String sourceDate);
+
+  /// No description provided for @analyticsUnknownHistoricalAssignmentsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi Bilinmeyen Geçmiş Atamalar'**
+  String get analyticsUnknownHistoricalAssignmentsTitle;
+
+  /// No description provided for @analyticsUnknownHistoricalAssignmentsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi eşleşmeyen kayıtlar tim toplamlarına dahil edilmemiştir.'**
+  String get analyticsUnknownHistoricalAssignmentsSubtitle;
+
+  /// No description provided for @monthlyAnalyticsShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık görev analizi'**
+  String get monthlyAnalyticsShareText;
+
+  /// No description provided for @monthlyAnalyticsExcelExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel dışa aktarılamadı. Tekrar deneyin.'**
+  String get monthlyAnalyticsExcelExportFailed;
+
+  /// No description provided for @monthlyAnalyticsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Görev Özeti'**
+  String get monthlyAnalyticsTitle;
+
+  /// No description provided for @monthlyAnalyticsSelectedPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili dönem: {start} — {end} ({days} gün)'**
+  String monthlyAnalyticsSelectedPeriod(String start, String end, String days);
+
+  /// No description provided for @monthlyAnalyticsScopeLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{team} · {duty} · Durum: {status}'**
+  String monthlyAnalyticsScopeLine(String team, String duty, String status);
+
+  /// No description provided for @monthlyAnalyticsPreparingExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel hazırlanıyor…'**
+  String get monthlyAnalyticsPreparingExcel;
+
+  /// No description provided for @monthlyAnalyticsExportExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel dışa aktar'**
+  String get monthlyAnalyticsExportExcel;
+
+  /// No description provided for @monthlyAnalyticsNoDutyInPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dönemde görev kaydı bulunamadı.'**
+  String get monthlyAnalyticsNoDutyInPeriod;
+
+  /// No description provided for @monthlyAnalyticsDataScopeQualityTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veri kapsamı ve kalite'**
+  String get monthlyAnalyticsDataScopeQualityTitle;
+
+  /// No description provided for @monthlyAnalyticsDataScopeQualitySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{unknown} timi bilinmeyen · {unclassified} sınıflandırılmamış'**
+  String monthlyAnalyticsDataScopeQualitySubtitle(
+      String unknown, String unclassified);
+
+  /// No description provided for @monthlyAnalyticsQualityReferenceNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Referans: {asOf}. Gelecek tarihler planlanandır; geçmiş kayıtlar tamamlanmayı kanıtlamaz. Kayıt yok, görev yapılmadığı anlamına gelmez.'**
+  String monthlyAnalyticsQualityReferenceNote(String asOf);
+
+  /// No description provided for @monthlyAnalyticsQualityTeamCoverageNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bilgisi bilinen: {known}; bilinmeyen: {unknown}; sınıflandırılmamış: {unclassified}. Tim kapsamı, tim bilgisi bilinen görevlendirmelerin payıdır.'**
+  String monthlyAnalyticsQualityTeamCoverageNote(
+      String known, String unknown, String unclassified);
+
+  /// No description provided for @monthlyAnalyticsQualityCountingNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayılar faaliyet başlangıç tarihindeki kişi-görev kayıtlarıdır. İki güne yayılan görev ikinci kez sayılmaz. Görev alanına karışmış personel satırları yalnız doğrulanabiliyorsa faaliyet başlığındaki görevle gösterilir. Kaynak kayıtlar değiştirilmez; belirsiz etiketler korunur.'**
+  String get monthlyAnalyticsQualityCountingNote;
+
+  /// No description provided for @monthlyAnalyticsQualityDuplicatesNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynakta yinelenen atama: {duplicates}; olası yinelenen faaliyet: {activities}.'**
+  String monthlyAnalyticsQualityDuplicatesNote(
+      String duplicates, String activities);
+
+  /// No description provided for @analyticsStatusApprovedLong.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylanan'**
+  String get analyticsStatusApprovedLong;
+
+  /// No description provided for @analyticsStatusPending.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bekleyen'**
+  String get analyticsStatusPending;
+
+  /// No description provided for @analyticsStatusRejected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Reddedilen'**
+  String get analyticsStatusRejected;
+
+  /// No description provided for @analyticsStatusApprovedShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylı'**
+  String get analyticsStatusApprovedShort;
+
+  /// No description provided for @monthlyDailyAssignmentsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük görevlendirmeler'**
+  String get monthlyDailyAssignmentsTitle;
+
+  /// No description provided for @monthlyDailySelectDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gün seç'**
+  String get monthlyDailySelectDay;
+
+  /// No description provided for @monthlyDailyRecorded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı'**
+  String get monthlyDailyRecorded;
+
+  /// No description provided for @monthlyDailyPlanned.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlanan'**
+  String get monthlyDailyPlanned;
+
+  /// No description provided for @monthlyDailyDashNoRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'— Kayıt yok'**
+  String get monthlyDailyDashNoRecord;
+
+  /// No description provided for @monthlyDailyPeakAssignments.
+  ///
+  /// In tr, this message translates to:
+  /// **'En yüksek: {max} atama'**
+  String monthlyDailyPeakAssignments(String max);
+
+  /// No description provided for @monthlyDailyTouchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük personel ataması · Ayrıntı için güne dokunun.'**
+  String get monthlyDailyTouchHint;
+
+  /// No description provided for @monthlyDailyBarSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date}: {count} atama · {state}'**
+  String monthlyDailyBarSemantics(String date, String count, String state);
+
+  /// No description provided for @monthlyDailyPickerHelpText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıntısı görüntülenecek gün'**
+  String get monthlyDailyPickerHelpText;
+
+  /// No description provided for @monthlyDetailUniquePersonnelTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev alan farklı kişi'**
+  String get monthlyDetailUniquePersonnelTitle;
+
+  /// No description provided for @monthlyDetailTotalAssignmentsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam görevlendirme'**
+  String get monthlyDetailTotalAssignmentsTitle;
+
+  /// No description provided for @monthlyDetailPersonUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'kişi'**
+  String get monthlyDetailPersonUnit;
+
+  /// No description provided for @monthlyDetailAssignmentUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'atama'**
+  String get monthlyDetailAssignmentUnit;
+
+  /// No description provided for @monthlyDetailUniquePersonnelCompact.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı kişi'**
+  String get monthlyDetailUniquePersonnelCompact;
+
+  /// No description provided for @monthlyDetailAssignmentCountCompact.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama sayısı'**
+  String get monthlyDetailAssignmentCountCompact;
+
+  /// No description provided for @monthlyDetailDutiesHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevler'**
+  String get monthlyDetailDutiesHeader;
+
+  /// No description provided for @monthlyDetailDutySemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty}: {count} atama'**
+  String monthlyDetailDutySemantics(String duty, String count);
+
+  /// No description provided for @monthlyDetailAssignmentsPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} atama'**
+  String monthlyDetailAssignmentsPill(String count);
+
+  /// No description provided for @monthlyDetailTeamsHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timler'**
+  String get monthlyDetailTeamsHeader;
+
+  /// No description provided for @monthlyDetailNoTeamRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bilgisi bulunan kayıt yok.'**
+  String get monthlyDetailNoTeamRecords;
+
+  /// No description provided for @monthlyDetailTeamSemantics.
+  ///
+  /// In tr, this message translates to:
+  /// **'{team}: {people} farklı kişi · {total} görevlendirme'**
+  String monthlyDetailTeamSemantics(String team, String people, String total);
+
+  /// No description provided for @monthlyDetailUniquePeoplePill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} farklı kişi'**
+  String monthlyDetailUniquePeoplePill(String count);
+
+  /// No description provided for @monthlyDetailSinglePersonCaveat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir kişinin atanması tam tim görevi anlamına gelmez.'**
+  String get monthlyDetailSinglePersonCaveat;
+
+  /// No description provided for @monthlyDetailTeamsAssignedNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} timden personel görevlendirildi.'**
+  String monthlyDetailTeamsAssignedNote(String count);
+
+  /// No description provided for @monthlyDetailTeamsTabWithCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timler ({count})'**
+  String monthlyDetailTeamsTabWithCount(int count);
+
+  /// No description provided for @monthlyDetailEmptyDayCaveat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün için görev kaydı bulunamadı. Görev yapılmadığı sonucu çıkarılamaz.'**
+  String get monthlyDetailEmptyDayCaveat;
+
+  /// No description provided for @monthlyDetailPlannedDayCaveat.
+  ///
+  /// In tr, this message translates to:
+  /// **'İleri tarihli görevlendirmeler planlanandır.'**
+  String get monthlyDetailPlannedDayCaveat;
+
+  /// No description provided for @monthlyDetailRecordedDayCaveat.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunması görevin tamamlandığını göstermez.'**
+  String get monthlyDetailRecordedDayCaveat;
+
+  /// No description provided for @monthlyDetailUnknownTeamCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bilgisi bulunmayan: {count} atama'**
+  String monthlyDetailUnknownTeamCount(String count);
+
+  /// No description provided for @monthlyDetailHeaderOverline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük ayrıntı'**
+  String get monthlyDetailHeaderOverline;
+
+  /// No description provided for @monthlyPeriodPreviousMonthTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get monthlyPeriodPreviousMonthTooltip;
+
+  /// No description provided for @monthlyPeriodPickerHelpText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görüntülenecek ayı seçin'**
+  String get monthlyPeriodPickerHelpText;
+
+  /// No description provided for @monthlyPeriodSelectedRangeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili dönem'**
+  String get monthlyPeriodSelectedRangeLabel;
+
+  /// No description provided for @monthlyPeriodNextMonthTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get monthlyPeriodNextMonthTooltip;
+
+  /// No description provided for @monthlySummaryHeadcountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel mevcudu (güncel)'**
+  String get monthlySummaryHeadcountTitle;
+
+  /// No description provided for @monthlySummaryTotalXLowerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam çarpı (X)'**
+  String get monthlySummaryTotalXLowerTitle;
+
+  /// No description provided for @monthlySummaryCoverageLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunan gün: {recorded} / {total} · Tim bilgisi kapsaması: %{coverage}'**
+  String monthlySummaryCoverageLine(
+      String recorded, String total, String coverage);
+
+  /// No description provided for @monthlySummaryHeadcountUnknownNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel personel mevcudu bilinmiyor; görev kayıtlarından türetilmez.'**
+  String get monthlySummaryHeadcountUnknownNote;
+
+  /// No description provided for @monthlySummaryHeadcountKnownNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncel mevcut{asOfPart}: yetkili aktif, demo olmayan personel. Ay, görev ve durum filtresinden bağımsızdır.'**
+  String monthlySummaryHeadcountKnownNote(String asOfPart);
+
+  /// No description provided for @monthlyReportDutyDistributionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev dağılımı'**
+  String get monthlyReportDutyDistributionTitle;
+
+  /// No description provided for @monthlyReportDutyDistributionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yüzdeler, seçili dönemdeki tüm görevlendirmelerin payıdır.'**
+  String get monthlyReportDutyDistributionSubtitle;
+
+  /// No description provided for @monthlyReportTeamDutyMatrixTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim × görev matrisi'**
+  String get monthlyReportTeamDutyMatrixTitle;
+
+  /// No description provided for @monthlyReportTeamDutyMatrixSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her hücre farklı kişi / atama sayısıdır. Satır toplamındaki kişiler görevler arasında tekilleştirilir. Yana kaydırın.'**
+  String get monthlyReportTeamDutyMatrixSubtitle;
+
+  /// No description provided for @monthlyReportNoAuthorizedTeams.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetkili tim kaydı bulunamadı.'**
+  String get monthlyReportNoAuthorizedTeams;
+
+  /// No description provided for @monthlyReportColTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim'**
+  String get monthlyReportColTeam;
+
+  /// No description provided for @monthlyReportColTotal.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam'**
+  String get monthlyReportColTotal;
+
+  /// No description provided for @monthlyReportDutyRowLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty} · {count} atama · %{pct}'**
+  String monthlyReportDutyRowLabel(String duty, String count, String pct);
+
+  /// No description provided for @monthlyReportMatrixCellValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{people} kişi / {assignments} atama'**
+  String monthlyReportMatrixCellValue(String people, String assignments);
+
+  /// No description provided for @personnelCalendarNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel kaydı bulunamadı.'**
+  String get personnelCalendarNotFound;
+
+  /// No description provided for @personnelCalendarOpenFullMatrix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tam Aylık Matrisi Aç'**
+  String get personnelCalendarOpenFullMatrix;
+
+  /// No description provided for @personnelXOpenTeamCalendarFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim takvimi açılamadı: {error}'**
+  String personnelXOpenTeamCalendarFailed(String error);
+
+  /// No description provided for @personnelXTrackingTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel Çarpı (X) Takibi'**
+  String get personnelXTrackingTitle;
+
+  /// No description provided for @personnelXMatrixButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matris'**
+  String get personnelXMatrixButton;
+
+  /// No description provided for @personnelXNoRecordsInPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dönemde çarpı (X) kaydı bulunamadı.'**
+  String get personnelXNoRecordsInPeriod;
+
+  /// No description provided for @personnelXTeamMonthlyCalendarTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim aylık takvimi'**
+  String get personnelXTeamMonthlyCalendarTooltip;
+
+  /// No description provided for @personnelXStreakShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days}g seri'**
+  String personnelXStreakShort(int days);
+
+  /// No description provided for @personnelXLeaveShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days}g iz/rap'**
+  String personnelXLeaveShort(int days);
+
+  /// No description provided for @personnelXBreakdownDayItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty}: {days}g'**
+  String personnelXBreakdownDayItem(String duty, int days);
+
+  /// No description provided for @personnelXRibbonLeaveBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'İZ {days}'**
+  String personnelXRibbonLeaveBadge(int days);
+
+  /// No description provided for @personnelXLeaveReportLegend.
+  ///
+  /// In tr, this message translates to:
+  /// **'İZ/RAP'**
+  String get personnelXLeaveReportLegend;
+
+  /// No description provided for @personnelXDutyColorsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Renkleri ({count})'**
+  String personnelXDutyColorsTitle(int count);
+
+  /// No description provided for @personnelXLegendCollapse.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daralt'**
+  String get personnelXLegendCollapse;
+
+  /// No description provided for @analyticsDatePickerHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihi'**
+  String get analyticsDatePickerHelp;
+
+  /// No description provided for @analyticsRangePickerHelp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor dönemi · en fazla 366 gün'**
+  String get analyticsRangePickerHelp;
+
+  /// No description provided for @analyticsMax366DaysError.
+  ///
+  /// In tr, this message translates to:
+  /// **'En fazla 366 gün seçin.'**
+  String get analyticsMax366DaysError;
+
+  /// No description provided for @analyticsPreviousDayTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki gün'**
+  String get analyticsPreviousDayTooltip;
+
+  /// No description provided for @analyticsNextDayTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki gün'**
+  String get analyticsNextDayTooltip;
+
+  /// No description provided for @analyticsTodayButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get analyticsTodayButton;
+
+  /// No description provided for @analyticsSelectPeriodButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem seç'**
+  String get analyticsSelectPeriodButton;
+
+  /// No description provided for @analyticsHideFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreleri gizle'**
+  String get analyticsHideFilters;
+
+  /// No description provided for @analyticsShowFilters.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim, görev ve onay filtreleri'**
+  String get analyticsShowFilters;
+
+  /// No description provided for @analyticsAllTeamsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm timler'**
+  String get analyticsAllTeamsLabel;
+
+  /// No description provided for @analyticsSelectedTeamFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili tim'**
+  String get analyticsSelectedTeamFallback;
+
+  /// No description provided for @analyticsAllDutiesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm görevler'**
+  String get analyticsAllDutiesLabel;
+
+  /// No description provided for @analyticsActiveFilterSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif filtre: {team} · {duty} · {status}'**
+  String analyticsActiveFilterSummary(String team, String duty, String status);
+
+  /// No description provided for @analyticsAllAuthorizedTeams.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm yetkili timler'**
+  String get analyticsAllAuthorizedTeams;
+
+  /// No description provided for @analyticsSelectedTeamUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili tim kullanılamıyor'**
+  String get analyticsSelectedTeamUnavailable;
+
+  /// No description provided for @analyticsDutyFieldLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev'**
+  String get analyticsDutyFieldLabel;
+
+  /// No description provided for @analyticsApprovalStatusFieldLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay durumu'**
+  String get analyticsApprovalStatusFieldLabel;
+
+  /// No description provided for @analyticsRecordChecksTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt kontrolleri'**
+  String get analyticsRecordChecksTitle;
+
+  /// No description provided for @analyticsRecordChecksDetail.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duplicates} tekrarlanan atama tekilleştirildi. {activities} olası mükerrer faaliyet ayrı tutuldu.'**
+  String analyticsRecordChecksDetail(int duplicates, int activities);
+
+  /// No description provided for @analyticsUnknownTeamsCountTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} atamanın tim bilgisi eksik'**
+  String analyticsUnknownTeamsCountTitle(int count);
+
+  /// No description provided for @analyticsUnknownTeamsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nedenini ve kayıtları görüntüle'**
+  String get analyticsUnknownTeamsSubtitle;
+
+  /// No description provided for @analyticsUnknownTeamsDetailTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi belirlenemeyen atamalar'**
+  String get analyticsUnknownTeamsDetailTitle;
+
+  /// No description provided for @analyticsUnknownTeamsDetailExplanation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihindeki tim bilgisi kayıtlı değil. Güncel tim bilgisi geçmişe uygulanmaz.'**
+  String get analyticsUnknownTeamsDetailExplanation;
+
+  /// No description provided for @analyticsPdfShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev, Tim ve Çarpı (X) Analiz Raporu'**
+  String get analyticsPdfShareText;
+
+  /// No description provided for @analyticsPdfExportFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF raporu oluşturulamadı. Tekrar deneyin.'**
+  String get analyticsPdfExportFailed;
+
+  /// No description provided for @analyticsWatchRosterTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet çizelgesi'**
+  String get analyticsWatchRosterTooltip;
+
+  /// No description provided for @analyticsPdfSummaryTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF özet raporu'**
+  String get analyticsPdfSummaryTooltip;
+
+  /// No description provided for @analyticsSettingsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz ayarları'**
+  String get analyticsSettingsTooltip;
+
+  /// No description provided for @analyticsLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz yüklenemedi.'**
+  String get analyticsLoadFailed;
+
+  /// No description provided for @analyticsAdvancedChartsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grafikler ve aylık eğilimler'**
+  String get analyticsAdvancedChartsTitle;
+
+  /// No description provided for @analyticsTeamActivityDetailsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bazında faaliyet ayrıntıları'**
+  String get analyticsTeamActivityDetailsTitle;
+
+  /// No description provided for @analyticsTabTeams.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timler'**
+  String get analyticsTabTeams;
+
+  /// No description provided for @analyticsTabMonthlyBreakdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Döküm'**
+  String get analyticsTabMonthlyBreakdown;
+
+  /// No description provided for @analyticsTabRecordDetails.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt Ayrıntısı'**
+  String get analyticsTabRecordDetails;
+
+  /// No description provided for @analyticsFiltersLoadFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreler yüklenemedi.'**
+  String get analyticsFiltersLoadFailed;
+
+  /// No description provided for @analyticsMethodologyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Analiz Metodolojisi'**
+  String get analyticsMethodologyTitle;
+
+  /// No description provided for @analyticsToggleTheme.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temayı değiştir'**
+  String get analyticsToggleTheme;
+
+  /// No description provided for @analyticsRefresh.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yenile'**
+  String get analyticsRefresh;
+
+  /// No description provided for @analyticsMethodologyDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kayıtları nasıl sayılır?'**
+  String get analyticsMethodologyDialogTitle;
+
+  /// No description provided for @analyticsMethodologyDialogBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her tim seçilen tarihte bir kez listelenir. Kişi sayıları tekil personeldir. Her faaliyet ve görev ayrı bir görev kaydıdır; matriste birden fazla güne işaretlenmesi yeni kayıt oluşturmaz. Önceki günden devam eden görevin başlangıç tarihi detayda korunur. Bir kişinin katılımı tüm timin görevlendirildiği anlamına gelmez. Bu ekran kayıtları değiştirmez.'**
+  String get analyticsMethodologyDialogBody;
+
+  /// No description provided for @teamReportDailyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Tim Görevleri'**
+  String get teamReportDailyTitle;
+
+  /// No description provided for @teamReportPeriodTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Görev Raporu'**
+  String get teamReportPeriodTitle;
+
+  /// No description provided for @teamReportHeaderStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel görevlendirilen timler: {teams} · {people} farklı kişi'**
+  String teamReportHeaderStats(int teams, int people);
+
+  /// No description provided for @teamReportEmptyPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dönemde görevlendirme kaydı yok.'**
+  String get teamReportEmptyPeriod;
+
+  /// No description provided for @teamReportInactiveTeamsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydı olmayan timler ({count})'**
+  String teamReportInactiveTeamsTitle(int count);
+
+  /// No description provided for @teamReportZeroRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'0 kayıt'**
+  String get teamReportZeroRecords;
+
+  /// No description provided for @teamReportAvgXPart.
+  ///
+  /// In tr, this message translates to:
+  /// **' · Ort. {avg} X'**
+  String teamReportAvgXPart(String avg);
+
+  /// No description provided for @teamReportDetailsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim detayları'**
+  String get teamReportDetailsTooltip;
+
+  /// No description provided for @teamReportCardSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tasks} görev · {people} kişi{avgPart}'**
+  String teamReportCardSubtitle(int tasks, int people, String avgPart);
+
+  /// No description provided for @teamLoadRangeTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'TİM YÜK ARALIĞI · MİN — ORT — MAX'**
+  String get teamLoadRangeTitle;
+
+  /// No description provided for @teamLoadRangeUnitAvg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birlik Ort: {avg} X'**
+  String teamLoadRangeUnitAvg(String avg);
+
+  /// No description provided for @teamLoadRangeRowStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{min}–{max} X  (Ort. {avg})'**
+  String teamLoadRangeRowStats(int min, int max, String avg);
+
+  /// No description provided for @teamMonthlyEmptyFiltered.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen filtrelerde aylık tim görev kaydı bulunamadı.'**
+  String get teamMonthlyEmptyFiltered;
+
+  /// No description provided for @teamMonthlyBalanceTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timler Arası Görev Denge Analizi'**
+  String get teamMonthlyBalanceTitle;
+
+  /// No description provided for @teamMonthlyBalanceDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bazında görev alan farklı kişiler ve görevlendirmeler gösterilir. Bir kişinin atanması tam tim görevi anlamına gelmez. Kişi-görev sayısı personel mevcudu değildir.'**
+  String get teamMonthlyBalanceDescription;
+
+  /// No description provided for @teamMonthlyDistributionTableTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Tim Görev Dağılım Tablosu'**
+  String get teamMonthlyDistributionTableTitle;
+
+  /// No description provided for @teamMonthlyStatPersonTask.
+  ///
+  /// In tr, this message translates to:
+  /// **'kişi-görev'**
+  String get teamMonthlyStatPersonTask;
+
+  /// No description provided for @teamMonthlyStatDutyDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'görev günü'**
+  String get teamMonthlyStatDutyDay;
+
+  /// No description provided for @teamMonthlyStatUniquePerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'farklı kişi'**
+  String get teamMonthlyStatUniquePerson;
+
+  /// No description provided for @teamMonthlyDutyRowSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tasks} kişi-görev · {people} farklı kişi · {days} gün'**
+  String teamMonthlyDutyRowSubtitle(int tasks, int people, int days);
+
+  /// No description provided for @teamMonthlyMonthSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tasks} kişi-görev · {days} gün'**
+  String teamMonthlyMonthSubtitle(int tasks, int days);
+
+  /// No description provided for @teamMonthlyMonthDutySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tasks} kişi-görev · {people} kişi · {days} gün'**
+  String teamMonthlyMonthDutySubtitle(int tasks, int people, int days);
+
+  /// No description provided for @teamMonthlyPersonnelInDutyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevdeki Personel'**
+  String get teamMonthlyPersonnelInDutyTitle;
+
+  /// No description provided for @teamMonthlyPersonnelInDutyStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{tasks} kişi-görev · {people} farklı kişi'**
+  String teamMonthlyPersonnelInDutyStats(int tasks, int people);
+
+  /// No description provided for @teamMonthlyNoNewAssignmentsInPeriod.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde başlayan yeni görevlendirme yok.'**
+  String get teamMonthlyNoNewAssignmentsInPeriod;
+
+  /// No description provided for @teamReportDetailsHeaderStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{records} görev kaydı · {people} farklı kişi'**
+  String teamReportDetailsHeaderStats(int records, int people);
+
+  /// No description provided for @teamReportDetailsDateAndPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · {people} kişi'**
+  String teamReportDetailsDateAndPeople(String date, int people);
+
+  /// No description provided for @analyticsExcelSheetSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'Özet'**
+  String get analyticsExcelSheetSummary;
+
+  /// No description provided for @analyticsExcelSheetDaily.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük'**
+  String get analyticsExcelSheetDaily;
+
+  /// No description provided for @analyticsExcelSheetDuties.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevler'**
+  String get analyticsExcelSheetDuties;
+
+  /// No description provided for @analyticsExcelSheetTeamMatrix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Matrisi'**
+  String get analyticsExcelSheetTeamMatrix;
+
+  /// No description provided for @analyticsExcelSheetQuality.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalite'**
+  String get analyticsExcelSheetQuality;
+
+  /// No description provided for @analyticsExcelSheetPersonnelX.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel X'**
+  String get analyticsExcelSheetPersonnelX;
+
+  /// No description provided for @analyticsExcelSummaryColMetric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık görev özeti'**
+  String get analyticsExcelSummaryColMetric;
+
+  /// No description provided for @analyticsExcelSummaryColValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer'**
+  String get analyticsExcelSummaryColValue;
+
+  /// No description provided for @analyticsExcelStartInclusive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başlangıç (dahil)'**
+  String get analyticsExcelStartInclusive;
+
+  /// No description provided for @analyticsExcelEndInclusive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitiş (dahil)'**
+  String get analyticsExcelEndInclusive;
+
+  /// No description provided for @analyticsExcelReferenceDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Referans tarihi'**
+  String get analyticsExcelReferenceDate;
+
+  /// No description provided for @analyticsExcelTeamScope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim kapsamı'**
+  String get analyticsExcelTeamScope;
+
+  /// No description provided for @analyticsExcelDutyScope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kapsamı'**
+  String get analyticsExcelDutyScope;
+
+  /// No description provided for @analyticsExcelStatusScope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Durum kapsamı'**
+  String get analyticsExcelStatusScope;
+
+  /// No description provided for @analyticsExcelTotalAssignmentsNotPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam görevlendirme (kişi sayısı değil)'**
+  String get analyticsExcelTotalAssignmentsNotPeople;
+
+  /// No description provided for @analyticsExcelRecordedDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunan gün'**
+  String get analyticsExcelRecordedDays;
+
+  /// No description provided for @analyticsExcelSelectedDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili gün'**
+  String get analyticsExcelSelectedDays;
+
+  /// No description provided for @analyticsExcelKnownTeamAssignments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi bilinen görevlendirme'**
+  String get analyticsExcelKnownTeamAssignments;
+
+  /// No description provided for @analyticsExcelUnknownTeamAssignments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi bilinmeyen görevlendirme'**
+  String get analyticsExcelUnknownTeamAssignments;
+
+  /// No description provided for @analyticsExcelTeamCoveragePct.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bilgisi kapsamı (%)'**
+  String get analyticsExcelTeamCoveragePct;
+
+  /// No description provided for @analyticsExcelUnrecordedDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt bulunmayan gün'**
+  String get analyticsExcelUnrecordedDays;
+
+  /// No description provided for @analyticsExcelPlannedAssignments.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlanan görevlendirme'**
+  String get analyticsExcelPlannedAssignments;
+
+  /// No description provided for @analyticsExcelHeadcountDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut bilgisi tarihi'**
+  String get analyticsExcelHeadcountDate;
+
+  /// No description provided for @analyticsExcelColDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih'**
+  String get analyticsExcelColDate;
+
+  /// No description provided for @analyticsExcelColAssignment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevlendirme'**
+  String get analyticsExcelColAssignment;
+
+  /// No description provided for @analyticsExcelColDateNature.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih niteliği'**
+  String get analyticsExcelColDateNature;
+
+  /// No description provided for @analyticsExcelColRecordedAssignment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı atama'**
+  String get analyticsExcelColRecordedAssignment;
+
+  /// No description provided for @analyticsExcelColPlannedAssignment.
+  ///
+  /// In tr, this message translates to:
+  /// **'Planlanan atama'**
+  String get analyticsExcelColPlannedAssignment;
+
+  /// No description provided for @analyticsExcelPastOrToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş / bugün'**
+  String get analyticsExcelPastOrToday;
+
+  /// No description provided for @analyticsExcelColSharePct.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pay (%)'**
+  String get analyticsExcelColSharePct;
+
+  /// No description provided for @analyticsExcelDutyUniquePeopleCol.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty} · farklı kişi'**
+  String analyticsExcelDutyUniquePeopleCol(String duty);
+
+  /// No description provided for @analyticsExcelDutyAssignmentCol.
+  ///
+  /// In tr, this message translates to:
+  /// **'{duty} · görevlendirme'**
+  String analyticsExcelDutyAssignmentCol(String duty);
+
+  /// No description provided for @analyticsExcelTotalUniquePeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam farklı kişi'**
+  String get analyticsExcelTotalUniquePeople;
+
+  /// No description provided for @analyticsExcelQualityColCheck.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kontrol / tanım'**
+  String get analyticsExcelQualityColCheck;
+
+  /// No description provided for @analyticsExcelQualityColExplanation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Değer / açıklama'**
+  String get analyticsExcelQualityColExplanation;
+
+  /// No description provided for @analyticsExcelUnclassifiedDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sınıflandırılmamış görev'**
+  String get analyticsExcelUnclassifiedDuty;
+
+  /// No description provided for @analyticsExcelQualityCountingUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayım birimi'**
+  String get analyticsExcelQualityCountingUnit;
+
+  /// No description provided for @analyticsExcelQualityCountingUnitDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet / personel / tarihsel tim / normalize görev başına tek görevlendirme.'**
+  String get analyticsExcelQualityCountingUnitDesc;
+
+  /// No description provided for @analyticsExcelQualityDateDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak faaliyet tarihi sayılır; iki günlük kapsama ayrıca eklenmez.'**
+  String get analyticsExcelQualityDateDesc;
+
+  /// No description provided for @analyticsExcelQualityTeamMatrix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim matrisi'**
+  String get analyticsExcelQualityTeamMatrix;
+
+  /// No description provided for @analyticsExcelQualityTeamMatrixDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız bilinen tarihsel timler. Bilinmeyen timler genel toplamda yer alır.'**
+  String get analyticsExcelQualityTeamMatrixDesc;
+
+  /// No description provided for @analyticsExcelQualityPlannedDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Referans tarihinden sonraki kaynak tarihler planlanandır.'**
+  String get analyticsExcelQualityPlannedDesc;
+
+  /// No description provided for @analyticsExcelQualityCompletion.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlanma'**
+  String get analyticsExcelQualityCompletion;
+
+  /// No description provided for @analyticsExcelQualityCompletionDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş tarih tamamlanmış görev kanıtı değildir.'**
+  String get analyticsExcelQualityCompletionDesc;
+
+  /// No description provided for @analyticsExcelQualityEmptyDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş gün'**
+  String get analyticsExcelQualityEmptyDay;
+
+  /// No description provided for @analyticsExcelQualityEmptyDayDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt yok anlamına gelir; görev yapılmadığını kanıtlamaz.'**
+  String get analyticsExcelQualityEmptyDayDesc;
+
+  /// No description provided for @analyticsExcelQualityDutyNames.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev adları'**
+  String get analyticsExcelQualityDutyNames;
+
+  /// No description provided for @analyticsExcelQualityDutyNamesDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yalnız açık HAZIRKITA alias eşlemesi uygulanır; diğer etiketleri gözden geçirin.'**
+  String get analyticsExcelQualityDutyNamesDesc;
+
+  /// No description provided for @analyticsExcelQualityScope.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapsam'**
+  String get analyticsExcelQualityScope;
+
+  /// No description provided for @analyticsExcelQualityScopeDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili başlangıç ve bitiş dahil edilir; kısmi dönem tam ay sayılmaz.'**
+  String get analyticsExcelQualityScopeDesc;
+
+  /// No description provided for @analyticsExcelQualityTeamCoverage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bilgisi kapsamı'**
+  String get analyticsExcelQualityTeamCoverage;
+
+  /// No description provided for @analyticsExcelQualityTeamCoverageDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timi bilinen görevlendirme / tüm görevlendirmeler; veri yoksa 0.'**
+  String get analyticsExcelQualityTeamCoverageDesc;
+
+  /// No description provided for @analyticsExcelQualityHeadcountDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yetkili, aktif, demo olmayan personelin güncel mevcudu; tarih/görev/durum filtrelerinden bağımsızdır. Geçmiş ay mevcudu değildir.'**
+  String get analyticsExcelQualityHeadcountDesc;
+
+  /// No description provided for @analyticsExcelQualityUniquePeopleDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili dönemdeki farklı personel sayısıdır. Aynı kişi birden çok görevlendirmede yer alabilir.'**
+  String get analyticsExcelQualityUniquePeopleDesc;
+
+  /// No description provided for @analyticsExcelQualityMatrixPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim matrisi kişi sayıları'**
+  String get analyticsExcelQualityMatrixPeople;
+
+  /// No description provided for @analyticsExcelQualityMatrixPeopleDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev başına farklı kişi sayıları toplanmaz. Bir görevli bütün timin görev aldığı anlamına gelmez.'**
+  String get analyticsExcelQualityMatrixPeopleDesc;
+
+  /// No description provided for @analyticsExcelColNetXDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Net X Günü'**
+  String get analyticsExcelColNetXDays;
+
+  /// No description provided for @analyticsExcelColDutyBreakdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Kırılımı'**
+  String get analyticsExcelColDutyBreakdown;
+
+  /// No description provided for @analyticsExcelChartDrawingName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevlendirme {index}'**
+  String analyticsExcelChartDrawingName(int index);
+
+  /// No description provided for @analyticsPdfAllTeams.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Timler'**
+  String get analyticsPdfAllTeams;
+
+  /// No description provided for @analyticsPdfAllDuties.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Görevler'**
+  String get analyticsPdfAllDuties;
+
+  /// No description provided for @analyticsPdfDocTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aylık Görev, Tim ve Çarpı (X) Brifing Raporu'**
+  String get analyticsPdfDocTitle;
+
+  /// No description provided for @analyticsPdfHeaderTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'AYLIK GÖREV, TİM VE ÇARPI (X) BRİFİNG RAPORU'**
+  String get analyticsPdfHeaderTitle;
+
+  /// No description provided for @analyticsPdfFooterGenerated.
+  ///
+  /// In tr, this message translates to:
+  /// **'NİZAM · Oluşturma: {dateTime}'**
+  String analyticsPdfFooterGenerated(String dateTime);
+
+  /// No description provided for @analyticsPdfFooterPage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {page} / {total}'**
+  String analyticsPdfFooterPage(int page, int total);
+
+  /// No description provided for @analyticsPdfEndOfMonthInsights.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay Sonu Tespitleri: {insights}'**
+  String analyticsPdfEndOfMonthInsights(String insights);
+
+  /// No description provided for @analyticsPdfSection1Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'1. Tim Yük ve Denge Analizi'**
+  String get analyticsPdfSection1Title;
+
+  /// No description provided for @analyticsPdfNoTeamRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim kaydı yok.'**
+  String get analyticsPdfNoTeamRecords;
+
+  /// No description provided for @analyticsPdfColMinAvgMax.
+  ///
+  /// In tr, this message translates to:
+  /// **'Min–Ort–Max'**
+  String get analyticsPdfColMinAvgMax;
+
+  /// No description provided for @analyticsPdfColEffectivePct.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fiili %'**
+  String get analyticsPdfColEffectivePct;
+
+  /// No description provided for @analyticsPdfSection2Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'2. Görev Türü Dağılımı'**
+  String get analyticsPdfSection2Title;
+
+  /// No description provided for @analyticsPdfNoDutyRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kaydı yok.'**
+  String get analyticsPdfNoDutyRecords;
+
+  /// No description provided for @analyticsPdfColDutyType.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Türü'**
+  String get analyticsPdfColDutyType;
+
+  /// No description provided for @analyticsPdfColPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi'**
+  String get analyticsPdfColPerson;
+
+  /// No description provided for @analyticsPdfSection3Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'3. Personel Net Çarpı (X) ve Görev Kırılımı'**
+  String get analyticsPdfSection3Title;
+
+  /// No description provided for @analyticsPdfNoPersonnelXRecords.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen dönemde personel çarpı kaydı bulunamadı.'**
+  String get analyticsPdfNoPersonnelXRecords;
+
+  /// No description provided for @analyticsPdfColNetX.
+  ///
+  /// In tr, this message translates to:
+  /// **'Net X'**
+  String get analyticsPdfColNetX;
+
+  /// No description provided for @analyticsPdfColDutyDayBreakdown.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Türü Gün Kırılımı'**
+  String get analyticsPdfColDutyDayBreakdown;
+
+  /// No description provided for @analyticsPdfKpiTotalX.
+  ///
+  /// In tr, this message translates to:
+  /// **'TOPLAM ÇARPI'**
+  String get analyticsPdfKpiTotalX;
+
+  /// No description provided for @analyticsPdfKpiCompletedTasks.
+  ///
+  /// In tr, this message translates to:
+  /// **'YAPILAN GÖREV'**
+  String get analyticsPdfKpiCompletedTasks;
+
+  /// No description provided for @analyticsPdfKpiActiveTeamPerson.
+  ///
+  /// In tr, this message translates to:
+  /// **'AKTİF TİM / KİŞİ'**
+  String get analyticsPdfKpiActiveTeamPerson;
+
+  /// No description provided for @analyticsPdfKpiEffectiveRate.
+  ///
+  /// In tr, this message translates to:
+  /// **'FİİLİ ORAN'**
+  String get analyticsPdfKpiEffectiveRate;
+
+  /// No description provided for @analyticsPdfKpiAvailableDayRatio.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müsait güne oran'**
+  String get analyticsPdfKpiAvailableDayRatio;
+
+  /// No description provided for @analyticsPdfKpiBalanceScore.
+  ///
+  /// In tr, this message translates to:
+  /// **'DENGE SKORU'**
+  String get analyticsPdfKpiBalanceScore;
+
+  /// No description provided for @analyticsDaysShortValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days}g'**
+  String analyticsDaysShortValue(int days);
+
+  /// No description provided for @analyticsInvalidCalendarDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz takvim tarihi'**
+  String get analyticsInvalidCalendarDate;
+
+  /// No description provided for @analyticsRangeMustBe1To366Days.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralık 1–366 gün olmalı'**
+  String get analyticsRangeMustBe1To366Days;
+
+  /// No description provided for @analyticsBalanceBalanced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dengeli'**
+  String get analyticsBalanceBalanced;
+
+  /// No description provided for @analyticsBalanceModerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Orta Denge'**
+  String get analyticsBalanceModerate;
+
+  /// No description provided for @analyticsBalanceUnbalanced.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dengesiz'**
+  String get analyticsBalanceUnbalanced;
+
+  /// No description provided for @analyticsInsightTeamAboveAvg.
+  ///
+  /// In tr, this message translates to:
+  /// **'{teamName} ortalamadan +%{diffPct} yüklü'**
+  String analyticsInsightTeamAboveAvg(String teamName, int diffPct);
+
+  /// No description provided for @analyticsInsightConsecutiveX.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün kesintisiz X ({shortName})'**
+  String analyticsInsightConsecutiveX(int days, String shortName);
+
+  /// No description provided for @analyticsInsightHighLeaveTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'{teamName} {leaveDays} gün İZ/RAP (%{effPct} fiili)'**
+  String analyticsInsightHighLeaveTeam(
+      String teamName, int leaveDays, int effPct);
+
+  /// No description provided for @activityArchiveExportDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günün çıktısını al'**
+  String get activityArchiveExportDayTitle;
+
+  /// No description provided for @activityArchiveExportSelectedButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilenlerin çıktısını al'**
+  String get activityArchiveExportSelectedButton;
+
+  /// No description provided for @activityDetailLoading.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yükleniyor…'**
+  String get activityDetailLoading;
+
+  /// No description provided for @activityDetailNotFound.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet artık mevcut değil.'**
+  String get activityDetailNotFound;
+
+  /// No description provided for @activityTemplateHeybet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Heybet'**
+  String get activityTemplateHeybet;
+
+  /// No description provided for @activityTemplateHazirKita.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır Kıta'**
+  String get activityTemplateHazirKita;
+
+  /// No description provided for @activityTemplateGuluskur.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gülüşkür'**
+  String get activityTemplateGuluskur;
+
+  /// No description provided for @activityTemplateNobet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet'**
+  String get activityTemplateNobet;
+
+  /// No description provided for @activityTemplateDevriye.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devriye'**
+  String get activityTemplateDevriye;
+
+  /// No description provided for @activityTemplateGorev.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev'**
+  String get activityTemplateGorev;
+
+  /// No description provided for @activitySelectSquadsAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim seç'**
+  String get activitySelectSquadsAction;
+
+  /// No description provided for @activityCopyEmptyNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartta kopyalanacak personel yok.'**
+  String get activityCopyEmptyNotice;
+
+  /// No description provided for @activityCopyToAnotherDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Başka Güne Kopyala'**
+  String get activityCopyToAnotherDayTitle;
+
+  /// No description provided for @activityCopyToAnotherDaySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı personelleri ve görevleri seçilen güne ekle'**
+  String get activityCopyToAnotherDaySubtitle;
+
+  /// No description provided for @activityCopySelectDifferentDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kopyalamak için başka bir gün seçin.'**
+  String get activityCopySelectDifferentDay;
+
+  /// No description provided for @activityCopyResultSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{added} personel kopyalandı. {already} personel zaten kayıtlı. {skipped} personel çakışma nedeniyle eklenmedi.'**
+  String activityCopyResultSummary(int added, int already, int skipped);
+
+  /// No description provided for @activityCopyStaleCardError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart değişti; güncel kartı açıp tekrar deneyin.'**
+  String get activityCopyStaleCardError;
+
+  /// No description provided for @activityCopyFailedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart kopyalanamadı. Tekrar deneyin.'**
+  String get activityCopyFailedError;
+
+  /// No description provided for @activityDateChangeTaskTeamChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev timi bilgisi değişti. İşlemi yeniden deneyin.'**
+  String get activityDateChangeTaskTeamChangedError;
+
+  /// No description provided for @activityDateChangeRecordChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt değişti. İşlemi yeniden deneyin.'**
+  String get activityDateChangeRecordChangedError;
+
+  /// No description provided for @activityExportSelectedTeamsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · {activity} · {teams} · {count} onaylı görev personeli'**
+  String activityExportSelectedTeamsSubtitle(
+      String date, String activity, String teams, int count);
+
+  /// No description provided for @activityExportCardSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · {activity} · {count} onaylı görev personeli'**
+  String activityExportCardSubtitle(String date, String activity, int count);
+
+  /// No description provided for @activityReassignExistingOptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut personele görev ata'**
+  String get activityReassignExistingOptionTitle;
+
+  /// No description provided for @activityReassignExistingOptionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenmiş personeli seçerek görevini değiştir'**
+  String get activityReassignExistingOptionSubtitle;
+
+  /// No description provided for @activityTeamPersonnelCountSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{teams} tim · {personnel} personel'**
+  String activityTeamPersonnelCountSummary(int teams, int personnel);
+
+  /// No description provided for @activityDetailExportAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyetin çıktısını al'**
+  String get activityDetailExportAction;
+
+  /// No description provided for @activityDetailCreateTemgundrapDraft.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEMGÜNDRAP taslağı oluştur'**
+  String get activityDetailCreateTemgundrapDraft;
+
+  /// No description provided for @activityCardPendingBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} bekleyen'**
+  String activityCardPendingBadge(int count);
+
+  /// No description provided for @activityCardRejectedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} reddedilen'**
+  String activityCardRejectedBadge(int count);
+
+  /// No description provided for @archiveActionSelect.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet seç'**
+  String get archiveActionSelect;
+
+  /// No description provided for @archiveActionCombine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartları birleştir'**
+  String get archiveActionCombine;
+
+  /// No description provided for @archiveActionReorder.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırala'**
+  String get archiveActionReorder;
+
+  /// No description provided for @archiveExportTakeOutputTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Al'**
+  String get archiveExportTakeOutputTitle;
+
+  /// No description provided for @archiveExportSinglePngDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek PNG'**
+  String get archiveExportSinglePngDesc;
+
+  /// No description provided for @archiveExportChooseLayoutShareDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belge düzenini seç ve paylaş'**
+  String get archiveExportChooseLayoutShareDesc;
+
+  /// No description provided for @archiveExportChooseLayoutPrintDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Belge düzenini seç ve yazdır'**
+  String get archiveExportChooseLayoutPrintDesc;
+
+  /// No description provided for @archiveExportForMessagingDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mesajlaşma uygulamaları için'**
+  String get archiveExportForMessagingDesc;
+
+  /// No description provided for @archiveExportTemgundrapDraftDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı rapor akışında düzenlenebilir taslak oluştur'**
+  String get archiveExportTemgundrapDraftDesc;
+
+  /// No description provided for @archiveExportTimeTapToOpen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklemek için açın'**
+  String get archiveExportTimeTapToOpen;
+
+  /// No description provided for @collapsibleSquadPersonCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi'**
+  String collapsibleSquadPersonCount(int count);
+
+  /// No description provided for @collapsibleSquadHidePersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personeli gizle'**
+  String get collapsibleSquadHidePersonnel;
+
+  /// No description provided for @collapsibleSquadShowPersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personeli göster'**
+  String get collapsibleSquadShowPersonnel;
+
+  /// No description provided for @rosterFormatSeparateTemgundrapError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor için ayrı TEMGÜNDRAP işlemini kullanın.'**
+  String get rosterFormatSeparateTemgundrapError;
+
+  /// No description provided for @rosterPreviewSeparateTemgundrapError.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEMGÜNDRAP ayrı rapor akışından açılmalıdır.'**
+  String get rosterPreviewSeparateTemgundrapError;
+
+  /// No description provided for @rosterPreviewAppBarTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Hazırlığı'**
+  String get rosterPreviewAppBarTitle;
+
+  /// No description provided for @rosterRuleBadgeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'21+ X'**
+  String get rosterRuleBadgeLabel;
+
+  /// No description provided for @teamSelectionCloseTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kapat'**
+  String get teamSelectionCloseTooltip;
+
+  /// No description provided for @teamSelectionSelectedTeams.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} tim seçildi'**
+  String teamSelectionSelectedTeams(int count);
+
+  /// No description provided for @teamSelectionSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü seç'**
+  String get teamSelectionSelectAll;
+
+  /// No description provided for @teamSelectionDeselectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimi kaldır'**
+  String get teamSelectionDeselectAll;
+
+  /// No description provided for @teamSelectionPersonCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} personel'**
+  String teamSelectionPersonCount(int count);
+
+  /// No description provided for @teamSelectionReassignDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Değiştir'**
+  String get teamSelectionReassignDuty;
+
+  /// No description provided for @teamSelectionMoreActionsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer işlemler'**
+  String get teamSelectionMoreActionsTooltip;
+
+  /// No description provided for @teamSelectionRemoveFromActivity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyetten çıkar'**
+  String get teamSelectionRemoveFromActivity;
+
+  /// No description provided for @rosterOutputUniquePeopleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'benzersiz kişi'**
+  String get rosterOutputUniquePeopleLabel;
+
+  /// No description provided for @rosterOutputCardCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kart'**
+  String rosterOutputCardCount(int count);
+
+  /// No description provided for @rosterOutputTodayLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün'**
+  String get rosterOutputTodayLabel;
+
+  /// No description provided for @rosterOutputPreviousDayLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki gün'**
+  String get rosterOutputPreviousDayLabel;
+
+  /// No description provided for @rosterOutputCountUpdatesHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart seçtikçe kişi sayısı güncellenir'**
+  String get rosterOutputCountUpdatesHint;
+
+  /// No description provided for @rosterOutputNoCommonPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ Ortak kişi yok'**
+  String get rosterOutputNoCommonPeople;
+
+  /// No description provided for @rosterOutputCommonPeopleOnce.
+  ///
+  /// In tr, this message translates to:
+  /// **'✓ {count} ortak kişi çıktıda bir kez yer alır'**
+  String rosterOutputCommonPeopleOnce(int count);
+
+  /// No description provided for @rosterOutputCalculatingCounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi sayıları hesaplanıyor…'**
+  String get rosterOutputCalculatingCounts;
+
+  /// No description provided for @rosterOutputCountsFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kişi sayıları alınamadı'**
+  String get rosterOutputCountsFailed;
+
+  /// No description provided for @rosterOutputSelectedCardCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kart seçili'**
+  String rosterOutputSelectedCardCount(int count);
+
+  /// No description provided for @rosterOutputAddedToOutput.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktıya eklendi'**
+  String get rosterOutputAddedToOutput;
+
+  /// No description provided for @rosterOutputTapToAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklemek için dokun'**
+  String get rosterOutputTapToAdd;
+
+  /// No description provided for @rosterOutputSelectedDateHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'SEÇİLEN TARİH'**
+  String get rosterOutputSelectedDateHeader;
+
+  /// No description provided for @rosterOutputSelectCardsTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartları seç'**
+  String get rosterOutputSelectCardsTitle;
+
+  /// No description provided for @rosterOutputCloseSorting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralamayı kapat'**
+  String get rosterOutputCloseSorting;
+
+  /// No description provided for @rosterOutputSortShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sırala ↗'**
+  String get rosterOutputSortShort;
+
+  /// No description provided for @rosterOutputSortSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilenleri sırala ↗'**
+  String get rosterOutputSortSelected;
+
+  /// No description provided for @rosterOutputPreviousDayCards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki günün kartları'**
+  String get rosterOutputPreviousDayCards;
+
+  /// No description provided for @rosterOutputTodayCards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün kartları'**
+  String get rosterOutputTodayCards;
+
+  /// No description provided for @rosterOutputSelectedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} seçili'**
+  String rosterOutputSelectedCount(int count);
+
+  /// No description provided for @rosterOutputTwoDaysFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'İki günün kartları ayrı kalır. Ortak kişiler çıktıda bir kez yer alır.'**
+  String get rosterOutputTwoDaysFooter;
+
+  /// No description provided for @rosterOutputPreviewWithPeople.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişiyle önizle'**
+  String rosterOutputPreviewWithPeople(int count);
+
+  /// No description provided for @bulkImportProblemCountPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{problems} sorun / {total} p.'**
+  String bulkImportProblemCountPill(int problems, int total);
+
+  /// No description provided for @bulkImportDateUnspecified.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih belirtilmedi'**
+  String get bulkImportDateUnspecified;
+
+  /// No description provided for @bulkImportConfirmCardsPreviewDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve görevde kart varsa mevcut kart tamamlanır.'**
+  String get bulkImportConfirmCardsPreviewDesc;
+
+  /// No description provided for @bulkImportConfirmTargetCardDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kartlar henüz kaydedilmemiş önizlemedir. Mevcut karta eklenecek: {activity} • {date}. Yeni kart oluşturulmaz. Kaynak tarihleri aşağıdadır; farklıysa kaydetmeden önce onayınız istenir.'**
+  String bulkImportConfirmTargetCardDesc(String activity, String date);
+
+  /// No description provided for @bulkImportMetricCardLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'kart'**
+  String get bulkImportMetricCardLabel;
+
+  /// No description provided for @bulkImportMetricAssignmentLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'personel kaydı'**
+  String get bulkImportMetricAssignmentLabel;
+
+  /// No description provided for @bulkImportMetricDayLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'gün'**
+  String get bulkImportMetricDayLabel;
+
+  /// No description provided for @bulkImportRecordsToAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenecek kayıtlar'**
+  String get bulkImportRecordsToAddTitle;
+
+  /// No description provided for @bulkImportTeamUnspecified.
+  ///
+  /// In tr, this message translates to:
+  /// **'Takım belirtilmedi'**
+  String get bulkImportTeamUnspecified;
+
+  /// No description provided for @bulkImportConfirmAndSaveButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla ve Kaydet'**
+  String get bulkImportConfirmAndSaveButton;
+
+  /// No description provided for @bulkImportHeaderImageSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselden okunan liste'**
+  String get bulkImportHeaderImageSource;
+
+  /// No description provided for @bulkImportHeaderMessagingSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp / Telegram'**
+  String get bulkImportHeaderMessagingSource;
+
+  /// No description provided for @bulkImportAdvancedOptions.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gelişmiş seçenekler'**
+  String get bulkImportAdvancedOptions;
+
+  /// No description provided for @bulkImportOutcomeAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personele görev eklendi'**
+  String get bulkImportOutcomeAdded;
+
+  /// No description provided for @bulkImportOutcomeAlreadyAssigned.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu kartta zaten kayıtlı'**
+  String get bulkImportOutcomeAlreadyAssigned;
+
+  /// No description provided for @bulkImportOutcomeConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı gün görev kaydı var'**
+  String get bulkImportOutcomeConflict;
+
+  /// No description provided for @bulkImportOutcomeExistingRecord.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut kayıt: {description}'**
+  String bulkImportOutcomeExistingRecord(String description);
+
+  /// No description provided for @bulkImportOverviewCounts.
+  ///
+  /// In tr, this message translates to:
+  /// **'{personnel} personel  •  {cards} kart  •  {days} gün'**
+  String bulkImportOverviewCounts(int personnel, int cards, int days);
+
+  /// No description provided for @bulkImportOverviewReviewSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'  •  {count} inceleme'**
+  String bulkImportOverviewReviewSuffix(int count);
+
+  /// No description provided for @bulkImportCardFallbackTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart #{number}'**
+  String bulkImportCardFallbackTitle(int number);
+
+  /// No description provided for @bulkImportResultNoneAdded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni personel eklenmedi'**
+  String get bulkImportResultNoneAdded;
+
+  /// No description provided for @bulkImportResultPartial.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kısmen tamamlandı'**
+  String get bulkImportResultPartial;
+
+  /// No description provided for @bulkImportResultCompleted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamamlandı'**
+  String get bulkImportResultCompleted;
+
+  /// No description provided for @bulkImportResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarım sonucu'**
+  String get bulkImportResultTitle;
+
+  /// No description provided for @bulkImportResultAddedMetric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklendi'**
+  String get bulkImportResultAddedMetric;
+
+  /// No description provided for @bulkImportResultSkippedMetric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atlandı'**
+  String get bulkImportResultSkippedMetric;
+
+  /// No description provided for @bulkImportResultActivityDateCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} faaliyet / tarih'**
+  String bulkImportResultActivityDateCount(int count);
+
+  /// No description provided for @bulkImportResultExistingPreserved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut kayıtlar korunuyor.'**
+  String get bulkImportResultExistingPreserved;
+
+  /// No description provided for @bulkImportResultSkippedTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atlananlar ({count})'**
+  String bulkImportResultSkippedTab(int count);
+
+  /// No description provided for @bulkImportResultAddedTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eklenenler ({count})'**
+  String bulkImportResultAddedTab(int count);
+
+  /// No description provided for @bulkImportResultSkippedExplanation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Zaten kayıtlı veya aynı gün görev kaydı bulunan personeller eklenmedi.'**
+  String get bulkImportResultSkippedExplanation;
+
+  /// No description provided for @bulkImportResultAddedExplanation.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev kaydı başarıyla eklenen personeller.'**
+  String get bulkImportResultAddedExplanation;
+
+  /// No description provided for @bulkImportResultEmptyGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grupta personel yok.'**
+  String get bulkImportResultEmptyGroup;
+
+  /// No description provided for @bulkImportSessionChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum değişti.'**
+  String get bulkImportSessionChangedError;
+
+  /// No description provided for @bulkImportSessionRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum gerekli.'**
+  String get bulkImportSessionRequiredError;
+
+  /// No description provided for @bulkImportSessionAuthorityChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum yetkisi değişti.'**
+  String get bulkImportSessionAuthorityChangedError;
+
+  /// No description provided for @bulkImportNewPersonnelAdminRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni personel için yönetici gerekli.'**
+  String get bulkImportNewPersonnelAdminRequiredError;
+
+  /// No description provided for @bulkImportSuggestedTeamNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önerilen tim: {team}. Görev tarihindeki tim henüz doğrulanmadı.'**
+  String bulkImportSuggestedTeamNotice(String team);
+
+  /// No description provided for @bulkImportConfirmTeamForDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu timi görev için doğrula'**
+  String get bulkImportConfirmTeamForDuty;
+
+  /// No description provided for @bulkImportTimeRangeSampleHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'08:00 - 19:30'**
+  String get bulkImportTimeRangeSampleHint;
+
+  /// No description provided for @importDatePastWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş tarih: {date}'**
+  String importDatePastWarning(String date);
+
+  /// No description provided for @importDateFutureWarning.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünden 3 günden fazla ileride: {date}'**
+  String importDateFutureWarning(String date);
+
+  /// No description provided for @importDateConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıt tarihini onayla'**
+  String get importDateConfirmTitle;
+
+  /// No description provided for @importDateFixTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarihi düzeltin'**
+  String get importDateFixTitle;
+
+  /// No description provided for @importDateInvalidMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz tarih: {dates}. Kayıttan önce önizlemede tarihi düzeltin.'**
+  String importDateInvalidMessage(String dates);
+
+  /// No description provided for @importDateSourceDatesLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak tarihleri: {dates}'**
+  String importDateSourceDatesLabel(String dates);
+
+  /// No description provided for @importDateTargetCardMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef kartın tarihi: {date}. Yeni kart oluşturulmayacak; personeller bu karta ve bu tarihe eklenecek. Kaynak tarihlerini korumak için iptal edip genel toplu aktarımı kullanın.'**
+  String importDateTargetCardMessage(String date);
+
+  /// No description provided for @importDateWriteConfirmationNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onay verirseniz kayıt belirtilen güne yazılacak. Henüz hiçbir kayıt yapılmadı.'**
+  String get importDateWriteConfirmationNotice;
+
+  /// No description provided for @importDateApproveAndContinue.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onayla ve devam et'**
+  String get importDateApproveAndContinue;
+
+  /// No description provided for @bulkImportAddToTeamSuffix.
+  ///
+  /// In tr, this message translates to:
+  /// **'{team} Timine'**
+  String bulkImportAddToTeamSuffix(String team);
+
+  /// No description provided for @stagedTaskTeamConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihindeki timi doğrula: {date}'**
+  String stagedTaskTeamConfirmTitle(String date);
+
+  /// No description provided for @stagedTaskTeamNewPersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni personel'**
+  String get stagedTaskTeamNewPersonnel;
+
+  /// No description provided for @commonOutOfSquad.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim dışı'**
+  String get commonOutOfSquad;
+
+  /// No description provided for @bulkImportHoursNote.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat: {times}'**
+  String bulkImportHoursNote(String times);
+
+  /// No description provided for @bulkImportAddedToTeamDraftNotice.
+  ///
+  /// In tr, this message translates to:
+  /// **'{rank} {name} — {team} taslağına eklendi. Kaydet ile kalıcı olur.'**
+  String bulkImportAddedToTeamDraftNotice(
+      String rank, String name, String team);
+
+  /// No description provided for @reassignAdminRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev değiştirmek için yönetici yetkisi gerekli.'**
+  String get reassignAdminRequiredError;
+
+  /// No description provided for @reassignDutyUnchangedInfo.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen personelin görevi zaten aynı.'**
+  String get reassignDutyUnchangedInfo;
+
+  /// No description provided for @reassignDutyUpdatedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} personelin görevi güncellendi.'**
+  String reassignDutyUpdatedSuccess(int count);
+
+  /// No description provided for @reassignDutyFailedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görevler değiştirilemedi. Güncel listeyi açıp tekrar deneyin.'**
+  String get reassignDutyFailedError;
+
+  /// No description provided for @reassignSelectedRatio.
+  ///
+  /// In tr, this message translates to:
+  /// **'{selected} / {total} personel seçildi'**
+  String reassignSelectedRatio(int selected, int total);
+
+  /// No description provided for @reassignNewDutyButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görev: {duty}'**
+  String reassignNewDutyButton(String duty);
+
+  /// No description provided for @reassignUpdateCountButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişinin görevini güncelle'**
+  String reassignUpdateCountButton(int count);
+
+  /// No description provided for @taskTeamConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihindeki timi doğrula'**
+  String get taskTeamConfirmTitle;
+
+  /// No description provided for @taskTeamConfirmDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihindeki görev timi doğrulanamadı veya yeniden doğrulama gerekiyor. Bu seçim yalnızca görev kaydına uygulanır; personelin bağlı olduğu tim değişmez.'**
+  String taskTeamConfirmDescription(String date);
+
+  /// No description provided for @taskTeamCommonChoiceLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümüne uygulanacak görev timi'**
+  String get taskTeamCommonChoiceLabel;
+
+  /// No description provided for @taskTeamApplyToAllButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu timi tümüne uygula'**
+  String get taskTeamApplyToAllButton;
+
+  /// No description provided for @taskTeamSelectHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev timini seçin'**
+  String get taskTeamSelectHint;
+
+  /// No description provided for @taskTeamConfirmChoicesButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçimleri doğrula'**
+  String get taskTeamConfirmChoicesButton;
+
+  /// No description provided for @combinedHeybetInvalidDatesError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartlar seçilen güne veya önceki güne ait olmalı.'**
+  String get combinedHeybetInvalidDatesError;
+
+  /// No description provided for @combinedHeybetCardChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen kart değişti veya silindi. Önizlemeyi yeniden açın.'**
+  String get combinedHeybetCardChangedError;
+
+  /// No description provided for @combinedHeybetOnlyHeybetError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birleşik çıktı yalnızca Heybet için oluşturulur.'**
+  String get combinedHeybetOnlyHeybetError;
+
+  /// No description provided for @combinedHeybetAnchorChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana faaliyet değişti veya silindi. Listeyi yeniden açın.'**
+  String get combinedHeybetAnchorChangedError;
+
+  /// No description provided for @rosterExportSheetName.
+  ///
+  /// In tr, this message translates to:
+  /// **'İsim Listesi'**
+  String get rosterExportSheetName;
+
+  /// No description provided for @rosterExportMasterSheetName.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Faaliyetler'**
+  String get rosterExportMasterSheetName;
+
+  /// No description provided for @rosterHeaderSerialNo.
+  ///
+  /// In tr, this message translates to:
+  /// **'S. NU'**
+  String get rosterHeaderSerialNo;
+
+  /// No description provided for @rosterHeaderUnit.
+  ///
+  /// In tr, this message translates to:
+  /// **'BİRLİĞİ'**
+  String get rosterHeaderUnit;
+
+  /// No description provided for @rosterHeaderRank.
+  ///
+  /// In tr, this message translates to:
+  /// **'RÜTBE'**
+  String get rosterHeaderRank;
+
+  /// No description provided for @rosterHeaderFullName.
+  ///
+  /// In tr, this message translates to:
+  /// **'ADI SOYADI'**
+  String get rosterHeaderFullName;
+
+  /// No description provided for @rosterHeaderOther.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞER'**
+  String get rosterHeaderOther;
+
+  /// No description provided for @rosterSummarySectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÖREV VE MEVCUT ÖZETİ'**
+  String get rosterSummarySectionTitle;
+
+  /// No description provided for @rosterGroupAllOtherPersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer Tüm Personel'**
+  String get rosterGroupAllOtherPersonnel;
+
+  /// No description provided for @rosterOtherDutiesCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Diğer Görevler: {count} Personel'**
+  String rosterOtherDutiesCount(int count);
+
+  /// No description provided for @rosterRankCountOfficer.
+  ///
+  /// In tr, this message translates to:
+  /// **'Subay: {count}'**
+  String rosterRankCountOfficer(int count);
+
+  /// No description provided for @rosterRankCountNco.
+  ///
+  /// In tr, this message translates to:
+  /// **'Astsubay: {count}'**
+  String rosterRankCountNco(int count);
+
+  /// No description provided for @rosterRankCountSpecialistGendarmerie.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzman Jandarma: {count}'**
+  String rosterRankCountSpecialistGendarmerie(int count);
+
+  /// No description provided for @rosterRankCountSpecialistSergeant.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzman Erbaş: {count}'**
+  String rosterRankCountSpecialistSergeant(int count);
+
+  /// No description provided for @rosterRankCountEnlisted.
+  ///
+  /// In tr, this message translates to:
+  /// **'Er / Erbaş: {count}'**
+  String rosterRankCountEnlisted(int count);
+
+  /// No description provided for @rosterTotalStrengthPersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'TOPLAM MEVCUT: {count} Personel'**
+  String rosterTotalStrengthPersonnel(int count);
+
+  /// No description provided for @rosterTotalStrengthCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'TOPLAM MEVCUT: {count}'**
+  String rosterTotalStrengthCount(int count);
+
+  /// No description provided for @rosterBoxTotalCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam {count}'**
+  String rosterBoxTotalCount(int count);
+
+  /// No description provided for @rosterSpecialDutyRankSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label}: {total} Personel (Subay: {officer} • Astsubay: {nco} • Uzman Jandarma: {specGend} • Uzman Erbaş: {specSgt} • Diğer: {other})'**
+  String rosterSpecialDutyRankSummary(String label, int total, int officer,
+      int nco, int specGend, int specSgt, int other);
+
+  /// No description provided for @rosterExcelShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{activity} - Resmi İsim Listesi Excel Dökümanı'**
+  String rosterExcelShareText(String activity);
+
+  /// No description provided for @rosterMasterExcelShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} - Günlük Tüm Faaliyetler Birleşik Excel Dökümanı'**
+  String rosterMasterExcelShareText(String title);
+
+  /// No description provided for @rosterPdfShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{activity} - Resmi İsim Listesi PDF Dökümanı'**
+  String rosterPdfShareText(String activity);
+
+  /// No description provided for @pdfStylePickerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF Şablon Görünüm Stili Seçiniz'**
+  String get pdfStylePickerTitle;
+
+  /// No description provided for @pdfStylePickerSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı almak istediğiniz resmi PDF düzenini seçin:'**
+  String get pdfStylePickerSubtitle;
+
+  /// No description provided for @pdfStyle1Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stil 1: Dikey Blok Mimarisi (VIP Format)'**
+  String get pdfStyle1Title;
+
+  /// No description provided for @pdfStyle1Subtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birlik ve özel görev alanlarını kesintisiz blok görünümünde gösterir.'**
+  String get pdfStyle1Subtitle;
+
+  /// No description provided for @pdfStyle2Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stil 2: Akıllı Sayfa Kırılımı Formatı'**
+  String get pdfStyle2Title;
+
+  /// No description provided for @pdfStyle2Subtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasik 5 sütunlu tablo. Her satır tam çizgili ve sayfa geçişlerine dayanıklıdır.'**
+  String get pdfStyle2Subtitle;
+
+  /// No description provided for @pdfStyle3Title.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stil 3: Askeri Şerit Başlık Formatı'**
+  String get pdfStyle3Title;
+
+  /// No description provided for @pdfStyle3Subtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her Birlik/Tim grubunun ilk satırını gri bantla vurgular.'**
+  String get pdfStyle3Subtitle;
+
+  /// No description provided for @pdfRosterPageFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sayfa {number} / {total} • Tarih: {date}'**
+  String pdfRosterPageFooter(int number, int total, String date);
+
+  /// No description provided for @pdfRosterRowOverflowError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadro tablosundaki bir satır A4 sayfasına sığmıyor.'**
+  String get pdfRosterRowOverflowError;
+
+  /// No description provided for @pdfRosterPreparedBy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenleyen: Nizam'**
+  String get pdfRosterPreparedBy;
+
+  /// No description provided for @rosterImageTypeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste görseli'**
+  String get rosterImageTypeLabel;
+
+  /// No description provided for @rosterImageConfirmButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görseli seç'**
+  String get rosterImageConfirmButton;
+
+  /// No description provided for @rosterImageAndroidPickerSource.
+  ///
+  /// In tr, this message translates to:
+  /// **'Android görsel seçici'**
+  String get rosterImageAndroidPickerSource;
+
+  /// No description provided for @rosterImageUnsupportedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselden aktarım yalnızca Android ve iOS cihazlarda kullanılabilir.'**
+  String get rosterImageUnsupportedError;
+
+  /// No description provided for @rosterImageNoNamesError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselde eşleştirilecek personel adı bulunamadı.'**
+  String get rosterImageNoNamesError;
+
+  /// No description provided for @rosterImageEmptyFileError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen görsel dosyası boş okunuyor.'**
+  String get rosterImageEmptyFileError;
+
+  /// No description provided for @rosterMatrixMissingPersonnelIdError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel kimliği eksik.'**
+  String get rosterMatrixMissingPersonnelIdError;
+
+  /// No description provided for @passwordPolicyMinLengthError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola en az 12 karakter olmalıdır.'**
+  String get passwordPolicyMinLengthError;
+
+  /// No description provided for @passwordHasherEmptyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Parola boş olamaz.'**
+  String get passwordHasherEmptyError;
+
+  /// No description provided for @backupLosslessVerificationError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek geri yüklenirken veri değişeceği için onarım yapılamaz.'**
+  String get backupLosslessVerificationError;
+
+  /// No description provided for @backupUnsupportedFormatError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu yedek biçimi veya sürümü desteklenmiyor.'**
+  String get backupUnsupportedFormatError;
+
+  /// No description provided for @backupChecksumMismatchError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek dosyasının bütünlük kontrolü başarısız. Dosya bozulmuş olabilir.'**
+  String get backupChecksumMismatchError;
+
+  /// No description provided for @backupActivityAssignmentRefLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet-atama bağlantısı'**
+  String get backupActivityAssignmentRefLabel;
+
+  /// No description provided for @backupPersonnelAssignmentRefLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel-atama bağlantısı'**
+  String get backupPersonnelAssignmentRefLabel;
+
+  /// No description provided for @backupInvalidDateError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek tarihi geçersiz.'**
+  String get backupInvalidDateError;
+
+  /// No description provided for @backupPreferenceClearError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{key} tercihi temizlenemedi.'**
+  String backupPreferenceClearError(String key);
+
+  /// No description provided for @backupPreferenceInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{key} tercihi geçersiz.'**
+  String backupPreferenceInvalidError(String key);
+
+  /// No description provided for @backupPreferenceSaveError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{key} tercihi kaydedilemedi.'**
+  String backupPreferenceSaveError(String key);
+
+  /// No description provided for @backupMaxSizeExceededError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek dosyası izin verilen boyutu aşıyor.'**
+  String get backupMaxSizeExceededError;
+
+  /// No description provided for @backupInvalidJsonError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek dosyası geçerli JSON içermiyor.'**
+  String get backupInvalidJsonError;
+
+  /// No description provided for @backupInvalidFieldError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{field} alanı geçersiz.'**
+  String backupInvalidFieldError(String field);
+
+  /// No description provided for @backupTableRecordsInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{key} kayıtları geçersiz veya çok büyük.'**
+  String backupTableRecordsInvalidError(String key);
+
+  /// No description provided for @backupTableRecordItemInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{key} kayıtlarından biri geçersiz.'**
+  String backupTableRecordItemInvalidError(String key);
+
+  /// No description provided for @backupInvalidRosterSignersError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev imzacı ayarları geçersiz.'**
+  String get backupInvalidRosterSignersError;
+
+  /// No description provided for @backupInvalidApproverDefaultsError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onaylayan varsayılanları geçersiz.'**
+  String get backupInvalidApproverDefaultsError;
+
+  /// No description provided for @backupInvalidCardOrderError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet kart sıralaması geçersiz.'**
+  String get backupInvalidCardOrderError;
+
+  /// No description provided for @backupInvalidTemgundrapError.
+  ///
+  /// In tr, this message translates to:
+  /// **'TEMGÜNDRAP verisi geçersiz.'**
+  String get backupInvalidTemgundrapError;
+
+  /// No description provided for @backupDuplicateIdError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{table} tablosunda yinelenen kimlik var.'**
+  String backupDuplicateIdError(String table);
+
+  /// No description provided for @backupMissingReferenceError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{label} yedekte eksik bir kayda işaret ediyor.'**
+  String backupMissingReferenceError(String label);
+
+  /// No description provided for @repairAuditInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarım denetim kaydı geçersiz.'**
+  String get repairAuditInvalidError;
+
+  /// No description provided for @repairGuardBrokenReferencesError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıpsız yedek oluşturulamıyor; bozuk başvurular korunuyor.'**
+  String get repairGuardBrokenReferencesError;
+
+  /// No description provided for @repairGuardUnsupportedTableError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedekte desteklenmeyen tablo var; onarım yapılamaz.'**
+  String get repairGuardUnsupportedTableError;
+
+  /// No description provided for @repairServiceAdminRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem için güncel yönetici yetkisi gerekiyor.'**
+  String get repairServiceAdminRequiredError;
+
+  /// No description provided for @repairServiceBackupMismatchError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydedilip yeniden açılan yedek önizleme ile eşleşmiyor.'**
+  String get repairServiceBackupMismatchError;
+
+  /// No description provided for @repairServiceDataChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Veriler değişti; yeni önizleme ve yedek gerekiyor.'**
+  String get repairServiceDataChangedError;
+
+  /// No description provided for @repairServiceCandidatesChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Onarım adayları değişti.'**
+  String get repairServiceCandidatesChangedError;
+
+  /// No description provided for @repairServiceSettingsChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayarlar değişti; yeni önizleme ve yedek gerekiyor.'**
+  String get repairServiceSettingsChangedError;
+
+  /// No description provided for @repairServiceAssignmentChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama değişti.'**
+  String get repairServiceAssignmentChangedError;
+
+  /// No description provided for @personnelBackupInvalidObjectError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek verisi beklenen JSON nesnesi formatında değil.'**
+  String get personnelBackupInvalidObjectError;
+
+  /// No description provided for @personnelBackupUnsupportedVersionError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek sürümü desteklenmiyor.'**
+  String get personnelBackupUnsupportedVersionError;
+
+  /// No description provided for @personnelBackupTooManyRecordsError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek çok fazla kayıt içeriyor.'**
+  String get personnelBackupTooManyRecordsError;
+
+  /// No description provided for @personnelBackupInvalidHistoryPersonIdError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim geçmişindeki personel kimliği geçersiz.'**
+  String get personnelBackupInvalidHistoryPersonIdError;
+
+  /// No description provided for @personnelBackupInvalidSortOrderError.
+  ///
+  /// In tr, this message translates to:
+  /// **'sortOrder negatif olmayan tam sayı olmalıdır.'**
+  String get personnelBackupInvalidSortOrderError;
+
+  /// No description provided for @personnelBackupEmptyCodeBlockError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek kod bloğu boş.'**
+  String get personnelBackupEmptyCodeBlockError;
+
+  /// No description provided for @personnelBackupInvalidJsonTextError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek metni geçerli JSON biçiminde değil. Metnin tamamını kopyalayın.'**
+  String get personnelBackupInvalidJsonTextError;
+
+  /// No description provided for @personnelBackupFieldMustBeListError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{field} alanı bir liste olmalıdır.'**
+  String personnelBackupFieldMustBeListError(String field);
+
+  /// No description provided for @personnelBackupFieldInvalidRecordError.
+  ///
+  /// In tr, this message translates to:
+  /// **'{field} alanında geçersiz kayıt var.'**
+  String personnelBackupFieldInvalidRecordError(String field);
+
+  /// No description provided for @personnelBackupInvalidHistoryRecordError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim geçmişinde geçersiz kayıt var.'**
+  String get personnelBackupInvalidHistoryRecordError;
+
+  /// No description provided for @personnelOrderSquadListChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim listesi değişti. Yeniden açın.'**
+  String get personnelOrderSquadListChangedError;
+
+  /// No description provided for @personnelOrderSquadNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim bulunamadı.'**
+  String get personnelOrderSquadNotFoundError;
+
+  /// No description provided for @personnelOrderAdminRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıralamayı yalnızca yönetici değiştirebilir.'**
+  String get personnelOrderAdminRequiredError;
+
+  /// No description provided for @personnelOrderListChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Liste değişti. Listeyi yeniden açıp sıralamayı tekrar kaydedin.'**
+  String get personnelOrderListChangedError;
+
+  /// No description provided for @personnelUpdateTargetNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Güncellenecek personel bulunamadı.'**
+  String get personnelUpdateTargetNotFoundError;
+
+  /// No description provided for @personnelDuplicateSameNameError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı adlı personel var. Mevcut kişiyi güncelleyin veya ayrı kişi oluşturmayı seçin.'**
+  String get personnelDuplicateSameNameError;
+
+  /// No description provided for @personnelCommanderAccountNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim komutanı hesabı bulunamadı.'**
+  String get personnelCommanderAccountNotFoundError;
+
+  /// No description provided for @personnelActiveRealRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif gerçek personel seçilmeli.'**
+  String get personnelActiveRealRequiredError;
+
+  /// No description provided for @personnelSeedDebugOnlyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Test verisi yalnızca geliştirme sürümünde oluşturulur.'**
+  String get personnelSeedDebugOnlyError;
+
+  /// No description provided for @personnelClearDemoDebugOnlyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Test verisi temizliği yalnızca geliştirme sürümünde yapılır.'**
+  String get personnelClearDemoDebugOnlyError;
+
+  /// No description provided for @activityRepoAdminOnlyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu işlem yalnızca yöneticiler tarafından yapılabilir.'**
+  String get activityRepoAdminOnlyError;
+
+  /// No description provided for @activityRepoPersonnelNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama listesindeki personelden biri bulunamadı.'**
+  String get activityRepoPersonnelNotFoundError;
+
+  /// No description provided for @activityRepoActivePersonnelRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama için aktif gerçek personel seçilmeli.'**
+  String get activityRepoActivePersonnelRequiredError;
+
+  /// No description provided for @activityRepoCommanderOwnSquadOnlyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim komutanı yalnızca kendi timindeki personele atama yapabilir.'**
+  String get activityRepoCommanderOwnSquadOnlyError;
+
+  /// No description provided for @activityRepoDateChangedRefreshError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet tarihi değişti; kaydı yenileyin.'**
+  String get activityRepoDateChangedRefreshError;
+
+  /// No description provided for @activityRepoDateChangedReconfirmTeamError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet tarihi değişti; görev timini yeniden doğrulayın.'**
+  String get activityRepoDateChangedReconfirmTeamError;
+
+  /// No description provided for @activityRepoOtherRecordOnDate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel #{id}: {date} tarihinde başka bir kayıt bulunuyor.'**
+  String activityRepoOtherRecordOnDate(int id, String date);
+
+  /// No description provided for @activityRepoAssignmentListChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama listesi değişti; kaydı yenileyin.'**
+  String get activityRepoAssignmentListChangedError;
+
+  /// No description provided for @activityRepoSelectTaskTeamForDateChangeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih değişikliği için görev timi seçilmeli.'**
+  String get activityRepoSelectTaskTeamForDateChangeError;
+
+  /// No description provided for @activityRepoAutomaticDailyTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Faaliyet ({date})'**
+  String activityRepoAutomaticDailyTitle(String date);
+
+  /// No description provided for @activityRepoReportLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rapor'**
+  String get activityRepoReportLabel;
+
+  /// No description provided for @activityRepoSessionAuthorityInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oturum yetkisi artık geçerli değil.'**
+  String get activityRepoSessionAuthorityInvalidError;
+
+  /// No description provided for @activityRepoCommanderAuthorityInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim komutanı yetkisi artık geçerli değil.'**
+  String get activityRepoCommanderAuthorityInvalidError;
+
+  /// No description provided for @activityRepoChangedReopenOutputError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet değişti. Çıktı seçimini yeniden açın.'**
+  String get activityRepoChangedReopenOutputError;
+
+  /// No description provided for @activityRepoSelectedAssignmentsChangedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen atamalar değişti. Çıktı seçimini yeniden açın.'**
+  String get activityRepoSelectedAssignmentsChangedError;
+
+  /// No description provided for @activityRepoSelectedPersonnelMissingError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilen personel artık bulunamıyor.'**
+  String get activityRepoSelectedPersonnelMissingError;
+
+  /// No description provided for @activityRepoNameEmptyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet adı boş olamaz.'**
+  String get activityRepoNameEmptyError;
+
+  /// No description provided for @activityRepoDateMergeUnsupportedError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı tarihte birden fazla faaliyet desteklenir. Tarih bazlı birleştirme veri kaybına yol açar.'**
+  String get activityRepoDateMergeUnsupportedError;
+
+  /// No description provided for @activityRepoBulkImportAdminOnlyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu faaliyet içe aktarma yalnızca yöneticilere açıktır.'**
+  String get activityRepoBulkImportAdminOnlyError;
+
+  /// No description provided for @activityRepoBatchConflictDescription.
+  ///
+  /// In tr, this message translates to:
+  /// **'{name}: {date} tarihinde mevcut kaydı nedeniyle {activity} faaliyetine eklenmedi.'**
+  String activityRepoBatchConflictDescription(
+      String name, String date, String activity);
+
+  /// No description provided for @activityRepoTaskTeamRequiredMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihinde Personel #{id} için görev timi doğrulanamadı. Görev timini veya Tim dışı seçeneğini belirtin.'**
+  String activityRepoTaskTeamRequiredMessage(String date, int id);
+
+  /// No description provided for @activityRepoInvalidDutyDateError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihi geçersiz.'**
+  String get activityRepoInvalidDutyDateError;
+
+  /// No description provided for @activityRepoTeamAndOutSquadConflictError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev timi ve Tim dışı birlikte seçilemez.'**
+  String get activityRepoTeamAndOutSquadConflictError;
+
+  /// No description provided for @activityRepoTaskTeamNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev timi bulunamadı.'**
+  String get activityRepoTaskTeamNotFoundError;
+
+  /// No description provided for @activityRepoTaskTeamOutOfAuthorityError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev tarihindeki tim yetki kapsamınız dışında. Yöneticiye başvurun.'**
+  String get activityRepoTaskTeamOutOfAuthorityError;
+
+  /// No description provided for @activityRepoSourceNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak faaliyet bulunamadı: {id}'**
+  String activityRepoSourceNotFoundError(int id);
+
+  /// No description provided for @activityRepoTargetNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hedef faaliyet bulunamadı: {id}'**
+  String activityRepoTargetNotFoundError(int id);
+
+  /// No description provided for @activityRepoAssignmentNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atama bulunamadı: {id}'**
+  String activityRepoAssignmentNotFoundError(int id);
+
+  /// No description provided for @activityRepoSourceAssignmentNotFoundError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak atama bulunamadı: {id}'**
+  String activityRepoSourceAssignmentNotFoundError(int id);
+
+  /// No description provided for @activityRepoSourceAssignmentPersonMismatchError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaynak atama personeli eşleşmiyor.'**
+  String get activityRepoSourceAssignmentPersonMismatchError;
+
+  /// No description provided for @activityRepoCannotBeEmptyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Boş olamaz.'**
+  String get activityRepoCannotBeEmptyError;
+
+  /// No description provided for @activityRepoDutyEmptyError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev boş olamaz.'**
+  String get activityRepoDutyEmptyError;
+
+  /// No description provided for @teamActivityCardTeamRequiredError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim kimliği ve adı zorunludur'**
+  String get teamActivityCardTeamRequiredError;
+
+  /// No description provided for @bulkParseDeclaredTotalMismatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'{team} {activity}: bildirilen {expected} kişi, ayrıştırılan {actual} kişi. Kaynak listeyi tamamlayıp yeniden ayrıştırın.'**
+  String bulkParseDeclaredTotalMismatch(
+      String team, String activity, int expected, int actual);
+
+  /// No description provided for @bulkParseDeclaredTotalRawLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam {count}'**
+  String bulkParseDeclaredTotalRawLine(int count);
+
+  /// No description provided for @bulkImportDefaultCreator.
+  ///
+  /// In tr, this message translates to:
+  /// **'Admin (Toplu Aktarım)'**
+  String get bulkImportDefaultCreator;
+
+  /// No description provided for @monthlyMatrixTabGrid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matris'**
+  String get monthlyMatrixTabGrid;
+
+  /// No description provided for @monthlyMatrixTabXTracking.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çarpı (X) Takibi'**
+  String get monthlyMatrixTabXTracking;
+
+  /// No description provided for @militaryRosterPlainTextHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER'**
+  String get militaryRosterPlainTextHeader;
 }
 
 class _AppLocalizationsDelegate
@@ -7141,9 +11692,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

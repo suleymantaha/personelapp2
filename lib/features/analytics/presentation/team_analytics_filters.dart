@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/team_analytics.dart';
 
 class TeamAnalyticsFilters extends StatelessWidget {
@@ -26,31 +28,42 @@ class TeamAnalyticsFilters extends StatelessWidget {
           duty: clearDuty ? null : duty ?? filter.duty,
           status: status ?? filter.status));
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              key: const ValueKey('analytics-filters-toggle'),
-              onPressed: onToggle,
-              icon: const Icon(Icons.tune_rounded),
-              label: Text(expanded
-                  ? 'Filtreleri gizle'
-                  : 'Tim, görev ve onay filtreleri'),
-            )),
-        if (!expanded &&
-            (filter.teamId != null ||
-                filter.duty != null ||
-                filter.status != 'onaylandi'))
-          Text(
-              'Aktif filtre: ${filter.teamId == null ? "Tüm timler" : data.teams[filter.teamId] ?? "Seçili tim"} · '
-              '${filter.duty ?? "Tüm görevler"} · ${_statusLabel(filter.status)}'),
-        if (expanded)
-          LayoutBuilder(
-              builder: (context, constraints) =>
-                  _buildDropdowns(context, data, constraints.maxWidth)),
-      ]);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(children: [
+      Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            key: const ValueKey('analytics-filters-toggle'),
+            onPressed: onToggle,
+            icon: const Icon(Icons.tune_rounded),
+            label: Text(
+              expanded ? l10n.analyticsHideFilters : l10n.analyticsShowFilters,
+            ),
+          )),
+      if (!expanded &&
+          (filter.teamId != null ||
+              filter.duty != null ||
+              filter.status != 'onaylandi'))
+        Text(
+          l10n.analyticsActiveFilterSummary(
+            filter.teamId == null
+                ? l10n.analyticsAllTeamsLabel
+                : data.teams[filter.teamId] ?? l10n.analyticsSelectedTeamFallback,
+            filter.duty ?? l10n.analyticsAllDutiesLabel,
+            _statusLabel(l10n, filter.status),
+          ),
+        ),
+      if (expanded)
+        LayoutBuilder(
+            builder: (context, constraints) =>
+                _buildDropdowns(context, data, constraints.maxWidth)),
+    ]);
+  }
+
   Widget _buildDropdowns(
       BuildContext context, TeamAnalytics data, double maxWidth) {
+    final l10n = context.l10n;
     final isNarrow = maxWidth < 720;
     final fieldWidth = isNarrow ? maxWidth : (maxWidth - 24) / 3;
 
@@ -64,27 +77,29 @@ class TeamAnalyticsFilters extends StatelessWidget {
             key: ValueKey('team-${filter.teamId}'),
             initialValue: filter.teamId,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Tim',
-              prefixIcon: Icon(Icons.shield_outlined, size: 18),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.monthlyReportColTeam,
+              prefixIcon: const Icon(Icons.shield_outlined, size: 18),
+              border: const OutlineInputBorder(),
               contentPadding:
-                  EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
             items: [
-              const DropdownMenuItem<int>(
-                child: Text('Tüm yetkili timler'),
+              DropdownMenuItem<int>(
+                child: Text(l10n.analyticsAllAuthorizedTeams),
               ),
               if (filter.teamId != null &&
                   !data.teams.containsKey(filter.teamId))
                 DropdownMenuItem(
                   value: filter.teamId,
-                  child: const Text('Seçili tim kullanılamıyor'),
+                  child: Text(l10n.analyticsSelectedTeamUnavailable),
                 ),
               for (final teamId in data.orderedAvailableTeamIds)
                 DropdownMenuItem(
                   value: teamId,
-                  child: Text(data.teams[teamId] ?? 'Tim #$teamId'),
+                  child: Text(
+                    data.teams[teamId] ?? l10n.analyticsTeamFallbackName(teamId),
+                  ),
                 )
             ],
             onChanged: (id) => _update(team: id, clearTeam: id == null),
@@ -96,16 +111,16 @@ class TeamAnalyticsFilters extends StatelessWidget {
             key: ValueKey('duty-${filter.duty}'),
             initialValue: filter.duty,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Görev',
-              prefixIcon: Icon(Icons.military_tech_outlined, size: 18),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.analyticsDutyFieldLabel,
+              prefixIcon: const Icon(Icons.military_tech_outlined, size: 18),
+              border: const OutlineInputBorder(),
               contentPadding:
-                  EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
             items: [
-              const DropdownMenuItem<String>(
-                child: Text('Tüm görevler'),
+              DropdownMenuItem<String>(
+                child: Text(l10n.analyticsAllDutiesLabel),
               ),
               for (final duty in {
                 ...data.availableDuties,
@@ -122,18 +137,18 @@ class TeamAnalyticsFilters extends StatelessWidget {
             key: const ValueKey('analytics-status'),
             initialValue: filter.status,
             isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Onay durumu',
-              prefixIcon: Icon(Icons.verified_outlined, size: 18),
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: l10n.analyticsApprovalStatusFieldLabel,
+              prefixIcon: const Icon(Icons.verified_outlined, size: 18),
+              border: const OutlineInputBorder(),
               contentPadding:
-                  EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
             items: [
               for (final status in ['onaylandi', 'beklemede', 'reddedildi'])
                 DropdownMenuItem(
                   value: status,
-                  child: Text(_statusLabel(status)),
+                  child: Text(_statusLabel(l10n, status)),
                 )
             ],
             onChanged: (status) => _update(status: status),
@@ -143,9 +158,9 @@ class TeamAnalyticsFilters extends StatelessWidget {
     );
   }
 
-  String _statusLabel(String status) => switch (status) {
-        'beklemede' => 'Bekleyen',
-        'reddedildi' => 'Reddedilen',
-        _ => 'Onaylı',
+  String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
+        'beklemede' => l10n.analyticsStatusPending,
+        'reddedildi' => l10n.analyticsStatusRejected,
+        _ => l10n.analyticsStatusApprovedShort,
       };
 }

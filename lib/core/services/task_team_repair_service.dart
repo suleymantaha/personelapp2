@@ -1,6 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/auth/domain/user_session.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'app_backup_service.dart';
 import 'task_team_history.dart';
 import 'task_team_repair_guard.dart';
@@ -41,12 +44,15 @@ class TaskTeamRepairService {
   final AppBackupService _backup;
   final Object _owner = Object();
 
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
+
   Future<void> _authorize(UserSessionState actor) async {
     final user = await (db.select(db.kullaniciTable)
           ..where((t) => t.kullaniciAdi.equals(actor.username)))
         .getSingleOrNull();
     if (!actor.isAdmin || user?.rol != UserRole.admin.storageValue) {
-      throw StateError('Bu işlem için güncel yönetici yetkisi gerekiyor.');
+      throw StateError(_l10n.repairServiceAdminRequiredError);
     }
   }
 
@@ -69,26 +75,23 @@ class TaskTeamRepairService {
         await _authorize(actor);
         if (!identical(preview._owner, _owner) ||
             verifiedBackupJson != preview.backupJson) {
-          throw StateError(
-              'Kaydedilip yeniden açılan yedek önizleme ile eşleşmiyor.');
+          throw StateError(_l10n.repairServiceBackupMismatchError);
         }
         final guard = TaskTeamRepairGuard(db, _backup);
         if (await guard.rawSnapshot() != preview._rawSnapshot ||
             guard.payloadChecksum(await guard.safeBackup()) !=
                 preview._payloadChecksum) {
-          throw StateError(
-              'Veriler değişti; yeni önizleme ve yedek gerekiyor.');
+          throw StateError(_l10n.repairServiceDataChangedError);
         }
         final scan = await _scan();
         if (!_same(scan.$1, preview.candidates) ||
             scan.$2 != preview.unknownCount ||
             scan.$3 != preview.outsideCount) {
-          throw StateError('Onarım adayları değişti.');
+          throw StateError(_l10n.repairServiceCandidatesChangedError);
         }
         if (guard.payloadChecksum(await guard.safeBackup()) !=
             preview._payloadChecksum) {
-          throw StateError(
-              'Ayarlar değişti; yeni önizleme ve yedek gerekiyor.');
+          throw StateError(_l10n.repairServiceSettingsChangedError);
         }
         for (final c in scan.$1) {
           final changed = await (db.update(db.faaliyetPersonelAtamaTable)
@@ -98,7 +101,9 @@ class TaskTeamRepairService {
                     t.gorevTimAdi.isNull()))
               .write(FaaliyetPersonelAtamaTableCompanion(
                   gorevTimId: Value(c.teamId), gorevTimAdi: Value(c.teamName)));
-          if (changed != 1) throw StateError('Atama değişti.');
+          if (changed != 1) {
+            throw StateError(_l10n.repairServiceAssignmentChangedError);
+          }
           await db.customStatement(
               'INSERT INTO task_team_repair_audit '
               '(assignment_id,old_team_id,old_team_name,new_team_id,new_team_name,backup_checksum) '

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
@@ -93,6 +94,7 @@ class _PersonnelCalendarSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
@@ -166,7 +168,7 @@ class _PersonnelCalendarSheetState
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '$monthXCount X',
+                  l10n.analyticsXCountValue('$monthXCount'),
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: scheme.onPrimaryContainer,
                     fontWeight: FontWeight.w800,
@@ -186,7 +188,7 @@ class _PersonnelCalendarSheetState
             child: Row(
               children: [
                 IconButton(
-                  tooltip: 'Önceki ay',
+                  tooltip: l10n.monthlyPeriodPreviousMonthTooltip,
                   onPressed: () => _shiftMonth(-1),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
@@ -199,7 +201,7 @@ class _PersonnelCalendarSheetState
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Sonraki ay',
+                  tooltip: l10n.monthlyPeriodNextMonthTooltip,
                   onPressed: () => _shiftMonth(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -275,9 +277,9 @@ class _PersonnelCalendarSheetState
               child: Center(child: CircularProgressIndicator()),
             )
           else if (person == null)
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Personel kaydı bulunamadı.'),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(l10n.personnelCalendarNotFound),
             )
           else
             MatrixInteractiveCalendar(
@@ -301,7 +303,7 @@ class _PersonnelCalendarSheetState
                 AppNavigator.toMonthlyMatrix(context);
               },
               icon: const Icon(Icons.grid_on_rounded, size: 16),
-              label: const Text('Tam Aylık Matrisi Aç'),
+              label: Text(l10n.personnelCalendarOpenFullMatrix),
             ),
           ),
         ],

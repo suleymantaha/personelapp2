@@ -19,8 +19,9 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
         IconButton(
             key: const ValueKey('personnel-search-toggle'),
             icon: Icon(_searchVisible ? Icons.close : Icons.search),
-            tooltip:
-                _searchVisible ? 'Aramayı kapat' : context.l10n.commonSearch,
+            tooltip: _searchVisible
+                ? context.l10n.personnelCloseSearchTooltip
+                : context.l10n.commonSearch,
             onPressed: _toggleSearch),
         if (isAdmin && !context.isMobile)
           IconButton(
@@ -93,7 +94,7 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
                   option: ModernActionOption(
                       value: 'add',
                       title: context.l10n.personnelAddButton,
-                      subtitle: 'Yeni personel kaydı oluştur',
+                      subtitle: context.l10n.personnelCreateNewRecordSubtitle,
                       icon: Icons.person_add_alt_1_rounded)),
               PopupMenuItem<String>(
                   key: const ValueKey('edit-personnel-order'),
@@ -101,7 +102,7 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
                   child: Row(children: [
                     const Icon(Icons.swap_vert),
                     const SizedBox(width: 12),
-                    const Expanded(child: Text('Sıralamayı düzenle'))
+                    Expanded(child: Text(context.l10n.personnelEditOrderTitle))
                   ])),
               ModernPopupMenuItem(
                 option: ModernActionOption(

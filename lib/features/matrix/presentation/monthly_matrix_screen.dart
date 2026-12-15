@@ -214,8 +214,18 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
         child: Row(
           children: [
             for (final tab in [
-              (0, 'grid', 'Matris', Icons.grid_on_rounded),
-              (1, 'x', 'Çarpı (X) Takibi', Icons.bar_chart_rounded),
+              (
+                0,
+                'grid',
+                context.l10n.monthlyMatrixTabGrid,
+                Icons.grid_on_rounded,
+              ),
+              (
+                1,
+                'x',
+                context.l10n.monthlyMatrixTabXTracking,
+                Icons.bar_chart_rounded,
+              ),
             ])
               Padding(
                 padding: const EdgeInsets.only(right: 8),

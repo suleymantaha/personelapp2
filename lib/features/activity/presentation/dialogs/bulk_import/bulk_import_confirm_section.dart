@@ -4,6 +4,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/activity/domain/models/parsed_activity_block.dart';
 import 'package:personelapp2/features/activity/domain/parser/bulk_text_parser.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Review all source cards before committing. The summary is part of the
 /// scrollable content, so cards can reach the top of the available viewport
@@ -37,7 +38,9 @@ class BulkImportConfirmSection extends StatelessWidget {
   static String displayDate(String rawDate) {
     final date = DateTime.tryParse(rawDate.trim());
     if (date == null) {
-      return rawDate.trim().isEmpty ? 'Tarih belirtilmedi' : rawDate;
+      return rawDate.trim().isEmpty
+          ? lookupAppLocalizations(const Locale('tr')).bulkImportDateUnspecified
+          : rawDate;
     }
     return '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
   }
@@ -109,13 +112,12 @@ class BulkImportConfirmSection extends StatelessWidget {
                                 ? isImageImport
                                     ? context
                                         .l10n.bulkImportImageCardExplanation
-                                    : 'Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve '
-                                        'görevde kart varsa mevcut kart tamamlanır.'
-                                : 'Bu kartlar henüz kaydedilmemiş önizlemedir. '
-                                    'Mevcut karta eklenecek: $targetActivityName • '
-                                    '${displayDate(targetActivityDate ?? '')}. '
-                                    'Yeni kart oluşturulmaz. Kaynak tarihleri aşağıdadır; '
-                                    'farklıysa kaydetmeden önce onayınız istenir.',
+                                    : context
+                                        .l10n.bulkImportConfirmCardsPreviewDesc
+                                : context.l10n.bulkImportConfirmTargetCardDesc(
+                                    targetActivityName!,
+                                    displayDate(targetActivityDate ?? ''),
+                                  ),
                         style: TextStyle(
                             color: context.textSecondary, fontSize: 13),
                       ),
@@ -134,17 +136,18 @@ class BulkImportConfirmSection extends StatelessWidget {
                           children: [
                             _SummaryMetric(
                               value: '$cardCount',
-                              label: 'kart',
+                              label: context.l10n.bulkImportMetricCardLabel,
                               icon: Icons.description_outlined,
                             ),
                             _SummaryMetric(
                               value: '$totalAssignments',
-                              label: 'personel kaydı',
+                              label:
+                                  context.l10n.bulkImportMetricAssignmentLabel,
                               icon: Icons.groups_rounded,
                             ),
                             _SummaryMetric(
                               value: '$totalDays',
-                              label: 'gün',
+                              label: context.l10n.bulkImportMetricDayLabel,
                               icon: Icons.calendar_month_rounded,
                             ),
                           ],
@@ -155,7 +158,7 @@ class BulkImportConfirmSection extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Eklenecek kayıtlar',
+                              context.l10n.bulkImportRecordsToAddTitle,
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -258,7 +261,9 @@ class _ConfirmRecordRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  hasTeam ? block.parsedTimName : 'Takım belirtilmedi',
+                  hasTeam
+                      ? block.parsedTimName
+                      : context.l10n.bulkImportTeamUnspecified,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -387,7 +392,7 @@ class _ConfirmationActions extends StatelessWidget {
                             const Icon(Icons.check_rounded, size: 20),
                             const SizedBox(width: 6),
                             Text(
-                              'Onayla ve Kaydet',
+                              context.l10n.bulkImportConfirmAndSaveButton,
                               maxLines: 1,
                               softWrap: false,
                               style:

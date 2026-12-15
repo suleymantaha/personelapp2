@@ -212,9 +212,7 @@ class _BulkPersonnelImportDialogState
                     maxLines: 10,
                     decoration: InputDecoration(
                       labelText: context.l10n.bulkPersonnelInputLabel,
-                      hintText:
-                          '1. J.Asb.Çvş. Ahmet YILMAZ\n'
-                          '2. J.Uzm.Çvş. Mehmet DEMİR',
+                      hintText: context.l10n.bulkPersonnelSampleHint,
                       alignLabelWithHint: true,
                     ),
                     onChanged: (_) {

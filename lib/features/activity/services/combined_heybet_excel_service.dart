@@ -1,10 +1,14 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/activity/domain/activity_assignment_order.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Read-only presentation data; does not create assignments or duty marks.
 class CombinedHeybetExcelService {
@@ -48,11 +52,12 @@ class CombinedHeybetExcelService {
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final day = DateFormat('yyyy-MM-dd').parseStrict(date);
     final previous = DateFormat('yyyy-MM-dd')
         .format(DateTime(day.year, day.month, day.day - 1));
     if (sources.any((c) => c.tarih != date && c.tarih != previous)) {
-      throw ArgumentError('Kartlar seçilen güne veya önceki güne ait olmalı.');
+      throw ArgumentError(l10n.combinedHeybetInvalidDatesError);
     }
     return db.transaction(() async {
       final fresh = await (db.select(
@@ -65,9 +70,7 @@ class CombinedHeybetExcelService {
               c.tarih == source.tarih &&
               c.faaliyetAdi == source.faaliyetAdi,
         )) {
-          throw StateError(
-            'Seçilen kart değişti veya silindi. Önizlemeyi yeniden açın.',
-          );
+          throw StateError(l10n.combinedHeybetCardChangedError);
         }
       }
       final ordered = [
@@ -89,7 +92,7 @@ class CombinedHeybetExcelService {
           MilitaryRosterRow(
             sNu: rows.length + 1,
             personelId: row.personelId,
-            birligi: 'J.Komd.Öz.Hrk.Tb.Klığı',
+            birligi: OfficialRosterTitle.defaultMemberUnit,
             rutbe: row.rutbe,
             adSoyad: row.adSoyad,
             diger: '',
@@ -190,8 +193,9 @@ class CombinedHeybetExcelService {
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     if (!isHeybet(activity.faaliyetAdi)) {
-      throw ArgumentError('Birleşik çıktı yalnızca Heybet için oluşturulur.');
+      throw ArgumentError(l10n.combinedHeybetOnlyHeybetError);
     }
     final anchor = await (db.select(
       db.gunlukFaaliyetTable,
@@ -199,9 +203,7 @@ class CombinedHeybetExcelService {
     if (anchor == null ||
         anchor.tarih != activity.tarih ||
         !isHeybet(anchor.faaliyetAdi)) {
-      throw StateError(
-        'Ana faaliyet değişti veya silindi. Listeyi yeniden açın.',
-      );
+      throw StateError(l10n.combinedHeybetAnchorChangedError);
     }
     final result = <MilitaryRosterRow>[];
     final seenPersonnel = <int>{};
@@ -212,7 +214,7 @@ class CombinedHeybetExcelService {
         MilitaryRosterRow(
           sNu: result.length + 1,
           personelId: id,
-          birligi: 'J.Komd.Öz.Hrk.Tb.Klığı',
+          birligi: OfficialRosterTitle.defaultMemberUnit,
           rutbe: row.rutbe,
           adSoyad: row.adSoyad,
           diger: '',

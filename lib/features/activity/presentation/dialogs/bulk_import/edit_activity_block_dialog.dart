@@ -280,8 +280,7 @@ class _EditActivityBlockDialogState extends State<EditActivityBlockDialog> {
           // Takım / Tim Seçin Dropdown
           if (suggestedTeam != null) ...[
             Text(
-              'Önerilen tim: ${suggestedTeam.timAdi}. '
-              'Görev tarihindeki tim henüz doğrulanmadı.',
+              context.l10n.bulkImportSuggestedTeamNotice(suggestedTeam.timAdi),
               style: TextStyle(color: context.pendingColor),
             ),
             Align(
@@ -290,7 +289,7 @@ class _EditActivityBlockDialogState extends State<EditActivityBlockDialog> {
                 key: const Key('bulk-edit-confirm-team'),
                 onPressed: () => _selectTeam(suggestedTeam.timAdi),
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Bu timi görev için doğrula'),
+                label: Text(context.l10n.bulkImportConfirmTeamForDuty),
               ),
             ),
             const SizedBox(height: 6),
@@ -347,7 +346,7 @@ class _EditActivityBlockDialogState extends State<EditActivityBlockDialog> {
             controller: _timeController,
             decoration: InputDecoration(
               labelText: context.l10n.bulkImportBlockTimeRange,
-              hintText: '08:00 - 19:30',
+              hintText: context.l10n.bulkImportTimeRangeSampleHint,
               prefixIcon: const Icon(Icons.schedule_rounded),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),

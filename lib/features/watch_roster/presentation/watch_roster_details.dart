@@ -64,7 +64,7 @@ class _DutyCard extends StatelessWidget {
                         color: Theme.of(context).colorScheme.primary,
                         fontWeight: FontWeight.bold))),
             const SizedBox(height: 8),
-            if (records.isEmpty) const Text('Kayıt yok'),
+            if (records.isEmpty) Text(context.l10n.commonNoRecord),
             for (final record in records) ...[
               Text(record.activityName,
                   style: Theme.of(context).textTheme.titleSmall),
@@ -84,7 +84,7 @@ class _DutyCard extends StatelessWidget {
                               Text(person.personnelName),
                               Text(
                                   person.teamName.isEmpty
-                                      ? 'Timi bilinmiyor'
+                                      ? context.l10n.watchExportUnknownTeam
                                       : person.teamName,
                                   style: Theme.of(context).textTheme.bodySmall),
                             ])),

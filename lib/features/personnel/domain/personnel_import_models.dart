@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 
 /// Shared by the preview and persistence so both detect the same repeated rows.
@@ -25,9 +26,10 @@ String personnelImportKey({
   final normalizedRank = normalizeRank(rank.trim());
   return jsonEncode([
     fold(name),
-    fold(normalizedRank.isEmpty ? 'J.Er' : normalizedRank),
+    fold(normalizedRank.isEmpty ? kDefaultRank : normalizedRank),
     teamId,
-    if (teamId == null) fold(unit.trim().isEmpty ? 'Asayiş Timi' : unit),
+    if (teamId == null)
+      fold(unit.trim().isEmpty ? MilitaryStructureHelper.defaultUnit : unit),
   ]);
 }
 

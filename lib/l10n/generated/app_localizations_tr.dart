@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -1219,10 +1218,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityApproveAllWithConflicts(
-    int approvedCount,
-    int blockedCount,
-    String reasons,
-  ) {
+      int approvedCount, int blockedCount, String reasons) {
     return '$approvedCount onaylandı, $blockedCount çakışma nedeniyle beklemede kaldı: $reasons';
   }
 
@@ -1838,13 +1834,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupPreviewVerifiedTitle => 'Doğrulanmış tam yedek';
 
   @override
-  String backupPreviewSummary(
-    String date,
-    int personnelCount,
-    int activityCount,
-    int assignmentCount,
-    int temgundrapCount,
-  ) {
+  String backupPreviewSummary(String date, int personnelCount,
+      int activityCount, int assignmentCount, int temgundrapCount) {
     return '$date • $personnelCount personel • $activityCount faaliyet • $assignmentCount görev kaydı • $temgundrapCount TEMGÜNDRAP';
   }
 
@@ -1888,10 +1879,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String backupFullRestoreSuccess(
-    int personnelCount,
-    int activityCount,
-    int temgundrapCount,
-  ) {
+      int personnelCount, int activityCount, int temgundrapCount) {
     return 'Geri yükleme tamamlandı: $personnelCount personel, $activityCount faaliyet ve $temgundrapCount TEMGÜNDRAP belgesi.';
   }
 
@@ -1923,10 +1911,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportConfirmSummary(
-    int cardCount,
-    int personnelCount,
-    int dayCount,
-  ) {
+      int cardCount, int personnelCount, int dayCount) {
     return '$cardCount kart, $personnelCount personel, $dayCount gün';
   }
 
@@ -2061,11 +2046,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDuplicateListMessage(
-    String dates,
-    String recordDate,
-    String user,
-    int activeCount,
-  ) {
+      String dates, String recordDate, String user, int activeCount) {
     return '$dates tarihli bu içerik $recordDate tarihinde $user tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait $activeCount personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?';
   }
 
@@ -2100,10 +2081,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportSuccessBanner(
-    int blockCount,
-    int activityCount,
-    int personnelCount,
-  ) {
+      int blockCount, int activityCount, int personnelCount) {
     return '$blockCount blok → $activityCount günlük faaliyet, $personnelCount personel başarıyla eklendi.';
   }
 
@@ -2188,10 +2166,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDeleteAliasConfirm(
-    String rawName,
-    String rank,
-    String name,
-  ) {
+      String rawName, String rank, String name) {
     return '\'$rawName\' ➔ \'$rank $name\' öğrenilmiş takma ad eşleşmesi silinsin mi?';
   }
 
@@ -2311,10 +2286,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportPersonAddedToDbAndMatched(
-    String rank,
-    String name,
-    String team,
-  ) {
+      String rank, String name, String team) {
     return '$rank $name veritabanına ($team) eklendi ve eşleştirildi.';
   }
 
@@ -2610,11 +2582,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkPersonnelDecisionUpdate(
-    int id,
-    String rank,
-    String unit,
-    String passiveSuffix,
-  ) {
+      int id, String rank, String unit, String passiveSuffix) {
     return 'Güncelle: #$id • $rank • $unit$passiveSuffix';
   }
 
@@ -2680,10 +2648,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityArchiveExportSubtitle(
-    String date,
-    int count,
-    String squadText,
-  ) {
+      String date, int count, String squadText) {
     return '$date • $count Faaliyet$squadText';
   }
 
@@ -2837,10 +2802,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityExistingDialogFoundDate(
-    String date,
-    String activityName,
-    int count,
-  ) {
+      String date, String activityName, int count) {
     return '$date tarihinde “$activityName” adlı $count kayıt bulundu.';
   }
 
@@ -2966,10 +2928,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String activityAssignmentTeamSummary(
-    String teamName,
-    int count,
-    String summary,
-  ) {
+      String teamName, int count, String summary) {
     return '$teamName • $count kişi • $summary';
   }
 
@@ -3473,10 +3432,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportPersonnelAddedAndMatched(
-    String rank,
-    String name,
-    String timName,
-  ) {
+      String rank, String name, String timName) {
     return '$rank $name veritabanına ($timName) eklendi ve eşleştirildi.';
   }
 
@@ -3512,19 +3468,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportMobileSummaryErrors(
-    int cardCount,
-    int personnelCount,
-    int count,
-  ) {
+      int cardCount, int personnelCount, int count) {
     return '$cardCount kart • $personnelCount personel • $count hata';
   }
 
   @override
   String bulkImportMobileSummaryReviews(
-    int cardCount,
-    int personnelCount,
-    int count,
-  ) {
+      int cardCount, int personnelCount, int count) {
     return '$cardCount kart • $personnelCount personel • $count inceleme';
   }
 
@@ -3830,7 +3780,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get temgundrapUnitHint => 'Örn: KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI';
 
   @override
-  String get temgundrapApproverNameHint => 'Örn: İhsan DAĞLI';
+  String get temgundrapApproverNameHint => 'Örn: Ad Soyad';
 
   @override
   String get temgundrapApproverRankHint => 'Örn: J.Ütğm.';
@@ -3882,13 +3832,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get backupVerifiedFullTitle => 'Doğrulanmış tam yedek';
 
   @override
-  String backupPreviewStats(
-    String date,
-    int personnel,
-    int activity,
-    int assignment,
-    int temgundrap,
-  ) {
+  String backupPreviewStats(String date, int personnel, int activity,
+      int assignment, int temgundrap) {
     return '$date • $personnel personel • $activity faaliyet • $assignment görev kaydı • $temgundrap TEMGÜNDRAP';
   }
 
@@ -3974,11 +3919,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportDuplicateWarningContent(
-    String dates,
-    String recordDate,
-    String user,
-    int count,
-  ) {
+      String dates, String recordDate, String user, int count) {
     return '$dates tarihli bu içerik $recordDate tarihinde $user tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait $count personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?';
   }
 
@@ -4054,19 +3995,13 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportProblemPersonnelNotSelected(
-    String prefix,
-    String rank,
-    String name,
-  ) {
+      String prefix, String rank, String name) {
     return '$prefix$rank $name - Personel seçilmedi.';
   }
 
   @override
   String bulkImportProblemConflictingDuty(
-    String prefix,
-    String rank,
-    String name,
-  ) {
+      String prefix, String rank, String name) {
     return '$prefix$rank $name - Çakışan görev ekli.';
   }
 
@@ -4133,10 +4068,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String bulkImportSuccessMessage(
-    int blockCount,
-    int requestCount,
-    int personnelCount,
-  ) {
+      int blockCount, int requestCount, int personnelCount) {
     return '$blockCount blok → $requestCount günlük faaliyet, $personnelCount personel başarıyla eklendi.';
   }
 
@@ -4219,4 +4151,2873 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get rosterSignaturesLoadError =>
       'İmza bilgileri yüklenemedi. Tekrar deneyin.';
+
+  @override
+  String get commonPhoneHint => '5XX XXX XX XX';
+
+  @override
+  String get commonTryAgain => 'Tekrar dene';
+
+  @override
+  String get commonApply => 'Uygula';
+
+  @override
+  String get commonUpdateLabel => 'Güncelle';
+
+  @override
+  String get commonSelectAll => 'Tümünü seç';
+
+  @override
+  String get commonDeselectAll => 'Seçimi kaldır';
+
+  @override
+  String get commonSelectAllTitle => 'Tümünü Seç';
+
+  @override
+  String get commonDeselectAllTitle => 'Seçimi Kaldır';
+
+  @override
+  String get commonMoveUp => 'Yukarı taşı';
+
+  @override
+  String get commonMoveDown => 'Aşağı taşı';
+
+  @override
+  String get commonUnknown => 'Bilinmiyor';
+
+  @override
+  String get commonNoRecord => 'Kayıt yok';
+
+  @override
+  String get commonUnknownTeam => 'Timi bilinmiyor';
+
+  @override
+  String get commonOutsideTeam => 'Tim dışı';
+
+  @override
+  String get commonSavingEllipsis => 'Kaydediliyor…';
+
+  @override
+  String get commonLoadingEllipsis => 'Yükleniyor…';
+
+  @override
+  String get commonOther => 'Diğer';
+
+  @override
+  String get notificationDismissTooltip => 'Bildirimi kapat';
+
+  @override
+  String get startupStorageUnavailableMessage =>
+      'Kalıcı ve güvenli tarayıcı depolaması kullanılamıyor. Gizli pencere yerine normal bir tarayıcı penceresi kullanın ve site depolamasına izin verin. Sorun sürerse Android uygulamasını kullanın.';
+
+  @override
+  String get startupGenericFailureMessage =>
+      'Nizam başlatılamadı. Mevcut kayıtlar silinmedi. Uygulamayı yeniden açın; sorun sürerse destek alın.';
+
+  @override
+  String get backupFileTypeLabel => 'Nizam yedek dosyası';
+
+  @override
+  String get backupShareSubject => 'Nizam uygulama yedeği';
+
+  @override
+  String get backupShareText =>
+      'Bu dosyayı cihazın yerel depolamasında güvenli bir klasöre kaydedin.';
+
+  @override
+  String get backupConfirmSaveButton => 'Yedeği kaydet';
+
+  @override
+  String get backupConfirmPickButton => 'Yedeği seç';
+
+  @override
+  String get backupLibraryName => 'Nizam yedekleme';
+
+  @override
+  String get dashboardTeamAnalyticsTitle => 'Tim Görev Analizi';
+
+  @override
+  String get dashboardTeamAnalyticsSubtitle =>
+      'Katılım, görev günleri ve karşılaştırmalar';
+
+  @override
+  String get dashboardTemgundrapTitle => 'TEMGÜNDRAP';
+
+  @override
+  String get dashboardRepairTaskTeamTitle => 'Görev timi geçmişini onar';
+
+  @override
+  String get dashboardRepairTaskTeamSubtitle =>
+      'Önizleme ve doğrulanmış tam yedek ile güvenli onarım';
+
+  @override
+  String get watchRosterAppBarTitle => 'NÖBET';
+
+  @override
+  String get watchRosterSelectMonthTitle => 'Ay seç';
+
+  @override
+  String get watchRosterPreviousYearTooltip => 'Önceki yıl';
+
+  @override
+  String get watchRosterNextYearTooltip => 'Sonraki yıl';
+
+  @override
+  String get watchRosterIntroText =>
+      'Nöbet başlangıç tarihine göre onaylı kayıtlar. Personeli görmek için takvimden bir gün seçin.';
+
+  @override
+  String get watchRosterLoadFailed => 'Nöbet kayıtları yüklenemedi.';
+
+  @override
+  String get watchRosterApprovedDayLegend => 'Onaylı nöbet kaydı bulunan gün';
+
+  @override
+  String get watchRosterEmptyMonth =>
+      'Bu ay için görüntülenebilir onaylı nöbet kaydı yok.';
+
+  @override
+  String get watchRosterDayHasRecord => 'Nöbet kaydı var';
+
+  @override
+  String get weekdayShortMon => 'Pzt';
+
+  @override
+  String get weekdayShortTue => 'Sal';
+
+  @override
+  String get weekdayShortWed => 'Çar';
+
+  @override
+  String get weekdayShortThu => 'Per';
+
+  @override
+  String get weekdayShortFri => 'Cum';
+
+  @override
+  String get weekdayShortSat => 'Cmt';
+
+  @override
+  String get weekdayShortSun => 'Paz';
+
+  @override
+  String get temgundrapAllSelectedAlreadyAdded =>
+      'Seçilen tüm faaliyetler zaten formda ekli.';
+
+  @override
+  String get temgundrapPreparingDocument => 'Belge hazırlanıyor...';
+
+  @override
+  String temgundrapDateAndOperationCount(String date, int count) {
+    return '$date • $count operasyon';
+  }
+
+  @override
+  String get temgundrapStatusDraft => 'TASLAK';
+
+  @override
+  String get temgundrapStatusCompleted => 'TAMAMLANDI';
+
+  @override
+  String get temgundrapPurposeShortLabel => 'Maksat';
+
+  @override
+  String temgundrapImportPersonnelAssigned(int count) {
+    return '$count Personel Görevli';
+  }
+
+  @override
+  String temgundrapImportPersonnelAssignedAlreadyAdded(int count) {
+    return '$count Personel Görevli • (Zaten Eklendi)';
+  }
+
+  @override
+  String get temgundrapStrengthTitle => 'Mevcut';
+
+  @override
+  String temgundrapStrengthTotal(int total) {
+    return 'TOPLAM: $total';
+  }
+
+  @override
+  String personnelCountLabel(int count) {
+    return '$count personel';
+  }
+
+  @override
+  String get personnelEmptyTeam => 'Bu timde personel yok.';
+
+  @override
+  String get personnelCloseSearchTooltip => 'Aramayı kapat';
+
+  @override
+  String get personnelCreateNewRecordSubtitle => 'Yeni personel kaydı oluştur';
+
+  @override
+  String get personnelEditOrderTitle => 'Sıralamayı düzenle';
+
+  @override
+  String get personnelSearchFieldHint => 'Personel, rütbe veya tim ara';
+
+  @override
+  String get personnelClearSearchTooltip => 'Aramayı temizle';
+
+  @override
+  String get personnelOrderSaved => 'Sıralama kaydedildi.';
+
+  @override
+  String get personnelOrderSaveFailedRetry =>
+      'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. İptal edip listeyi yeniden açın.';
+
+  @override
+  String get personnelOrderDialogInstruction =>
+      'Sürükleyin veya oklarla taşıyın. Kaydet ile uygulayın.';
+
+  @override
+  String get personnelOrderEmpty => 'Sıralanacak kayıt yok.';
+
+  @override
+  String get personnelOrderUnsavedChanges => 'Değişiklikler kaydedilmedi';
+
+  @override
+  String get personnelOrderLoadFailed => 'Liste yüklenemedi. Tekrar deneyin.';
+
+  @override
+  String get personnelOrderInlineSaveFailed =>
+      'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. Taslağınız korunuyor; gerekirse vazgeçip yeniden açın.';
+
+  @override
+  String get personnelOrderInlineInstruction =>
+      'Timleri ve personelleri sağdaki tutamaçtan sürükleyin.';
+
+  @override
+  String get personnelOrderUnassignedGroup => 'Time atanmamış personel';
+
+  @override
+  String get personnelOrderUnknownTeamGroup => 'Bilinmeyen tim';
+
+  @override
+  String personnelOrderSortTeamSemantics(String name) {
+    return '$name timini sırala';
+  }
+
+  @override
+  String personnelOrderSortPersonSemantics(String name) {
+    return '$name sırasını değiştir';
+  }
+
+  @override
+  String get bulkPersonnelSampleHint =>
+      '1. J.Asb.Çvş. Örnek PERSONEL\n2. J.Uzm.Çvş. Ali YILMAZ';
+
+  @override
+  String get taskTeamRepairAdminRequired =>
+      'Bu işlem için yönetici yetkisi gerekir.';
+
+  @override
+  String taskTeamRepairRepairedCount(int count) {
+    return '$count kayıt onarıldı.';
+  }
+
+  @override
+  String get taskTeamRepairRefreshPreview => 'Önizlemeyi yenile';
+
+  @override
+  String get taskTeamRepairVerifySavedBackup => 'Kaydedilen yedeği doğrula';
+
+  @override
+  String get taskTeamRepairActionFailed =>
+      'İşlem tamamlanamadı. Yetkinizi ve verileri kontrol edip önizlemeyi yenileyin.';
+
+  @override
+  String get taskTeamRepairReselectToVerify =>
+      'Şimdi kaydettiğiniz yedeği yeniden seçip doğrulayın.';
+
+  @override
+  String get taskTeamRepairBackupNotSaved =>
+      'Yedek kaydedilmedi. Hiçbir kayıt değiştirilmedi.';
+
+  @override
+  String get taskTeamRepairBackupVerified =>
+      'Yedek doğrulandı. Onarımı Uygula ile başlatabilirsiniz.';
+
+  @override
+  String get taskTeamRepairBackupVerifyFailed =>
+      'Yedek doğrulanamadı. Kaydettiğiniz dosyayı seçin. Hiçbir kayıt değiştirilmedi.';
+
+  @override
+  String get taskTeamRepairPreviewDescription =>
+      'Yalnız güvenilir tarihçesi bulunan boş görev timleri doldurulur. Dolu alanlar ve belirsiz kayıtlar korunur. Henüz hiçbir veri değiştirilmedi.';
+
+  @override
+  String taskTeamRepairPreviewCounts(int unknownCount, int outsideCount) {
+    return 'Belirsiz: $unknownCount (korunur). Tim dışı: $outsideCount.';
+  }
+
+  @override
+  String get taskTeamRepairNoCandidates => 'Onarılabilecek kayıt yok.';
+
+  @override
+  String taskTeamRepairSuggestedHeader(int count) {
+    return '$count kayıt için önerilen görev timi:';
+  }
+
+  @override
+  String taskTeamRepairCandidateTitle(
+      int assignmentId, int activityId, int personnelId) {
+    return 'Atama #$assignmentId · Faaliyet #$activityId · Personel #$personnelId';
+  }
+
+  @override
+  String taskTeamRepairCandidateSubtitle(
+      String date, String teamName, String teamId) {
+    return '$date → $teamName (Tim ID: $teamId)';
+  }
+
+  @override
+  String get taskTeamRepairNoneId => 'yok';
+
+  @override
+  String get taskTeamRepairSecurityNotice =>
+      'Tam yedek hassas bilgiler içerir. Güvenli bir konuma kaydedin; ardından aynı dosyayı yeniden seçip doğrulayın. Uygula seçilene kadar onarım yapılmaz.';
+
+  @override
+  String get matrixQuickCardHeybet => 'HEYBET';
+
+  @override
+  String get matrixQuickCardReadyForce => 'HAZIR KITA';
+
+  @override
+  String get matrixQuickCardGuluskur => 'GÜLÜŞKÜR';
+
+  @override
+  String get matrixQuickCardWatch => 'NÖBET';
+
+  @override
+  String get matrixQuickCardLeaveReport => 'İZİN / RAPOR';
+
+  @override
+  String get matrixBatchAddSegment => 'Seri Ekle';
+
+  @override
+  String get matrixBatchRemoveSegment => 'Seri Çıkar';
+
+  @override
+  String get matrixBatchSelectDutyHint => 'Görev seç';
+
+  @override
+  String get matrixBatchDutyLabel => 'Görev';
+
+  @override
+  String get matrixBatchSelectCardHint => 'Kart seç';
+
+  @override
+  String get matrixBatchFallbackCardLabel => 'Kart (yoksa)';
+
+  @override
+  String get matrixBatchTapDaysToAdd =>
+      'Eklemek istediğiniz günlere dokunun (günde tek kart varsa ona eklenir).';
+
+  @override
+  String get matrixBatchTapDaysToRemove =>
+      'Çıkarmak istediğiniz dolu günlere dokunun.';
+
+  @override
+  String matrixBatchRemoveCountButton(int count) {
+    return 'Çıkar ($count)';
+  }
+
+  @override
+  String matrixBatchAddCountButton(int count) {
+    return 'Ekle ($count)';
+  }
+
+  @override
+  String get matrixDayEnterCardNameError => 'Faaliyet kartı adı girin.';
+
+  @override
+  String get matrixDaySelectCardError => 'Faaliyet kartı seçin.';
+
+  @override
+  String get matrixDaySelectDutyOrStatusError => 'Görev veya durum seçin.';
+
+  @override
+  String get matrixDayRecordSentForApproval =>
+      'Kayıt yönetici onayına gönderildi.';
+
+  @override
+  String matrixDayRecordAddedForPerson(String name) {
+    return '$name için kayıt eklendi.';
+  }
+
+  @override
+  String matrixDayConflictWarning(String name, String date) {
+    return 'Çakışma: $name için $date tarihinde başka bir kayıt veya rapor var.';
+  }
+
+  @override
+  String matrixDayAddFailed(String error) {
+    return 'Kayıt eklenemedi: $error';
+  }
+
+  @override
+  String get matrixDayExistingCardSegment => 'Mevcut Kart';
+
+  @override
+  String get matrixDayNewCardSegment => 'Yeni Kart';
+
+  @override
+  String get matrixDaySelectActivityCardHint => 'Faaliyet kartı seçin';
+
+  @override
+  String get matrixDayDailyActivityCardLabel => 'Günün Faaliyet Kartı';
+
+  @override
+  String get matrixDayActivityCardNameLabel => 'Faaliyet Kartı Adı';
+
+  @override
+  String get matrixDaySelectDutyStatusHint => 'Görev / durum seçin';
+
+  @override
+  String get matrixDayDutyStatusLabel => 'Görev / Durum';
+
+  @override
+  String get matrixDayOptionalNoteLabel => 'Açıklama (opsiyonel)';
+
+  @override
+  String matrixDayMovedToDate(String date) {
+    return '$date tarihine taşındı.';
+  }
+
+  @override
+  String get matrixDayTargetConflict =>
+      'Çakışma: hedef günde başka bir kayıt var.';
+
+  @override
+  String matrixDayMoveFailed(String error) {
+    return 'Taşınamadı: $error';
+  }
+
+  @override
+  String matrixDayCopiedDaysPart(int count) {
+    return '$count güne kopyalandı';
+  }
+
+  @override
+  String matrixDayConflictDaysPart(int count) {
+    return '$count gün çakışma';
+  }
+
+  @override
+  String matrixDayFailedDaysPart(int count) {
+    return '$count gün hata';
+  }
+
+  @override
+  String matrixDayCopyFailedSummary(String summary) {
+    return 'Kopyalanamadı ($summary)';
+  }
+
+  @override
+  String get matrixDayCopyMultiSegment => 'Kopyala (Çoklu)';
+
+  @override
+  String get matrixDayMoveSingleSegment => 'Taşı (Tek Gün)';
+
+  @override
+  String get matrixDayMoveToSelectedButton => 'Seçili Güne Taşı';
+
+  @override
+  String matrixDayCopyToSelectedCountButton(int count) {
+    return 'Seçili $count Güne Kopyala';
+  }
+
+  @override
+  String get matrixDropSelectDutyFirst => 'Önce görev veya durum seçin.';
+
+  @override
+  String matrixDropSentForApproval(String date) {
+    return '$date kaydı yönetici onayına gönderildi.';
+  }
+
+  @override
+  String matrixDropAddedToDate(String date) {
+    return '$date tarihine eklendi.';
+  }
+
+  @override
+  String matrixDropConflictPersonTarget(String name) {
+    return 'Çakışma: $name için hedef günde başka bir kayıt var.';
+  }
+
+  @override
+  String matrixDropActionFailed(String error) {
+    return 'İşlem başarısız: $error';
+  }
+
+  @override
+  String matrixDropSourceInfo(String activityName, String duty) {
+    return 'Kaynak: $activityName ($duty)';
+  }
+
+  @override
+  String get matrixDropCopySegment => 'Kopyala';
+
+  @override
+  String get matrixDropMoveSegment => 'Taşı';
+
+  @override
+  String get matrixDropSelectDutyHint => 'Görev seçin';
+
+  @override
+  String get matrixDropMoveHereButton => 'Buraya Taşı';
+
+  @override
+  String get matrixDropCopyHereButton => 'Buraya Kopyala';
+
+  @override
+  String get matrixDropTargetDayCardsHeader => 'Hedef Günün Görev Kartları';
+
+  @override
+  String get matrixDropNoCardsOnDay => 'Bu günde henüz faaliyet kartı yok.';
+
+  @override
+  String get matrixDropCreateNewCardButton => 'Yeni Görev Kartı Oluştur';
+
+  @override
+  String matrixManageEditDutyTitle(String activityName) {
+    return 'Görevi Düzenle • $activityName';
+  }
+
+  @override
+  String get matrixManageNoteLabel => 'Açıklama';
+
+  @override
+  String get matrixManageAssignmentUpdated => 'Atama güncellendi.';
+
+  @override
+  String matrixManageConflictOnDate(String date) {
+    return 'Çakışma: bu personelin $date tarihinde başka bir kaydı var.';
+  }
+
+  @override
+  String matrixManageUpdateFailed(String error) {
+    return 'Güncellenemedi: $error';
+  }
+
+  @override
+  String matrixManageRemoveContinuationWarning(
+      String name, String activityName, String sourceDate) {
+    return '$name, \"$activityName\" kartından çıkarılacak.\n\nUyarı: Bu kayıt $sourceDate tarihli görevden devrediyor; çıkarırsanız her iki gündeki kayıt da silinir.';
+  }
+
+  @override
+  String matrixManageRemoveConfirm(
+      String name, String activityName, String sourceDate) {
+    return '$name, \"$activityName\" ($sourceDate) kartından çıkarılsın mı?';
+  }
+
+  @override
+  String get matrixManageRemovePersonTitle => 'Personeli Çıkar';
+
+  @override
+  String get matrixManageRemoveAction => 'Çıkar';
+
+  @override
+  String get matrixManageCleanEmptyCardTitle => 'Boş Kartı Temizle';
+
+  @override
+  String matrixManageCleanEmptyCardConfirm(String activityName) {
+    return '\"$activityName\" kartında başka personel kalmadı. Boş faaliyet kartını da silmek ister misiniz?';
+  }
+
+  @override
+  String get matrixManageKeepCard => 'Kalsın';
+
+  @override
+  String get matrixManageDeleteCard => 'Kartı Sil';
+
+  @override
+  String matrixManagePersonRemoved(String name) {
+    return '$name karttan çıkarıldı.';
+  }
+
+  @override
+  String matrixManageRemoveFailed(String error) {
+    return 'Çıkarılamadı: $error';
+  }
+
+  @override
+  String get matrixManageNoRecordsOnDate =>
+      'Bu tarihte kayıtlı görev veya izin yok.';
+
+  @override
+  String matrixManageNotePrefix(String note) {
+    return 'Not: $note';
+  }
+
+  @override
+  String get matrixManageCopyMoveTooltip => 'Başka güne kopyala / taşı';
+
+  @override
+  String get matrixManageEditDutyTooltip => 'Görevi düzenle';
+
+  @override
+  String get matrixManageRemovePersonTooltip => 'Personeli çıkar';
+
+  @override
+  String get matrixManageAddRecordToday => 'Bu Güne Kayıt Ekle';
+
+  @override
+  String get matrixManageAddAnotherRecordToday => 'Bu Güne Başka Kayıt Ekle';
+
+  @override
+  String get matrixCalendarRemoveRecordTitle => 'Kaydı Çıkar';
+
+  @override
+  String matrixCalendarRemoveDayConfirm(
+      String name, int day, int month, int count) {
+    return '$name • $day.$month tarihindeki $count kayıt çıkarılsın mı?';
+  }
+
+  @override
+  String matrixCalendarRecordsRemoved(int count) {
+    return '$count kayıt çıkarıldı.';
+  }
+
+  @override
+  String get matrixCalendarRemoveSingleFailed => 'Kayıt çıkarılamadı.';
+
+  @override
+  String get matrixCalendarBatchRemoveTitle => 'Toplu Çıkar';
+
+  @override
+  String matrixCalendarBatchRemoveConfirm(String name, int count) {
+    return '$name için seçili $count gündeki kayıtlar çıkarılsın mı?';
+  }
+
+  @override
+  String matrixCalendarRecordsRemovedPartial(int removed, int failed) {
+    return '$removed kayıt çıkarıldı, $failed kayıt çıkarılamadı.';
+  }
+
+  @override
+  String matrixCalendarRecordsRemoveFailedCount(int failed) {
+    return '$failed kayıt çıkarılamadı.';
+  }
+
+  @override
+  String matrixCalendarAddedDaysPart(int count) {
+    return '$count güne eklendi';
+  }
+
+  @override
+  String matrixCalendarAddFailedSummary(String summary) {
+    return 'Kayıt eklenemedi ($summary)';
+  }
+
+  @override
+  String get matrixCalendarBatchOpenChip => 'Seri Açık';
+
+  @override
+  String get matrixCalendarBatchToggleChip => 'Seri Ekle/Çıkar';
+
+  @override
+  String get matrixCalendarDropToRemove => 'Çıkarmak için buraya bırak';
+
+  @override
+  String matrixGroupCountLabel(int count) {
+    return '$count grup';
+  }
+
+  @override
+  String get matrixFreeOrEmptyDay => 'Boş / Serbest';
+
+  @override
+  String matrixDutyStatusGroupCount(int count) {
+    return '$count görev / durum';
+  }
+
+  @override
+  String get matrixExcelSheetName => 'Aylık Faaliyet Matrisi';
+
+  @override
+  String get matrixExcelColSequence => 'S.No';
+
+  @override
+  String get matrixExcelColRank => 'Rütbesi';
+
+  @override
+  String get matrixExcelColFullName => 'Adı Soyadı';
+
+  @override
+  String get matrixExcelColTotalX => 'Toplam X';
+
+  @override
+  String get matrixExcelShareText =>
+      'Nizam - Aylık Faaliyet Matrisi Excel Çıktısı';
+
+  @override
+  String get matrixMedicalReportCardName => 'Tıbbi Rapor';
+
+  @override
+  String analyticsXCountValue(String count) {
+    return '$count X';
+  }
+
+  @override
+  String analyticsHeroTotalXLabel(String avg) {
+    return 'Toplam Çarpı · Ort. $avg X';
+  }
+
+  @override
+  String analyticsHeroTotalTasksValue(String count) {
+    return '$count Görev';
+  }
+
+  @override
+  String analyticsHeroActiveTeamsOnly(int count) {
+    return '$count Aktif Tim';
+  }
+
+  @override
+  String analyticsHeroTeamsAndTopDuty(int count, String duty) {
+    return '$count Tim · En yoğun: $duty';
+  }
+
+  @override
+  String analyticsEffectivePercentValue(int pct) {
+    return '%$pct Fiili';
+  }
+
+  @override
+  String analyticsHeroEffectiveSublabel(int recorded, int total) {
+    return 'Müsait güne oran · $recorded/$total aktif gün';
+  }
+
+  @override
+  String get analyticsHeroCompactTotalX => 'Toplam Çarpı';
+
+  @override
+  String get analyticsHeroCompactCompletedTasks => 'Yapılan Görev';
+
+  @override
+  String get analyticsHeroCompactEffectiveRate => 'Fiili Oran';
+
+  @override
+  String analyticsInsightsBanner(int count, String insights) {
+    return '$count Tespit: $insights';
+  }
+
+  @override
+  String get analyticsUnitBalanceScoreTitle => 'BİRLİK DENGE SKORU';
+
+  @override
+  String analyticsScoreOutOf100(int score) {
+    return '$score / 100';
+  }
+
+  @override
+  String analyticsPeopleFormattedCount(String count) {
+    return '$count kişi';
+  }
+
+  @override
+  String analyticsPeopleOutOfHeadcount(String unique, String headcount) {
+    return '$unique / $headcount kişi';
+  }
+
+  @override
+  String get analyticsKpiTotalXTitle => 'Toplam Çarpı (X)';
+
+  @override
+  String analyticsAvgXPerPerson(String avg) {
+    return 'Ort. $avg X / kişi';
+  }
+
+  @override
+  String analyticsTasksFormattedCount(String count) {
+    return '$count görev';
+  }
+
+  @override
+  String analyticsTopDutyLabel(String duty) {
+    return 'En yoğun: $duty';
+  }
+
+  @override
+  String get analyticsActiveTeamTitle => 'Aktif Tim';
+
+  @override
+  String analyticsTeamsFormattedCount(String count) {
+    return '$count tim';
+  }
+
+  @override
+  String get analyticsActivityDayTitle => 'Faaliyet Günü';
+
+  @override
+  String get analyticsActiveDaysInSelectedRange => 'Seçili aralıkta aktif gün';
+
+  @override
+  String get analyticsMetricTeamParticipationTitle => 'Tim Katılımı';
+
+  @override
+  String get analyticsMetricTeamParticipationTooltip =>
+      'En az bir tim personelinin görevlendirildiği faaliyet; tam tim demek değildir';
+
+  @override
+  String get analyticsMetricDutyDayTitle => 'Görev Günü';
+
+  @override
+  String get analyticsMetricDutyDayTooltip =>
+      'Görevlendirme bulunan benzersiz takvim günü';
+
+  @override
+  String get analyticsMetricUniquePersonnelTitle => 'Benzersiz Personel';
+
+  @override
+  String get analyticsMetricUniquePersonnelTooltip => 'Görev alan kişi sayısı';
+
+  @override
+  String get analyticsMetricPersonTaskTitle => 'Kişi–Görev';
+
+  @override
+  String get analyticsMetricPersonTaskTooltip => 'Kişi-faaliyet tekil ataması';
+
+  @override
+  String get analyticsMetricPersonDayTitle => 'Personel–Gün';
+
+  @override
+  String get analyticsMetricPersonDayTooltip => 'Adam-gün toplam yükü';
+
+  @override
+  String get analyticsDutyComparisonTitle => 'Görev Karşılaştırması';
+
+  @override
+  String get analyticsParticipationShareLabel => 'Katılım Payı';
+
+  @override
+  String get analyticsNoDutyDataToShow => 'Gösterilecek görev verisi yok.';
+
+  @override
+  String analyticsDutyParticipationSemantics(
+      String duty, int count, String pct) {
+    return '$duty: $count katılım (%$pct)';
+  }
+
+  @override
+  String analyticsTeamParticipationsCount(int count) {
+    return '$count tim katılımı';
+  }
+
+  @override
+  String get analyticsMonthlyTrendTitle => 'Aylık Trend';
+
+  @override
+  String get analyticsLegendTeamParticipation => 'Tim katılımı';
+
+  @override
+  String get analyticsLegendDay => 'Gün';
+
+  @override
+  String get analyticsNoMonthlyTrendToShow => 'Gösterilecek aylık trend yok.';
+
+  @override
+  String analyticsMonthRowSemantics(
+      String month, int participations, int days) {
+    return '$month: $participations katılım, $days gün';
+  }
+
+  @override
+  String analyticsParticipationsAbbrev(int count) {
+    return '$count k.';
+  }
+
+  @override
+  String analyticsDaysAbbrev(int count) {
+    return '$count g.';
+  }
+
+  @override
+  String get analyticsNoDutyDetailsFound =>
+      'Açılımı yapılacak görev detayı bulunamadı.';
+
+  @override
+  String get analyticsDutyDetailBreakdownTitle =>
+      'Tim ve Personel Görev Detay Açılımı';
+
+  @override
+  String analyticsTeamFallbackName(int id) {
+    return 'Tim #$id';
+  }
+
+  @override
+  String analyticsTeamCardSubtitle(
+      int participations, int days, int people, int tasks) {
+    return '$participations Katılım · $days Gün · $people Kişi · $tasks Personel–Görev';
+  }
+
+  @override
+  String analyticsDutyTileSubtitle(int participations, int days, int people) {
+    return '$participations Katılım · $days Gün · $people Kişi';
+  }
+
+  @override
+  String analyticsActivitiesCountLabel(int count) {
+    return '$count Faaliyet';
+  }
+
+  @override
+  String analyticsActivitySubtitleSameDay(int count, String status) {
+    return '$count Personel · Durum: $status';
+  }
+
+  @override
+  String analyticsActivitySubtitleWithSourceDate(
+      int count, String status, String sourceDate) {
+    return '$count Personel · Durum: $status · Başlangıç: $sourceDate';
+  }
+
+  @override
+  String get analyticsUnknownHistoricalAssignmentsTitle =>
+      'Timi Bilinmeyen Geçmiş Atamalar';
+
+  @override
+  String get analyticsUnknownHistoricalAssignmentsSubtitle =>
+      'Timi eşleşmeyen kayıtlar tim toplamlarına dahil edilmemiştir.';
+
+  @override
+  String get monthlyAnalyticsShareText => 'Aylık görev analizi';
+
+  @override
+  String get monthlyAnalyticsExcelExportFailed =>
+      'Excel dışa aktarılamadı. Tekrar deneyin.';
+
+  @override
+  String get monthlyAnalyticsTitle => 'Aylık Görev Özeti';
+
+  @override
+  String monthlyAnalyticsSelectedPeriod(String start, String end, String days) {
+    return 'Seçili dönem: $start — $end ($days gün)';
+  }
+
+  @override
+  String monthlyAnalyticsScopeLine(String team, String duty, String status) {
+    return '$team · $duty · Durum: $status';
+  }
+
+  @override
+  String get monthlyAnalyticsPreparingExcel => 'Excel hazırlanıyor…';
+
+  @override
+  String get monthlyAnalyticsExportExcel => 'Excel dışa aktar';
+
+  @override
+  String get monthlyAnalyticsNoDutyInPeriod =>
+      'Seçilen dönemde görev kaydı bulunamadı.';
+
+  @override
+  String get monthlyAnalyticsDataScopeQualityTitle => 'Veri kapsamı ve kalite';
+
+  @override
+  String monthlyAnalyticsDataScopeQualitySubtitle(
+      String unknown, String unclassified) {
+    return '$unknown timi bilinmeyen · $unclassified sınıflandırılmamış';
+  }
+
+  @override
+  String monthlyAnalyticsQualityReferenceNote(String asOf) {
+    return 'Referans: $asOf. Gelecek tarihler planlanandır; geçmiş kayıtlar tamamlanmayı kanıtlamaz. Kayıt yok, görev yapılmadığı anlamına gelmez.';
+  }
+
+  @override
+  String monthlyAnalyticsQualityTeamCoverageNote(
+      String known, String unknown, String unclassified) {
+    return 'Tim bilgisi bilinen: $known; bilinmeyen: $unknown; sınıflandırılmamış: $unclassified. Tim kapsamı, tim bilgisi bilinen görevlendirmelerin payıdır.';
+  }
+
+  @override
+  String get monthlyAnalyticsQualityCountingNote =>
+      'Sayılar faaliyet başlangıç tarihindeki kişi-görev kayıtlarıdır. İki güne yayılan görev ikinci kez sayılmaz. Görev alanına karışmış personel satırları yalnız doğrulanabiliyorsa faaliyet başlığındaki görevle gösterilir. Kaynak kayıtlar değiştirilmez; belirsiz etiketler korunur.';
+
+  @override
+  String monthlyAnalyticsQualityDuplicatesNote(
+      String duplicates, String activities) {
+    return 'Kaynakta yinelenen atama: $duplicates; olası yinelenen faaliyet: $activities.';
+  }
+
+  @override
+  String get analyticsStatusApprovedLong => 'Onaylanan';
+
+  @override
+  String get analyticsStatusPending => 'Bekleyen';
+
+  @override
+  String get analyticsStatusRejected => 'Reddedilen';
+
+  @override
+  String get analyticsStatusApprovedShort => 'Onaylı';
+
+  @override
+  String get monthlyDailyAssignmentsTitle => 'Günlük görevlendirmeler';
+
+  @override
+  String get monthlyDailySelectDay => 'Gün seç';
+
+  @override
+  String get monthlyDailyRecorded => 'Kayıtlı';
+
+  @override
+  String get monthlyDailyPlanned => 'Planlanan';
+
+  @override
+  String get monthlyDailyDashNoRecord => '— Kayıt yok';
+
+  @override
+  String monthlyDailyPeakAssignments(String max) {
+    return 'En yüksek: $max atama';
+  }
+
+  @override
+  String get monthlyDailyTouchHint =>
+      'Günlük personel ataması · Ayrıntı için güne dokunun.';
+
+  @override
+  String monthlyDailyBarSemantics(String date, String count, String state) {
+    return '$date: $count atama · $state';
+  }
+
+  @override
+  String get monthlyDailyPickerHelpText => 'Ayrıntısı görüntülenecek gün';
+
+  @override
+  String get monthlyDetailUniquePersonnelTitle => 'Görev alan farklı kişi';
+
+  @override
+  String get monthlyDetailTotalAssignmentsTitle => 'Toplam görevlendirme';
+
+  @override
+  String get monthlyDetailPersonUnit => 'kişi';
+
+  @override
+  String get monthlyDetailAssignmentUnit => 'atama';
+
+  @override
+  String get monthlyDetailUniquePersonnelCompact => 'Farklı kişi';
+
+  @override
+  String get monthlyDetailAssignmentCountCompact => 'Atama sayısı';
+
+  @override
+  String get monthlyDetailDutiesHeader => 'Görevler';
+
+  @override
+  String monthlyDetailDutySemantics(String duty, String count) {
+    return '$duty: $count atama';
+  }
+
+  @override
+  String monthlyDetailAssignmentsPill(String count) {
+    return '$count atama';
+  }
+
+  @override
+  String get monthlyDetailTeamsHeader => 'Timler';
+
+  @override
+  String get monthlyDetailNoTeamRecords => 'Tim bilgisi bulunan kayıt yok.';
+
+  @override
+  String monthlyDetailTeamSemantics(String team, String people, String total) {
+    return '$team: $people farklı kişi · $total görevlendirme';
+  }
+
+  @override
+  String monthlyDetailUniquePeoplePill(String count) {
+    return '$count farklı kişi';
+  }
+
+  @override
+  String get monthlyDetailSinglePersonCaveat =>
+      'Bir kişinin atanması tam tim görevi anlamına gelmez.';
+
+  @override
+  String monthlyDetailTeamsAssignedNote(String count) {
+    return '$count timden personel görevlendirildi.';
+  }
+
+  @override
+  String monthlyDetailTeamsTabWithCount(int count) {
+    return 'Timler ($count)';
+  }
+
+  @override
+  String get monthlyDetailEmptyDayCaveat =>
+      'Bu gün için görev kaydı bulunamadı. Görev yapılmadığı sonucu çıkarılamaz.';
+
+  @override
+  String get monthlyDetailPlannedDayCaveat =>
+      'İleri tarihli görevlendirmeler planlanandır.';
+
+  @override
+  String get monthlyDetailRecordedDayCaveat =>
+      'Kayıt bulunması görevin tamamlandığını göstermez.';
+
+  @override
+  String monthlyDetailUnknownTeamCount(String count) {
+    return 'Tim bilgisi bulunmayan: $count atama';
+  }
+
+  @override
+  String get monthlyDetailHeaderOverline => 'Günlük ayrıntı';
+
+  @override
+  String get monthlyPeriodPreviousMonthTooltip => 'Önceki ay';
+
+  @override
+  String get monthlyPeriodPickerHelpText => 'Görüntülenecek ayı seçin';
+
+  @override
+  String get monthlyPeriodSelectedRangeLabel => 'Seçili dönem';
+
+  @override
+  String get monthlyPeriodNextMonthTooltip => 'Sonraki ay';
+
+  @override
+  String get monthlySummaryHeadcountTitle => 'Personel mevcudu (güncel)';
+
+  @override
+  String get monthlySummaryTotalXLowerTitle => 'Toplam çarpı (X)';
+
+  @override
+  String monthlySummaryCoverageLine(
+      String recorded, String total, String coverage) {
+    return 'Kayıt bulunan gün: $recorded / $total · Tim bilgisi kapsaması: %$coverage';
+  }
+
+  @override
+  String get monthlySummaryHeadcountUnknownNote =>
+      'Güncel personel mevcudu bilinmiyor; görev kayıtlarından türetilmez.';
+
+  @override
+  String monthlySummaryHeadcountKnownNote(String asOfPart) {
+    return 'Güncel mevcut$asOfPart: yetkili aktif, demo olmayan personel. Ay, görev ve durum filtresinden bağımsızdır.';
+  }
+
+  @override
+  String get monthlyReportDutyDistributionTitle => 'Görev dağılımı';
+
+  @override
+  String get monthlyReportDutyDistributionSubtitle =>
+      'Yüzdeler, seçili dönemdeki tüm görevlendirmelerin payıdır.';
+
+  @override
+  String get monthlyReportTeamDutyMatrixTitle => 'Tim × görev matrisi';
+
+  @override
+  String get monthlyReportTeamDutyMatrixSubtitle =>
+      'Her hücre farklı kişi / atama sayısıdır. Satır toplamındaki kişiler görevler arasında tekilleştirilir. Yana kaydırın.';
+
+  @override
+  String get monthlyReportNoAuthorizedTeams => 'Yetkili tim kaydı bulunamadı.';
+
+  @override
+  String get monthlyReportColTeam => 'Tim';
+
+  @override
+  String get monthlyReportColTotal => 'Toplam';
+
+  @override
+  String monthlyReportDutyRowLabel(String duty, String count, String pct) {
+    return '$duty · $count atama · %$pct';
+  }
+
+  @override
+  String monthlyReportMatrixCellValue(String people, String assignments) {
+    return '$people kişi / $assignments atama';
+  }
+
+  @override
+  String get personnelCalendarNotFound => 'Personel kaydı bulunamadı.';
+
+  @override
+  String get personnelCalendarOpenFullMatrix => 'Tam Aylık Matrisi Aç';
+
+  @override
+  String personnelXOpenTeamCalendarFailed(String error) {
+    return 'Tim takvimi açılamadı: $error';
+  }
+
+  @override
+  String get personnelXTrackingTitle => 'Personel Çarpı (X) Takibi';
+
+  @override
+  String get personnelXMatrixButton => 'Matris';
+
+  @override
+  String get personnelXNoRecordsInPeriod =>
+      'Seçilen dönemde çarpı (X) kaydı bulunamadı.';
+
+  @override
+  String get personnelXTeamMonthlyCalendarTooltip => 'Tim aylık takvimi';
+
+  @override
+  String personnelXStreakShort(int days) {
+    return '${days}g seri';
+  }
+
+  @override
+  String personnelXLeaveShort(int days) {
+    return '${days}g iz/rap';
+  }
+
+  @override
+  String personnelXBreakdownDayItem(String duty, int days) {
+    return '$duty: ${days}g';
+  }
+
+  @override
+  String personnelXRibbonLeaveBadge(int days) {
+    return 'İZ $days';
+  }
+
+  @override
+  String get personnelXLeaveReportLegend => 'İZ/RAP';
+
+  @override
+  String personnelXDutyColorsTitle(int count) {
+    return 'Görev Renkleri ($count)';
+  }
+
+  @override
+  String get personnelXLegendCollapse => 'Daralt';
+
+  @override
+  String get analyticsDatePickerHelp => 'Görev tarihi';
+
+  @override
+  String get analyticsRangePickerHelp => 'Rapor dönemi · en fazla 366 gün';
+
+  @override
+  String get analyticsMax366DaysError => 'En fazla 366 gün seçin.';
+
+  @override
+  String get analyticsPreviousDayTooltip => 'Önceki gün';
+
+  @override
+  String get analyticsNextDayTooltip => 'Sonraki gün';
+
+  @override
+  String get analyticsTodayButton => 'Bugün';
+
+  @override
+  String get analyticsSelectPeriodButton => 'Dönem seç';
+
+  @override
+  String get analyticsHideFilters => 'Filtreleri gizle';
+
+  @override
+  String get analyticsShowFilters => 'Tim, görev ve onay filtreleri';
+
+  @override
+  String get analyticsAllTeamsLabel => 'Tüm timler';
+
+  @override
+  String get analyticsSelectedTeamFallback => 'Seçili tim';
+
+  @override
+  String get analyticsAllDutiesLabel => 'Tüm görevler';
+
+  @override
+  String analyticsActiveFilterSummary(String team, String duty, String status) {
+    return 'Aktif filtre: $team · $duty · $status';
+  }
+
+  @override
+  String get analyticsAllAuthorizedTeams => 'Tüm yetkili timler';
+
+  @override
+  String get analyticsSelectedTeamUnavailable => 'Seçili tim kullanılamıyor';
+
+  @override
+  String get analyticsDutyFieldLabel => 'Görev';
+
+  @override
+  String get analyticsApprovalStatusFieldLabel => 'Onay durumu';
+
+  @override
+  String get analyticsRecordChecksTitle => 'Kayıt kontrolleri';
+
+  @override
+  String analyticsRecordChecksDetail(int duplicates, int activities) {
+    return '$duplicates tekrarlanan atama tekilleştirildi. $activities olası mükerrer faaliyet ayrı tutuldu.';
+  }
+
+  @override
+  String analyticsUnknownTeamsCountTitle(int count) {
+    return '$count atamanın tim bilgisi eksik';
+  }
+
+  @override
+  String get analyticsUnknownTeamsSubtitle => 'Nedenini ve kayıtları görüntüle';
+
+  @override
+  String get analyticsUnknownTeamsDetailTitle => 'Timi belirlenemeyen atamalar';
+
+  @override
+  String get analyticsUnknownTeamsDetailExplanation =>
+      'Görev tarihindeki tim bilgisi kayıtlı değil. Güncel tim bilgisi geçmişe uygulanmaz.';
+
+  @override
+  String get analyticsPdfShareText => 'Görev, Tim ve Çarpı (X) Analiz Raporu';
+
+  @override
+  String get analyticsPdfExportFailed =>
+      'PDF raporu oluşturulamadı. Tekrar deneyin.';
+
+  @override
+  String get analyticsWatchRosterTooltip => 'Nöbet çizelgesi';
+
+  @override
+  String get analyticsPdfSummaryTooltip => 'PDF özet raporu';
+
+  @override
+  String get analyticsSettingsTooltip => 'Analiz ayarları';
+
+  @override
+  String get analyticsLoadFailed => 'Analiz yüklenemedi.';
+
+  @override
+  String get analyticsAdvancedChartsTitle => 'Grafikler ve aylık eğilimler';
+
+  @override
+  String get analyticsTeamActivityDetailsTitle =>
+      'Tim bazında faaliyet ayrıntıları';
+
+  @override
+  String get analyticsTabTeams => 'Timler';
+
+  @override
+  String get analyticsTabMonthlyBreakdown => 'Aylık Döküm';
+
+  @override
+  String get analyticsTabRecordDetails => 'Kayıt Ayrıntısı';
+
+  @override
+  String get analyticsFiltersLoadFailed => 'Filtreler yüklenemedi.';
+
+  @override
+  String get analyticsMethodologyTitle => 'Analiz Metodolojisi';
+
+  @override
+  String get analyticsToggleTheme => 'Temayı değiştir';
+
+  @override
+  String get analyticsRefresh => 'Yenile';
+
+  @override
+  String get analyticsMethodologyDialogTitle =>
+      'Görev kayıtları nasıl sayılır?';
+
+  @override
+  String get analyticsMethodologyDialogBody =>
+      'Her tim seçilen tarihte bir kez listelenir. Kişi sayıları tekil personeldir. Her faaliyet ve görev ayrı bir görev kaydıdır; matriste birden fazla güne işaretlenmesi yeni kayıt oluşturmaz. Önceki günden devam eden görevin başlangıç tarihi detayda korunur. Bir kişinin katılımı tüm timin görevlendirildiği anlamına gelmez. Bu ekran kayıtları değiştirmez.';
+
+  @override
+  String get teamReportDailyTitle => 'Günlük Tim Görevleri';
+
+  @override
+  String get teamReportPeriodTitle => 'Tim Görev Raporu';
+
+  @override
+  String teamReportHeaderStats(int teams, int people) {
+    return 'Personel görevlendirilen timler: $teams · $people farklı kişi';
+  }
+
+  @override
+  String get teamReportEmptyPeriod =>
+      'Seçilen dönemde görevlendirme kaydı yok.';
+
+  @override
+  String teamReportInactiveTeamsTitle(int count) {
+    return 'Kaydı olmayan timler ($count)';
+  }
+
+  @override
+  String get teamReportZeroRecords => '0 kayıt';
+
+  @override
+  String teamReportAvgXPart(String avg) {
+    return ' · Ort. $avg X';
+  }
+
+  @override
+  String get teamReportDetailsTooltip => 'Tim detayları';
+
+  @override
+  String teamReportCardSubtitle(int tasks, int people, String avgPart) {
+    return '$tasks görev · $people kişi$avgPart';
+  }
+
+  @override
+  String get teamLoadRangeTitle => 'TİM YÜK ARALIĞI · MİN — ORT — MAX';
+
+  @override
+  String teamLoadRangeUnitAvg(String avg) {
+    return 'Birlik Ort: $avg X';
+  }
+
+  @override
+  String teamLoadRangeRowStats(int min, int max, String avg) {
+    return '$min–$max X  (Ort. $avg)';
+  }
+
+  @override
+  String get teamMonthlyEmptyFiltered =>
+      'Seçilen filtrelerde aylık tim görev kaydı bulunamadı.';
+
+  @override
+  String get teamMonthlyBalanceTitle => 'Timler Arası Görev Denge Analizi';
+
+  @override
+  String get teamMonthlyBalanceDescription =>
+      'Tim bazında görev alan farklı kişiler ve görevlendirmeler gösterilir. Bir kişinin atanması tam tim görevi anlamına gelmez. Kişi-görev sayısı personel mevcudu değildir.';
+
+  @override
+  String get teamMonthlyDistributionTableTitle =>
+      'Aylık Tim Görev Dağılım Tablosu';
+
+  @override
+  String get teamMonthlyStatPersonTask => 'kişi-görev';
+
+  @override
+  String get teamMonthlyStatDutyDay => 'görev günü';
+
+  @override
+  String get teamMonthlyStatUniquePerson => 'farklı kişi';
+
+  @override
+  String teamMonthlyDutyRowSubtitle(int tasks, int people, int days) {
+    return '$tasks kişi-görev · $people farklı kişi · $days gün';
+  }
+
+  @override
+  String teamMonthlyMonthSubtitle(int tasks, int days) {
+    return '$tasks kişi-görev · $days gün';
+  }
+
+  @override
+  String teamMonthlyMonthDutySubtitle(int tasks, int people, int days) {
+    return '$tasks kişi-görev · $people kişi · $days gün';
+  }
+
+  @override
+  String get teamMonthlyPersonnelInDutyTitle => 'Görevdeki Personel';
+
+  @override
+  String teamMonthlyPersonnelInDutyStats(int tasks, int people) {
+    return '$tasks kişi-görev · $people farklı kişi';
+  }
+
+  @override
+  String get teamMonthlyNoNewAssignmentsInPeriod =>
+      'Bu dönemde başlayan yeni görevlendirme yok.';
+
+  @override
+  String teamReportDetailsHeaderStats(int records, int people) {
+    return '$records görev kaydı · $people farklı kişi';
+  }
+
+  @override
+  String teamReportDetailsDateAndPeople(String date, int people) {
+    return '$date · $people kişi';
+  }
+
+  @override
+  String get analyticsExcelSheetSummary => 'Özet';
+
+  @override
+  String get analyticsExcelSheetDaily => 'Günlük';
+
+  @override
+  String get analyticsExcelSheetDuties => 'Görevler';
+
+  @override
+  String get analyticsExcelSheetTeamMatrix => 'Tim Matrisi';
+
+  @override
+  String get analyticsExcelSheetQuality => 'Kalite';
+
+  @override
+  String get analyticsExcelSheetPersonnelX => 'Personel X';
+
+  @override
+  String get analyticsExcelSummaryColMetric => 'Aylık görev özeti';
+
+  @override
+  String get analyticsExcelSummaryColValue => 'Değer';
+
+  @override
+  String get analyticsExcelStartInclusive => 'Başlangıç (dahil)';
+
+  @override
+  String get analyticsExcelEndInclusive => 'Bitiş (dahil)';
+
+  @override
+  String get analyticsExcelReferenceDate => 'Referans tarihi';
+
+  @override
+  String get analyticsExcelTeamScope => 'Tim kapsamı';
+
+  @override
+  String get analyticsExcelDutyScope => 'Görev kapsamı';
+
+  @override
+  String get analyticsExcelStatusScope => 'Durum kapsamı';
+
+  @override
+  String get analyticsExcelTotalAssignmentsNotPeople =>
+      'Toplam görevlendirme (kişi sayısı değil)';
+
+  @override
+  String get analyticsExcelRecordedDays => 'Kayıt bulunan gün';
+
+  @override
+  String get analyticsExcelSelectedDays => 'Seçili gün';
+
+  @override
+  String get analyticsExcelKnownTeamAssignments => 'Timi bilinen görevlendirme';
+
+  @override
+  String get analyticsExcelUnknownTeamAssignments =>
+      'Timi bilinmeyen görevlendirme';
+
+  @override
+  String get analyticsExcelTeamCoveragePct => 'Tim bilgisi kapsamı (%)';
+
+  @override
+  String get analyticsExcelUnrecordedDays => 'Kayıt bulunmayan gün';
+
+  @override
+  String get analyticsExcelPlannedAssignments => 'Planlanan görevlendirme';
+
+  @override
+  String get analyticsExcelHeadcountDate => 'Mevcut bilgisi tarihi';
+
+  @override
+  String get analyticsExcelColDate => 'Tarih';
+
+  @override
+  String get analyticsExcelColAssignment => 'Görevlendirme';
+
+  @override
+  String get analyticsExcelColDateNature => 'Tarih niteliği';
+
+  @override
+  String get analyticsExcelColRecordedAssignment => 'Kayıtlı atama';
+
+  @override
+  String get analyticsExcelColPlannedAssignment => 'Planlanan atama';
+
+  @override
+  String get analyticsExcelPastOrToday => 'Geçmiş / bugün';
+
+  @override
+  String get analyticsExcelColSharePct => 'Pay (%)';
+
+  @override
+  String analyticsExcelDutyUniquePeopleCol(String duty) {
+    return '$duty · farklı kişi';
+  }
+
+  @override
+  String analyticsExcelDutyAssignmentCol(String duty) {
+    return '$duty · görevlendirme';
+  }
+
+  @override
+  String get analyticsExcelTotalUniquePeople => 'Toplam farklı kişi';
+
+  @override
+  String get analyticsExcelQualityColCheck => 'Kontrol / tanım';
+
+  @override
+  String get analyticsExcelQualityColExplanation => 'Değer / açıklama';
+
+  @override
+  String get analyticsExcelUnclassifiedDuty => 'Sınıflandırılmamış görev';
+
+  @override
+  String get analyticsExcelQualityCountingUnit => 'Sayım birimi';
+
+  @override
+  String get analyticsExcelQualityCountingUnitDesc =>
+      'Faaliyet / personel / tarihsel tim / normalize görev başına tek görevlendirme.';
+
+  @override
+  String get analyticsExcelQualityDateDesc =>
+      'Kaynak faaliyet tarihi sayılır; iki günlük kapsama ayrıca eklenmez.';
+
+  @override
+  String get analyticsExcelQualityTeamMatrix => 'Tim matrisi';
+
+  @override
+  String get analyticsExcelQualityTeamMatrixDesc =>
+      'Yalnız bilinen tarihsel timler. Bilinmeyen timler genel toplamda yer alır.';
+
+  @override
+  String get analyticsExcelQualityPlannedDesc =>
+      'Referans tarihinden sonraki kaynak tarihler planlanandır.';
+
+  @override
+  String get analyticsExcelQualityCompletion => 'Tamamlanma';
+
+  @override
+  String get analyticsExcelQualityCompletionDesc =>
+      'Geçmiş tarih tamamlanmış görev kanıtı değildir.';
+
+  @override
+  String get analyticsExcelQualityEmptyDay => 'Boş gün';
+
+  @override
+  String get analyticsExcelQualityEmptyDayDesc =>
+      'Kayıt yok anlamına gelir; görev yapılmadığını kanıtlamaz.';
+
+  @override
+  String get analyticsExcelQualityDutyNames => 'Görev adları';
+
+  @override
+  String get analyticsExcelQualityDutyNamesDesc =>
+      'Yalnız açık HAZIRKITA alias eşlemesi uygulanır; diğer etiketleri gözden geçirin.';
+
+  @override
+  String get analyticsExcelQualityScope => 'Kapsam';
+
+  @override
+  String get analyticsExcelQualityScopeDesc =>
+      'Seçili başlangıç ve bitiş dahil edilir; kısmi dönem tam ay sayılmaz.';
+
+  @override
+  String get analyticsExcelQualityTeamCoverage => 'Tim bilgisi kapsamı';
+
+  @override
+  String get analyticsExcelQualityTeamCoverageDesc =>
+      'Timi bilinen görevlendirme / tüm görevlendirmeler; veri yoksa 0.';
+
+  @override
+  String get analyticsExcelQualityHeadcountDesc =>
+      'Yetkili, aktif, demo olmayan personelin güncel mevcudu; tarih/görev/durum filtrelerinden bağımsızdır. Geçmiş ay mevcudu değildir.';
+
+  @override
+  String get analyticsExcelQualityUniquePeopleDesc =>
+      'Seçili dönemdeki farklı personel sayısıdır. Aynı kişi birden çok görevlendirmede yer alabilir.';
+
+  @override
+  String get analyticsExcelQualityMatrixPeople => 'Tim matrisi kişi sayıları';
+
+  @override
+  String get analyticsExcelQualityMatrixPeopleDesc =>
+      'Görev başına farklı kişi sayıları toplanmaz. Bir görevli bütün timin görev aldığı anlamına gelmez.';
+
+  @override
+  String get analyticsExcelColNetXDays => 'Net X Günü';
+
+  @override
+  String get analyticsExcelColDutyBreakdown => 'Görev Kırılımı';
+
+  @override
+  String analyticsExcelChartDrawingName(int index) {
+    return 'Görevlendirme $index';
+  }
+
+  @override
+  String get analyticsPdfAllTeams => 'Tüm Timler';
+
+  @override
+  String get analyticsPdfAllDuties => 'Tüm Görevler';
+
+  @override
+  String get analyticsPdfDocTitle =>
+      'Aylık Görev, Tim ve Çarpı (X) Brifing Raporu';
+
+  @override
+  String get analyticsPdfHeaderTitle =>
+      'AYLIK GÖREV, TİM VE ÇARPI (X) BRİFİNG RAPORU';
+
+  @override
+  String analyticsPdfFooterGenerated(String dateTime) {
+    return 'NİZAM · Oluşturma: $dateTime';
+  }
+
+  @override
+  String analyticsPdfFooterPage(int page, int total) {
+    return 'Sayfa $page / $total';
+  }
+
+  @override
+  String analyticsPdfEndOfMonthInsights(String insights) {
+    return 'Ay Sonu Tespitleri: $insights';
+  }
+
+  @override
+  String get analyticsPdfSection1Title => '1. Tim Yük ve Denge Analizi';
+
+  @override
+  String get analyticsPdfNoTeamRecords => 'Tim kaydı yok.';
+
+  @override
+  String get analyticsPdfColMinAvgMax => 'Min–Ort–Max';
+
+  @override
+  String get analyticsPdfColEffectivePct => 'Fiili %';
+
+  @override
+  String get analyticsPdfSection2Title => '2. Görev Türü Dağılımı';
+
+  @override
+  String get analyticsPdfNoDutyRecords => 'Görev kaydı yok.';
+
+  @override
+  String get analyticsPdfColDutyType => 'Görev Türü';
+
+  @override
+  String get analyticsPdfColPerson => 'Kişi';
+
+  @override
+  String get analyticsPdfSection3Title =>
+      '3. Personel Net Çarpı (X) ve Görev Kırılımı';
+
+  @override
+  String get analyticsPdfNoPersonnelXRecords =>
+      'Seçilen dönemde personel çarpı kaydı bulunamadı.';
+
+  @override
+  String get analyticsPdfColNetX => 'Net X';
+
+  @override
+  String get analyticsPdfColDutyDayBreakdown => 'Görev Türü Gün Kırılımı';
+
+  @override
+  String get analyticsPdfKpiTotalX => 'TOPLAM ÇARPI';
+
+  @override
+  String get analyticsPdfKpiCompletedTasks => 'YAPILAN GÖREV';
+
+  @override
+  String get analyticsPdfKpiActiveTeamPerson => 'AKTİF TİM / KİŞİ';
+
+  @override
+  String get analyticsPdfKpiEffectiveRate => 'FİİLİ ORAN';
+
+  @override
+  String get analyticsPdfKpiAvailableDayRatio => 'Müsait güne oran';
+
+  @override
+  String get analyticsPdfKpiBalanceScore => 'DENGE SKORU';
+
+  @override
+  String analyticsDaysShortValue(int days) {
+    return '${days}g';
+  }
+
+  @override
+  String get analyticsInvalidCalendarDate => 'Geçersiz takvim tarihi';
+
+  @override
+  String get analyticsRangeMustBe1To366Days => 'Aralık 1–366 gün olmalı';
+
+  @override
+  String get analyticsBalanceBalanced => 'Dengeli';
+
+  @override
+  String get analyticsBalanceModerate => 'Orta Denge';
+
+  @override
+  String get analyticsBalanceUnbalanced => 'Dengesiz';
+
+  @override
+  String analyticsInsightTeamAboveAvg(String teamName, int diffPct) {
+    return '$teamName ortalamadan +%$diffPct yüklü';
+  }
+
+  @override
+  String analyticsInsightConsecutiveX(int days, String shortName) {
+    return '$days gün kesintisiz X ($shortName)';
+  }
+
+  @override
+  String analyticsInsightHighLeaveTeam(
+      String teamName, int leaveDays, int effPct) {
+    return '$teamName $leaveDays gün İZ/RAP (%$effPct fiili)';
+  }
+
+  @override
+  String get activityArchiveExportDayTitle => 'Günün çıktısını al';
+
+  @override
+  String get activityArchiveExportSelectedButton => 'Seçilenlerin çıktısını al';
+
+  @override
+  String get activityDetailLoading => 'Yükleniyor…';
+
+  @override
+  String get activityDetailNotFound => 'Faaliyet artık mevcut değil.';
+
+  @override
+  String get activityTemplateHeybet => 'Heybet';
+
+  @override
+  String get activityTemplateHazirKita => 'Hazır Kıta';
+
+  @override
+  String get activityTemplateGuluskur => 'Gülüşkür';
+
+  @override
+  String get activityTemplateNobet => 'Nöbet';
+
+  @override
+  String get activityTemplateDevriye => 'Devriye';
+
+  @override
+  String get activityTemplateGorev => 'Görev';
+
+  @override
+  String get activitySelectSquadsAction => 'Tim seç';
+
+  @override
+  String get activityCopyEmptyNotice => 'Kartta kopyalanacak personel yok.';
+
+  @override
+  String get activityCopyToAnotherDayTitle => 'Başka Güne Kopyala';
+
+  @override
+  String get activityCopyToAnotherDaySubtitle =>
+      'Aynı personelleri ve görevleri seçilen güne ekle';
+
+  @override
+  String get activityCopySelectDifferentDay =>
+      'Kopyalamak için başka bir gün seçin.';
+
+  @override
+  String activityCopyResultSummary(int added, int already, int skipped) {
+    return '$added personel kopyalandı. $already personel zaten kayıtlı. $skipped personel çakışma nedeniyle eklenmedi.';
+  }
+
+  @override
+  String get activityCopyStaleCardError =>
+      'Kart değişti; güncel kartı açıp tekrar deneyin.';
+
+  @override
+  String get activityCopyFailedError => 'Kart kopyalanamadı. Tekrar deneyin.';
+
+  @override
+  String get activityDateChangeTaskTeamChangedError =>
+      'Görev timi bilgisi değişti. İşlemi yeniden deneyin.';
+
+  @override
+  String get activityDateChangeRecordChangedError =>
+      'Kayıt değişti. İşlemi yeniden deneyin.';
+
+  @override
+  String activityExportSelectedTeamsSubtitle(
+      String date, String activity, String teams, int count) {
+    return '$date · $activity · $teams · $count onaylı görev personeli';
+  }
+
+  @override
+  String activityExportCardSubtitle(String date, String activity, int count) {
+    return '$date · $activity · $count onaylı görev personeli';
+  }
+
+  @override
+  String get activityReassignExistingOptionTitle =>
+      'Mevcut personele görev ata';
+
+  @override
+  String get activityReassignExistingOptionSubtitle =>
+      'Eklenmiş personeli seçerek görevini değiştir';
+
+  @override
+  String activityTeamPersonnelCountSummary(int teams, int personnel) {
+    return '$teams tim · $personnel personel';
+  }
+
+  @override
+  String get activityDetailExportAction => 'Faaliyetin çıktısını al';
+
+  @override
+  String get activityDetailCreateTemgundrapDraft =>
+      'TEMGÜNDRAP taslağı oluştur';
+
+  @override
+  String activityCardPendingBadge(int count) {
+    return '$count bekleyen';
+  }
+
+  @override
+  String activityCardRejectedBadge(int count) {
+    return '$count reddedilen';
+  }
+
+  @override
+  String get archiveActionSelect => 'Faaliyet seç';
+
+  @override
+  String get archiveActionCombine => 'Kartları birleştir';
+
+  @override
+  String get archiveActionReorder => 'Sırala';
+
+  @override
+  String get archiveExportTakeOutputTitle => 'Çıktı Al';
+
+  @override
+  String get archiveExportSinglePngDesc => 'Tek PNG';
+
+  @override
+  String get archiveExportChooseLayoutShareDesc =>
+      'Belge düzenini seç ve paylaş';
+
+  @override
+  String get archiveExportChooseLayoutPrintDesc =>
+      'Belge düzenini seç ve yazdır';
+
+  @override
+  String get archiveExportForMessagingDesc => 'Mesajlaşma uygulamaları için';
+
+  @override
+  String get archiveExportTemgundrapDraftDesc =>
+      'Ayrı rapor akışında düzenlenebilir taslak oluştur';
+
+  @override
+  String get archiveExportTimeTapToOpen => 'Eklemek için açın';
+
+  @override
+  String collapsibleSquadPersonCount(int count) {
+    return '$count kişi';
+  }
+
+  @override
+  String get collapsibleSquadHidePersonnel => 'Personeli gizle';
+
+  @override
+  String get collapsibleSquadShowPersonnel => 'Personeli göster';
+
+  @override
+  String get rosterFormatSeparateTemgundrapError =>
+      'Rapor için ayrı TEMGÜNDRAP işlemini kullanın.';
+
+  @override
+  String get rosterPreviewSeparateTemgundrapError =>
+      'TEMGÜNDRAP ayrı rapor akışından açılmalıdır.';
+
+  @override
+  String get rosterPreviewAppBarTitle => 'Çıktı Hazırlığı';
+
+  @override
+  String get rosterRuleBadgeLabel => '21+ X';
+
+  @override
+  String get teamSelectionCloseTooltip => 'Seçimi kapat';
+
+  @override
+  String teamSelectionSelectedTeams(int count) {
+    return '$count tim seçildi';
+  }
+
+  @override
+  String get teamSelectionSelectAll => 'Tümünü seç';
+
+  @override
+  String get teamSelectionDeselectAll => 'Seçimi kaldır';
+
+  @override
+  String teamSelectionPersonCount(int count) {
+    return '$count personel';
+  }
+
+  @override
+  String get teamSelectionReassignDuty => 'Görev Değiştir';
+
+  @override
+  String get teamSelectionMoreActionsTooltip => 'Diğer işlemler';
+
+  @override
+  String get teamSelectionRemoveFromActivity => 'Faaliyetten çıkar';
+
+  @override
+  String get rosterOutputUniquePeopleLabel => 'benzersiz kişi';
+
+  @override
+  String rosterOutputCardCount(int count) {
+    return '$count kart';
+  }
+
+  @override
+  String get rosterOutputTodayLabel => 'Bugün';
+
+  @override
+  String get rosterOutputPreviousDayLabel => 'Önceki gün';
+
+  @override
+  String get rosterOutputCountUpdatesHint =>
+      'Kart seçtikçe kişi sayısı güncellenir';
+
+  @override
+  String get rosterOutputNoCommonPeople => '✓ Ortak kişi yok';
+
+  @override
+  String rosterOutputCommonPeopleOnce(int count) {
+    return '✓ $count ortak kişi çıktıda bir kez yer alır';
+  }
+
+  @override
+  String get rosterOutputCalculatingCounts => 'Kişi sayıları hesaplanıyor…';
+
+  @override
+  String get rosterOutputCountsFailed => 'Kişi sayıları alınamadı';
+
+  @override
+  String rosterOutputSelectedCardCount(int count) {
+    return '$count kart seçili';
+  }
+
+  @override
+  String get rosterOutputAddedToOutput => 'Çıktıya eklendi';
+
+  @override
+  String get rosterOutputTapToAdd => 'Eklemek için dokun';
+
+  @override
+  String get rosterOutputSelectedDateHeader => 'SEÇİLEN TARİH';
+
+  @override
+  String get rosterOutputSelectCardsTitle => 'Kartları seç';
+
+  @override
+  String get rosterOutputCloseSorting => 'Sıralamayı kapat';
+
+  @override
+  String get rosterOutputSortShort => 'Sırala ↗';
+
+  @override
+  String get rosterOutputSortSelected => 'Seçilenleri sırala ↗';
+
+  @override
+  String get rosterOutputPreviousDayCards => 'Önceki günün kartları';
+
+  @override
+  String get rosterOutputTodayCards => 'Bugünün kartları';
+
+  @override
+  String rosterOutputSelectedCount(int count) {
+    return '$count seçili';
+  }
+
+  @override
+  String get rosterOutputTwoDaysFooter =>
+      'İki günün kartları ayrı kalır. Ortak kişiler çıktıda bir kez yer alır.';
+
+  @override
+  String rosterOutputPreviewWithPeople(int count) {
+    return '$count kişiyle önizle';
+  }
+
+  @override
+  String bulkImportProblemCountPill(int problems, int total) {
+    return '$problems sorun / $total p.';
+  }
+
+  @override
+  String get bulkImportDateUnspecified => 'Tarih belirtilmedi';
+
+  @override
+  String get bulkImportConfirmCardsPreviewDesc =>
+      'Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve görevde kart varsa mevcut kart tamamlanır.';
+
+  @override
+  String bulkImportConfirmTargetCardDesc(String activity, String date) {
+    return 'Bu kartlar henüz kaydedilmemiş önizlemedir. Mevcut karta eklenecek: $activity • $date. Yeni kart oluşturulmaz. Kaynak tarihleri aşağıdadır; farklıysa kaydetmeden önce onayınız istenir.';
+  }
+
+  @override
+  String get bulkImportMetricCardLabel => 'kart';
+
+  @override
+  String get bulkImportMetricAssignmentLabel => 'personel kaydı';
+
+  @override
+  String get bulkImportMetricDayLabel => 'gün';
+
+  @override
+  String get bulkImportRecordsToAddTitle => 'Eklenecek kayıtlar';
+
+  @override
+  String get bulkImportTeamUnspecified => 'Takım belirtilmedi';
+
+  @override
+  String get bulkImportConfirmAndSaveButton => 'Onayla ve Kaydet';
+
+  @override
+  String get bulkImportHeaderImageSource => 'Görselden okunan liste';
+
+  @override
+  String get bulkImportHeaderMessagingSource => 'WhatsApp / Telegram';
+
+  @override
+  String get bulkImportAdvancedOptions => 'Gelişmiş seçenekler';
+
+  @override
+  String get bulkImportOutcomeAdded => 'Personele görev eklendi';
+
+  @override
+  String get bulkImportOutcomeAlreadyAssigned => 'Bu kartta zaten kayıtlı';
+
+  @override
+  String get bulkImportOutcomeConflict => 'Aynı gün görev kaydı var';
+
+  @override
+  String bulkImportOutcomeExistingRecord(String description) {
+    return 'Mevcut kayıt: $description';
+  }
+
+  @override
+  String bulkImportOverviewCounts(int personnel, int cards, int days) {
+    return '$personnel personel  •  $cards kart  •  $days gün';
+  }
+
+  @override
+  String bulkImportOverviewReviewSuffix(int count) {
+    return '  •  $count inceleme';
+  }
+
+  @override
+  String bulkImportCardFallbackTitle(int number) {
+    return 'Kart #$number';
+  }
+
+  @override
+  String get bulkImportResultNoneAdded => 'Yeni personel eklenmedi';
+
+  @override
+  String get bulkImportResultPartial => 'Kısmen tamamlandı';
+
+  @override
+  String get bulkImportResultCompleted => 'Tamamlandı';
+
+  @override
+  String get bulkImportResultTitle => 'Aktarım sonucu';
+
+  @override
+  String get bulkImportResultAddedMetric => 'Eklendi';
+
+  @override
+  String get bulkImportResultSkippedMetric => 'Atlandı';
+
+  @override
+  String bulkImportResultActivityDateCount(int count) {
+    return '$count faaliyet / tarih';
+  }
+
+  @override
+  String get bulkImportResultExistingPreserved => 'Mevcut kayıtlar korunuyor.';
+
+  @override
+  String bulkImportResultSkippedTab(int count) {
+    return 'Atlananlar ($count)';
+  }
+
+  @override
+  String bulkImportResultAddedTab(int count) {
+    return 'Eklenenler ($count)';
+  }
+
+  @override
+  String get bulkImportResultSkippedExplanation =>
+      'Zaten kayıtlı veya aynı gün görev kaydı bulunan personeller eklenmedi.';
+
+  @override
+  String get bulkImportResultAddedExplanation =>
+      'Görev kaydı başarıyla eklenen personeller.';
+
+  @override
+  String get bulkImportResultEmptyGroup => 'Bu grupta personel yok.';
+
+  @override
+  String get bulkImportSessionChangedError => 'Oturum değişti.';
+
+  @override
+  String get bulkImportSessionRequiredError => 'Oturum gerekli.';
+
+  @override
+  String get bulkImportSessionAuthorityChangedError =>
+      'Oturum yetkisi değişti.';
+
+  @override
+  String get bulkImportNewPersonnelAdminRequiredError =>
+      'Yeni personel için yönetici gerekli.';
+
+  @override
+  String bulkImportSuggestedTeamNotice(String team) {
+    return 'Önerilen tim: $team. Görev tarihindeki tim henüz doğrulanmadı.';
+  }
+
+  @override
+  String get bulkImportConfirmTeamForDuty => 'Bu timi görev için doğrula';
+
+  @override
+  String get bulkImportTimeRangeSampleHint => '08:00 - 19:30';
+
+  @override
+  String importDatePastWarning(String date) {
+    return 'Geçmiş tarih: $date';
+  }
+
+  @override
+  String importDateFutureWarning(String date) {
+    return 'Bugünden 3 günden fazla ileride: $date';
+  }
+
+  @override
+  String get importDateConfirmTitle => 'Kayıt tarihini onayla';
+
+  @override
+  String get importDateFixTitle => 'Tarihi düzeltin';
+
+  @override
+  String importDateInvalidMessage(String dates) {
+    return 'Geçersiz tarih: $dates. Kayıttan önce önizlemede tarihi düzeltin.';
+  }
+
+  @override
+  String importDateSourceDatesLabel(String dates) {
+    return 'Kaynak tarihleri: $dates';
+  }
+
+  @override
+  String importDateTargetCardMessage(String date) {
+    return 'Hedef kartın tarihi: $date. Yeni kart oluşturulmayacak; personeller bu karta ve bu tarihe eklenecek. Kaynak tarihlerini korumak için iptal edip genel toplu aktarımı kullanın.';
+  }
+
+  @override
+  String get importDateWriteConfirmationNotice =>
+      'Onay verirseniz kayıt belirtilen güne yazılacak. Henüz hiçbir kayıt yapılmadı.';
+
+  @override
+  String get importDateApproveAndContinue => 'Onayla ve devam et';
+
+  @override
+  String bulkImportAddToTeamSuffix(String team) {
+    return '$team Timine';
+  }
+
+  @override
+  String stagedTaskTeamConfirmTitle(String date) {
+    return 'Görev tarihindeki timi doğrula: $date';
+  }
+
+  @override
+  String get stagedTaskTeamNewPersonnel => 'Yeni personel';
+
+  @override
+  String get commonOutOfSquad => 'Tim dışı';
+
+  @override
+  String bulkImportHoursNote(String times) {
+    return 'Saat: $times';
+  }
+
+  @override
+  String bulkImportAddedToTeamDraftNotice(
+      String rank, String name, String team) {
+    return '$rank $name — $team taslağına eklendi. Kaydet ile kalıcı olur.';
+  }
+
+  @override
+  String get reassignAdminRequiredError =>
+      'Görev değiştirmek için yönetici yetkisi gerekli.';
+
+  @override
+  String get reassignDutyUnchangedInfo =>
+      'Seçilen personelin görevi zaten aynı.';
+
+  @override
+  String reassignDutyUpdatedSuccess(int count) {
+    return '$count personelin görevi güncellendi.';
+  }
+
+  @override
+  String get reassignDutyFailedError =>
+      'Görevler değiştirilemedi. Güncel listeyi açıp tekrar deneyin.';
+
+  @override
+  String reassignSelectedRatio(int selected, int total) {
+    return '$selected / $total personel seçildi';
+  }
+
+  @override
+  String reassignNewDutyButton(String duty) {
+    return 'Yeni görev: $duty';
+  }
+
+  @override
+  String reassignUpdateCountButton(int count) {
+    return '$count kişinin görevini güncelle';
+  }
+
+  @override
+  String get taskTeamConfirmTitle => 'Görev tarihindeki timi doğrula';
+
+  @override
+  String taskTeamConfirmDescription(String date) {
+    return '$date tarihindeki görev timi doğrulanamadı veya yeniden doğrulama gerekiyor. Bu seçim yalnızca görev kaydına uygulanır; personelin bağlı olduğu tim değişmez.';
+  }
+
+  @override
+  String get taskTeamCommonChoiceLabel => 'Tümüne uygulanacak görev timi';
+
+  @override
+  String get taskTeamApplyToAllButton => 'Bu timi tümüne uygula';
+
+  @override
+  String get taskTeamSelectHint => 'Görev timini seçin';
+
+  @override
+  String get taskTeamConfirmChoicesButton => 'Seçimleri doğrula';
+
+  @override
+  String get combinedHeybetInvalidDatesError =>
+      'Kartlar seçilen güne veya önceki güne ait olmalı.';
+
+  @override
+  String get combinedHeybetCardChangedError =>
+      'Seçilen kart değişti veya silindi. Önizlemeyi yeniden açın.';
+
+  @override
+  String get combinedHeybetOnlyHeybetError =>
+      'Birleşik çıktı yalnızca Heybet için oluşturulur.';
+
+  @override
+  String get combinedHeybetAnchorChangedError =>
+      'Ana faaliyet değişti veya silindi. Listeyi yeniden açın.';
+
+  @override
+  String get rosterExportSheetName => 'İsim Listesi';
+
+  @override
+  String get rosterExportMasterSheetName => 'Tüm Faaliyetler';
+
+  @override
+  String get rosterHeaderSerialNo => 'S. NU';
+
+  @override
+  String get rosterHeaderUnit => 'BİRLİĞİ';
+
+  @override
+  String get rosterHeaderRank => 'RÜTBE';
+
+  @override
+  String get rosterHeaderFullName => 'ADI SOYADI';
+
+  @override
+  String get rosterHeaderOther => 'DİĞER';
+
+  @override
+  String get rosterSummarySectionTitle => 'GÖREV VE MEVCUT ÖZETİ';
+
+  @override
+  String get rosterGroupAllOtherPersonnel => 'Diğer Tüm Personel';
+
+  @override
+  String rosterOtherDutiesCount(int count) {
+    return 'Diğer Görevler: $count Personel';
+  }
+
+  @override
+  String rosterRankCountOfficer(int count) {
+    return 'Subay: $count';
+  }
+
+  @override
+  String rosterRankCountNco(int count) {
+    return 'Astsubay: $count';
+  }
+
+  @override
+  String rosterRankCountSpecialistGendarmerie(int count) {
+    return 'Uzman Jandarma: $count';
+  }
+
+  @override
+  String rosterRankCountSpecialistSergeant(int count) {
+    return 'Uzman Erbaş: $count';
+  }
+
+  @override
+  String rosterRankCountEnlisted(int count) {
+    return 'Er / Erbaş: $count';
+  }
+
+  @override
+  String rosterTotalStrengthPersonnel(int count) {
+    return 'TOPLAM MEVCUT: $count Personel';
+  }
+
+  @override
+  String rosterTotalStrengthCount(int count) {
+    return 'TOPLAM MEVCUT: $count';
+  }
+
+  @override
+  String rosterBoxTotalCount(int count) {
+    return 'Toplam $count';
+  }
+
+  @override
+  String rosterSpecialDutyRankSummary(String label, int total, int officer,
+      int nco, int specGend, int specSgt, int other) {
+    return '$label: $total Personel (Subay: $officer • Astsubay: $nco • Uzman Jandarma: $specGend • Uzman Erbaş: $specSgt • Diğer: $other)';
+  }
+
+  @override
+  String rosterExcelShareText(String activity) {
+    return '$activity - Resmi İsim Listesi Excel Dökümanı';
+  }
+
+  @override
+  String rosterMasterExcelShareText(String title) {
+    return '$title - Günlük Tüm Faaliyetler Birleşik Excel Dökümanı';
+  }
+
+  @override
+  String rosterPdfShareText(String activity) {
+    return '$activity - Resmi İsim Listesi PDF Dökümanı';
+  }
+
+  @override
+  String get pdfStylePickerTitle => 'PDF Şablon Görünüm Stili Seçiniz';
+
+  @override
+  String get pdfStylePickerSubtitle =>
+      'Çıktı almak istediğiniz resmi PDF düzenini seçin:';
+
+  @override
+  String get pdfStyle1Title => 'Stil 1: Dikey Blok Mimarisi (VIP Format)';
+
+  @override
+  String get pdfStyle1Subtitle =>
+      'Birlik ve özel görev alanlarını kesintisiz blok görünümünde gösterir.';
+
+  @override
+  String get pdfStyle2Title => 'Stil 2: Akıllı Sayfa Kırılımı Formatı';
+
+  @override
+  String get pdfStyle2Subtitle =>
+      'Klasik 5 sütunlu tablo. Her satır tam çizgili ve sayfa geçişlerine dayanıklıdır.';
+
+  @override
+  String get pdfStyle3Title => 'Stil 3: Askeri Şerit Başlık Formatı';
+
+  @override
+  String get pdfStyle3Subtitle =>
+      'Her Birlik/Tim grubunun ilk satırını gri bantla vurgular.';
+
+  @override
+  String pdfRosterPageFooter(int number, int total, String date) {
+    return 'Sayfa $number / $total • Tarih: $date';
+  }
+
+  @override
+  String get pdfRosterRowOverflowError =>
+      'Kadro tablosundaki bir satır A4 sayfasına sığmıyor.';
+
+  @override
+  String get pdfRosterPreparedBy => 'Düzenleyen: Nizam';
+
+  @override
+  String get rosterImageTypeLabel => 'Liste görseli';
+
+  @override
+  String get rosterImageConfirmButton => 'Görseli seç';
+
+  @override
+  String get rosterImageAndroidPickerSource => 'Android görsel seçici';
+
+  @override
+  String get rosterImageUnsupportedError =>
+      'Görselden aktarım yalnızca Android ve iOS cihazlarda kullanılabilir.';
+
+  @override
+  String get rosterImageNoNamesError =>
+      'Görselde eşleştirilecek personel adı bulunamadı.';
+
+  @override
+  String get rosterImageEmptyFileError =>
+      'Seçilen görsel dosyası boş okunuyor.';
+
+  @override
+  String get rosterMatrixMissingPersonnelIdError => 'Personel kimliği eksik.';
+
+  @override
+  String get passwordPolicyMinLengthError =>
+      'Parola en az 12 karakter olmalıdır.';
+
+  @override
+  String get passwordHasherEmptyError => 'Parola boş olamaz.';
+
+  @override
+  String get backupLosslessVerificationError =>
+      'Yedek geri yüklenirken veri değişeceği için onarım yapılamaz.';
+
+  @override
+  String get backupUnsupportedFormatError =>
+      'Bu yedek biçimi veya sürümü desteklenmiyor.';
+
+  @override
+  String get backupChecksumMismatchError =>
+      'Yedek dosyasının bütünlük kontrolü başarısız. Dosya bozulmuş olabilir.';
+
+  @override
+  String get backupActivityAssignmentRefLabel => 'Faaliyet-atama bağlantısı';
+
+  @override
+  String get backupPersonnelAssignmentRefLabel => 'Personel-atama bağlantısı';
+
+  @override
+  String get backupInvalidDateError => 'Yedek tarihi geçersiz.';
+
+  @override
+  String backupPreferenceClearError(String key) {
+    return '$key tercihi temizlenemedi.';
+  }
+
+  @override
+  String backupPreferenceInvalidError(String key) {
+    return '$key tercihi geçersiz.';
+  }
+
+  @override
+  String backupPreferenceSaveError(String key) {
+    return '$key tercihi kaydedilemedi.';
+  }
+
+  @override
+  String get backupMaxSizeExceededError =>
+      'Yedek dosyası izin verilen boyutu aşıyor.';
+
+  @override
+  String get backupInvalidJsonError => 'Yedek dosyası geçerli JSON içermiyor.';
+
+  @override
+  String backupInvalidFieldError(String field) {
+    return '$field alanı geçersiz.';
+  }
+
+  @override
+  String backupTableRecordsInvalidError(String key) {
+    return '$key kayıtları geçersiz veya çok büyük.';
+  }
+
+  @override
+  String backupTableRecordItemInvalidError(String key) {
+    return '$key kayıtlarından biri geçersiz.';
+  }
+
+  @override
+  String get backupInvalidRosterSignersError =>
+      'Görev imzacı ayarları geçersiz.';
+
+  @override
+  String get backupInvalidApproverDefaultsError =>
+      'Onaylayan varsayılanları geçersiz.';
+
+  @override
+  String get backupInvalidCardOrderError =>
+      'Faaliyet kart sıralaması geçersiz.';
+
+  @override
+  String get backupInvalidTemgundrapError => 'TEMGÜNDRAP verisi geçersiz.';
+
+  @override
+  String backupDuplicateIdError(String table) {
+    return '$table tablosunda yinelenen kimlik var.';
+  }
+
+  @override
+  String backupMissingReferenceError(String label) {
+    return '$label yedekte eksik bir kayda işaret ediyor.';
+  }
+
+  @override
+  String get repairAuditInvalidError => 'Onarım denetim kaydı geçersiz.';
+
+  @override
+  String get repairGuardBrokenReferencesError =>
+      'Kayıpsız yedek oluşturulamıyor; bozuk başvurular korunuyor.';
+
+  @override
+  String get repairGuardUnsupportedTableError =>
+      'Yedekte desteklenmeyen tablo var; onarım yapılamaz.';
+
+  @override
+  String get repairServiceAdminRequiredError =>
+      'Bu işlem için güncel yönetici yetkisi gerekiyor.';
+
+  @override
+  String get repairServiceBackupMismatchError =>
+      'Kaydedilip yeniden açılan yedek önizleme ile eşleşmiyor.';
+
+  @override
+  String get repairServiceDataChangedError =>
+      'Veriler değişti; yeni önizleme ve yedek gerekiyor.';
+
+  @override
+  String get repairServiceCandidatesChangedError => 'Onarım adayları değişti.';
+
+  @override
+  String get repairServiceSettingsChangedError =>
+      'Ayarlar değişti; yeni önizleme ve yedek gerekiyor.';
+
+  @override
+  String get repairServiceAssignmentChangedError => 'Atama değişti.';
+
+  @override
+  String get personnelBackupInvalidObjectError =>
+      'Yedek verisi beklenen JSON nesnesi formatında değil.';
+
+  @override
+  String get personnelBackupUnsupportedVersionError =>
+      'Yedek sürümü desteklenmiyor.';
+
+  @override
+  String get personnelBackupTooManyRecordsError =>
+      'Yedek çok fazla kayıt içeriyor.';
+
+  @override
+  String get personnelBackupInvalidHistoryPersonIdError =>
+      'Tim geçmişindeki personel kimliği geçersiz.';
+
+  @override
+  String get personnelBackupInvalidSortOrderError =>
+      'sortOrder negatif olmayan tam sayı olmalıdır.';
+
+  @override
+  String get personnelBackupEmptyCodeBlockError => 'Yedek kod bloğu boş.';
+
+  @override
+  String get personnelBackupInvalidJsonTextError =>
+      'Yedek metni geçerli JSON biçiminde değil. Metnin tamamını kopyalayın.';
+
+  @override
+  String personnelBackupFieldMustBeListError(String field) {
+    return '$field alanı bir liste olmalıdır.';
+  }
+
+  @override
+  String personnelBackupFieldInvalidRecordError(String field) {
+    return '$field alanında geçersiz kayıt var.';
+  }
+
+  @override
+  String get personnelBackupInvalidHistoryRecordError =>
+      'Tim geçmişinde geçersiz kayıt var.';
+
+  @override
+  String get personnelOrderSquadListChangedError =>
+      'Tim listesi değişti. Yeniden açın.';
+
+  @override
+  String get personnelOrderSquadNotFoundError => 'Tim bulunamadı.';
+
+  @override
+  String get personnelOrderAdminRequiredError =>
+      'Sıralamayı yalnızca yönetici değiştirebilir.';
+
+  @override
+  String get personnelOrderListChangedError =>
+      'Liste değişti. Listeyi yeniden açıp sıralamayı tekrar kaydedin.';
+
+  @override
+  String get personnelUpdateTargetNotFoundError =>
+      'Güncellenecek personel bulunamadı.';
+
+  @override
+  String get personnelDuplicateSameNameError =>
+      'Aynı adlı personel var. Mevcut kişiyi güncelleyin veya ayrı kişi oluşturmayı seçin.';
+
+  @override
+  String get personnelCommanderAccountNotFoundError =>
+      'Tim komutanı hesabı bulunamadı.';
+
+  @override
+  String get personnelActiveRealRequiredError =>
+      'Aktif gerçek personel seçilmeli.';
+
+  @override
+  String get personnelSeedDebugOnlyError =>
+      'Test verisi yalnızca geliştirme sürümünde oluşturulur.';
+
+  @override
+  String get personnelClearDemoDebugOnlyError =>
+      'Test verisi temizliği yalnızca geliştirme sürümünde yapılır.';
+
+  @override
+  String get activityRepoAdminOnlyError =>
+      'Bu işlem yalnızca yöneticiler tarafından yapılabilir.';
+
+  @override
+  String get activityRepoPersonnelNotFoundError =>
+      'Atama listesindeki personelden biri bulunamadı.';
+
+  @override
+  String get activityRepoActivePersonnelRequiredError =>
+      'Atama için aktif gerçek personel seçilmeli.';
+
+  @override
+  String get activityRepoCommanderOwnSquadOnlyError =>
+      'Tim komutanı yalnızca kendi timindeki personele atama yapabilir.';
+
+  @override
+  String get activityRepoDateChangedRefreshError =>
+      'Faaliyet tarihi değişti; kaydı yenileyin.';
+
+  @override
+  String get activityRepoDateChangedReconfirmTeamError =>
+      'Faaliyet tarihi değişti; görev timini yeniden doğrulayın.';
+
+  @override
+  String activityRepoOtherRecordOnDate(int id, String date) {
+    return 'Personel #$id: $date tarihinde başka bir kayıt bulunuyor.';
+  }
+
+  @override
+  String get activityRepoAssignmentListChangedError =>
+      'Atama listesi değişti; kaydı yenileyin.';
+
+  @override
+  String get activityRepoSelectTaskTeamForDateChangeError =>
+      'Tarih değişikliği için görev timi seçilmeli.';
+
+  @override
+  String activityRepoAutomaticDailyTitle(String date) {
+    return 'Günlük Faaliyet ($date)';
+  }
+
+  @override
+  String get activityRepoReportLabel => 'Rapor';
+
+  @override
+  String get activityRepoSessionAuthorityInvalidError =>
+      'Oturum yetkisi artık geçerli değil.';
+
+  @override
+  String get activityRepoCommanderAuthorityInvalidError =>
+      'Tim komutanı yetkisi artık geçerli değil.';
+
+  @override
+  String get activityRepoChangedReopenOutputError =>
+      'Faaliyet değişti. Çıktı seçimini yeniden açın.';
+
+  @override
+  String get activityRepoSelectedAssignmentsChangedError =>
+      'Seçilen atamalar değişti. Çıktı seçimini yeniden açın.';
+
+  @override
+  String get activityRepoSelectedPersonnelMissingError =>
+      'Seçilen personel artık bulunamıyor.';
+
+  @override
+  String get activityRepoNameEmptyError => 'Faaliyet adı boş olamaz.';
+
+  @override
+  String get activityRepoDateMergeUnsupportedError =>
+      'Aynı tarihte birden fazla faaliyet desteklenir. Tarih bazlı birleştirme veri kaybına yol açar.';
+
+  @override
+  String get activityRepoBulkImportAdminOnlyError =>
+      'Toplu faaliyet içe aktarma yalnızca yöneticilere açıktır.';
+
+  @override
+  String activityRepoBatchConflictDescription(
+      String name, String date, String activity) {
+    return '$name: $date tarihinde mevcut kaydı nedeniyle $activity faaliyetine eklenmedi.';
+  }
+
+  @override
+  String activityRepoTaskTeamRequiredMessage(String date, int id) {
+    return '$date tarihinde Personel #$id için görev timi doğrulanamadı. Görev timini veya Tim dışı seçeneğini belirtin.';
+  }
+
+  @override
+  String get activityRepoInvalidDutyDateError => 'Görev tarihi geçersiz.';
+
+  @override
+  String get activityRepoTeamAndOutSquadConflictError =>
+      'Görev timi ve Tim dışı birlikte seçilemez.';
+
+  @override
+  String get activityRepoTaskTeamNotFoundError => 'Görev timi bulunamadı.';
+
+  @override
+  String get activityRepoTaskTeamOutOfAuthorityError =>
+      'Görev tarihindeki tim yetki kapsamınız dışında. Yöneticiye başvurun.';
+
+  @override
+  String activityRepoSourceNotFoundError(int id) {
+    return 'Kaynak faaliyet bulunamadı: $id';
+  }
+
+  @override
+  String activityRepoTargetNotFoundError(int id) {
+    return 'Hedef faaliyet bulunamadı: $id';
+  }
+
+  @override
+  String activityRepoAssignmentNotFoundError(int id) {
+    return 'Atama bulunamadı: $id';
+  }
+
+  @override
+  String activityRepoSourceAssignmentNotFoundError(int id) {
+    return 'Kaynak atama bulunamadı: $id';
+  }
+
+  @override
+  String get activityRepoSourceAssignmentPersonMismatchError =>
+      'Kaynak atama personeli eşleşmiyor.';
+
+  @override
+  String get activityRepoCannotBeEmptyError => 'Boş olamaz.';
+
+  @override
+  String get activityRepoDutyEmptyError => 'Görev boş olamaz.';
+
+  @override
+  String get teamActivityCardTeamRequiredError =>
+      'Tim kimliği ve adı zorunludur';
+
+  @override
+  String bulkParseDeclaredTotalMismatch(
+      String team, String activity, int expected, int actual) {
+    return '$team $activity: bildirilen $expected kişi, ayrıştırılan $actual kişi. Kaynak listeyi tamamlayıp yeniden ayrıştırın.';
+  }
+
+  @override
+  String bulkParseDeclaredTotalRawLine(int count) {
+    return 'Toplam $count';
+  }
+
+  @override
+  String get bulkImportDefaultCreator => 'Admin (Toplu Aktarım)';
+
+  @override
+  String get monthlyMatrixTabGrid => 'Matris';
+
+  @override
+  String get monthlyMatrixTabXTracking => 'Çarpı (X) Takibi';
+
+  @override
+  String get militaryRosterPlainTextHeader =>
+      'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER';
 }

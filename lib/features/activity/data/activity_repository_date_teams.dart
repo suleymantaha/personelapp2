@@ -12,7 +12,7 @@ extension ActivityRepositoryDateTeams on ActivityRepository {
             await _taskTeamForDate(assignment.personelId, date, actor);
         final hasSnapshot = assignment.gorevTimAdi?.trim().isNotEmpty == true &&
             (assignment.gorevTimId != null ||
-                assignment.gorevTimAdi == 'Tim dışı');
+                assignment.gorevTimAdi == _l10n.commonOutOfSquad);
         if (!hasSnapshot || target.teamId != assignment.gorevTimId) {
           ids.add(assignment.personelId);
         }
@@ -36,7 +36,7 @@ extension ActivityRepositoryDateTeams on ActivityRepository {
     final personnelIds = assignments.map((a) => a.personelId).toSet();
     if (choices.length != confirmations.length ||
         choices.keys.any((id) => !personnelIds.contains(id))) {
-      throw StateError('Atama listesi değişti; kaydı yenileyin.');
+      throw StateError(_l10n.activityRepoAssignmentListChangedError);
     }
     final updates = <int, TaskTeamSnapshot>{};
     for (final assignment in assignments) {
@@ -48,7 +48,7 @@ extension ActivityRepositoryDateTeams on ActivityRepository {
         continue;
       }
       if (choice.teamId == null && !choice.isOutsideTeam) {
-        throw ArgumentError('Tarih değişikliği için görev timi seçilmeli.');
+        throw ArgumentError(_l10n.activityRepoSelectTaskTeamForDateChangeError);
       }
       updates[assignment.id] = await _taskTeamForDate(
           assignment.personelId, date, actor,

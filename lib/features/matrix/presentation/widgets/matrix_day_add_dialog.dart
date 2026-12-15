@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/presentation/dialogs/task_team_confirmation.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/activity_form/existing_activity_dialog.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_batch_toolbar.dart';
 
 class MatrixDayAddDialog extends ConsumerStatefulWidget {
   const MatrixDayAddDialog({
@@ -43,8 +45,6 @@ class MatrixDayAddDialog extends ConsumerStatefulWidget {
 }
 
 class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
-  static const _quickNames = ['HEYBET', 'HAZIR KITA', 'GÜLÜŞKÜR', 'NÖBET', 'İZİN / RAPOR'];
-
   final _nameController = TextEditingController();
   final _noteController = TextEditingController();
   List<GunlukFaaliyetTableData> _existingActivities = const [];
@@ -107,18 +107,19 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
 
   Future<void> _submit() async {
     if (_saving) return;
+    final l10n = context.l10n;
     final cardName = _nameController.text.trim();
     if (!_useExistingCard && cardName.isEmpty) {
-      setState(() => _nameError = 'Faaliyet kartı adı girin.');
+      setState(() => _nameError = l10n.matrixDayEnterCardNameError);
       return;
     }
     if (_useExistingCard && _selectedActivityId == null) {
-      setState(() => _cardError = 'Faaliyet kartı seçin.');
+      setState(() => _cardError = l10n.matrixDaySelectCardError);
       return;
     }
     final duty = _selectedDuty;
     if (duty == null) {
-      setState(() => _dutyError = 'Görev veya durum seçin.');
+      setState(() => _dutyError = l10n.matrixDaySelectDutyOrStatusError);
       return;
     }
 
@@ -177,7 +178,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 mergeRes.updatedCount == 0 &&
                 mergeRes.conflictSkippedCount > 0) {
               throw AssignmentConflictException(
-                'Assignment conflict on $_dateStr.',
+                l10n.assignmentConflictHasDutyOrRecord(_dateStr),
                 code: 'has_duty_or_record',
                 date: _dateStr,
                 personnelId: item.personnelId,
@@ -211,19 +212,19 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
       final isCommander = !widget.session.isAdmin;
       AppNotifications.approvalResult(
         isCommander
-            ? 'Kayıt yönetici onayına gönderildi.'
-            : '${widget.person.adSoyad} için kayıt eklendi.',
+            ? l10n.matrixDayRecordSentForApproval
+            : l10n.matrixDayRecordAddedForPerson(widget.person.adSoyad),
         pendingApproval: isCommander,
       );
       Navigator.of(context).pop(true);
     } on AssignmentConflictException {
       if (!mounted) return;
       AppNotifications.warning(
-        'Çakışma: ${widget.person.adSoyad} için $_dateStr tarihinde başka bir kayıt veya rapor var.',
+        l10n.matrixDayConflictWarning(widget.person.adSoyad, _dateStr),
       );
     } catch (e) {
       if (!mounted) return;
-      AppNotifications.error('Kayıt eklenemedi: $e');
+      AppNotifications.error(l10n.matrixDayAddFailed(e.toString()));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -231,7 +232,9 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final formattedDate = DateFormat('dd.MM.yyyy').format(widget.date);
+    final quickNames = MatrixBatchToolbar.quickCardNamesFor(l10n);
     return AlertDialog(
       title: Text('${widget.person.adSoyad} • $formattedDate'),
       content: SingleChildScrollView(
@@ -249,9 +252,15 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
               else ...[
                 if (_existingActivities.isNotEmpty) ...[
                   SegmentedButton<bool>(
-                    segments: const [
-                      ButtonSegment(value: true, label: Text('Mevcut Kart')),
-                      ButtonSegment(value: false, label: Text('Yeni Kart')),
+                    segments: [
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l10n.matrixDayExistingCardSegment),
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        label: Text(l10n.matrixDayNewCardSegment),
+                      ),
                     ],
                     selected: {_useExistingCard},
                     onSelectionChanged: (s) =>
@@ -263,9 +272,9 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                   DropdownButtonFormField<int>(
                     initialValue: _selectedActivityId,
                     isExpanded: true,
-                    hint: const Text('Faaliyet kartı seçin'),
+                    hint: Text(l10n.matrixDaySelectActivityCardHint),
                     decoration: InputDecoration(
-                      labelText: 'Günün Faaliyet Kartı',
+                      labelText: l10n.matrixDayDailyActivityCardLabel,
                       errorText: _cardError,
                       border: const OutlineInputBorder(),
                     ),
@@ -288,7 +297,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                     controller: _nameController,
                     textCapitalization: TextCapitalization.characters,
                     decoration: InputDecoration(
-                      labelText: 'Faaliyet Kartı Adı',
+                      labelText: l10n.matrixDayActivityCardNameLabel,
                       errorText: _nameError,
                       border: const OutlineInputBorder(),
                     ),
@@ -298,7 +307,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
-                    children: _quickNames
+                    children: quickNames
                         .map(
                           (n) => ActionChip(
                             label: Text(n, style: const TextStyle(fontSize: 11)),
@@ -315,9 +324,9 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 DropdownButtonFormField<String>(
                   initialValue: _selectedDuty,
                   isExpanded: true,
-                  hint: const Text('Görev / durum seçin'),
+                  hint: Text(l10n.matrixDaySelectDutyStatusHint),
                   decoration: InputDecoration(
-                    labelText: 'Görev / Durum',
+                    labelText: l10n.matrixDayDutyStatusLabel,
                     errorText: _dutyError,
                     border: const OutlineInputBorder(),
                   ),
@@ -332,9 +341,9 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _noteController,
-                  decoration: const InputDecoration(
-                    labelText: 'Açıklama (opsiyonel)',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: l10n.matrixDayOptionalNoteLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
               ],
@@ -345,7 +354,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
       actions: [
         TextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(false),
-          child: const Text('İptal'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _canSubmit ? _submit : null,
@@ -355,7 +364,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                   height: 16,
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Text('Kaydet'),
+              : Text(l10n.commonSave),
         ),
       ],
     );

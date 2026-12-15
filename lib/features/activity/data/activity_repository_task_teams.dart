@@ -2,8 +2,8 @@ part of 'activity_repository.dart';
 
 class TaskTeamRequiredException extends StateError {
   TaskTeamRequiredException(this.personnelId, this.date)
-      : super('$date tarihinde Personel #$personnelId için görev timi '
-            'doğrulanamadı. Görev timini veya Tim dışı seçeneğini belirtin.');
+      : super(lookupAppLocalizations(const Locale('tr'))
+            .activityRepoTaskTeamRequiredMessage(date, personnelId));
   final int personnelId;
   final String date;
 }
@@ -26,18 +26,22 @@ extension ActivityRepositoryTaskTeams on ActivityRepository {
       {int? taskTeamId,
       bool isOutsideTeam = false,
       bool useRegistrationFallback = false}) async {
-    if (!_isValidIsoDate(date)) throw ArgumentError('Görev tarihi geçersiz.');
+    if (!_isValidIsoDate(date)) {
+      throw ArgumentError(_l10n.activityRepoInvalidDutyDateError);
+    }
     if (taskTeamId != null && isOutsideTeam) {
-      throw ArgumentError('Görev timi ve Tim dışı birlikte seçilemez.');
+      throw ArgumentError(_l10n.activityRepoTeamAndOutSquadConflictError);
     }
     TaskTeamSnapshot? snapshot;
     if (isOutsideTeam) {
-      snapshot = const TaskTeamSnapshot(null, 'Tim dışı');
+      snapshot = TaskTeamSnapshot(null, _l10n.commonOutOfSquad);
     } else if (taskTeamId != null) {
       final team = await (db.select(db.timTable)
             ..where((t) => t.id.equals(taskTeamId)))
           .getSingleOrNull();
-      if (team == null) throw ArgumentError('Görev timi bulunamadı.');
+      if (team == null) {
+        throw ArgumentError(_l10n.activityRepoTaskTeamNotFoundError);
+      }
       snapshot = TaskTeamSnapshot(team.id, team.timAdi);
     } else if (date
             .compareTo(DateTime.now().toIso8601String().split('T').first) >=
@@ -47,7 +51,7 @@ extension ActivityRepositoryTaskTeams on ActivityRepository {
             ..where((p) => p.id.equals(personId)))
           .getSingle();
       if (person.timId == null) {
-        snapshot = const TaskTeamSnapshot(null, 'Tim dışı');
+        snapshot = TaskTeamSnapshot(null, _l10n.commonOutOfSquad);
       } else {
         final team = await (db.select(db.timTable)
               ..where((t) => t.id.equals(person.timId!)))
@@ -60,8 +64,8 @@ extension ActivityRepositoryTaskTeams on ActivityRepository {
     }
     if (snapshot == null) throw TaskTeamRequiredException(personId, date);
     if (!actor.isAdmin && snapshot.teamId != actor.timId) {
-      throw const AuthorizationException(
-          'Görev tarihindeki tim yetki kapsamınız dışında. Yöneticiye başvurun.');
+      throw AuthorizationException(
+          _l10n.activityRepoTaskTeamOutOfAuthorityError);
     }
     return snapshot;
   }

@@ -1,6 +1,7 @@
 import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' show Locale;
 
 import 'package:personelapp2/features/activity/services/roster_signature.dart';
 
@@ -9,6 +10,7 @@ import 'package:excel/excel.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Helper module for generating native binary .xlsx spreadsheets with OpenXML page setup
 part 'excel_xlsx_military_generator.dart';

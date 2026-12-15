@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 import 'package:archive/archive.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 // ignore: depend_on_referenced_packages
 import 'package:xml/xml.dart';
 import '../domain/monthly_analytics_report.dart';
@@ -25,6 +27,7 @@ List<int> addMonthlyExcelCharts(
   types.rootElement.children.removeWhere((node) =>
       node is XmlElement &&
       (node.getAttribute('PartName') ?? '').startsWith('/xl/drawings/'));
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   void chart(int index, int sheetId, List<String> labels, List<int> values,
       {required bool horizontal, List<int>? planned}) {
     if (labels.isEmpty) return;
@@ -45,7 +48,9 @@ List<int> addMonthlyExcelCharts(
         archive,
         'xl/charts/chart$index.xml',
         monthlyChartXml(
-          horizontal ? 'Görevler' : 'Günlük',
+          horizontal
+              ? l10n.analyticsExcelSheetDuties
+              : l10n.analyticsExcelSheetDaily,
           labels,
           values,
           horizontal: horizontal,

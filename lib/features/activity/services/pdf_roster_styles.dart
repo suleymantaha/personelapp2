@@ -28,6 +28,7 @@ pw.Table pdfBuildTable(
   bool mergeCells = true,
   int rowOffset = 0,
 }) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final mergeGroups = mergeCells && style == PdfRosterStyle.verticalBlock;
   final unitBlocks = _rosterBlocks(rows, _sameRosterUnit);
   final dutyBlocks = _rosterBlocks(
@@ -57,11 +58,11 @@ pw.Table pdfBuildTable(
         decoration: const pw.BoxDecoration(color: DocumentPalette.pdfHeader),
         children: [
           for (final label in [
-            'S. NU',
-            'BİRLİĞİ',
-            'RÜTBE',
-            'ADI SOYADI',
-            'DİĞER'
+            l10n.rosterHeaderSerialNo,
+            l10n.rosterHeaderUnit,
+            l10n.rosterHeaderRank,
+            l10n.rosterHeaderFullName,
+            l10n.rosterHeaderOther,
           ])
             _rosterCell(label, compact: compact, header: true, bold: true),
         ],

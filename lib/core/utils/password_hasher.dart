@@ -1,8 +1,10 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
 import 'package:crypto/crypto.dart' as legacy_crypto;
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/helpers.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class PasswordVerificationResult {
   const PasswordVerificationResult({
@@ -37,7 +39,11 @@ class PasswordHasher {
 
   static Future<String> hashPassword(String password) async {
     if (password.isEmpty) {
-      throw ArgumentError.value(password, 'password', 'Parola boş olamaz.');
+      throw ArgumentError.value(
+        password,
+        'password',
+        lookupAppLocalizations(const Locale('tr')).passwordHasherEmptyError,
+      );
     }
 
     final saltKey = SecretKeyData.random(length: _saltLength);

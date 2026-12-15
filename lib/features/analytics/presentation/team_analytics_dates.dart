@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/team_analytics.dart';
 
 class TeamAnalyticsDates extends StatelessWidget {
@@ -19,22 +20,23 @@ class TeamAnalyticsDates extends StatelessWidget {
         initialDate: analyticsDate(filter.start),
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        helpText: 'Görev tarihi');
+        helpText: context.l10n.analyticsDatePickerHelp);
     if (picked != null && context.mounted) _set(picked, picked);
   }
 
   Future<void> _range(BuildContext context) async {
+    final l10n = context.l10n;
     final picked = await showDateRangePicker(
         context: context,
         initialDateRange: DateTimeRange(
             start: analyticsDate(filter.start), end: analyticsDate(filter.end)),
         firstDate: DateTime(2000),
         lastDate: DateTime(2100),
-        helpText: 'Rapor dönemi · en fazla 366 gün');
+        helpText: l10n.analyticsRangePickerHelp);
     if (picked == null || !context.mounted) return;
     if (picked.duration.inDays > 365) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('En fazla 366 gün seçin.')));
+          SnackBar(content: Text(l10n.analyticsMax366DaysError)));
     } else {
       _set(picked.start, picked.end);
     }
@@ -42,12 +44,13 @@ class TeamAnalyticsDates extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final date = analyticsDate(filter.start);
     final daily = filter.start == filter.end;
     return Column(children: [
       Row(children: [
         IconButton(
-            tooltip: 'Önceki gün',
+            tooltip: l10n.analyticsPreviousDayTooltip,
             key: const ValueKey('analytics-previous-day'),
             onPressed: date.isAfter(DateTime(2000))
                 ? () {
@@ -69,7 +72,7 @@ class TeamAnalyticsDates extends StatelessWidget {
               textAlign: TextAlign.center),
         )),
         IconButton(
-            tooltip: 'Sonraki gün',
+            tooltip: l10n.analyticsNextDayTooltip,
             key: const ValueKey('analytics-next-day'),
             onPressed: date.isBefore(DateTime(2100))
                 ? () {
@@ -86,9 +89,10 @@ class TeamAnalyticsDates extends StatelessWidget {
               _set(now, now);
             },
             key: const ValueKey('analytics-today'),
-            child: const Text('Bugün')),
+            child: Text(l10n.analyticsTodayButton)),
         TextButton(
-            onPressed: () => _range(context), child: const Text('Dönem seç')),
+            onPressed: () => _range(context),
+            child: Text(l10n.analyticsSelectPeriodButton)),
       ]),
     ]);
   }

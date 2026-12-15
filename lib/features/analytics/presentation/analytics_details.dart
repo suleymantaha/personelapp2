@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ class AnalyticsDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -25,10 +27,10 @@ class AnalyticsDetails extends StatelessWidget {
             children: [
               Icon(Icons.folder_off_outlined,
                   size: 48, color: theme.colorScheme.onSurfaceVariant),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
-                'Açılımı yapılacak görev detayı bulunamadı.',
-                style: TextStyle(fontWeight: FontWeight.w500),
+                l10n.analyticsNoDutyDetailsFound,
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -48,7 +50,7 @@ class AnalyticsDetails extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Tim ve Personel Görev Detay Açılımı',
+                  l10n.analyticsDutyDetailBreakdownTitle,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
@@ -66,9 +68,10 @@ class AnalyticsDetails extends StatelessWidget {
   }
 
   Widget _teamCard(BuildContext context, int id, bool isDark) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final teamSlice = data.forTeam(id);
-    final teamName = data.teams[id] ?? 'Tim #$id';
+    final teamName = data.teams[id] ?? l10n.analyticsTeamFallbackName(id);
     final m = teamSlice.metrics;
 
     return Padding(
@@ -100,7 +103,12 @@ class AnalyticsDetails extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
             subtitle: Text(
-              '${m.participations} Katılım · ${m.dutyDays} Gün · ${m.uniquePersonnel} Kişi · ${m.personnelTasks} Personel–Görev',
+              l10n.analyticsTeamCardSubtitle(
+                m.participations,
+                m.dutyDays,
+                m.uniquePersonnel,
+                m.personnelTasks,
+              ),
               style: TextStyle(
                 fontSize: 12,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -148,7 +156,11 @@ class AnalyticsDetails extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
             subtitle: Text(
-              '${m.participations} Katılım · ${m.dutyDays} Gün · ${m.uniquePersonnel} Kişi',
+              context.l10n.analyticsDutyTileSubtitle(
+                m.participations,
+                m.dutyDays,
+                m.uniquePersonnel,
+              ),
               style: TextStyle(
                   fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -208,7 +220,7 @@ class AnalyticsDetails extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
             ),
             subtitle: Text(
-              '${activities.length} Faaliyet',
+              context.l10n.analyticsActivitiesCountLabel(activities.length),
               style: TextStyle(
                   fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -258,8 +270,16 @@ class AnalyticsDetails extends StatelessWidget {
                   const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
             ),
             subtitle: Text(
-              '${entries.length} Personel · Durum: ${source.status}'
-              '${source.sourceDate == date ? '' : ' · Başlangıç: ${source.sourceDate}'}',
+              source.sourceDate == date
+                  ? context.l10n.analyticsActivitySubtitleSameDay(
+                      entries.length,
+                      source.status,
+                    )
+                  : context.l10n.analyticsActivitySubtitleWithSourceDate(
+                      entries.length,
+                      source.status,
+                      source.sourceDate,
+                    ),
               style: TextStyle(
                   fontSize: 11, color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -331,13 +351,13 @@ class AnalyticsDetails extends StatelessWidget {
         child: ExpansionTile(
           leading:
               Icon(Icons.help_outline_rounded, color: context.pendingColor),
-          title: const Text(
-            'Timi Bilinmeyen Geçmiş Atamalar',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+          title: Text(
+            context.l10n.analyticsUnknownHistoricalAssignmentsTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
           ),
-          subtitle: const Text(
-            'Timi eşleşmeyen kayıtlar tim toplamlarına dahil edilmemiştir.',
-            style: TextStyle(fontSize: 11.5),
+          subtitle: Text(
+            context.l10n.analyticsUnknownHistoricalAssignmentsSubtitle,
+            style: const TextStyle(fontSize: 11.5),
           ),
           children: [
             for (final entry in data.unknownEntries)

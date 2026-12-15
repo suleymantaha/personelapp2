@@ -1,12 +1,15 @@
-import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
+import 'dart:ui' show Locale;
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 DateTime analyticsDate(String value) {
   final date = DateTime.tryParse(value);
   if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value) ||
       date == null ||
       date.toIso8601String().substring(0, 10) != value) {
-    throw ArgumentError.value(value, 'date', 'Geçersiz takvim tarihi');
+    final l10n = lookupAppLocalizations(const Locale('tr'));
+    throw ArgumentError.value(value, 'date', l10n.analyticsInvalidCalendarDate);
   }
   return date;
 }
@@ -23,7 +26,10 @@ class AnalyticsFilter {
     final days = DateTime.utc(endD.year, endD.month, endD.day)
         .difference(DateTime.utc(startD.year, startD.month, startD.day))
         .inDays;
-    if (days < 0 || days > 365) throw ArgumentError('Aralık 1–366 gün olmalı');
+    if (days < 0 || days > 365) {
+      final l10n = lookupAppLocalizations(const Locale('tr'));
+      throw ArgumentError(l10n.analyticsRangeMustBe1To366Days);
+    }
     if (![
       AssignmentStatus.onaylandi,
       AssignmentStatus.beklemede,
@@ -204,11 +210,15 @@ class TeamAnalytics {
     return List.unmodifiable(result);
   }
 
-  TeamAnalytics forTeam(int id) => TeamAnalytics(
+  TeamAnalytics forTeam(int id) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
+    return TeamAnalytics(
       filter: filter,
       entries: entries.where((e) => e.teamId == id),
-      teams: {id: teams[id] ?? 'Tim #$id'},
-      leaveDaysByPersonnel: leaveDaysByPersonnel);
+      teams: {id: teams[id] ?? l10n.analyticsTeamFallbackName(id)},
+      leaveDaysByPersonnel: leaveDaysByPersonnel,
+    );
+  }
   TeamAnalytics forDuty(String duty) => TeamAnalytics(
       filter: filter,
       entries: entries.where((e) => e.duty == duty),

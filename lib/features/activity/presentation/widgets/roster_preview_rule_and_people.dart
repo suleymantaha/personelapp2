@@ -70,7 +70,7 @@ class RosterPreviewRuleCard extends StatelessWidget {
                     border: Border.all(color: context.accentOrOlive),
                   ),
                   child: Text(
-                    '21+ X',
+                    context.l10n.rosterRuleBadgeLabel,
                     style: text.titleMedium?.copyWith(
                       color: context.accentOrOlive,
                       fontWeight: FontWeight.w800,

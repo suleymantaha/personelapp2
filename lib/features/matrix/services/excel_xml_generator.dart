@@ -1,12 +1,13 @@
-import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:io';
-import 'dart:ui' show Rect;
-import 'package:flutter/foundation.dart';
-import 'package:personelapp2/features/activity/services/roster_share_file.dart';
+import 'dart:ui' show Locale, Rect;
 import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/theme/document_palette.dart';
+import 'package:personelapp2/features/activity/services/roster_share_file.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
 class ExcelXmlGenerator {
@@ -27,8 +28,9 @@ class ExcelXmlGenerator {
     required int year,
     required int month,
   }) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final excel = Excel.createExcel();
-    const sheetName = 'Aylık Faaliyet Matrisi';
+    final sheetName = l10n.matrixExcelSheetName;
     final sheet = excel[sheetName];
     excel.setDefaultSheet(sheetName);
     if (excel.tables.containsKey('Sheet1')) {
@@ -87,15 +89,15 @@ class ExcelXmlGenerator {
 
     // Headers
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-      ..value = TextCellValue('S.No')
+      ..value = TextCellValue(l10n.matrixExcelColSequence)
       ..cellStyle = headerStyle;
 
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: 0))
-      ..value = TextCellValue('Rütbesi')
+      ..value = TextCellValue(l10n.matrixExcelColRank)
       ..cellStyle = headerStyle;
 
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: 0))
-      ..value = TextCellValue('Adı Soyadı')
+      ..value = TextCellValue(l10n.matrixExcelColFullName)
       ..cellStyle = headerStyle;
 
     final daysInMonth = DateTime(year, month + 1, 0).day;
@@ -106,7 +108,7 @@ class ExcelXmlGenerator {
     }
     final totalXCol = daysInMonth + 3;
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: totalXCol, rowIndex: 0))
-      ..value = TextCellValue('Toplam X')
+      ..value = TextCellValue(l10n.matrixExcelColTotalX)
       ..cellStyle = headerStyle;
 
     // Personnel Data Rows
@@ -242,10 +244,11 @@ class ExcelXmlGenerator {
     final file = await createRosterShareFile(
         'Faaliyet_Matrisi_${year}_$paddedMonth.xlsx', bytes);
 
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     await SharePlus.instance.share(
       ShareParams(
         files: [file],
-        text: 'Jandarma Görev Takip - Aylık Faaliyet Matrisi Excel Çıktısı',
+        text: l10n.matrixExcelShareText,
         sharePositionOrigin: sharePositionOrigin,
       ),
     );

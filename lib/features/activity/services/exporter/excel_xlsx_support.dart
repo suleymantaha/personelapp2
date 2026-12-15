@@ -1,10 +1,10 @@
 part of 'excel_xlsx_generator.dart';
 
-const _summaryGroups = [
-  ('Hazır Kıta', 'HAZIR_KITA'),
-  ('Gülüşkür', 'GULUSKUR'),
-  ('Diğer Tüm Personel', 'DIGER_TUM_PERSONEL'),
-];
+List<(String, String)> _summaryGroups(AppLocalizations l10n) => [
+      (l10n.activityTemplateHazirKita, 'HAZIR_KITA'),
+      (l10n.activityTemplateGuluskur, 'GULUSKUR'),
+      (l10n.rosterGroupAllOtherPersonnel, 'DIGER_TUM_PERSONEL'),
+    ];
 
 final _tableBorder = Border(
   borderStyle: BorderStyle.Thin,
@@ -199,7 +199,8 @@ int _writeThreeBoxSummary({
   required CellStyle headerStyle,
   required CellStyle contentStyle,
 }) {
-  final summaries = _summaryGroups.map((group) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
+  final summaries = _summaryGroups(l10n).map((group) {
     final groupRows = group.$2 == 'DIGER_TUM_PERSONEL'
         ? rows
             .where(
@@ -251,7 +252,7 @@ int _writeThreeBoxSummary({
       row: startRow + maxRankLines + 1,
       startColumn: pair.$1,
       endColumn: pair.$2,
-      value: 'Toplam ${summaries[index].$2.totalCount}',
+      value: l10n.rosterBoxTotalCount(summaries[index].$2.totalCount),
       style: contentStyle,
     );
   }

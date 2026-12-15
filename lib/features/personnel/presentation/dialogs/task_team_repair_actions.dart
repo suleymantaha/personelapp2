@@ -31,8 +31,7 @@ mixin _TaskTeamRepairActions on ConsumerState<TaskTeamRepairDialog> {
         setState(() {
           _verified = null;
           _saved = false;
-          _notice =
-              'İşlem tamamlanamadı. Yetkinizi ve verileri kontrol edip önizlemeyi yenileyin.';
+          _notice = context.l10n.taskTeamRepairActionFailed;
         });
       }
     } finally {
@@ -67,8 +66,8 @@ mixin _TaskTeamRepairActions on ConsumerState<TaskTeamRepairDialog> {
         setState(() {
           _saved = saved;
           _notice = saved
-              ? 'Şimdi kaydettiğiniz yedeği yeniden seçip doğrulayın.'
-              : 'Yedek kaydedilmedi. Hiçbir kayıt değiştirilmedi.';
+              ? context.l10n.taskTeamRepairReselectToVerify
+              : context.l10n.taskTeamRepairBackupNotSaved;
         });
       });
 
@@ -82,8 +81,8 @@ mixin _TaskTeamRepairActions on ConsumerState<TaskTeamRepairDialog> {
         setState(() {
           _verified = matches ? contents : null;
           _notice = matches
-              ? 'Yedek doğrulandı. Onarımı Uygula ile başlatabilirsiniz.'
-              : 'Yedek doğrulanamadı. Kaydettiğiniz dosyayı seçin. Hiçbir kayıt değiştirilmedi.';
+              ? context.l10n.taskTeamRepairBackupVerified
+              : context.l10n.taskTeamRepairBackupVerifyFailed;
         });
       });
 

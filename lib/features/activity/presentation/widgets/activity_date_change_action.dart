@@ -84,11 +84,12 @@ Future<void> changeActivityDateFromCard({
   } on TaskTeamRequiredException {
     if (context.mounted) {
       AppNotifications.error(
-          'Görev timi bilgisi değişti. İşlemi yeniden deneyin.');
+          context.l10n.activityDateChangeTaskTeamChangedError);
     }
   } on StateError {
     if (context.mounted) {
-      AppNotifications.error('Kayıt değişti. İşlemi yeniden deneyin.');
+      AppNotifications.error(
+          context.l10n.activityDateChangeRecordChangedError);
     }
   } catch (_) {
     if (context.mounted) {

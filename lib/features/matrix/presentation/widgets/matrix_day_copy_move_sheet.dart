@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
@@ -84,6 +85,7 @@ class _MatrixDayCopyMoveSheetState
 
   Future<void> _apply() async {
     if (_busy || _selectedDays.isEmpty) return;
+    final l10n = context.l10n;
     setState(() => _busy = true);
     final repo = ref.read(activityRepositoryProvider);
     final sortedDays = _selectedDays.toList()..sort();
@@ -108,7 +110,7 @@ class _MatrixDayCopyMoveSheetState
         ref.invalidate(filteredActivitiesProvider);
         ref.invalidate(pendingAssignmentsProvider);
         AppNotifications.success(
-          '${DateFormat('dd.MM').format(targetDate)} tarihine taşındı.',
+          l10n.matrixDayMovedToDate(DateFormat('dd.MM').format(targetDate)),
         );
         Navigator.of(context).pop(true);
         return;
@@ -116,8 +118,8 @@ class _MatrixDayCopyMoveSheetState
       setState(() => _busy = false);
       AppNotifications.warning(
         res.outcome == MatrixAssignOutcome.conflict
-            ? 'Çakışma: hedef günde başka bir kayıt var.'
-            : 'Taşınamadı: ${res.errorMessage ?? ''}',
+            ? l10n.matrixDayTargetConflict
+            : l10n.matrixDayMoveFailed(res.errorMessage ?? ''),
       );
       return;
     }
@@ -139,9 +141,9 @@ class _MatrixDayCopyMoveSheetState
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
     }
-    final parts = <String>['${res.succeeded} güne kopyalandı'];
-    if (res.conflicts > 0) parts.add('${res.conflicts} gün çakışma');
-    if (res.failed > 0) parts.add('${res.failed} gün hata');
+    final parts = <String>[l10n.matrixDayCopiedDaysPart(res.succeeded)];
+    if (res.conflicts > 0) parts.add(l10n.matrixDayConflictDaysPart(res.conflicts));
+    if (res.failed > 0) parts.add(l10n.matrixDayFailedDaysPart(res.failed));
     final summary = '${parts.join(', ')}.';
     if (res.succeeded > 0) {
       AppNotifications.approvalResult(
@@ -152,7 +154,7 @@ class _MatrixDayCopyMoveSheetState
     } else {
       setState(() => _busy = false);
       if (res.failed > 0 && res.conflicts == 0) {
-        AppNotifications.error('Kopyalanamadı ($summary)');
+        AppNotifications.error(l10n.matrixDayCopyFailedSummary(summary));
       } else {
         AppNotifications.warning(summary);
       }
@@ -161,6 +163,7 @@ class _MatrixDayCopyMoveSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final monthLabel = DateFormat('MMMM yyyy', 'tr_TR').format(widget.sourceDate);
     return SafeArea(
       child: SingleChildScrollView(
@@ -180,16 +183,16 @@ class _MatrixDayCopyMoveSheetState
             const SizedBox(height: 12),
             if (_canMove) ...[
               SegmentedButton<bool>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: false,
-                    icon: Icon(Icons.copy_rounded, size: 16),
-                    label: Text('Kopyala (Çoklu)'),
+                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    label: Text(l10n.matrixDayCopyMultiSegment),
                   ),
                   ButtonSegment(
                     value: true,
-                    icon: Icon(Icons.drive_file_move_outlined, size: 16),
-                    label: Text('Taşı (Tek Gün)'),
+                    icon: const Icon(Icons.drive_file_move_outlined, size: 16),
+                    label: Text(l10n.matrixDayMoveSingleSegment),
                   ),
                 ],
                 selected: {_moveMode},
@@ -276,8 +279,10 @@ class _MatrixDayCopyMoveSheetState
                 onPressed: (_busy || _selectedDays.isEmpty) ? null : _apply,
                 child: Text(
                   _moveMode
-                      ? 'Seçili Güne Taşı'
-                      : 'Seçili ${_selectedDays.length} Güne Kopyala',
+                      ? l10n.matrixDayMoveToSelectedButton
+                      : l10n.matrixDayCopyToSelectedCountButton(
+                          _selectedDays.length,
+                        ),
                 ),
               ),
             ),

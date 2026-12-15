@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/x_day_summary.dart';
 
 class AnalyticsBalanceHero extends StatelessWidget {
@@ -10,6 +11,7 @@ class AnalyticsBalanceHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
@@ -41,24 +43,36 @@ class AnalyticsBalanceHero extends StatelessWidget {
                 children: [
                   _metricTile(
                     context,
-                    value: '${countFmt.format(summary.totalXDays)} X',
-                    label:
-                        'Toplam Çarpı · Ort. ${avgFmt.format(summary.averageXPerPerson)} X',
+                    value: l10n.analyticsXCountValue(
+                      countFmt.format(summary.totalXDays),
+                    ),
+                    label: l10n.analyticsHeroTotalXLabel(
+                      avgFmt.format(summary.averageXPerPerson),
+                    ),
                   ),
                   const Divider(height: 10),
                   _metricTile(
                     context,
-                    value: '${countFmt.format(summary.totalTasks)} Görev',
+                    value: l10n.analyticsHeroTotalTasksValue(
+                      countFmt.format(summary.totalTasks),
+                    ),
                     label: summary.topDuty == null
-                        ? '${summary.teams.length} Aktif Tim'
-                        : '${summary.teams.length} Tim · En yoğun: ${summary.topDuty}',
+                        ? l10n.analyticsHeroActiveTeamsOnly(
+                            summary.teams.length,
+                          )
+                        : l10n.analyticsHeroTeamsAndTopDuty(
+                            summary.teams.length,
+                            summary.topDuty!,
+                          ),
                   ),
                   const Divider(height: 10),
                   _metricTile(
                     context,
-                    value: '%$effPct Fiili',
-                    label:
-                        'Müsait güne oran · ${summary.recordedDays}/${summary.totalDays} aktif gün',
+                    value: l10n.analyticsEffectivePercentValue(effPct),
+                    label: l10n.analyticsHeroEffectiveSublabel(
+                      summary.recordedDays,
+                      summary.totalDays,
+                    ),
                   ),
                 ],
               );
@@ -74,22 +88,24 @@ class AnalyticsBalanceHero extends StatelessWidget {
                         Expanded(
                           child: _metricTile(
                             context,
-                            value: '${countFmt.format(summary.totalXDays)} X',
-                            label: 'Toplam Çarpı',
+                            value: l10n.analyticsXCountValue(
+                              countFmt.format(summary.totalXDays),
+                            ),
+                            label: l10n.analyticsHeroCompactTotalX,
                           ),
                         ),
                         Expanded(
                           child: _metricTile(
                             context,
                             value: countFmt.format(summary.totalTasks),
-                            label: 'Yapılan Görev',
+                            label: l10n.analyticsHeroCompactCompletedTasks,
                           ),
                         ),
                         Expanded(
                           child: _metricTile(
                             context,
                             value: '%$effPct',
-                            label: 'Fiili Oran',
+                            label: l10n.analyticsHeroCompactEffectiveRate,
                           ),
                         ),
                       ],
@@ -132,8 +148,10 @@ class AnalyticsBalanceHero extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${summary.insights.length} Tespit: '
-                    '${summary.insights.join(' · ')}',
+                    l10n.analyticsInsightsBanner(
+                      summary.insights.length,
+                      summary.insights.join(' · '),
+                    ),
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -191,6 +209,7 @@ class _BalanceGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final size = compact ? 118.0 : 134.0;
     final activeColor = score >= 75
@@ -203,7 +222,7 @@ class _BalanceGauge extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'BİRLİK DENGE SKORU',
+          l10n.analyticsUnitBalanceScoreTitle,
           style: theme.textTheme.labelSmall?.copyWith(
             letterSpacing: 0.6,
             fontWeight: FontWeight.w700,
@@ -225,7 +244,7 @@ class _BalanceGauge extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  '$score / 100',
+                  l10n.analyticsScoreOutOf100(score),
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),

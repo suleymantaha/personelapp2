@@ -204,7 +204,7 @@ class _ActivityAssignmentGroupsState extends State<ActivityAssignmentGroups> {
                       key: const Key('team-selection-start'),
                       onPressed: () => setState(() => _selectionMode = true),
                       icon: const Icon(Icons.checklist),
-                      label: const Text('Tim seç'),
+                      label: Text(context.l10n.activitySelectSquadsAction),
                     ),
                 ],
               ),

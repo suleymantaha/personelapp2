@@ -164,8 +164,12 @@ extension _ActivityDetailAssignments on ActivityAssignmentDetails {
               context,
               name: activity.faaliyetAdi,
               date: activity.tarih,
-              subtitle:
-                  '${activity.tarih} · ${activity.faaliyetAdi} · $teamNames · ${selectedRows.length} onaylı görev personeli',
+              subtitle: context.l10n.activityExportSelectedTeamsSubtitle(
+                activity.tarih,
+                activity.faaliyetAdi,
+                teamNames,
+                selectedRows.length,
+              ),
               loadRows: () => loadCurrentRows(selectedAssignments),
             );
           } catch (error) {

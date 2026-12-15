@@ -10,7 +10,13 @@
   "watchExportCalendar": "Aylık Çizelge",
   "watchExportDetails": "Nöbet Detayı",
   "watchExportTitle": "{month} Nöbet Çizelgesi",
-  "@watchExportTitle": {"placeholders": {"month": {"type": "String"}}},
+  "@watchExportTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "watchExportLegend": "* Onaylı nöbet kaydı bulunan gün",
   "watchExportDuty": "Nöbet türü",
   "watchExportPerson": "Personel",
@@ -19,17 +25,53 @@
   "watchExportFailed": "Çizelge dışa aktarılamadı. Tekrar deneyin.",
   "guardImportReviewTitle": "Eski nöbet kayıtları",
   "guardImportReviewCounts": "{move} atama Nöbet kartına taşınacak. İnceleme gereken {skip} kayıt bu aktarımda atlanacak.",
-  "@guardImportReviewCounts": {"placeholders": {"move": {"type":"int"}, "skip": {"type":"int"}}},
+  "@guardImportReviewCounts": {
+    "placeholders": {
+      "move": {
+        "type": "int"
+      },
+      "skip": {
+        "type": "int"
+      }
+    }
+  },
   "guardImportReviewRow": "{name} · {date} · {duty}",
-  "@guardImportReviewRow": {"placeholders": {"name": {"type":"String"}, "date": {"type":"String"}, "duty": {"type":"String"}}},
+  "@guardImportReviewRow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
   "guardImportMove": "Taşınacak",
   "guardImportSkip": "İnceleme gerekiyor",
   "guardImportChanged": "Nöbet kayıtları önizlemeden sonra değişti. Kaydetmeden önce listeyi yeniden kontrol edin.",
   "bulkImportHeybetEveningCard": "Heybet Akşam",
   "bulkImportCardCountLabel": "{count} kart",
-  "@bulkImportCardCountLabel": {"placeholders": {"count": {"type": "int"}}},
+  "@bulkImportCardCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bulkImportRecordDutySummary": "{count} personel • {duty}",
-  "@bulkImportRecordDutySummary": {"placeholders": {"count": {"type": "int"}, "duty": {"type": "String"}}},
+  "@bulkImportRecordDutySummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
   "bulkImportDutyUnspecified": "Görev belirtilmedi",
   "bulkImportImageRosterCard": "Nöbet",
   "bulkImportImageCardExplanation": "Nöbet görevleri aynı tarihin Nöbet kartında toplanır; Heybet Akşam kendi kartına, diğer görevler ise kendi faaliyet kartlarına eklenir.",
@@ -38,7 +80,6 @@
   "rosterImageSaving": "Uzun görsel hazırlanıyor…",
   "rosterImageSaved": "Görsel kaydedildi.",
   "rosterImageTooLarge": "Liste okunaklı tek görsel için çok uzun. Daha az kart seçerek tekrar deneyin.",
-
   "@@locale": "tr",
   "appTitle": "Nizam",
   "@appTitle": {
@@ -2086,16 +2127,49 @@
   "rosterPreviewShowAll": "Tümünü gör",
   "rosterPreviewShowLess": "Daha az göster",
   "rosterRuleMonthTitle": "Aylık matris · {month}",
-  "@rosterRuleMonthTitle": {"placeholders": {"month": {"type": "String"}}},
+  "@rosterRuleMonthTitle": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "rosterRuleDescription": "Seçilen güne kadar 20 X'i aşanlar hariç",
   "rosterRulePreviewSummary": "{excluded} kişi hariç · {included} kişi çıktıda",
-  "@rosterRulePreviewSummary": {"placeholders": {"excluded": {"type": "int"}, "included": {"type": "int"}}},
+  "@rosterRulePreviewSummary": {
+    "placeholders": {
+      "excluded": {
+        "type": "int"
+      },
+      "included": {
+        "type": "int"
+      }
+    }
+  },
   "rosterRuleIncludedCount": "{count} kişi çıktıda",
-  "@rosterRuleIncludedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@rosterRuleIncludedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rosterRuleIncludedTitle": "Çıktıdaki personel ({count})",
-  "@rosterRuleIncludedTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@rosterRuleIncludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rosterRuleExcludedCount": "{count} kişi hariç",
-  "@rosterRuleExcludedCount": {"placeholders": {"count": {"type": "int"}}},
+  "@rosterRuleExcludedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rosterRuleEmpty": "Kurala uyan personel kalmadı.",
   "rosterRulePreviewAction": "Kurallı çıktıyı önizle",
   "rosterRuleRefreshAction": "Listeyi yenile",
@@ -2103,10 +2177,22 @@
   "rosterRuleBackToNormal": "Normal listeye dön",
   "rosterRulePeopleTitle": "Kurallı personel listesi",
   "rosterRuleExcludedTitle": "Çıktıya alınmayanlar ({count})",
-  "@rosterRuleExcludedTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@rosterRuleExcludedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rosterRuleExcludedHint": "Seçilen güne kadar 20 X'i aşanlar",
   "rosterRuleExcludedDayCount": "{count} gün X",
-  "@rosterRuleExcludedDayCount": {"placeholders": {"count": {"type": "int"}}},
+  "@rosterRuleExcludedDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "rosterOutputPreviewDeduplicationNote": "{count} personel • Her kişi bir kez • Toplam baskıda gösterilmez",
   "@rosterOutputPreviewDeduplicationNote": {
     "placeholders": {
@@ -2685,7 +2771,7 @@
   "confirmDiscardExit": "VAZGEÇ VE ÇIK",
   "authSessionUnverified": "Oturum doğrulanamadı.",
   "temgundrapUnitHint": "Örn: KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI",
-  "temgundrapApproverNameHint": "Örn: İhsan DAĞLI",
+  "temgundrapApproverNameHint": "Örn: Ad Soyad",
   "temgundrapApproverRankHint": "Örn: J.Ütğm.",
   "temgundrapApproverDutyHint": "Örn: Tb. K. V.",
   "backupDialogTitle": "Tam yedekleme ve geri yükleme",
@@ -2704,30 +2790,46 @@
   "backupPreviewStats": "{date} • {personnel} personel • {activity} faaliyet • {assignment} görev kaydı • {temgundrap} TEMGÜNDRAP",
   "@backupPreviewStats": {
     "placeholders": {
-      "date": { "type": "String" },
-      "personnel": { "type": "int" },
-      "activity": { "type": "int" },
-      "assignment": { "type": "int" },
-      "temgundrap": { "type": "int" }
+      "date": {
+        "type": "String"
+      },
+      "personnel": {
+        "type": "int"
+      },
+      "activity": {
+        "type": "int"
+      },
+      "assignment": {
+        "type": "int"
+      },
+      "temgundrap": {
+        "type": "int"
+      }
     }
   },
   "backupLegacyRestoreSuccess": "{count} yeni personel eski yedekten aktarıldı.",
   "@backupLegacyRestoreSuccess": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "backupConfirmOverwriteContent": "Tam geri yükleme mevcut personel, görev, matris ve TEMGÜNDRAP kayıtlarının yerine yedekteki verileri koyar. Bu işlem geri alınamaz.",
   "bulkImportCriticalErrorsCount": "{count} kritik hata",
   "@bulkImportCriticalErrorsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulkImportLinePrefix": "Satır {line}: ",
   "@bulkImportLinePrefix": {
     "placeholders": {
-      "line": { "type": "int" }
+      "line": {
+        "type": "int"
+      }
     }
   },
   "bulkImportEmptySummaryHint": "Lütfen aşağıda vurgulanan kartlardaki eksik personelleri eşleştirin, tekrarları düzeltin veya boş kartları silin.",
@@ -2744,42 +2846,60 @@
   "assignmentConflictHasRecord": "{date} tarihinde personelin başka bir kaydı bulunuyor.",
   "@assignmentConflictHasRecord": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "assignmentConflictHasDutyOrRecord": "{date} tarihinde personelin başka bir görevi veya kaydı bulunuyor.",
   "@assignmentConflictHasDutyOrRecord": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "assignmentConflictDateChange": "{date} tarihinde personelin başka bir kaydı bulunuyor. Faaliyet tarihi değiştirilmedi.",
   "@assignmentConflictDateChange": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "assignmentConflictReport": "{date} tarihinde personelin başka bir görevi, izni veya raporu bulunuyor. Rapor kaydedilmedi.",
   "@assignmentConflictReport": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "transferPersonnelAlreadyInTarget": "Bu personel zaten hedef faaliyette mevcut.",
   "bulkImportDuplicateWarningContent": "{dates} tarihli bu içerik {recordDate} tarihinde {user} tarafından kaydedilmiş.\n\nVeritabanında bu listeye ait {count} personel kaydı aktif duruyor. Eksik olanları tamamlamak veya yeniden aktarmak istiyor musunuz?",
   "@bulkImportDuplicateWarningContent": {
     "placeholders": {
-      "dates": { "type": "String" },
-      "recordDate": { "type": "String" },
-      "user": { "type": "String" },
-      "count": { "type": "int" }
+      "dates": {
+        "type": "String"
+      },
+      "recordDate": {
+        "type": "String"
+      },
+      "user": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulkImportDefaultSquad": "Varsayılan Tim",
   "bulkImportBlockPersonnelCount": "{count} personel",
   "@bulkImportBlockPersonnelCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulkImportFocusedError": "ODAKLANILAN HATA",
@@ -2788,13 +2908,17 @@
   "bulkImportUnmatchedCount": "{count} Eşleşmedi",
   "@bulkImportUnmatchedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulkImportWarningCount": "{count} Uyarı",
   "@bulkImportWarningCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "bulkImportCardActionsTooltip": "Kart işlemleri",
@@ -2807,41 +2931,61 @@
   "bulkImportProblemNoPersonnelInCard": "{title} kartında personel bulunamadı.",
   "@bulkImportProblemNoPersonnelInCard": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "bulkImportProblemInvalidDate": "Kart #{cardNumber}: Geçerli bir tarih bulunamadı.",
   "@bulkImportProblemInvalidDate": {
     "placeholders": {
-      "cardNumber": { "type": "int" }
+      "cardNumber": {
+        "type": "int"
+      }
     }
   },
   "bulkImportProblemMissingTeam": "Kart #{cardNumber}: Takım adı belirtilmedi (Personelin kayıtlı timi kullanılacak).",
   "@bulkImportProblemMissingTeam": {
     "placeholders": {
-      "cardNumber": { "type": "int" }
+      "cardNumber": {
+        "type": "int"
+      }
     }
   },
   "bulkImportProblemUnknownActivity": "Kart #{cardNumber}: Görev türü tanınamadı.",
   "@bulkImportProblemUnknownActivity": {
     "placeholders": {
-      "cardNumber": { "type": "int" }
+      "cardNumber": {
+        "type": "int"
+      }
     }
   },
   "bulkImportProblemPersonnelNotSelected": "{prefix}{rank} {name} - Personel seçilmedi.",
   "@bulkImportProblemPersonnelNotSelected": {
     "placeholders": {
-      "prefix": { "type": "String" },
-      "rank": { "type": "String" },
-      "name": { "type": "String" }
+      "prefix": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bulkImportProblemConflictingDuty": "{prefix}{rank} {name} - Çakışan görev ekli.",
   "@bulkImportProblemConflictingDuty": {
     "placeholders": {
-      "prefix": { "type": "String" },
-      "rank": { "type": "String" },
-      "name": { "type": "String" }
+      "prefix": {
+        "type": "String"
+      },
+      "rank": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
     }
   },
   "bulkImportProblemCheckTeam": "Tim kontrolü gerektiriyor.",
@@ -2849,7 +2993,9 @@
   "bulkImportProblemLinePrefix": "Satır {lineNumber}: ",
   "@bulkImportProblemLinePrefix": {
     "placeholders": {
-      "lineNumber": { "type": "int" }
+      "lineNumber": {
+        "type": "int"
+      }
     }
   },
   "temgundrapIssuingUnitRequired": "Çıkaran birlik zorunludur.",
@@ -2865,8 +3011,12 @@
   "monthlyMatrixOriginalDate": "{duty} • Asıl tarih: {date}",
   "@monthlyMatrixOriginalDate": {
     "placeholders": {
-      "duty": { "type": "String" },
-      "date": { "type": "String" }
+      "duty": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "monthlyMatrixContinuedFromPreviousDay": "Önceki günden devam",
@@ -2875,15 +3025,23 @@
   "activityDetailPersonnelFallback": "Personel #{id}",
   "@activityDetailPersonnelFallback": {
     "placeholders": {
-      "id": { "type": "int" }
+      "id": {
+        "type": "int"
+      }
     }
   },
   "bulkImportSuccessMessage": "{blockCount} blok → {requestCount} günlük faaliyet, {personnelCount} personel başarıyla eklendi.",
   "@bulkImportSuccessMessage": {
     "placeholders": {
-      "blockCount": { "type": "int" },
-      "requestCount": { "type": "int" },
-      "personnelCount": { "type": "int" }
+      "blockCount": {
+        "type": "int"
+      },
+      "requestCount": {
+        "type": "int"
+      },
+      "personnelCount": {
+        "type": "int"
+      }
     }
   },
   "bulkImportDuplicateDatePersonnelWarning": "Aynı personel aynı tarihte birden fazla görevde bulunuyor. Aktarmadan önce önizlemedeki tekrarları düzeltin.",
@@ -2895,8 +3053,12 @@
   "temgundrapExportDocumentTitle": "{unitTitle} {date} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ",
   "@temgundrapExportDocumentTitle": {
     "placeholders": {
-      "unitTitle": { "type": "String" },
-      "date": { "type": "String" }
+      "unitTitle": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
     }
   },
   "temgundrapExportColSequence": "S.NU",
@@ -2915,5 +3077,2446 @@
   "temgundrapExportShareTextExcel": "TEMGÜNDRAP operasyon takip çizelgesi Excel çıktısı",
   "bulkImportParsedActivityFallback": "Ayrıştırılan Faaliyet",
   "rosterSignaturesSaveError": "İmza bilgileri kaydedilemedi. Tekrar deneyin.",
-  "rosterSignaturesLoadError": "İmza bilgileri yüklenemedi. Tekrar deneyin."
+  "rosterSignaturesLoadError": "İmza bilgileri yüklenemedi. Tekrar deneyin.",
+  "commonPhoneHint": "5XX XXX XX XX",
+  "commonTryAgain": "Tekrar dene",
+  "commonApply": "Uygula",
+  "commonUpdateLabel": "Güncelle",
+  "commonSelectAll": "Tümünü seç",
+  "commonDeselectAll": "Seçimi kaldır",
+  "commonSelectAllTitle": "Tümünü Seç",
+  "commonDeselectAllTitle": "Seçimi Kaldır",
+  "commonMoveUp": "Yukarı taşı",
+  "commonMoveDown": "Aşağı taşı",
+  "commonUnknown": "Bilinmiyor",
+  "commonNoRecord": "Kayıt yok",
+  "commonUnknownTeam": "Timi bilinmiyor",
+  "commonOutsideTeam": "Tim dışı",
+  "commonSavingEllipsis": "Kaydediliyor…",
+  "commonLoadingEllipsis": "Yükleniyor…",
+  "commonOther": "Diğer",
+  "notificationDismissTooltip": "Bildirimi kapat",
+  "startupStorageUnavailableMessage": "Kalıcı ve güvenli tarayıcı depolaması kullanılamıyor. Gizli pencere yerine normal bir tarayıcı penceresi kullanın ve site depolamasına izin verin. Sorun sürerse Android uygulamasını kullanın.",
+  "startupGenericFailureMessage": "Nizam başlatılamadı. Mevcut kayıtlar silinmedi. Uygulamayı yeniden açın; sorun sürerse destek alın.",
+  "backupFileTypeLabel": "Nizam yedek dosyası",
+  "backupShareSubject": "Nizam uygulama yedeği",
+  "backupShareText": "Bu dosyayı cihazın yerel depolamasında güvenli bir klasöre kaydedin.",
+  "backupConfirmSaveButton": "Yedeği kaydet",
+  "backupConfirmPickButton": "Yedeği seç",
+  "backupLibraryName": "Nizam yedekleme",
+  "dashboardTeamAnalyticsTitle": "Tim Görev Analizi",
+  "dashboardTeamAnalyticsSubtitle": "Katılım, görev günleri ve karşılaştırmalar",
+  "dashboardTemgundrapTitle": "TEMGÜNDRAP",
+  "dashboardRepairTaskTeamTitle": "Görev timi geçmişini onar",
+  "dashboardRepairTaskTeamSubtitle": "Önizleme ve doğrulanmış tam yedek ile güvenli onarım",
+  "watchRosterAppBarTitle": "NÖBET",
+  "watchRosterSelectMonthTitle": "Ay seç",
+  "watchRosterPreviousYearTooltip": "Önceki yıl",
+  "watchRosterNextYearTooltip": "Sonraki yıl",
+  "watchRosterIntroText": "Nöbet başlangıç tarihine göre onaylı kayıtlar. Personeli görmek için takvimden bir gün seçin.",
+  "watchRosterLoadFailed": "Nöbet kayıtları yüklenemedi.",
+  "watchRosterApprovedDayLegend": "Onaylı nöbet kaydı bulunan gün",
+  "watchRosterEmptyMonth": "Bu ay için görüntülenebilir onaylı nöbet kaydı yok.",
+  "watchRosterDayHasRecord": "Nöbet kaydı var",
+  "weekdayShortMon": "Pzt",
+  "weekdayShortTue": "Sal",
+  "weekdayShortWed": "Çar",
+  "weekdayShortThu": "Per",
+  "weekdayShortFri": "Cum",
+  "weekdayShortSat": "Cmt",
+  "weekdayShortSun": "Paz",
+  "temgundrapAllSelectedAlreadyAdded": "Seçilen tüm faaliyetler zaten formda ekli.",
+  "temgundrapPreparingDocument": "Belge hazırlanıyor...",
+  "temgundrapDateAndOperationCount": "{date} • {count} operasyon",
+  "@temgundrapDateAndOperationCount": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "temgundrapStatusDraft": "TASLAK",
+  "temgundrapStatusCompleted": "TAMAMLANDI",
+  "temgundrapPurposeShortLabel": "Maksat",
+  "temgundrapImportPersonnelAssigned": "{count} Personel Görevli",
+  "@temgundrapImportPersonnelAssigned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "temgundrapImportPersonnelAssignedAlreadyAdded": "{count} Personel Görevli • (Zaten Eklendi)",
+  "@temgundrapImportPersonnelAssignedAlreadyAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "temgundrapStrengthTitle": "Mevcut",
+  "temgundrapStrengthTotal": "TOPLAM: {total}",
+  "@temgundrapStrengthTotal": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelCountLabel": "{count} personel",
+  "@personnelCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelEmptyTeam": "Bu timde personel yok.",
+  "personnelCloseSearchTooltip": "Aramayı kapat",
+  "personnelCreateNewRecordSubtitle": "Yeni personel kaydı oluştur",
+  "personnelEditOrderTitle": "Sıralamayı düzenle",
+  "personnelSearchFieldHint": "Personel, rütbe veya tim ara",
+  "personnelClearSearchTooltip": "Aramayı temizle",
+  "personnelOrderSaved": "Sıralama kaydedildi.",
+  "personnelOrderSaveFailedRetry": "Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. İptal edip listeyi yeniden açın.",
+  "personnelOrderDialogInstruction": "Sürükleyin veya oklarla taşıyın. Kaydet ile uygulayın.",
+  "personnelOrderEmpty": "Sıralanacak kayıt yok.",
+  "personnelOrderUnsavedChanges": "Değişiklikler kaydedilmedi",
+  "personnelOrderLoadFailed": "Liste yüklenemedi. Tekrar deneyin.",
+  "personnelOrderInlineSaveFailed": "Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. Taslağınız korunuyor; gerekirse vazgeçip yeniden açın.",
+  "personnelOrderInlineInstruction": "Timleri ve personelleri sağdaki tutamaçtan sürükleyin.",
+  "personnelOrderUnassignedGroup": "Time atanmamış personel",
+  "personnelOrderUnknownTeamGroup": "Bilinmeyen tim",
+  "personnelOrderSortTeamSemantics": "{name} timini sırala",
+  "@personnelOrderSortTeamSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "personnelOrderSortPersonSemantics": "{name} sırasını değiştir",
+  "@personnelOrderSortPersonSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkPersonnelSampleHint": "1. J.Asb.Çvş. Örnek PERSONEL\n2. J.Uzm.Çvş. Ali YILMAZ",
+  "taskTeamRepairAdminRequired": "Bu işlem için yönetici yetkisi gerekir.",
+  "taskTeamRepairRepairedCount": "{count} kayıt onarıldı.",
+  "@taskTeamRepairRepairedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskTeamRepairRefreshPreview": "Önizlemeyi yenile",
+  "taskTeamRepairVerifySavedBackup": "Kaydedilen yedeği doğrula",
+  "taskTeamRepairActionFailed": "İşlem tamamlanamadı. Yetkinizi ve verileri kontrol edip önizlemeyi yenileyin.",
+  "taskTeamRepairReselectToVerify": "Şimdi kaydettiğiniz yedeği yeniden seçip doğrulayın.",
+  "taskTeamRepairBackupNotSaved": "Yedek kaydedilmedi. Hiçbir kayıt değiştirilmedi.",
+  "taskTeamRepairBackupVerified": "Yedek doğrulandı. Onarımı Uygula ile başlatabilirsiniz.",
+  "taskTeamRepairBackupVerifyFailed": "Yedek doğrulanamadı. Kaydettiğiniz dosyayı seçin. Hiçbir kayıt değiştirilmedi.",
+  "taskTeamRepairPreviewDescription": "Yalnız güvenilir tarihçesi bulunan boş görev timleri doldurulur. Dolu alanlar ve belirsiz kayıtlar korunur. Henüz hiçbir veri değiştirilmedi.",
+  "taskTeamRepairPreviewCounts": "Belirsiz: {unknownCount} (korunur). Tim dışı: {outsideCount}.",
+  "@taskTeamRepairPreviewCounts": {
+    "placeholders": {
+      "unknownCount": {
+        "type": "int"
+      },
+      "outsideCount": {
+        "type": "int"
+      }
+    }
+  },
+  "taskTeamRepairNoCandidates": "Onarılabilecek kayıt yok.",
+  "taskTeamRepairSuggestedHeader": "{count} kayıt için önerilen görev timi:",
+  "@taskTeamRepairSuggestedHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskTeamRepairCandidateTitle": "Atama #{assignmentId} · Faaliyet #{activityId} · Personel #{personnelId}",
+  "@taskTeamRepairCandidateTitle": {
+    "placeholders": {
+      "assignmentId": {
+        "type": "int"
+      },
+      "activityId": {
+        "type": "int"
+      },
+      "personnelId": {
+        "type": "int"
+      }
+    }
+  },
+  "taskTeamRepairCandidateSubtitle": "{date} → {teamName} (Tim ID: {teamId})",
+  "@taskTeamRepairCandidateSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "teamName": {
+        "type": "String"
+      },
+      "teamId": {
+        "type": "String"
+      }
+    }
+  },
+  "taskTeamRepairNoneId": "yok",
+  "taskTeamRepairSecurityNotice": "Tam yedek hassas bilgiler içerir. Güvenli bir konuma kaydedin; ardından aynı dosyayı yeniden seçip doğrulayın. Uygula seçilene kadar onarım yapılmaz.",
+  "matrixQuickCardHeybet": "HEYBET",
+  "matrixQuickCardReadyForce": "HAZIR KITA",
+  "matrixQuickCardGuluskur": "GÜLÜŞKÜR",
+  "matrixQuickCardWatch": "NÖBET",
+  "matrixQuickCardLeaveReport": "İZİN / RAPOR",
+  "matrixBatchAddSegment": "Seri Ekle",
+  "matrixBatchRemoveSegment": "Seri Çıkar",
+  "matrixBatchSelectDutyHint": "Görev seç",
+  "matrixBatchDutyLabel": "Görev",
+  "matrixBatchSelectCardHint": "Kart seç",
+  "matrixBatchFallbackCardLabel": "Kart (yoksa)",
+  "matrixBatchTapDaysToAdd": "Eklemek istediğiniz günlere dokunun (günde tek kart varsa ona eklenir).",
+  "matrixBatchTapDaysToRemove": "Çıkarmak istediğiniz dolu günlere dokunun.",
+  "matrixBatchRemoveCountButton": "Çıkar ({count})",
+  "@matrixBatchRemoveCountButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixBatchAddCountButton": "Ekle ({count})",
+  "@matrixBatchAddCountButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixDayEnterCardNameError": "Faaliyet kartı adı girin.",
+  "matrixDaySelectCardError": "Faaliyet kartı seçin.",
+  "matrixDaySelectDutyOrStatusError": "Görev veya durum seçin.",
+  "matrixDayRecordSentForApproval": "Kayıt yönetici onayına gönderildi.",
+  "matrixDayRecordAddedForPerson": "{name} için kayıt eklendi.",
+  "@matrixDayRecordAddedForPerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayConflictWarning": "Çakışma: {name} için {date} tarihinde başka bir kayıt veya rapor var.",
+  "@matrixDayConflictWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayAddFailed": "Kayıt eklenemedi: {error}",
+  "@matrixDayAddFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayExistingCardSegment": "Mevcut Kart",
+  "matrixDayNewCardSegment": "Yeni Kart",
+  "matrixDaySelectActivityCardHint": "Faaliyet kartı seçin",
+  "matrixDayDailyActivityCardLabel": "Günün Faaliyet Kartı",
+  "matrixDayActivityCardNameLabel": "Faaliyet Kartı Adı",
+  "matrixDaySelectDutyStatusHint": "Görev / durum seçin",
+  "matrixDayDutyStatusLabel": "Görev / Durum",
+  "matrixDayOptionalNoteLabel": "Açıklama (opsiyonel)",
+  "matrixDayMovedToDate": "{date} tarihine taşındı.",
+  "@matrixDayMovedToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayTargetConflict": "Çakışma: hedef günde başka bir kayıt var.",
+  "matrixDayMoveFailed": "Taşınamadı: {error}",
+  "@matrixDayMoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayCopiedDaysPart": "{count} güne kopyalandı",
+  "@matrixDayCopiedDaysPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixDayConflictDaysPart": "{count} gün çakışma",
+  "@matrixDayConflictDaysPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixDayFailedDaysPart": "{count} gün hata",
+  "@matrixDayFailedDaysPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixDayCopyFailedSummary": "Kopyalanamadı ({summary})",
+  "@matrixDayCopyFailedSummary": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDayCopyMultiSegment": "Kopyala (Çoklu)",
+  "matrixDayMoveSingleSegment": "Taşı (Tek Gün)",
+  "matrixDayMoveToSelectedButton": "Seçili Güne Taşı",
+  "matrixDayCopyToSelectedCountButton": "Seçili {count} Güne Kopyala",
+  "@matrixDayCopyToSelectedCountButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixDropSelectDutyFirst": "Önce görev veya durum seçin.",
+  "matrixDropSentForApproval": "{date} kaydı yönetici onayına gönderildi.",
+  "@matrixDropSentForApproval": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDropAddedToDate": "{date} tarihine eklendi.",
+  "@matrixDropAddedToDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDropConflictPersonTarget": "Çakışma: {name} için hedef günde başka bir kayıt var.",
+  "@matrixDropConflictPersonTarget": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDropActionFailed": "İşlem başarısız: {error}",
+  "@matrixDropActionFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDropSourceInfo": "Kaynak: {activityName} ({duty})",
+  "@matrixDropSourceInfo": {
+    "placeholders": {
+      "activityName": {
+        "type": "String"
+      },
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixDropCopySegment": "Kopyala",
+  "matrixDropMoveSegment": "Taşı",
+  "matrixDropSelectDutyHint": "Görev seçin",
+  "matrixDropMoveHereButton": "Buraya Taşı",
+  "matrixDropCopyHereButton": "Buraya Kopyala",
+  "matrixDropTargetDayCardsHeader": "Hedef Günün Görev Kartları",
+  "matrixDropNoCardsOnDay": "Bu günde henüz faaliyet kartı yok.",
+  "matrixDropCreateNewCardButton": "Yeni Görev Kartı Oluştur",
+  "matrixManageEditDutyTitle": "Görevi Düzenle • {activityName}",
+  "@matrixManageEditDutyTitle": {
+    "placeholders": {
+      "activityName": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageNoteLabel": "Açıklama",
+  "matrixManageAssignmentUpdated": "Atama güncellendi.",
+  "matrixManageConflictOnDate": "Çakışma: bu personelin {date} tarihinde başka bir kaydı var.",
+  "@matrixManageConflictOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageUpdateFailed": "Güncellenemedi: {error}",
+  "@matrixManageUpdateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageRemoveContinuationWarning": "{name}, \"{activityName}\" kartından çıkarılacak.\n\nUyarı: Bu kayıt {sourceDate} tarihli görevden devrediyor; çıkarırsanız her iki gündeki kayıt da silinir.",
+  "@matrixManageRemoveContinuationWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "activityName": {
+        "type": "String"
+      },
+      "sourceDate": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageRemoveConfirm": "{name}, \"{activityName}\" ({sourceDate}) kartından çıkarılsın mı?",
+  "@matrixManageRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "activityName": {
+        "type": "String"
+      },
+      "sourceDate": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageRemovePersonTitle": "Personeli Çıkar",
+  "matrixManageRemoveAction": "Çıkar",
+  "matrixManageCleanEmptyCardTitle": "Boş Kartı Temizle",
+  "matrixManageCleanEmptyCardConfirm": "\"{activityName}\" kartında başka personel kalmadı. Boş faaliyet kartını da silmek ister misiniz?",
+  "@matrixManageCleanEmptyCardConfirm": {
+    "placeholders": {
+      "activityName": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageKeepCard": "Kalsın",
+  "matrixManageDeleteCard": "Kartı Sil",
+  "matrixManagePersonRemoved": "{name} karttan çıkarıldı.",
+  "@matrixManagePersonRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageRemoveFailed": "Çıkarılamadı: {error}",
+  "@matrixManageRemoveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageNoRecordsOnDate": "Bu tarihte kayıtlı görev veya izin yok.",
+  "matrixManageNotePrefix": "Not: {note}",
+  "@matrixManageNotePrefix": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixManageCopyMoveTooltip": "Başka güne kopyala / taşı",
+  "matrixManageEditDutyTooltip": "Görevi düzenle",
+  "matrixManageRemovePersonTooltip": "Personeli çıkar",
+  "matrixManageAddRecordToday": "Bu Güne Kayıt Ekle",
+  "matrixManageAddAnotherRecordToday": "Bu Güne Başka Kayıt Ekle",
+  "matrixCalendarRemoveRecordTitle": "Kaydı Çıkar",
+  "matrixCalendarRemoveDayConfirm": "{name} • {day}.{month} tarihindeki {count} kayıt çıkarılsın mı?",
+  "@matrixCalendarRemoveDayConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarRecordsRemoved": "{count} kayıt çıkarıldı.",
+  "@matrixCalendarRecordsRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarRemoveSingleFailed": "Kayıt çıkarılamadı.",
+  "matrixCalendarBatchRemoveTitle": "Toplu Çıkar",
+  "matrixCalendarBatchRemoveConfirm": "{name} için seçili {count} gündeki kayıtlar çıkarılsın mı?",
+  "@matrixCalendarBatchRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarRecordsRemovedPartial": "{removed} kayıt çıkarıldı, {failed} kayıt çıkarılamadı.",
+  "@matrixCalendarRecordsRemovedPartial": {
+    "placeholders": {
+      "removed": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarRecordsRemoveFailedCount": "{failed} kayıt çıkarılamadı.",
+  "@matrixCalendarRecordsRemoveFailedCount": {
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarAddedDaysPart": "{count} güne eklendi",
+  "@matrixCalendarAddedDaysPart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixCalendarAddFailedSummary": "Kayıt eklenemedi ({summary})",
+  "@matrixCalendarAddFailedSummary": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixCalendarBatchOpenChip": "Seri Açık",
+  "matrixCalendarBatchToggleChip": "Seri Ekle/Çıkar",
+  "matrixCalendarDropToRemove": "Çıkarmak için buraya bırak",
+  "matrixGroupCountLabel": "{count} grup",
+  "@matrixGroupCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixFreeOrEmptyDay": "Boş / Serbest",
+  "matrixDutyStatusGroupCount": "{count} görev / durum",
+  "@matrixDutyStatusGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixExcelSheetName": "Aylık Faaliyet Matrisi",
+  "matrixExcelColSequence": "S.No",
+  "matrixExcelColRank": "Rütbesi",
+  "matrixExcelColFullName": "Adı Soyadı",
+  "matrixExcelColTotalX": "Toplam X",
+  "matrixExcelShareText": "Nizam - Aylık Faaliyet Matrisi Excel Çıktısı",
+  "matrixMedicalReportCardName": "Tıbbi Rapor",
+  "analyticsXCountValue": "{count} X",
+  "@analyticsXCountValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsHeroTotalXLabel": "Toplam Çarpı · Ort. {avg} X",
+  "@analyticsHeroTotalXLabel": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsHeroTotalTasksValue": "{count} Görev",
+  "@analyticsHeroTotalTasksValue": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsHeroActiveTeamsOnly": "{count} Aktif Tim",
+  "@analyticsHeroActiveTeamsOnly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHeroTeamsAndTopDuty": "{count} Tim · En yoğun: {duty}",
+  "@analyticsHeroTeamsAndTopDuty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsEffectivePercentValue": "%{pct} Fiili",
+  "@analyticsEffectivePercentValue": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHeroEffectiveSublabel": "Müsait güne oran · {recorded}/{total} aktif gün",
+  "@analyticsHeroEffectiveSublabel": {
+    "placeholders": {
+      "recorded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsHeroCompactTotalX": "Toplam Çarpı",
+  "analyticsHeroCompactCompletedTasks": "Yapılan Görev",
+  "analyticsHeroCompactEffectiveRate": "Fiili Oran",
+  "analyticsInsightsBanner": "{count} Tespit: {insights}",
+  "@analyticsInsightsBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "insights": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsUnitBalanceScoreTitle": "BİRLİK DENGE SKORU",
+  "analyticsScoreOutOf100": "{score} / 100",
+  "@analyticsScoreOutOf100": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsPeopleFormattedCount": "{count} kişi",
+  "@analyticsPeopleFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPeopleOutOfHeadcount": "{unique} / {headcount} kişi",
+  "@analyticsPeopleOutOfHeadcount": {
+    "placeholders": {
+      "unique": {
+        "type": "String"
+      },
+      "headcount": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsKpiTotalXTitle": "Toplam Çarpı (X)",
+  "analyticsAvgXPerPerson": "Ort. {avg} X / kişi",
+  "@analyticsAvgXPerPerson": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTasksFormattedCount": "{count} görev",
+  "@analyticsTasksFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTopDutyLabel": "En yoğun: {duty}",
+  "@analyticsTopDutyLabel": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsActiveTeamTitle": "Aktif Tim",
+  "analyticsTeamsFormattedCount": "{count} tim",
+  "@analyticsTeamsFormattedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsActivityDayTitle": "Faaliyet Günü",
+  "analyticsActiveDaysInSelectedRange": "Seçili aralıkta aktif gün",
+  "analyticsMetricTeamParticipationTitle": "Tim Katılımı",
+  "analyticsMetricTeamParticipationTooltip": "En az bir tim personelinin görevlendirildiği faaliyet; tam tim demek değildir",
+  "analyticsMetricDutyDayTitle": "Görev Günü",
+  "analyticsMetricDutyDayTooltip": "Görevlendirme bulunan benzersiz takvim günü",
+  "analyticsMetricUniquePersonnelTitle": "Benzersiz Personel",
+  "analyticsMetricUniquePersonnelTooltip": "Görev alan kişi sayısı",
+  "analyticsMetricPersonTaskTitle": "Kişi–Görev",
+  "analyticsMetricPersonTaskTooltip": "Kişi-faaliyet tekil ataması",
+  "analyticsMetricPersonDayTitle": "Personel–Gün",
+  "analyticsMetricPersonDayTooltip": "Adam-gün toplam yükü",
+  "analyticsDutyComparisonTitle": "Görev Karşılaştırması",
+  "analyticsParticipationShareLabel": "Katılım Payı",
+  "analyticsNoDutyDataToShow": "Gösterilecek görev verisi yok.",
+  "analyticsDutyParticipationSemantics": "{duty}: {count} katılım (%{pct})",
+  "@analyticsDutyParticipationSemantics": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamParticipationsCount": "{count} tim katılımı",
+  "@analyticsTeamParticipationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsMonthlyTrendTitle": "Aylık Trend",
+  "analyticsLegendTeamParticipation": "Tim katılımı",
+  "analyticsLegendDay": "Gün",
+  "analyticsNoMonthlyTrendToShow": "Gösterilecek aylık trend yok.",
+  "analyticsMonthRowSemantics": "{month}: {participations} katılım, {days} gün",
+  "@analyticsMonthRowSemantics": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "participations": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsParticipationsAbbrev": "{count} k.",
+  "@analyticsParticipationsAbbrev": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsDaysAbbrev": "{count} g.",
+  "@analyticsDaysAbbrev": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsNoDutyDetailsFound": "Açılımı yapılacak görev detayı bulunamadı.",
+  "analyticsDutyDetailBreakdownTitle": "Tim ve Personel Görev Detay Açılımı",
+  "analyticsTeamFallbackName": "Tim #{id}",
+  "@analyticsTeamFallbackName": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamCardSubtitle": "{participations} Katılım · {days} Gün · {people} Kişi · {tasks} Personel–Görev",
+  "@analyticsTeamCardSubtitle": {
+    "placeholders": {
+      "participations": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      },
+      "tasks": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsDutyTileSubtitle": "{participations} Katılım · {days} Gün · {people} Kişi",
+  "@analyticsDutyTileSubtitle": {
+    "placeholders": {
+      "participations": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsActivitiesCountLabel": "{count} Faaliyet",
+  "@analyticsActivitiesCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsActivitySubtitleSameDay": "{count} Personel · Durum: {status}",
+  "@analyticsActivitySubtitleSameDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsActivitySubtitleWithSourceDate": "{count} Personel · Durum: {status} · Başlangıç: {sourceDate}",
+  "@analyticsActivitySubtitleWithSourceDate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      },
+      "sourceDate": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsUnknownHistoricalAssignmentsTitle": "Timi Bilinmeyen Geçmiş Atamalar",
+  "analyticsUnknownHistoricalAssignmentsSubtitle": "Timi eşleşmeyen kayıtlar tim toplamlarına dahil edilmemiştir.",
+  "monthlyAnalyticsShareText": "Aylık görev analizi",
+  "monthlyAnalyticsExcelExportFailed": "Excel dışa aktarılamadı. Tekrar deneyin.",
+  "monthlyAnalyticsTitle": "Aylık Görev Özeti",
+  "monthlyAnalyticsSelectedPeriod": "Seçili dönem: {start} — {end} ({days} gün)",
+  "@monthlyAnalyticsSelectedPeriod": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyAnalyticsScopeLine": "{team} · {duty} · Durum: {status}",
+  "@monthlyAnalyticsScopeLine": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "duty": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyAnalyticsPreparingExcel": "Excel hazırlanıyor…",
+  "monthlyAnalyticsExportExcel": "Excel dışa aktar",
+  "monthlyAnalyticsNoDutyInPeriod": "Seçilen dönemde görev kaydı bulunamadı.",
+  "monthlyAnalyticsDataScopeQualityTitle": "Veri kapsamı ve kalite",
+  "monthlyAnalyticsDataScopeQualitySubtitle": "{unknown} timi bilinmeyen · {unclassified} sınıflandırılmamış",
+  "@monthlyAnalyticsDataScopeQualitySubtitle": {
+    "placeholders": {
+      "unknown": {
+        "type": "String"
+      },
+      "unclassified": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyAnalyticsQualityReferenceNote": "Referans: {asOf}. Gelecek tarihler planlanandır; geçmiş kayıtlar tamamlanmayı kanıtlamaz. Kayıt yok, görev yapılmadığı anlamına gelmez.",
+  "@monthlyAnalyticsQualityReferenceNote": {
+    "placeholders": {
+      "asOf": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyAnalyticsQualityTeamCoverageNote": "Tim bilgisi bilinen: {known}; bilinmeyen: {unknown}; sınıflandırılmamış: {unclassified}. Tim kapsamı, tim bilgisi bilinen görevlendirmelerin payıdır.",
+  "@monthlyAnalyticsQualityTeamCoverageNote": {
+    "placeholders": {
+      "known": {
+        "type": "String"
+      },
+      "unknown": {
+        "type": "String"
+      },
+      "unclassified": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyAnalyticsQualityCountingNote": "Sayılar faaliyet başlangıç tarihindeki kişi-görev kayıtlarıdır. İki güne yayılan görev ikinci kez sayılmaz. Görev alanına karışmış personel satırları yalnız doğrulanabiliyorsa faaliyet başlığındaki görevle gösterilir. Kaynak kayıtlar değiştirilmez; belirsiz etiketler korunur.",
+  "monthlyAnalyticsQualityDuplicatesNote": "Kaynakta yinelenen atama: {duplicates}; olası yinelenen faaliyet: {activities}.",
+  "@monthlyAnalyticsQualityDuplicatesNote": {
+    "placeholders": {
+      "duplicates": {
+        "type": "String"
+      },
+      "activities": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsStatusApprovedLong": "Onaylanan",
+  "analyticsStatusPending": "Bekleyen",
+  "analyticsStatusRejected": "Reddedilen",
+  "analyticsStatusApprovedShort": "Onaylı",
+  "monthlyDailyAssignmentsTitle": "Günlük görevlendirmeler",
+  "monthlyDailySelectDay": "Gün seç",
+  "monthlyDailyRecorded": "Kayıtlı",
+  "monthlyDailyPlanned": "Planlanan",
+  "monthlyDailyDashNoRecord": "— Kayıt yok",
+  "monthlyDailyPeakAssignments": "En yüksek: {max} atama",
+  "@monthlyDailyPeakAssignments": {
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDailyTouchHint": "Günlük personel ataması · Ayrıntı için güne dokunun.",
+  "monthlyDailyBarSemantics": "{date}: {count} atama · {state}",
+  "@monthlyDailyBarSemantics": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDailyPickerHelpText": "Ayrıntısı görüntülenecek gün",
+  "monthlyDetailUniquePersonnelTitle": "Görev alan farklı kişi",
+  "monthlyDetailTotalAssignmentsTitle": "Toplam görevlendirme",
+  "monthlyDetailPersonUnit": "kişi",
+  "monthlyDetailAssignmentUnit": "atama",
+  "monthlyDetailUniquePersonnelCompact": "Farklı kişi",
+  "monthlyDetailAssignmentCountCompact": "Atama sayısı",
+  "monthlyDetailDutiesHeader": "Görevler",
+  "monthlyDetailDutySemantics": "{duty}: {count} atama",
+  "@monthlyDetailDutySemantics": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailAssignmentsPill": "{count} atama",
+  "@monthlyDetailAssignmentsPill": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailTeamsHeader": "Timler",
+  "monthlyDetailNoTeamRecords": "Tim bilgisi bulunan kayıt yok.",
+  "monthlyDetailTeamSemantics": "{team}: {people} farklı kişi · {total} görevlendirme",
+  "@monthlyDetailTeamSemantics": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "people": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailUniquePeoplePill": "{count} farklı kişi",
+  "@monthlyDetailUniquePeoplePill": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailSinglePersonCaveat": "Bir kişinin atanması tam tim görevi anlamına gelmez.",
+  "monthlyDetailTeamsAssignedNote": "{count} timden personel görevlendirildi.",
+  "@monthlyDetailTeamsAssignedNote": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailTeamsTabWithCount": "Timler ({count})",
+  "@monthlyDetailTeamsTabWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyDetailEmptyDayCaveat": "Bu gün için görev kaydı bulunamadı. Görev yapılmadığı sonucu çıkarılamaz.",
+  "monthlyDetailPlannedDayCaveat": "İleri tarihli görevlendirmeler planlanandır.",
+  "monthlyDetailRecordedDayCaveat": "Kayıt bulunması görevin tamamlandığını göstermez.",
+  "monthlyDetailUnknownTeamCount": "Tim bilgisi bulunmayan: {count} atama",
+  "@monthlyDetailUnknownTeamCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyDetailHeaderOverline": "Günlük ayrıntı",
+  "monthlyPeriodPreviousMonthTooltip": "Önceki ay",
+  "monthlyPeriodPickerHelpText": "Görüntülenecek ayı seçin",
+  "monthlyPeriodSelectedRangeLabel": "Seçili dönem",
+  "monthlyPeriodNextMonthTooltip": "Sonraki ay",
+  "monthlySummaryHeadcountTitle": "Personel mevcudu (güncel)",
+  "monthlySummaryTotalXLowerTitle": "Toplam çarpı (X)",
+  "monthlySummaryCoverageLine": "Kayıt bulunan gün: {recorded} / {total} · Tim bilgisi kapsaması: %{coverage}",
+  "@monthlySummaryCoverageLine": {
+    "placeholders": {
+      "recorded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "coverage": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlySummaryHeadcountUnknownNote": "Güncel personel mevcudu bilinmiyor; görev kayıtlarından türetilmez.",
+  "monthlySummaryHeadcountKnownNote": "Güncel mevcut{asOfPart}: yetkili aktif, demo olmayan personel. Ay, görev ve durum filtresinden bağımsızdır.",
+  "@monthlySummaryHeadcountKnownNote": {
+    "placeholders": {
+      "asOfPart": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyReportDutyDistributionTitle": "Görev dağılımı",
+  "monthlyReportDutyDistributionSubtitle": "Yüzdeler, seçili dönemdeki tüm görevlendirmelerin payıdır.",
+  "monthlyReportTeamDutyMatrixTitle": "Tim × görev matrisi",
+  "monthlyReportTeamDutyMatrixSubtitle": "Her hücre farklı kişi / atama sayısıdır. Satır toplamındaki kişiler görevler arasında tekilleştirilir. Yana kaydırın.",
+  "monthlyReportNoAuthorizedTeams": "Yetkili tim kaydı bulunamadı.",
+  "monthlyReportColTeam": "Tim",
+  "monthlyReportColTotal": "Toplam",
+  "monthlyReportDutyRowLabel": "{duty} · {count} atama · %{pct}",
+  "@monthlyReportDutyRowLabel": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyReportMatrixCellValue": "{people} kişi / {assignments} atama",
+  "@monthlyReportMatrixCellValue": {
+    "placeholders": {
+      "people": {
+        "type": "String"
+      },
+      "assignments": {
+        "type": "String"
+      }
+    }
+  },
+  "personnelCalendarNotFound": "Personel kaydı bulunamadı.",
+  "personnelCalendarOpenFullMatrix": "Tam Aylık Matrisi Aç",
+  "personnelXOpenTeamCalendarFailed": "Tim takvimi açılamadı: {error}",
+  "@personnelXOpenTeamCalendarFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "personnelXTrackingTitle": "Personel Çarpı (X) Takibi",
+  "personnelXMatrixButton": "Matris",
+  "personnelXNoRecordsInPeriod": "Seçilen dönemde çarpı (X) kaydı bulunamadı.",
+  "personnelXTeamMonthlyCalendarTooltip": "Tim aylık takvimi",
+  "personnelXStreakShort": "{days}g seri",
+  "@personnelXStreakShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelXLeaveShort": "{days}g iz/rap",
+  "@personnelXLeaveShort": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelXBreakdownDayItem": "{duty}: {days}g",
+  "@personnelXBreakdownDayItem": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelXRibbonLeaveBadge": "İZ {days}",
+  "@personnelXRibbonLeaveBadge": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelXLeaveReportLegend": "İZ/RAP",
+  "personnelXDutyColorsTitle": "Görev Renkleri ({count})",
+  "@personnelXDutyColorsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personnelXLegendCollapse": "Daralt",
+  "analyticsDatePickerHelp": "Görev tarihi",
+  "analyticsRangePickerHelp": "Rapor dönemi · en fazla 366 gün",
+  "analyticsMax366DaysError": "En fazla 366 gün seçin.",
+  "analyticsPreviousDayTooltip": "Önceki gün",
+  "analyticsNextDayTooltip": "Sonraki gün",
+  "analyticsTodayButton": "Bugün",
+  "analyticsSelectPeriodButton": "Dönem seç",
+  "analyticsHideFilters": "Filtreleri gizle",
+  "analyticsShowFilters": "Tim, görev ve onay filtreleri",
+  "analyticsAllTeamsLabel": "Tüm timler",
+  "analyticsSelectedTeamFallback": "Seçili tim",
+  "analyticsAllDutiesLabel": "Tüm görevler",
+  "analyticsActiveFilterSummary": "Aktif filtre: {team} · {duty} · {status}",
+  "@analyticsActiveFilterSummary": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "duty": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsAllAuthorizedTeams": "Tüm yetkili timler",
+  "analyticsSelectedTeamUnavailable": "Seçili tim kullanılamıyor",
+  "analyticsDutyFieldLabel": "Görev",
+  "analyticsApprovalStatusFieldLabel": "Onay durumu",
+  "analyticsRecordChecksTitle": "Kayıt kontrolleri",
+  "analyticsRecordChecksDetail": "{duplicates} tekrarlanan atama tekilleştirildi. {activities} olası mükerrer faaliyet ayrı tutuldu.",
+  "@analyticsRecordChecksDetail": {
+    "placeholders": {
+      "duplicates": {
+        "type": "int"
+      },
+      "activities": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsUnknownTeamsCountTitle": "{count} atamanın tim bilgisi eksik",
+  "@analyticsUnknownTeamsCountTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsUnknownTeamsSubtitle": "Nedenini ve kayıtları görüntüle",
+  "analyticsUnknownTeamsDetailTitle": "Timi belirlenemeyen atamalar",
+  "analyticsUnknownTeamsDetailExplanation": "Görev tarihindeki tim bilgisi kayıtlı değil. Güncel tim bilgisi geçmişe uygulanmaz.",
+  "analyticsPdfShareText": "Görev, Tim ve Çarpı (X) Analiz Raporu",
+  "analyticsPdfExportFailed": "PDF raporu oluşturulamadı. Tekrar deneyin.",
+  "analyticsWatchRosterTooltip": "Nöbet çizelgesi",
+  "analyticsPdfSummaryTooltip": "PDF özet raporu",
+  "analyticsSettingsTooltip": "Analiz ayarları",
+  "analyticsLoadFailed": "Analiz yüklenemedi.",
+  "analyticsAdvancedChartsTitle": "Grafikler ve aylık eğilimler",
+  "analyticsTeamActivityDetailsTitle": "Tim bazında faaliyet ayrıntıları",
+  "analyticsTabTeams": "Timler",
+  "analyticsTabMonthlyBreakdown": "Aylık Döküm",
+  "analyticsTabRecordDetails": "Kayıt Ayrıntısı",
+  "analyticsFiltersLoadFailed": "Filtreler yüklenemedi.",
+  "analyticsMethodologyTitle": "Analiz Metodolojisi",
+  "analyticsToggleTheme": "Temayı değiştir",
+  "analyticsRefresh": "Yenile",
+  "analyticsMethodologyDialogTitle": "Görev kayıtları nasıl sayılır?",
+  "analyticsMethodologyDialogBody": "Her tim seçilen tarihte bir kez listelenir. Kişi sayıları tekil personeldir. Her faaliyet ve görev ayrı bir görev kaydıdır; matriste birden fazla güne işaretlenmesi yeni kayıt oluşturmaz. Önceki günden devam eden görevin başlangıç tarihi detayda korunur. Bir kişinin katılımı tüm timin görevlendirildiği anlamına gelmez. Bu ekran kayıtları değiştirmez.",
+  "teamReportDailyTitle": "Günlük Tim Görevleri",
+  "teamReportPeriodTitle": "Tim Görev Raporu",
+  "teamReportHeaderStats": "Personel görevlendirilen timler: {teams} · {people} farklı kişi",
+  "@teamReportHeaderStats": {
+    "placeholders": {
+      "teams": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "teamReportEmptyPeriod": "Seçilen dönemde görevlendirme kaydı yok.",
+  "teamReportInactiveTeamsTitle": "Kaydı olmayan timler ({count})",
+  "@teamReportInactiveTeamsTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamReportZeroRecords": "0 kayıt",
+  "teamReportAvgXPart": " · Ort. {avg} X",
+  "@teamReportAvgXPart": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "teamReportDetailsTooltip": "Tim detayları",
+  "teamReportCardSubtitle": "{tasks} görev · {people} kişi{avgPart}",
+  "@teamReportCardSubtitle": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      },
+      "avgPart": {
+        "type": "String"
+      }
+    }
+  },
+  "teamLoadRangeTitle": "TİM YÜK ARALIĞI · MİN — ORT — MAX",
+  "teamLoadRangeUnitAvg": "Birlik Ort: {avg} X",
+  "@teamLoadRangeUnitAvg": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "teamLoadRangeRowStats": "{min}–{max} X  (Ort. {avg})",
+  "@teamLoadRangeRowStats": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "teamMonthlyEmptyFiltered": "Seçilen filtrelerde aylık tim görev kaydı bulunamadı.",
+  "teamMonthlyBalanceTitle": "Timler Arası Görev Denge Analizi",
+  "teamMonthlyBalanceDescription": "Tim bazında görev alan farklı kişiler ve görevlendirmeler gösterilir. Bir kişinin atanması tam tim görevi anlamına gelmez. Kişi-görev sayısı personel mevcudu değildir.",
+  "teamMonthlyDistributionTableTitle": "Aylık Tim Görev Dağılım Tablosu",
+  "teamMonthlyStatPersonTask": "kişi-görev",
+  "teamMonthlyStatDutyDay": "görev günü",
+  "teamMonthlyStatUniquePerson": "farklı kişi",
+  "teamMonthlyDutyRowSubtitle": "{tasks} kişi-görev · {people} farklı kişi · {days} gün",
+  "@teamMonthlyDutyRowSubtitle": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMonthlyMonthSubtitle": "{tasks} kişi-görev · {days} gün",
+  "@teamMonthlyMonthSubtitle": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMonthlyMonthDutySubtitle": "{tasks} kişi-görev · {people} kişi · {days} gün",
+  "@teamMonthlyMonthDutySubtitle": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMonthlyPersonnelInDutyTitle": "Görevdeki Personel",
+  "teamMonthlyPersonnelInDutyStats": "{tasks} kişi-görev · {people} farklı kişi",
+  "@teamMonthlyPersonnelInDutyStats": {
+    "placeholders": {
+      "tasks": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "teamMonthlyNoNewAssignmentsInPeriod": "Bu dönemde başlayan yeni görevlendirme yok.",
+  "teamReportDetailsHeaderStats": "{records} görev kaydı · {people} farklı kişi",
+  "@teamReportDetailsHeaderStats": {
+    "placeholders": {
+      "records": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "teamReportDetailsDateAndPeople": "{date} · {people} kişi",
+  "@teamReportDetailsDateAndPeople": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsExcelSheetSummary": "Özet",
+  "analyticsExcelSheetDaily": "Günlük",
+  "analyticsExcelSheetDuties": "Görevler",
+  "analyticsExcelSheetTeamMatrix": "Tim Matrisi",
+  "analyticsExcelSheetQuality": "Kalite",
+  "analyticsExcelSheetPersonnelX": "Personel X",
+  "analyticsExcelSummaryColMetric": "Aylık görev özeti",
+  "analyticsExcelSummaryColValue": "Değer",
+  "analyticsExcelStartInclusive": "Başlangıç (dahil)",
+  "analyticsExcelEndInclusive": "Bitiş (dahil)",
+  "analyticsExcelReferenceDate": "Referans tarihi",
+  "analyticsExcelTeamScope": "Tim kapsamı",
+  "analyticsExcelDutyScope": "Görev kapsamı",
+  "analyticsExcelStatusScope": "Durum kapsamı",
+  "analyticsExcelTotalAssignmentsNotPeople": "Toplam görevlendirme (kişi sayısı değil)",
+  "analyticsExcelRecordedDays": "Kayıt bulunan gün",
+  "analyticsExcelSelectedDays": "Seçili gün",
+  "analyticsExcelKnownTeamAssignments": "Timi bilinen görevlendirme",
+  "analyticsExcelUnknownTeamAssignments": "Timi bilinmeyen görevlendirme",
+  "analyticsExcelTeamCoveragePct": "Tim bilgisi kapsamı (%)",
+  "analyticsExcelUnrecordedDays": "Kayıt bulunmayan gün",
+  "analyticsExcelPlannedAssignments": "Planlanan görevlendirme",
+  "analyticsExcelHeadcountDate": "Mevcut bilgisi tarihi",
+  "analyticsExcelColDate": "Tarih",
+  "analyticsExcelColAssignment": "Görevlendirme",
+  "analyticsExcelColDateNature": "Tarih niteliği",
+  "analyticsExcelColRecordedAssignment": "Kayıtlı atama",
+  "analyticsExcelColPlannedAssignment": "Planlanan atama",
+  "analyticsExcelPastOrToday": "Geçmiş / bugün",
+  "analyticsExcelColSharePct": "Pay (%)",
+  "analyticsExcelDutyUniquePeopleCol": "{duty} · farklı kişi",
+  "@analyticsExcelDutyUniquePeopleCol": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsExcelDutyAssignmentCol": "{duty} · görevlendirme",
+  "@analyticsExcelDutyAssignmentCol": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsExcelTotalUniquePeople": "Toplam farklı kişi",
+  "analyticsExcelQualityColCheck": "Kontrol / tanım",
+  "analyticsExcelQualityColExplanation": "Değer / açıklama",
+  "analyticsExcelUnclassifiedDuty": "Sınıflandırılmamış görev",
+  "analyticsExcelQualityCountingUnit": "Sayım birimi",
+  "analyticsExcelQualityCountingUnitDesc": "Faaliyet / personel / tarihsel tim / normalize görev başına tek görevlendirme.",
+  "analyticsExcelQualityDateDesc": "Kaynak faaliyet tarihi sayılır; iki günlük kapsama ayrıca eklenmez.",
+  "analyticsExcelQualityTeamMatrix": "Tim matrisi",
+  "analyticsExcelQualityTeamMatrixDesc": "Yalnız bilinen tarihsel timler. Bilinmeyen timler genel toplamda yer alır.",
+  "analyticsExcelQualityPlannedDesc": "Referans tarihinden sonraki kaynak tarihler planlanandır.",
+  "analyticsExcelQualityCompletion": "Tamamlanma",
+  "analyticsExcelQualityCompletionDesc": "Geçmiş tarih tamamlanmış görev kanıtı değildir.",
+  "analyticsExcelQualityEmptyDay": "Boş gün",
+  "analyticsExcelQualityEmptyDayDesc": "Kayıt yok anlamına gelir; görev yapılmadığını kanıtlamaz.",
+  "analyticsExcelQualityDutyNames": "Görev adları",
+  "analyticsExcelQualityDutyNamesDesc": "Yalnız açık HAZIRKITA alias eşlemesi uygulanır; diğer etiketleri gözden geçirin.",
+  "analyticsExcelQualityScope": "Kapsam",
+  "analyticsExcelQualityScopeDesc": "Seçili başlangıç ve bitiş dahil edilir; kısmi dönem tam ay sayılmaz.",
+  "analyticsExcelQualityTeamCoverage": "Tim bilgisi kapsamı",
+  "analyticsExcelQualityTeamCoverageDesc": "Timi bilinen görevlendirme / tüm görevlendirmeler; veri yoksa 0.",
+  "analyticsExcelQualityHeadcountDesc": "Yetkili, aktif, demo olmayan personelin güncel mevcudu; tarih/görev/durum filtrelerinden bağımsızdır. Geçmiş ay mevcudu değildir.",
+  "analyticsExcelQualityUniquePeopleDesc": "Seçili dönemdeki farklı personel sayısıdır. Aynı kişi birden çok görevlendirmede yer alabilir.",
+  "analyticsExcelQualityMatrixPeople": "Tim matrisi kişi sayıları",
+  "analyticsExcelQualityMatrixPeopleDesc": "Görev başına farklı kişi sayıları toplanmaz. Bir görevli bütün timin görev aldığı anlamına gelmez.",
+  "analyticsExcelColNetXDays": "Net X Günü",
+  "analyticsExcelColDutyBreakdown": "Görev Kırılımı",
+  "analyticsExcelChartDrawingName": "Görevlendirme {index}",
+  "@analyticsExcelChartDrawingName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsPdfAllTeams": "Tüm Timler",
+  "analyticsPdfAllDuties": "Tüm Görevler",
+  "analyticsPdfDocTitle": "Aylık Görev, Tim ve Çarpı (X) Brifing Raporu",
+  "analyticsPdfHeaderTitle": "AYLIK GÖREV, TİM VE ÇARPI (X) BRİFİNG RAPORU",
+  "analyticsPdfFooterGenerated": "NİZAM · Oluşturma: {dateTime}",
+  "@analyticsPdfFooterGenerated": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPdfFooterPage": "Sayfa {page} / {total}",
+  "@analyticsPdfFooterPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsPdfEndOfMonthInsights": "Ay Sonu Tespitleri: {insights}",
+  "@analyticsPdfEndOfMonthInsights": {
+    "placeholders": {
+      "insights": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPdfSection1Title": "1. Tim Yük ve Denge Analizi",
+  "analyticsPdfNoTeamRecords": "Tim kaydı yok.",
+  "analyticsPdfColMinAvgMax": "Min–Ort–Max",
+  "analyticsPdfColEffectivePct": "Fiili %",
+  "analyticsPdfSection2Title": "2. Görev Türü Dağılımı",
+  "analyticsPdfNoDutyRecords": "Görev kaydı yok.",
+  "analyticsPdfColDutyType": "Görev Türü",
+  "analyticsPdfColPerson": "Kişi",
+  "analyticsPdfSection3Title": "3. Personel Net Çarpı (X) ve Görev Kırılımı",
+  "analyticsPdfNoPersonnelXRecords": "Seçilen dönemde personel çarpı kaydı bulunamadı.",
+  "analyticsPdfColNetX": "Net X",
+  "analyticsPdfColDutyDayBreakdown": "Görev Türü Gün Kırılımı",
+  "analyticsPdfKpiTotalX": "TOPLAM ÇARPI",
+  "analyticsPdfKpiCompletedTasks": "YAPILAN GÖREV",
+  "analyticsPdfKpiActiveTeamPerson": "AKTİF TİM / KİŞİ",
+  "analyticsPdfKpiEffectiveRate": "FİİLİ ORAN",
+  "analyticsPdfKpiAvailableDayRatio": "Müsait güne oran",
+  "analyticsPdfKpiBalanceScore": "DENGE SKORU",
+  "analyticsDaysShortValue": "{days}g",
+  "@analyticsDaysShortValue": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsInvalidCalendarDate": "Geçersiz takvim tarihi",
+  "analyticsRangeMustBe1To366Days": "Aralık 1–366 gün olmalı",
+  "analyticsBalanceBalanced": "Dengeli",
+  "analyticsBalanceModerate": "Orta Denge",
+  "analyticsBalanceUnbalanced": "Dengesiz",
+  "analyticsInsightTeamAboveAvg": "{teamName} ortalamadan +%{diffPct} yüklü",
+  "@analyticsInsightTeamAboveAvg": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      },
+      "diffPct": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsInsightConsecutiveX": "{days} gün kesintisiz X ({shortName})",
+  "@analyticsInsightConsecutiveX": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "shortName": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsInsightHighLeaveTeam": "{teamName} {leaveDays} gün İZ/RAP (%{effPct} fiili)",
+  "@analyticsInsightHighLeaveTeam": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      },
+      "leaveDays": {
+        "type": "int"
+      },
+      "effPct": {
+        "type": "int"
+      }
+    }
+  },
+  "activityArchiveExportDayTitle": "Günün çıktısını al",
+  "activityArchiveExportSelectedButton": "Seçilenlerin çıktısını al",
+  "activityDetailLoading": "Yükleniyor…",
+  "activityDetailNotFound": "Faaliyet artık mevcut değil.",
+  "activityTemplateHeybet": "Heybet",
+  "activityTemplateHazirKita": "Hazır Kıta",
+  "activityTemplateGuluskur": "Gülüşkür",
+  "activityTemplateNobet": "Nöbet",
+  "activityTemplateDevriye": "Devriye",
+  "activityTemplateGorev": "Görev",
+  "activitySelectSquadsAction": "Tim seç",
+  "activityCopyEmptyNotice": "Kartta kopyalanacak personel yok.",
+  "activityCopyToAnotherDayTitle": "Başka Güne Kopyala",
+  "activityCopyToAnotherDaySubtitle": "Aynı personelleri ve görevleri seçilen güne ekle",
+  "activityCopySelectDifferentDay": "Kopyalamak için başka bir gün seçin.",
+  "activityCopyResultSummary": "{added} personel kopyalandı. {already} personel zaten kayıtlı. {skipped} personel çakışma nedeniyle eklenmedi.",
+  "@activityCopyResultSummary": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "already": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "activityCopyStaleCardError": "Kart değişti; güncel kartı açıp tekrar deneyin.",
+  "activityCopyFailedError": "Kart kopyalanamadı. Tekrar deneyin.",
+  "activityDateChangeTaskTeamChangedError": "Görev timi bilgisi değişti. İşlemi yeniden deneyin.",
+  "activityDateChangeRecordChangedError": "Kayıt değişti. İşlemi yeniden deneyin.",
+  "activityExportSelectedTeamsSubtitle": "{date} · {activity} · {teams} · {count} onaylı görev personeli",
+  "@activityExportSelectedTeamsSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      },
+      "teams": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityExportCardSubtitle": "{date} · {activity} · {count} onaylı görev personeli",
+  "@activityExportCardSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityReassignExistingOptionTitle": "Mevcut personele görev ata",
+  "activityReassignExistingOptionSubtitle": "Eklenmiş personeli seçerek görevini değiştir",
+  "activityTeamPersonnelCountSummary": "{teams} tim · {personnel} personel",
+  "@activityTeamPersonnelCountSummary": {
+    "placeholders": {
+      "teams": {
+        "type": "int"
+      },
+      "personnel": {
+        "type": "int"
+      }
+    }
+  },
+  "activityDetailExportAction": "Faaliyetin çıktısını al",
+  "activityDetailCreateTemgundrapDraft": "TEMGÜNDRAP taslağı oluştur",
+  "activityCardPendingBadge": "{count} bekleyen",
+  "@activityCardPendingBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityCardRejectedBadge": "{count} reddedilen",
+  "@activityCardRejectedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveActionSelect": "Faaliyet seç",
+  "archiveActionCombine": "Kartları birleştir",
+  "archiveActionReorder": "Sırala",
+  "archiveExportTakeOutputTitle": "Çıktı Al",
+  "archiveExportSinglePngDesc": "Tek PNG",
+  "archiveExportChooseLayoutShareDesc": "Belge düzenini seç ve paylaş",
+  "archiveExportChooseLayoutPrintDesc": "Belge düzenini seç ve yazdır",
+  "archiveExportForMessagingDesc": "Mesajlaşma uygulamaları için",
+  "archiveExportTemgundrapDraftDesc": "Ayrı rapor akışında düzenlenebilir taslak oluştur",
+  "archiveExportTimeTapToOpen": "Eklemek için açın",
+  "collapsibleSquadPersonCount": "{count} kişi",
+  "@collapsibleSquadPersonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collapsibleSquadHidePersonnel": "Personeli gizle",
+  "collapsibleSquadShowPersonnel": "Personeli göster",
+  "rosterFormatSeparateTemgundrapError": "Rapor için ayrı TEMGÜNDRAP işlemini kullanın.",
+  "rosterPreviewSeparateTemgundrapError": "TEMGÜNDRAP ayrı rapor akışından açılmalıdır.",
+  "rosterPreviewAppBarTitle": "Çıktı Hazırlığı",
+  "rosterRuleBadgeLabel": "21+ X",
+  "teamSelectionCloseTooltip": "Seçimi kapat",
+  "teamSelectionSelectedTeams": "{count} tim seçildi",
+  "@teamSelectionSelectedTeams": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSelectionSelectAll": "Tümünü seç",
+  "teamSelectionDeselectAll": "Seçimi kaldır",
+  "teamSelectionPersonCount": "{count} personel",
+  "@teamSelectionPersonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamSelectionReassignDuty": "Görev Değiştir",
+  "teamSelectionMoreActionsTooltip": "Diğer işlemler",
+  "teamSelectionRemoveFromActivity": "Faaliyetten çıkar",
+  "rosterOutputUniquePeopleLabel": "benzersiz kişi",
+  "rosterOutputCardCount": "{count} kart",
+  "@rosterOutputCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterOutputTodayLabel": "Bugün",
+  "rosterOutputPreviousDayLabel": "Önceki gün",
+  "rosterOutputCountUpdatesHint": "Kart seçtikçe kişi sayısı güncellenir",
+  "rosterOutputNoCommonPeople": "✓ Ortak kişi yok",
+  "rosterOutputCommonPeopleOnce": "✓ {count} ortak kişi çıktıda bir kez yer alır",
+  "@rosterOutputCommonPeopleOnce": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterOutputCalculatingCounts": "Kişi sayıları hesaplanıyor…",
+  "rosterOutputCountsFailed": "Kişi sayıları alınamadı",
+  "rosterOutputSelectedCardCount": "{count} kart seçili",
+  "@rosterOutputSelectedCardCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterOutputAddedToOutput": "Çıktıya eklendi",
+  "rosterOutputTapToAdd": "Eklemek için dokun",
+  "rosterOutputSelectedDateHeader": "SEÇİLEN TARİH",
+  "rosterOutputSelectCardsTitle": "Kartları seç",
+  "rosterOutputCloseSorting": "Sıralamayı kapat",
+  "rosterOutputSortShort": "Sırala ↗",
+  "rosterOutputSortSelected": "Seçilenleri sırala ↗",
+  "rosterOutputPreviousDayCards": "Önceki günün kartları",
+  "rosterOutputTodayCards": "Bugünün kartları",
+  "rosterOutputSelectedCount": "{count} seçili",
+  "@rosterOutputSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterOutputTwoDaysFooter": "İki günün kartları ayrı kalır. Ortak kişiler çıktıda bir kez yer alır.",
+  "rosterOutputPreviewWithPeople": "{count} kişiyle önizle",
+  "@rosterOutputPreviewWithPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportProblemCountPill": "{problems} sorun / {total} p.",
+  "@bulkImportProblemCountPill": {
+    "placeholders": {
+      "problems": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportDateUnspecified": "Tarih belirtilmedi",
+  "bulkImportConfirmCardsPreviewDesc": "Bu kartlar henüz kaydedilmemiş önizlemedir. Onayınızla tarih ve göreve göre kart oluşturulur. Aynı tarih ve görevde kart varsa mevcut kart tamamlanır.",
+  "bulkImportConfirmTargetCardDesc": "Bu kartlar henüz kaydedilmemiş önizlemedir. Mevcut karta eklenecek: {activity} • {date}. Yeni kart oluşturulmaz. Kaynak tarihleri aşağıdadır; farklıysa kaydetmeden önce onayınız istenir.",
+  "@bulkImportConfirmTargetCardDesc": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkImportMetricCardLabel": "kart",
+  "bulkImportMetricAssignmentLabel": "personel kaydı",
+  "bulkImportMetricDayLabel": "gün",
+  "bulkImportRecordsToAddTitle": "Eklenecek kayıtlar",
+  "bulkImportTeamUnspecified": "Takım belirtilmedi",
+  "bulkImportConfirmAndSaveButton": "Onayla ve Kaydet",
+  "bulkImportHeaderImageSource": "Görselden okunan liste",
+  "bulkImportHeaderMessagingSource": "WhatsApp / Telegram",
+  "bulkImportAdvancedOptions": "Gelişmiş seçenekler",
+  "bulkImportOutcomeAdded": "Personele görev eklendi",
+  "bulkImportOutcomeAlreadyAssigned": "Bu kartta zaten kayıtlı",
+  "bulkImportOutcomeConflict": "Aynı gün görev kaydı var",
+  "bulkImportOutcomeExistingRecord": "Mevcut kayıt: {description}",
+  "@bulkImportOutcomeExistingRecord": {
+    "placeholders": {
+      "description": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkImportOverviewCounts": "{personnel} personel  •  {cards} kart  •  {days} gün",
+  "@bulkImportOverviewCounts": {
+    "placeholders": {
+      "personnel": {
+        "type": "int"
+      },
+      "cards": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportOverviewReviewSuffix": "  •  {count} inceleme",
+  "@bulkImportOverviewReviewSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportCardFallbackTitle": "Kart #{number}",
+  "@bulkImportCardFallbackTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportResultNoneAdded": "Yeni personel eklenmedi",
+  "bulkImportResultPartial": "Kısmen tamamlandı",
+  "bulkImportResultCompleted": "Tamamlandı",
+  "bulkImportResultTitle": "Aktarım sonucu",
+  "bulkImportResultAddedMetric": "Eklendi",
+  "bulkImportResultSkippedMetric": "Atlandı",
+  "bulkImportResultActivityDateCount": "{count} faaliyet / tarih",
+  "@bulkImportResultActivityDateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportResultExistingPreserved": "Mevcut kayıtlar korunuyor.",
+  "bulkImportResultSkippedTab": "Atlananlar ({count})",
+  "@bulkImportResultSkippedTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportResultAddedTab": "Eklenenler ({count})",
+  "@bulkImportResultAddedTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportResultSkippedExplanation": "Zaten kayıtlı veya aynı gün görev kaydı bulunan personeller eklenmedi.",
+  "bulkImportResultAddedExplanation": "Görev kaydı başarıyla eklenen personeller.",
+  "bulkImportResultEmptyGroup": "Bu grupta personel yok.",
+  "bulkImportSessionChangedError": "Oturum değişti.",
+  "bulkImportSessionRequiredError": "Oturum gerekli.",
+  "bulkImportSessionAuthorityChangedError": "Oturum yetkisi değişti.",
+  "bulkImportNewPersonnelAdminRequiredError": "Yeni personel için yönetici gerekli.",
+  "bulkImportSuggestedTeamNotice": "Önerilen tim: {team}. Görev tarihindeki tim henüz doğrulanmadı.",
+  "@bulkImportSuggestedTeamNotice": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkImportConfirmTeamForDuty": "Bu timi görev için doğrula",
+  "bulkImportTimeRangeSampleHint": "08:00 - 19:30",
+  "importDatePastWarning": "Geçmiş tarih: {date}",
+  "@importDatePastWarning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importDateFutureWarning": "Bugünden 3 günden fazla ileride: {date}",
+  "@importDateFutureWarning": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importDateConfirmTitle": "Kayıt tarihini onayla",
+  "importDateFixTitle": "Tarihi düzeltin",
+  "importDateInvalidMessage": "Geçersiz tarih: {dates}. Kayıttan önce önizlemede tarihi düzeltin.",
+  "@importDateInvalidMessage": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "importDateSourceDatesLabel": "Kaynak tarihleri: {dates}",
+  "@importDateSourceDatesLabel": {
+    "placeholders": {
+      "dates": {
+        "type": "String"
+      }
+    }
+  },
+  "importDateTargetCardMessage": "Hedef kartın tarihi: {date}. Yeni kart oluşturulmayacak; personeller bu karta ve bu tarihe eklenecek. Kaynak tarihlerini korumak için iptal edip genel toplu aktarımı kullanın.",
+  "@importDateTargetCardMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "importDateWriteConfirmationNotice": "Onay verirseniz kayıt belirtilen güne yazılacak. Henüz hiçbir kayıt yapılmadı.",
+  "importDateApproveAndContinue": "Onayla ve devam et",
+  "bulkImportAddToTeamSuffix": "{team} Timine",
+  "@bulkImportAddToTeamSuffix": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "stagedTaskTeamConfirmTitle": "Görev tarihindeki timi doğrula: {date}",
+  "@stagedTaskTeamConfirmTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stagedTaskTeamNewPersonnel": "Yeni personel",
+  "commonOutOfSquad": "Tim dışı",
+  "bulkImportHoursNote": "Saat: {times}",
+  "@bulkImportHoursNote": {
+    "placeholders": {
+      "times": {
+        "type": "String"
+      }
+    }
+  },
+  "bulkImportAddedToTeamDraftNotice": "{rank} {name} — {team} taslağına eklendi. Kaydet ile kalıcı olur.",
+  "@bulkImportAddedToTeamDraftNotice": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignAdminRequiredError": "Görev değiştirmek için yönetici yetkisi gerekli.",
+  "reassignDutyUnchangedInfo": "Seçilen personelin görevi zaten aynı.",
+  "reassignDutyUpdatedSuccess": "{count} personelin görevi güncellendi.",
+  "@reassignDutyUpdatedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reassignDutyFailedError": "Görevler değiştirilemedi. Güncel listeyi açıp tekrar deneyin.",
+  "reassignSelectedRatio": "{selected} / {total} personel seçildi",
+  "@reassignSelectedRatio": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reassignNewDutyButton": "Yeni görev: {duty}",
+  "@reassignNewDutyButton": {
+    "placeholders": {
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "reassignUpdateCountButton": "{count} kişinin görevini güncelle",
+  "@reassignUpdateCountButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskTeamConfirmTitle": "Görev tarihindeki timi doğrula",
+  "taskTeamConfirmDescription": "{date} tarihindeki görev timi doğrulanamadı veya yeniden doğrulama gerekiyor. Bu seçim yalnızca görev kaydına uygulanır; personelin bağlı olduğu tim değişmez.",
+  "@taskTeamConfirmDescription": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskTeamCommonChoiceLabel": "Tümüne uygulanacak görev timi",
+  "taskTeamApplyToAllButton": "Bu timi tümüne uygula",
+  "taskTeamSelectHint": "Görev timini seçin",
+  "taskTeamConfirmChoicesButton": "Seçimleri doğrula",
+  "combinedHeybetInvalidDatesError": "Kartlar seçilen güne veya önceki güne ait olmalı.",
+  "combinedHeybetCardChangedError": "Seçilen kart değişti veya silindi. Önizlemeyi yeniden açın.",
+  "combinedHeybetOnlyHeybetError": "Birleşik çıktı yalnızca Heybet için oluşturulur.",
+  "combinedHeybetAnchorChangedError": "Ana faaliyet değişti veya silindi. Listeyi yeniden açın.",
+  "rosterExportSheetName": "İsim Listesi",
+  "rosterExportMasterSheetName": "Tüm Faaliyetler",
+  "rosterHeaderSerialNo": "S. NU",
+  "rosterHeaderUnit": "BİRLİĞİ",
+  "rosterHeaderRank": "RÜTBE",
+  "rosterHeaderFullName": "ADI SOYADI",
+  "rosterHeaderOther": "DİĞER",
+  "rosterSummarySectionTitle": "GÖREV VE MEVCUT ÖZETİ",
+  "rosterGroupAllOtherPersonnel": "Diğer Tüm Personel",
+  "rosterOtherDutiesCount": "Diğer Görevler: {count} Personel",
+  "@rosterOtherDutiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterRankCountOfficer": "Subay: {count}",
+  "@rosterRankCountOfficer": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterRankCountNco": "Astsubay: {count}",
+  "@rosterRankCountNco": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterRankCountSpecialistGendarmerie": "Uzman Jandarma: {count}",
+  "@rosterRankCountSpecialistGendarmerie": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterRankCountSpecialistSergeant": "Uzman Erbaş: {count}",
+  "@rosterRankCountSpecialistSergeant": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterRankCountEnlisted": "Er / Erbaş: {count}",
+  "@rosterRankCountEnlisted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterTotalStrengthPersonnel": "TOPLAM MEVCUT: {count} Personel",
+  "@rosterTotalStrengthPersonnel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterTotalStrengthCount": "TOPLAM MEVCUT: {count}",
+  "@rosterTotalStrengthCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterBoxTotalCount": "Toplam {count}",
+  "@rosterBoxTotalCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterSpecialDutyRankSummary": "{label}: {total} Personel (Subay: {officer} • Astsubay: {nco} • Uzman Jandarma: {specGend} • Uzman Erbaş: {specSgt} • Diğer: {other})",
+  "@rosterSpecialDutyRankSummary": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      },
+      "officer": {
+        "type": "int"
+      },
+      "nco": {
+        "type": "int"
+      },
+      "specGend": {
+        "type": "int"
+      },
+      "specSgt": {
+        "type": "int"
+      },
+      "other": {
+        "type": "int"
+      }
+    }
+  },
+  "rosterExcelShareText": "{activity} - Resmi İsim Listesi Excel Dökümanı",
+  "@rosterExcelShareText": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "rosterMasterExcelShareText": "{title} - Günlük Tüm Faaliyetler Birleşik Excel Dökümanı",
+  "@rosterMasterExcelShareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "rosterPdfShareText": "{activity} - Resmi İsim Listesi PDF Dökümanı",
+  "@rosterPdfShareText": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfStylePickerTitle": "PDF Şablon Görünüm Stili Seçiniz",
+  "pdfStylePickerSubtitle": "Çıktı almak istediğiniz resmi PDF düzenini seçin:",
+  "pdfStyle1Title": "Stil 1: Dikey Blok Mimarisi (VIP Format)",
+  "pdfStyle1Subtitle": "Birlik ve özel görev alanlarını kesintisiz blok görünümünde gösterir.",
+  "pdfStyle2Title": "Stil 2: Akıllı Sayfa Kırılımı Formatı",
+  "pdfStyle2Subtitle": "Klasik 5 sütunlu tablo. Her satır tam çizgili ve sayfa geçişlerine dayanıklıdır.",
+  "pdfStyle3Title": "Stil 3: Askeri Şerit Başlık Formatı",
+  "pdfStyle3Subtitle": "Her Birlik/Tim grubunun ilk satırını gri bantla vurgular.",
+  "pdfRosterPageFooter": "Sayfa {number} / {total} • Tarih: {date}",
+  "@pdfRosterPageFooter": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "pdfRosterRowOverflowError": "Kadro tablosundaki bir satır A4 sayfasına sığmıyor.",
+  "pdfRosterPreparedBy": "Düzenleyen: Nizam",
+  "rosterImageTypeLabel": "Liste görseli",
+  "rosterImageConfirmButton": "Görseli seç",
+  "rosterImageAndroidPickerSource": "Android görsel seçici",
+  "rosterImageUnsupportedError": "Görselden aktarım yalnızca Android ve iOS cihazlarda kullanılabilir.",
+  "rosterImageNoNamesError": "Görselde eşleştirilecek personel adı bulunamadı.",
+  "rosterImageEmptyFileError": "Seçilen görsel dosyası boş okunuyor.",
+  "rosterMatrixMissingPersonnelIdError": "Personel kimliği eksik.",
+  "passwordPolicyMinLengthError": "Parola en az 12 karakter olmalıdır.",
+  "passwordHasherEmptyError": "Parola boş olamaz.",
+  "backupLosslessVerificationError": "Yedek geri yüklenirken veri değişeceği için onarım yapılamaz.",
+  "backupUnsupportedFormatError": "Bu yedek biçimi veya sürümü desteklenmiyor.",
+  "backupChecksumMismatchError": "Yedek dosyasının bütünlük kontrolü başarısız. Dosya bozulmuş olabilir.",
+  "backupActivityAssignmentRefLabel": "Faaliyet-atama bağlantısı",
+  "backupPersonnelAssignmentRefLabel": "Personel-atama bağlantısı",
+  "backupInvalidDateError": "Yedek tarihi geçersiz.",
+  "backupPreferenceClearError": "{key} tercihi temizlenemedi.",
+  "@backupPreferenceClearError": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPreferenceInvalidError": "{key} tercihi geçersiz.",
+  "@backupPreferenceInvalidError": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "backupPreferenceSaveError": "{key} tercihi kaydedilemedi.",
+  "@backupPreferenceSaveError": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "backupMaxSizeExceededError": "Yedek dosyası izin verilen boyutu aşıyor.",
+  "backupInvalidJsonError": "Yedek dosyası geçerli JSON içermiyor.",
+  "backupInvalidFieldError": "{field} alanı geçersiz.",
+  "@backupInvalidFieldError": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "backupTableRecordsInvalidError": "{key} kayıtları geçersiz veya çok büyük.",
+  "@backupTableRecordsInvalidError": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "backupTableRecordItemInvalidError": "{key} kayıtlarından biri geçersiz.",
+  "@backupTableRecordItemInvalidError": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "backupInvalidRosterSignersError": "Görev imzacı ayarları geçersiz.",
+  "backupInvalidApproverDefaultsError": "Onaylayan varsayılanları geçersiz.",
+  "backupInvalidCardOrderError": "Faaliyet kart sıralaması geçersiz.",
+  "backupInvalidTemgundrapError": "TEMGÜNDRAP verisi geçersiz.",
+  "backupDuplicateIdError": "{table} tablosunda yinelenen kimlik var.",
+  "@backupDuplicateIdError": {
+    "placeholders": {
+      "table": {
+        "type": "String"
+      }
+    }
+  },
+  "backupMissingReferenceError": "{label} yedekte eksik bir kayda işaret ediyor.",
+  "@backupMissingReferenceError": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "repairAuditInvalidError": "Onarım denetim kaydı geçersiz.",
+  "repairGuardBrokenReferencesError": "Kayıpsız yedek oluşturulamıyor; bozuk başvurular korunuyor.",
+  "repairGuardUnsupportedTableError": "Yedekte desteklenmeyen tablo var; onarım yapılamaz.",
+  "repairServiceAdminRequiredError": "Bu işlem için güncel yönetici yetkisi gerekiyor.",
+  "repairServiceBackupMismatchError": "Kaydedilip yeniden açılan yedek önizleme ile eşleşmiyor.",
+  "repairServiceDataChangedError": "Veriler değişti; yeni önizleme ve yedek gerekiyor.",
+  "repairServiceCandidatesChangedError": "Onarım adayları değişti.",
+  "repairServiceSettingsChangedError": "Ayarlar değişti; yeni önizleme ve yedek gerekiyor.",
+  "repairServiceAssignmentChangedError": "Atama değişti.",
+  "personnelBackupInvalidObjectError": "Yedek verisi beklenen JSON nesnesi formatında değil.",
+  "personnelBackupUnsupportedVersionError": "Yedek sürümü desteklenmiyor.",
+  "personnelBackupTooManyRecordsError": "Yedek çok fazla kayıt içeriyor.",
+  "personnelBackupInvalidHistoryPersonIdError": "Tim geçmişindeki personel kimliği geçersiz.",
+  "personnelBackupInvalidSortOrderError": "sortOrder negatif olmayan tam sayı olmalıdır.",
+  "personnelBackupEmptyCodeBlockError": "Yedek kod bloğu boş.",
+  "personnelBackupInvalidJsonTextError": "Yedek metni geçerli JSON biçiminde değil. Metnin tamamını kopyalayın.",
+  "personnelBackupFieldMustBeListError": "{field} alanı bir liste olmalıdır.",
+  "@personnelBackupFieldMustBeListError": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "personnelBackupFieldInvalidRecordError": "{field} alanında geçersiz kayıt var.",
+  "@personnelBackupFieldInvalidRecordError": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "personnelBackupInvalidHistoryRecordError": "Tim geçmişinde geçersiz kayıt var.",
+  "personnelOrderSquadListChangedError": "Tim listesi değişti. Yeniden açın.",
+  "personnelOrderSquadNotFoundError": "Tim bulunamadı.",
+  "personnelOrderAdminRequiredError": "Sıralamayı yalnızca yönetici değiştirebilir.",
+  "personnelOrderListChangedError": "Liste değişti. Listeyi yeniden açıp sıralamayı tekrar kaydedin.",
+  "personnelUpdateTargetNotFoundError": "Güncellenecek personel bulunamadı.",
+  "personnelDuplicateSameNameError": "Aynı adlı personel var. Mevcut kişiyi güncelleyin veya ayrı kişi oluşturmayı seçin.",
+  "personnelCommanderAccountNotFoundError": "Tim komutanı hesabı bulunamadı.",
+  "personnelActiveRealRequiredError": "Aktif gerçek personel seçilmeli.",
+  "personnelSeedDebugOnlyError": "Test verisi yalnızca geliştirme sürümünde oluşturulur.",
+  "personnelClearDemoDebugOnlyError": "Test verisi temizliği yalnızca geliştirme sürümünde yapılır.",
+  "activityRepoAdminOnlyError": "Bu işlem yalnızca yöneticiler tarafından yapılabilir.",
+  "activityRepoPersonnelNotFoundError": "Atama listesindeki personelden biri bulunamadı.",
+  "activityRepoActivePersonnelRequiredError": "Atama için aktif gerçek personel seçilmeli.",
+  "activityRepoCommanderOwnSquadOnlyError": "Tim komutanı yalnızca kendi timindeki personele atama yapabilir.",
+  "activityRepoDateChangedRefreshError": "Faaliyet tarihi değişti; kaydı yenileyin.",
+  "activityRepoDateChangedReconfirmTeamError": "Faaliyet tarihi değişti; görev timini yeniden doğrulayın.",
+  "activityRepoOtherRecordOnDate": "Personel #{id}: {date} tarihinde başka bir kayıt bulunuyor.",
+  "@activityRepoOtherRecordOnDate": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRepoAssignmentListChangedError": "Atama listesi değişti; kaydı yenileyin.",
+  "activityRepoSelectTaskTeamForDateChangeError": "Tarih değişikliği için görev timi seçilmeli.",
+  "activityRepoAutomaticDailyTitle": "Günlük Faaliyet ({date})",
+  "@activityRepoAutomaticDailyTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRepoReportLabel": "Rapor",
+  "activityRepoSessionAuthorityInvalidError": "Oturum yetkisi artık geçerli değil.",
+  "activityRepoCommanderAuthorityInvalidError": "Tim komutanı yetkisi artık geçerli değil.",
+  "activityRepoChangedReopenOutputError": "Faaliyet değişti. Çıktı seçimini yeniden açın.",
+  "activityRepoSelectedAssignmentsChangedError": "Seçilen atamalar değişti. Çıktı seçimini yeniden açın.",
+  "activityRepoSelectedPersonnelMissingError": "Seçilen personel artık bulunamıyor.",
+  "activityRepoNameEmptyError": "Faaliyet adı boş olamaz.",
+  "activityRepoDateMergeUnsupportedError": "Aynı tarihte birden fazla faaliyet desteklenir. Tarih bazlı birleştirme veri kaybına yol açar.",
+  "activityRepoBulkImportAdminOnlyError": "Toplu faaliyet içe aktarma yalnızca yöneticilere açıktır.",
+  "activityRepoBatchConflictDescription": "{name}: {date} tarihinde mevcut kaydı nedeniyle {activity} faaliyetine eklenmedi.",
+  "@activityRepoBatchConflictDescription": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "activityRepoTaskTeamRequiredMessage": "{date} tarihinde Personel #{id} için görev timi doğrulanamadı. Görev timini veya Tim dışı seçeneğini belirtin.",
+  "@activityRepoTaskTeamRequiredMessage": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRepoInvalidDutyDateError": "Görev tarihi geçersiz.",
+  "activityRepoTeamAndOutSquadConflictError": "Görev timi ve Tim dışı birlikte seçilemez.",
+  "activityRepoTaskTeamNotFoundError": "Görev timi bulunamadı.",
+  "activityRepoTaskTeamOutOfAuthorityError": "Görev tarihindeki tim yetki kapsamınız dışında. Yöneticiye başvurun.",
+  "activityRepoSourceNotFoundError": "Kaynak faaliyet bulunamadı: {id}",
+  "@activityRepoSourceNotFoundError": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRepoTargetNotFoundError": "Hedef faaliyet bulunamadı: {id}",
+  "@activityRepoTargetNotFoundError": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRepoAssignmentNotFoundError": "Atama bulunamadı: {id}",
+  "@activityRepoAssignmentNotFoundError": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRepoSourceAssignmentNotFoundError": "Kaynak atama bulunamadı: {id}",
+  "@activityRepoSourceAssignmentNotFoundError": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "activityRepoSourceAssignmentPersonMismatchError": "Kaynak atama personeli eşleşmiyor.",
+  "activityRepoCannotBeEmptyError": "Boş olamaz.",
+  "activityRepoDutyEmptyError": "Görev boş olamaz.",
+  "teamActivityCardTeamRequiredError": "Tim kimliği ve adı zorunludur",
+  "bulkParseDeclaredTotalMismatch": "{team} {activity}: bildirilen {expected} kişi, ayrıştırılan {actual} kişi. Kaynak listeyi tamamlayıp yeniden ayrıştırın.",
+  "@bulkParseDeclaredTotalMismatch": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "int"
+      },
+      "actual": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkParseDeclaredTotalRawLine": "Toplam {count}",
+  "@bulkParseDeclaredTotalRawLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bulkImportDefaultCreator": "Admin (Toplu Aktarım)",
+  "monthlyMatrixTabGrid": "Matris",
+  "monthlyMatrixTabXTracking": "Çarpı (X) Takibi",
+  "militaryRosterPlainTextHeader": "S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER"
 }

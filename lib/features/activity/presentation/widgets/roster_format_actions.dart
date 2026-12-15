@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/pdf_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/roster_image_exporter.dart';
@@ -12,6 +13,7 @@ Future<void> showRosterFormatActions(
   required String subtitle,
   required Future<List<MilitaryRosterRow>> Function() loadRows,
 }) async {
+  final l10n = context.l10n;
   final action = await showArchiveExportSheet(context,
       subtitle: subtitle, showTemgundrap: false);
   if (action == null || !context.mounted) return;
@@ -51,6 +53,6 @@ Future<void> showRosterFormatActions(
           rows: rows,
           timeRange: action.timeRange);
     case ArchiveExportType.temgundrap:
-      throw StateError('Rapor için ayrı TEMGÜNDRAP işlemini kullanın.');
+      throw StateError(l10n.rosterFormatSeparateTemgundrapError);
   }
 }

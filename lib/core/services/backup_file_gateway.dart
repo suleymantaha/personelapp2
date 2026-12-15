@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
 abstract interface class BackupFileGateway {
@@ -16,11 +18,12 @@ class DeviceBackupFileGateway implements BackupFileGateway {
   static const MethodChannel _androidFiles = MethodChannel(
     'nizam/backup_files',
   );
-  static const XTypeGroup _backupType = XTypeGroup(
-    label: 'Nizam yedek dosyası',
-    extensions: <String>['nizam', 'json'],
-    mimeTypes: <String>['application/json'],
-  );
+  AppLocalizations get _l10n => lookupAppLocalizations(const Locale('tr'));
+  XTypeGroup get _backupType => XTypeGroup(
+        label: _l10n.backupFileTypeLabel,
+        extensions: const <String>['nizam', 'json'],
+        mimeTypes: const <String>['application/json'],
+      );
 
   @override
   Future<bool> saveBackup(String contents, {Rect? shareOrigin}) async {
@@ -52,9 +55,8 @@ class DeviceBackupFileGateway implements BackupFileGateway {
       final result = await SharePlus.instance.share(
         ShareParams(
           files: <XFile>[file],
-          subject: 'Nizam uygulama yedeği',
-          text:
-              'Bu dosyayı cihazın yerel depolamasında güvenli bir klasöre kaydedin.',
+          subject: _l10n.backupShareSubject,
+          text: _l10n.backupShareText,
           sharePositionOrigin: shareOrigin,
         ),
       );
@@ -63,8 +65,8 @@ class DeviceBackupFileGateway implements BackupFileGateway {
 
     final location = await getSaveLocation(
       suggestedName: filename,
-      acceptedTypeGroups: const <XTypeGroup>[_backupType],
-      confirmButtonText: 'Yedeği kaydet',
+      acceptedTypeGroups: <XTypeGroup>[_backupType],
+      confirmButtonText: _l10n.backupConfirmSaveButton,
     );
     if (location == null) return false;
     final file = XFile.fromData(
@@ -82,8 +84,8 @@ class DeviceBackupFileGateway implements BackupFileGateway {
       return await _androidFiles.invokeMethod<String>('openBackup');
     }
     final file = await openFile(
-      acceptedTypeGroups: const <XTypeGroup>[_backupType],
-      confirmButtonText: 'Yedeği seç',
+      acceptedTypeGroups: <XTypeGroup>[_backupType],
+      confirmButtonText: _l10n.backupConfirmPickButton,
     );
     return file?.readAsString();
   }

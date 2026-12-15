@@ -77,6 +77,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   }
 
   Future<void> _exportBackup() async {
+    final l10n = context.l10n;
     setState(() {
       _isLoading = true;
       _notice = null;
@@ -102,7 +103,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
         );
       });
     } on Object catch (error, stackTrace) {
-      _reportBackupError('Yedek oluşturulamadı', error, stackTrace);
+      _reportBackupError(l10n.backupCreateFailed, error, stackTrace);
       if (!mounted) return;
       setState(() {
         _notice = _BackupNotice(
@@ -116,6 +117,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   }
 
   Future<void> _pickBackup() async {
+    final l10n = context.l10n;
     setState(() {
       _isLoading = true;
       _notice = null;
@@ -129,8 +131,8 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     } on FormatException catch (error) {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
-      _reportBackupError('Yedek dosyası okunamadı', error, stackTrace);
-      if (mounted) _showError(context.l10n.backupFileReadError);
+      _reportBackupError(l10n.backupFileReadError, error, stackTrace);
+      if (mounted) _showError(l10n.backupFileReadError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -194,7 +196,11 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     } on FormatException catch (error) {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
-      _reportBackupError('Yedek geri yüklenemedi', error, stackTrace);
+      _reportBackupError(
+        l10n.backupRestoreFailedDataPreserved,
+        error,
+        stackTrace,
+      );
       if (mounted) {
         _showError(context.l10n.backupRestoreFailedDataPreserved);
       }
@@ -241,6 +247,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   }
 
   Future<void> _pasteBackup() async {
+    final l10n = context.l10n;
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text;
     if (text == null || text.trim().isEmpty) {
@@ -254,8 +261,8 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     } on FormatException catch (error) {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
-      _reportBackupError('Panodaki yedek okunamadı', error, stackTrace);
-      if (mounted) _showError(context.l10n.backupClipboardReadError);
+      _reportBackupError(l10n.backupClipboardReadError, error, stackTrace);
+      if (mounted) _showError(l10n.backupClipboardReadError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -272,7 +279,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       FlutterErrorDetails(
         exception: error,
         stack: stackTrace,
-        library: 'Nizam yedekleme',
+        library: this.context.l10n.backupLibraryName,
         context: ErrorDescription(context),
       ),
     );

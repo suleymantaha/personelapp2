@@ -16,6 +16,7 @@ Future<void> copyActivityFromCard({
 }) async {
   final actor = ref.read(userSessionProvider);
   if (actor == null || !actor.isAdmin) return;
+  final l10n = context.l10n;
   final repository = ref.read(activityRepositoryProvider);
   try {
     final assignments = await (repository.db.select(
@@ -24,12 +25,12 @@ Future<void> copyActivityFromCard({
         .get();
     if (!context.mounted) return;
     if (assignments.isEmpty) {
-      AppNotifications.info('Kartta kopyalanacak personel yok.');
+      AppNotifications.info(l10n.activityCopyEmptyNotice);
       return;
     }
     final picked = await showDatePicker(
       context: context,
-      helpText: 'Başka Güne Kopyala',
+      helpText: l10n.activityCopyToAnotherDayTitle,
       initialDate: DateTime.tryParse(activity.tarih) ?? DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime(2100),
@@ -37,7 +38,7 @@ Future<void> copyActivityFromCard({
     if (picked == null || !context.mounted) return;
     final date = DateFormat('yyyy-MM-dd').format(picked);
     if (date == activity.tarih) {
-      AppNotifications.info('Kopyalamak için başka bir gün seçin.');
+      AppNotifications.info(l10n.activityCopySelectDifferentDay);
       return;
     }
     final choices = await confirmTaskTeams(
@@ -65,9 +66,11 @@ Future<void> copyActivityFromCard({
     );
     if (!context.mounted) return;
     if (result.addedCount > 0) onDateChanged(date);
-    final summary = '${result.addedCount} personel kopyalandı. '
-        '${result.alreadyAssignedCount} personel zaten kayıtlı. '
-        '${result.conflictSkippedCount} personel çakışma nedeniyle eklenmedi.';
+    final summary = l10n.activityCopyResultSummary(
+      result.addedCount,
+      result.alreadyAssignedCount,
+      result.conflictSkippedCount,
+    );
     if (result.conflictSkippedCount > 0) {
       AppNotifications.warning([
         summary,
@@ -80,15 +83,15 @@ Future<void> copyActivityFromCard({
     }
   } on AssignmentConflictException catch (error) {
     if (context.mounted) {
-      AppNotifications.error(error.localizedMessage(context.l10n));
+      AppNotifications.error(error.localizedMessage(l10n));
     }
   } on StateError catch (_) {
     if (context.mounted) {
-      AppNotifications.error('Kart değişti; güncel kartı açıp tekrar deneyin.');
+      AppNotifications.error(l10n.activityCopyStaleCardError);
     }
   } on Object catch (_) {
     if (context.mounted) {
-      AppNotifications.error('Kart kopyalanamadı. Tekrar deneyin.');
+      AppNotifications.error(l10n.activityCopyFailedError);
     }
   }
 }

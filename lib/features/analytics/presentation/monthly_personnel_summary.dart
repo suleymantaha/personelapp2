@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/monthly_analytics_report.dart';
 
 String monthlyCount(num value) =>
@@ -13,33 +14,40 @@ class MonthlyPersonnelSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final totalX = report.executiveSummary.totalXDays;
     final stats = [
       (
-        'Personel mevcudu (güncel)',
+        l10n.monthlySummaryHeadcountTitle,
         report.currentHeadcount == null
-            ? 'Bilinmiyor'
-            : '${monthlyCount(report.currentHeadcount!)} kişi',
+            ? l10n.commonUnknown
+            : l10n.analyticsPeopleFormattedCount(
+                monthlyCount(report.currentHeadcount!),
+              ),
         Icons.groups_outlined,
         scheme.primary,
       ),
       (
-        'Görev alan farklı kişi',
-        '${monthlyCount(report.uniquePersonnel)} kişi',
+        l10n.monthlyDetailUniquePersonnelTitle,
+        l10n.analyticsPeopleFormattedCount(
+          monthlyCount(report.uniquePersonnel),
+        ),
         Icons.badge_outlined,
         scheme.secondary,
       ),
       (
-        'Toplam çarpı (X)',
-        '${monthlyCount(totalX)} X',
+        l10n.monthlySummaryTotalXLowerTitle,
+        l10n.analyticsXCountValue(monthlyCount(totalX)),
         Icons.grid_on_rounded,
         scheme.tertiary,
       ),
       (
-        'Toplam görevlendirme',
-        '${monthlyCount(report.assignmentCount)} atama',
+        l10n.monthlyDetailTotalAssignmentsTitle,
+        l10n.monthlyDetailAssignmentsPill(
+          monthlyCount(report.assignmentCount),
+        ),
         Icons.assignment_turned_in_outlined,
         scheme.primary,
       ),
@@ -110,9 +118,11 @@ class MonthlyPersonnelSummary extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Kayıt bulunan gün: ${monthlyCount(report.recordedDays)} / '
-              '${monthlyCount(report.totalDays)} · Tim bilgisi kapsaması: '
-              '%${monthlyPercent(report.teamCoverage)}',
+              l10n.monthlySummaryCoverageLine(
+                monthlyCount(report.recordedDays),
+                monthlyCount(report.totalDays),
+                monthlyPercent(report.teamCoverage),
+              ),
               style: theme.textTheme.labelMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -120,15 +130,19 @@ class MonthlyPersonnelSummary extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               report.currentHeadcount == null
-                  ? 'Güncel personel mevcudu bilinmiyor; görev kayıtlarından türetilmez.'
-                  : 'Güncel mevcut${report.headcountAsOf == null ? '' : ' (${DateFormat('dd.MM.yyyy').format(report.headcountAsOf!)})'}: yetkili aktif, demo olmayan personel. Ay, görev ve durum filtresinden bağımsızdır.',
+                  ? l10n.monthlySummaryHeadcountUnknownNote
+                  : l10n.monthlySummaryHeadcountKnownNote(
+                      report.headcountAsOf == null
+                          ? ''
+                          : ' (${DateFormat('dd.MM.yyyy').format(report.headcountAsOf!)})',
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 2),
             Text(
-              'Bir kişinin atanması tam tim görevi anlamına gelmez.',
+              l10n.monthlyDetailSinglePersonCaveat,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

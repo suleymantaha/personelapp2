@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/personnel/data/personnel_order_repository.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
@@ -56,7 +57,7 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
       });
     } catch (_) {
       if (mounted) {
-        setState(() => _error = 'Liste yüklenemedi. Tekrar deneyin.');
+        setState(() => _error = context.l10n.personnelOrderLoadFailed);
       }
     }
   }
@@ -79,7 +80,9 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
     });
     try {
       final session = ref.read(userSessionProvider);
-      if (session?.isAdmin != true) throw StateError('Yetki değişti');
+      if (session?.isAdmin != true) {
+        throw StateError(context.l10n.commonUnauthorized);
+      }
       await PersonnelOrderRepository(ref.read(databaseProvider))
           .saveDisplayOrder(
               _teams!.map((t) => t.id).toList(),
@@ -93,8 +96,7 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. '
-              'Taslağınız korunuyor; gerekirse vazgeçip yeniden açın.';
+          _error = context.l10n.personnelOrderInlineSaveFailed;
         });
       }
     }
@@ -115,16 +117,15 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
         },
         child: Scaffold(
           appBar: AppBar(
-              title: const Text('Sıralamayı düzenle'),
+              title: Text(context.l10n.personnelEditOrderTitle),
               leading: IconButton(
-                  tooltip: 'Vazgeç',
+                  tooltip: context.l10n.commonDismiss,
                   onPressed: _saving ? null : widget.onClose,
                   icon: const Icon(Icons.arrow_back))),
           body: Column(children: [
-            const Padding(
-                padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: Text(
-                    'Timleri ve personelleri sağdaki tutamaçtan sürükleyin.')),
+            Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                child: Text(context.l10n.personnelOrderInlineInstruction)),
             if (_error != null)
               Padding(
                   padding: const EdgeInsets.all(12),
@@ -138,7 +139,7 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
                           ? const CircularProgressIndicator()
                           : TextButton(
                               onPressed: _load,
-                              child: const Text('Tekrar dene'))))
+                              child: Text(context.l10n.commonTryAgain))))
             else
               Expanded(
                   child: AbsorbPointer(
@@ -163,8 +164,10 @@ class _InlineOrderState extends ConsumerState<PersonnelInlineOrderEditor> {
                                     _group(
                                         id,
                                         id == null
-                                            ? 'Time atanmamış personel'
-                                            : 'Bilinmeyen tim',
+                                            ? context.l10n
+                                                .personnelOrderUnassignedGroup
+                                            : context.l10n
+                                                .personnelOrderUnknownTeamGroup,
                                         null,
                                         ValueKey('order-extra-$id'),
                                         dragChanged)

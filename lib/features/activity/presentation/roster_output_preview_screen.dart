@@ -214,6 +214,7 @@ class _RosterOutputPreviewScreenState
 
   Future<void> _export({bool rankOrdered = false, bool rule = false}) async {
     if (_busy) return;
+    final l10n = context.l10n;
     setState(() {
       _busy = true;
       _error = null;
@@ -291,13 +292,13 @@ class _RosterOutputPreviewScreenState
             timeRange: action.timeRange,
           );
         case ArchiveExportType.temgundrap:
-          throw StateError('TEMGÜNDRAP ayrı rapor akışından açılmalıdır.');
+          throw StateError(l10n.rosterPreviewSeparateTemgundrapError);
       }
     } catch (error) {
       if (mounted) {
         setState(() => _error = '$error');
         AppNotifications.error(
-          context.l10n.rosterOutputExportError(error.toString()),
+          l10n.rosterOutputExportError(error.toString()),
         );
       }
     } finally {
@@ -316,7 +317,7 @@ class _RosterOutputPreviewScreenState
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('Çıktı Hazırlığı'),
+          title: Text(context.l10n.rosterPreviewAppBarTitle),
         ),
         body: Center(
           child: ConstrainedBox(

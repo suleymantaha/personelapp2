@@ -262,10 +262,12 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
   String _shortDate(DateTime day) => DateFormat('d MMM', 'tr').format(day);
 
   Widget _metric(String label, int count, bool ready) => Expanded(
-      child: Text('$label: ${ready ? '$count kişi' : '—'}',
+      child: Text(
+          '$label: ${ready ? context.l10n.collapsibleSquadPersonCount(count) : '—'}',
           style: Theme.of(context).textTheme.bodySmall));
 
   Widget _summary(bool ready) {
+    final l10n = context.l10n;
     final today = _peopleFor(_currentIds);
     final yesterday = _peopleFor(_previousIds);
     final unique = {...today, ...yesterday}.length;
@@ -281,32 +283,34 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                   key: const Key('roster-total-people'),
                   style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(width: 8),
-              const Expanded(child: Text('benzersiz kişi')),
-              Text('${_currentIds.length + _previousIds.length} kart'),
+              Expanded(child: Text(l10n.rosterOutputUniquePeopleLabel)),
+              Text(l10n.rosterOutputCardCount(
+                  _currentIds.length + _previousIds.length)),
             ]),
             const SizedBox(height: 8),
             Row(children: [
-              _metric('Bugün', today.length, ready),
-              _metric('Önceki gün', yesterday.length, ready)
+              _metric(l10n.rosterOutputTodayLabel, today.length, ready),
+              _metric(
+                  l10n.rosterOutputPreviousDayLabel, yesterday.length, ready)
             ]),
             const SizedBox(height: 6),
             Text(
                 ready
                     ? _currentIds.isEmpty && _previousIds.isEmpty
-                        ? 'Kart seçtikçe kişi sayısı güncellenir'
+                        ? l10n.rosterOutputCountUpdatesHint
                         : common == 0
-                            ? '✓ Ortak kişi yok'
-                            : '✓ $common ortak kişi çıktıda bir kez yer alır'
+                            ? l10n.rosterOutputNoCommonPeople
+                            : l10n.rosterOutputCommonPeopleOnce(common)
                     : _countsLoading
-                        ? 'Kişi sayıları hesaplanıyor…'
-                        : 'Kişi sayıları alınamadı',
+                        ? l10n.rosterOutputCalculatingCounts
+                        : l10n.rosterOutputCountsFailed,
                 style: Theme.of(context).textTheme.bodySmall),
           ])),
     );
   }
 
-  Widget _dayTab(String label, String date, int count, bool selected,
-          VoidCallback onTap) =>
+  Widget _dayTab(String tabKey, String label, String date, int count,
+          bool selected, VoidCallback onTap) =>
       Expanded(
         child: Material(
           color: selected
@@ -314,8 +318,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
               : VisualPalette.transparent,
           borderRadius: BorderRadius.circular(10),
           child: InkWell(
-            key: Key(
-                label == 'Bugün' ? 'roster-today-tab' : 'roster-previous-tab'),
+            key: Key(tabKey),
             onTap: onTap,
             borderRadius: BorderRadius.circular(10),
             child: Padding(
@@ -328,7 +331,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                         color: selected
                             ? Theme.of(context).colorScheme.onPrimaryContainer
                             : null)),
-                Text('$count kart seçili',
+                Text(context.l10n.rosterOutputSelectedCardCount(count),
                     style: TextStyle(
                         fontSize: 10,
                         color: selected
@@ -398,12 +401,19 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(selected ? 'Çıktıya eklendi' : 'Eklemek için dokun',
+                    Text(
+                        selected
+                            ? context.l10n.rosterOutputAddedToOutput
+                            : context.l10n.rosterOutputTapToAdd,
                         style: TextStyle(
                             fontSize: 11, color: colors.onSurfaceVariant)),
                   ])),
               const SizedBox(width: 8),
-              Text(ready ? '${_cardPeople[card.id]!.length} kişi' : '—',
+              Text(
+                  ready
+                      ? context.l10n.collapsibleSquadPersonCount(
+                          _cardPeople[card.id]!.length)
+                      : '—',
                   style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -430,9 +440,10 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                     padding: const EdgeInsets.fromLTRB(18, 18, 18, 100),
                     children: [
                       Row(children: [
-                        const Expanded(
-                            child: Text('SEÇİLEN TARİH',
-                                style: TextStyle(
+                        Expanded(
+                            child: Text(
+                                context.l10n.rosterOutputSelectedDateHeader,
+                                style: const TextStyle(
                                     fontSize: 11, letterSpacing: 1.1))),
                         ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 176),
@@ -483,7 +494,8 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                       const SizedBox(height: 20),
                       Row(children: [
                         Expanded(
-                            child: Text('Kartları seç',
+                            child: Text(
+                                context.l10n.rosterOutputSelectCardsTitle,
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -494,10 +506,10 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                               ? null
                               : () => setState(() => _showOrder = !_showOrder),
                           child: Text(_showOrder
-                              ? 'Sıralamayı kapat'
+                              ? context.l10n.rosterOutputCloseSorting
                               : MediaQuery.sizeOf(context).width < 360
-                                  ? 'Sırala ↗'
-                                  : 'Seçilenleri sırala ↗'),
+                                  ? context.l10n.rosterOutputSortShort
+                                  : context.l10n.rosterOutputSortSelected),
                         ),
                       ]),
                       if (_showOrder) ...[
@@ -530,13 +542,15 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                         ),
                         child: Row(children: [
                           _dayTab(
-                              'Bugün',
+                              'roster-today-tab',
+                              context.l10n.rosterOutputTodayLabel,
                               _shortDate(DateTime.parse(_date)),
                               _currentIds.length,
                               !_showPreviousDay,
                               () => setState(() => _showPreviousDay = false)),
                           _dayTab(
-                              'Önceki gün',
+                              'roster-previous-tab',
+                              context.l10n.rosterOutputPreviousDayLabel,
                               _shortDate(DateTime.parse(_date)
                                   .subtract(const Duration(days: 1))),
                               _previousIds.length,
@@ -549,11 +563,14 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                         Expanded(
                             child: Text(
                                 _showPreviousDay
-                                    ? 'Önceki günün kartları'
-                                    : 'Bugünün kartları',
+                                    ? context.l10n.rosterOutputPreviousDayCards
+                                    : context.l10n.rosterOutputTodayCards,
                                 style: Theme.of(context).textTheme.bodySmall)),
                         Text(
-                            '${_showPreviousDay ? _previousIds.length : _currentIds.length} seçili',
+                            context.l10n.rosterOutputSelectedCount(
+                                _showPreviousDay
+                                    ? _previousIds.length
+                                    : _currentIds.length),
                             style: Theme.of(context).textTheme.bodySmall),
                       ]),
                       const SizedBox(height: 8),
@@ -570,7 +587,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                             _cardPeople.containsKey(card.id)),
                       const SizedBox(height: 4),
                       Text(
-                          'İki günün kartları ayrı kalır. Ortak kişiler çıktıda bir kez yer alır.',
+                          context.l10n.rosterOutputTwoDaysFooter,
                           style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ),
@@ -590,10 +607,10 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
               label: Text(_working
                   ? context.l10n.rosterPreparing
                   : _selectedCountsReady
-                      ? '${_peopleFor([
-                              ..._currentIds,
-                              ..._previousIds
-                            ]).length} kişiyle önizle'
+                      ? context.l10n.rosterOutputPreviewWithPeople(_peopleFor([
+                          ..._currentIds,
+                          ..._previousIds
+                        ]).length)
                       : context.l10n.rosterPreviewWithCount(
                           _currentIds.length + _previousIds.length)),
             ),

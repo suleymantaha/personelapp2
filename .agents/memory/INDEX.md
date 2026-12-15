@@ -18,6 +18,7 @@
 ## Çekirdek Kararlar (Özet)
 - Nizam / PersonelApp2 yerel-öncelikli (`offline-first`) Flutter uygulamasıdır (Drift, Riverpod, GoRouter).
 - Bulut backend kapsam dışıdır; veriler yerel SQLite ve Excel/PDF ihracı ile yönetilir.
+- Tüm kullanıcı arayüzü, dışa aktarım ve kullanıcı hata metinleri `lib/l10n/app_tr.arb` + `flutter gen-l10n` üzerinden yönetilir (`dart run tool/find_hardcoded.dart` UI hedefi: `0` ihlal).
 - Her konuşmadan öğrenen ve aksiyon alan proje içi hafıza sistemi `.agents/memory/` + `hooks.json` ile yürütülür.
 
 ## Kritik Dersler & Kırmızı Çizgiler (Özet)

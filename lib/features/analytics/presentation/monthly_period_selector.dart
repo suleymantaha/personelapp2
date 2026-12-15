@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/team_analytics.dart';
 
 class MonthlyPeriodSelector extends StatelessWidget {
@@ -16,12 +17,13 @@ class MonthlyPeriodSelector extends StatelessWidget {
       status: filter.status));
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final start = analyticsDate(filter.start);
     final sameMonth =
         filter.start.substring(0, 7) == filter.end.substring(0, 7);
     return Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
       IconButton(
-          tooltip: 'Önceki ay',
+          tooltip: l10n.monthlyPeriodPreviousMonthTooltip,
           onPressed: onChanged == null
               ? null
               : () => _select(DateTime(start.year, start.month - 1)),
@@ -35,14 +37,14 @@ class MonthlyPeriodSelector extends StatelessWidget {
                       initialDate: start,
                       firstDate: DateTime(1900),
                       lastDate: DateTime(2200),
-                      helpText: 'Görüntülenecek ayı seçin');
+                      helpText: l10n.monthlyPeriodPickerHelpText);
                   if (chosen != null) _select(chosen);
                 },
           child: Text(sameMonth
               ? DateFormat('MM.yyyy').format(start)
-              : 'Seçili dönem')),
+              : l10n.monthlyPeriodSelectedRangeLabel)),
       IconButton(
-          tooltip: 'Sonraki ay',
+          tooltip: l10n.monthlyPeriodNextMonthTooltip,
           onPressed: onChanged == null
               ? null
               : () => _select(DateTime(start.year, start.month + 1)),

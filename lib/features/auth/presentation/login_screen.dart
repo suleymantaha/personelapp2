@@ -187,7 +187,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Nizam',
+                        context.l10n.appTitle,
                         style: Theme.of(
                           context,
                         ).textTheme.headlineSmall?.copyWith(

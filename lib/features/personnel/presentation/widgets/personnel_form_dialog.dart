@@ -45,7 +45,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
     if (p != null) {
       final normalizedRutbe = normalizeRank(p.rutbe);
       final isStandardRank = kAskeriRutbeler.contains(normalizedRutbe);
-      _selectedRank = isStandardRank ? normalizedRutbe : 'DİĞER / ÖZEL RÜTBE';
+      _selectedRank = isStandardRank ? normalizedRutbe : kCustomRankOption;
       _customRankController = TextEditingController(
         text: isStandardRank ? '' : p.rutbe,
       );
@@ -79,7 +79,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
       return;
     }
 
-    final finalRank = (_selectedRank == 'DİĞER / ÖZEL RÜTBE')
+    final finalRank = (_selectedRank == kCustomRankOption)
         ? _customRankController.text.trim()
         : _selectedRank!;
 
@@ -92,7 +92,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
       }
     }
     if (birlik.isEmpty) {
-      birlik = 'Asayiş Timi';
+      birlik = MilitaryStructureHelper.defaultUnit;
     }
 
     final repo = ref.read(personnelRepositoryProvider);
@@ -104,7 +104,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
         await repo.updatePersonnel(
           p.copyWith(
             adSoyad: name,
-            rutbe: finalRank.isEmpty ? 'J.Er' : finalRank,
+            rutbe: finalRank.isEmpty ? kDefaultRank : finalRank,
             birlik: birlik,
             telefon: Value(
               _phoneController.text.trim().isEmpty
@@ -117,7 +117,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
       } else {
         await repo.addPersonnel(
           adSoyad: name,
-          rutbe: finalRank.isEmpty ? 'J.Er' : finalRank,
+          rutbe: finalRank.isEmpty ? kDefaultRank : finalRank,
           birlik: birlik,
           timId: _selectedSquadId,
           kayitTarihi: DateFormat('yyyy-MM-dd').format(DateTime.now()),
@@ -171,7 +171,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: context.l10n.personnelPhone,
-                    hintText: '533 158 35 97',
+                    hintText: context.l10n.commonPhoneHint,
                     prefixIcon: const Icon(Icons.phone_outlined),
                   ),
                 ),
@@ -186,11 +186,11 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
                     labelText: context.l10n.personnelSelectRankHint,
                   ),
                   items: [
-                    ...kAskeriRutbeler.map(
-                      (r) => DropdownMenuItem(value: r, child: Text(r)),
-                    ),
+                    ...kAskeriRutbeler
+                        .where((r) => r != kCustomRankOption)
+                        .map((r) => DropdownMenuItem(value: r, child: Text(r))),
                     DropdownMenuItem(
-                      value: 'DİĞER / ÖZEL RÜTBE',
+                      value: kCustomRankOption,
                       child: Text(context.l10n.personnelCustomRankDropdownOption),
                     ),
                   ],
@@ -198,7 +198,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
                     setState(() => _selectedRank = val);
                   },
                 ),
-                if (_selectedRank == 'DİĞER / ÖZEL RÜTBE') ...[
+                if (_selectedRank == kCustomRankOption) ...[
                   const SizedBox(height: 12),
                   TextField(
                     controller: _customRankController,
@@ -274,15 +274,7 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
                           icon: Icons.domain_outlined,
                         ),
                         const PopupMenuDivider(),
-                        ...const [
-                          "1'inci Bl.",
-                          "2'nci Bl.",
-                          "3'üncü Bl.",
-                          "1'inci Bl. K.H",
-                          "2'nci Bl. K.H",
-                          "3'üncü Bl. K.H",
-                          'K.H',
-                        ].map(
+                        ...MilitaryStructureHelper.commonUnits.map(
                           (unit) => ModernPopupMenuItem(
                             option: ModernActionOption(
                               value: unit,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 
 class OrderEditorItem {
   const OrderEditorItem(this.id, this.label);
@@ -47,8 +48,7 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'Kaydedilemedi. Liste veya yetkiniz değişmiş olabilir. '
-              'İptal edip listeyi yeniden açın.';
+          _error = context.l10n.personnelOrderSaveFailedRetry;
         });
       }
     }
@@ -63,8 +63,7 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
             width: 520,
             height: 380,
             child: Column(children: [
-              const Text(
-                  'Sürükleyin veya oklarla taşıyın. Kaydet ile uygulayın.'),
+              Text(context.l10n.personnelOrderDialogInstruction),
               if (_error != null)
                 Text(_error!,
                     style:
@@ -72,7 +71,7 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
               const SizedBox(height: 8),
               Expanded(
                   child: _items.isEmpty
-                      ? const Center(child: Text('Sıralanacak kayıt yok.'))
+                      ? Center(child: Text(context.l10n.personnelOrderEmpty))
                       : ReorderableListView.builder(
                           buildDefaultDragHandles: false,
                           itemCount: _items.length,
@@ -89,7 +88,7 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
                                   children: [
                                     IconButton(
                                       key: ValueKey('move-up-${item.id}'),
-                                      tooltip: 'Yukarı taşı',
+                                      tooltip: context.l10n.commonMoveUp,
                                       onPressed: _saving || index == 0
                                           ? null
                                           : () => _move(index, index - 1),
@@ -98,7 +97,7 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
                                     ),
                                     IconButton(
                                       key: ValueKey('move-down-${item.id}'),
-                                      tooltip: 'Aşağı taşı',
+                                      tooltip: context.l10n.commonMoveDown,
                                       onPressed:
                                           _saving || index == _items.length - 1
                                               ? null
@@ -123,10 +122,12 @@ class _OrderEditorDialogState extends State<OrderEditorDialog> {
           actions: [
             TextButton(
                 onPressed: _saving ? null : () => Navigator.of(context).pop(),
-                child: const Text('İptal')),
+                child: Text(context.l10n.commonCancel)),
             FilledButton(
                 onPressed: _saving || _items.isEmpty ? null : _save,
-                child: Text(_saving ? 'Kaydediliyor…' : 'Kaydet')),
+                child: Text(_saving
+                    ? context.l10n.commonSavingEllipsis
+                    : context.l10n.commonSave)),
           ],
         ),
       );

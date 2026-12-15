@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:ui' show Locale;
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'monthly_analytics_rows.dart';
 import 'team_analytics.dart';
 import 'x_day_insights.dart';
@@ -176,13 +178,14 @@ class AnalyticsExecutiveSummary {
       }
     }
 
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final personnelRows = [
       for (final id in personDates.keys)
         PersonnelXRow(
           personnelId: id,
           personnelName: personNames[id] ?? '#$id',
           teamId: personTeamId[id],
-          teamName: personTeamName[id] ?? 'Timi bilinmiyor',
+          teamName: personTeamName[id] ?? l10n.commonUnknownTeam,
           xDays: personDates[id]!.length,
           leaveDays: data.leaveDaysByPersonnel[id] ?? 0,
           totalPeriodDays: totalDays,
@@ -201,7 +204,7 @@ class AnalyticsExecutiveSummary {
       for (final tid in data.orderedTeamIds)
         _buildTeamRow(
           tid: tid,
-          name: data.teams[tid] ?? 'Tim #$tid',
+          name: data.teams[tid] ?? l10n.analyticsTeamFallbackName(tid),
           perPersonDates: teamPersonDates[tid] ?? const {},
           activeDates: teamDates[tid] ?? const {},
           tasks: teamTasks[tid] ?? const {},

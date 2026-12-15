@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/utils/turkish_date_helper.dart';
 import '../../analytics/domain/team_analytics.dart';
 import '../../analytics/presentation/team_analytics_provider.dart';
 import '../domain/watch_roster.dart';
@@ -22,20 +23,6 @@ class WatchRosterScreen extends ConsumerStatefulWidget {
 
 class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
   late DateTime _month;
-  static const months = [
-    'Ocak',
-    'Şubat',
-    'Mart',
-    'Nisan',
-    'Mayıs',
-    'Haziran',
-    'Temmuz',
-    'Ağustos',
-    'Eylül',
-    'Ekim',
-    'Kasım',
-    'Aralık'
-  ];
   @override
   void initState() {
     super.initState();
@@ -50,20 +37,22 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
         context: context,
         builder: (context) => StatefulBuilder(
             builder: (context, update) => AlertDialog(
-                    title: const Text('Ay seç'),
+                    title: Text(context.l10n.watchRosterSelectMonthTitle),
                     content: Column(mainAxisSize: MainAxisSize.min, children: [
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             IconButton(
-                                tooltip: 'Önceki yıl',
+                                tooltip:
+                                    context.l10n.watchRosterPreviousYearTooltip,
                                 onPressed: year > 1900
                                     ? () => update(() => year--)
                                     : null,
                                 icon: const Icon(Icons.chevron_left)),
                             Text('$year'),
                             IconButton(
-                                tooltip: 'Sonraki yıl',
+                                tooltip:
+                                    context.l10n.watchRosterNextYearTooltip,
                                 onPressed: year < 9998
                                     ? () => update(() => year++)
                                     : null,
@@ -75,7 +64,8 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                           items: [
                             for (var i = 1; i <= 12; i++)
                               DropdownMenuItem(
-                                  value: i, child: Text(months[i - 1]))
+                                  value: i,
+                                  child: Text(TurkishDateHelper.months[i - 1]))
                           ],
                           onChanged: (value) => update(() => month = value!)),
                     ]),
@@ -100,7 +90,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
             .substring(0, 10));
     final data = ref.watch(_watchRosterProvider(filter));
     return Scaffold(
-        appBar: AppBar(title: const Text('NÖBET'), actions: [
+        appBar: AppBar(title: Text(context.l10n.watchRosterAppBarTitle), actions: [
           WatchExportAction(month: _month, roster: data.asData?.value),
         ]),
         body: Column(children: [
@@ -120,7 +110,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                         key: const ValueKey('watch-select-month'),
                         onPressed: _chooseMonth,
                         child: Text(
-                            '${months[_month.month - 1]} ${_month.year}',
+                            '${TurkishDateHelper.months[_month.month - 1]} ${_month.year}',
                             textAlign: TextAlign.center))),
                 IconButton(
                     key: const ValueKey('watch-next-month'),
@@ -131,21 +121,20 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                             _month = DateTime(_month.year, _month.month + 1)),
                     icon: const Icon(Icons.chevron_right)),
               ])),
-          const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Text('Nöbet başlangıç tarihine göre onaylı kayıtlar. '
-                  'Personeli görmek için takvimden bir gün seçin.')),
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Text(context.l10n.watchRosterIntroText)),
           Expanded(
               child: data.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, __) => Center(
                 child: SingleChildScrollView(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('Nöbet kayıtları yüklenemedi.'),
+              Text(context.l10n.watchRosterLoadFailed),
               TextButton(
                   onPressed: () =>
                       ref.invalidate(teamAnalyticsProvider(filter)),
-                  child: const Text('Tekrar dene')),
+                  child: Text(context.l10n.commonTryAgain)),
             ]))),
             data: (roster) => WatchRosterDays(month: _month, roster: roster),
           )),

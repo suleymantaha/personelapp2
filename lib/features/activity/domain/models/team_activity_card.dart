@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale;
+
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
+
 class TeamActivityCardResult<T> {
   const TeamActivityCardResult.success(this.value)
       : error = null,
@@ -37,8 +41,9 @@ class TeamActivityCard {
     required List<dynamic> assignments,
   }) {
     if (teamId == null || teamName.trim().isEmpty) {
-      return const TeamActivityCardResult.failure(
-        'Tim kimliği ve adı zorunludur',
+      return TeamActivityCardResult.failure(
+        lookupAppLocalizations(const Locale('tr'))
+            .teamActivityCardTeamRequiredError,
       );
     }
     return TeamActivityCardResult.success(

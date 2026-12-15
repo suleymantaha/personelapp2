@@ -1,9 +1,15 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class PersonnelOrderRepository {
   PersonnelOrderRepository(this.db);
   final AppDatabase db;
+
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
 
   /// Commit a complete screen draft atomically, rejecting stale memberships.
   Future<void> saveDisplayOrder(
@@ -28,7 +34,7 @@ class PersonnelOrderRepository {
       };
       if (groups.length != expectedKeys.length ||
           !expectedKeys.containsAll(groups.keys)) {
-        throw ArgumentError('Tim listesi değişti. Yeniden açın.');
+        throw ArgumentError(_l10n.personnelOrderSquadListChangedError);
       }
       for (final entry in groups.entries) {
         _requireExactIds(entry.value,
@@ -70,7 +76,9 @@ class PersonnelOrderRepository {
         final squad = await (db.select(db.timTable)
               ..where((t) => t.id.equals(timId)))
             .getSingleOrNull();
-        if (squad == null) throw ArgumentError('Tim bulunamadı.');
+        if (squad == null) {
+          throw ArgumentError(_l10n.personnelOrderSquadNotFoundError);
+        }
       }
       final people = await (db.select(db.personelTable)
             ..where((p) =>
@@ -92,7 +100,7 @@ class PersonnelOrderRepository {
           ..where((u) => u.kullaniciAdi.equals(username)))
         .getSingleOrNull();
     if (user?.rol != 'yönetici') {
-      throw StateError('Sıralamayı yalnızca yönetici değiştirebilir.');
+      throw StateError(_l10n.personnelOrderAdminRequiredError);
     }
   }
 
@@ -101,8 +109,7 @@ class PersonnelOrderRepository {
     if (requested.length != expected.length ||
         requested.toSet().length != requested.length ||
         !expected.containsAll(requested)) {
-      throw ArgumentError(
-          'Liste değişti. Listeyi yeniden açıp sıralamayı tekrar kaydedin.');
+      throw ArgumentError(_l10n.personnelOrderListChangedError);
     }
   }
 }

@@ -96,7 +96,8 @@ class _ArchiveExportSheetState extends State<ArchiveExportSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Çıktı Al', style: Theme.of(context).textTheme.titleLarge),
+                Text(context.l10n.archiveExportTakeOutputTitle,
+                    style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 Card(
                     child: Padding(
@@ -106,30 +107,33 @@ class _ArchiveExportSheetState extends State<ArchiveExportSheet> {
                 const SizedBox(height: 8),
                 _option(ArchiveExportType.excel, Icons.table_chart_outlined,
                     context.l10n.archiveExportExcelTitle, '.xlsx'),
-                _option(ArchiveExportType.image, Icons.image_outlined,
-                    context.l10n.rosterImageAction, 'Tek PNG'),
+                _option(
+                    ArchiveExportType.image,
+                    Icons.image_outlined,
+                    context.l10n.rosterImageAction,
+                    context.l10n.archiveExportSinglePngDesc),
                 _option(
                     ArchiveExportType.pdf,
                     Icons.picture_as_pdf_outlined,
                     context.l10n.archiveExportPdfTitle,
-                    'Belge düzenini seç ve paylaş'),
+                    context.l10n.archiveExportChooseLayoutShareDesc),
                 _option(
                     ArchiveExportType.print,
                     Icons.print_outlined,
                     context.l10n.archiveExportPrintTitle,
-                    'Belge düzenini seç ve yazdır'),
+                    context.l10n.archiveExportChooseLayoutPrintDesc),
                 _option(
                     ArchiveExportType.text,
                     Icons.share_outlined,
                     context.l10n.archiveExportTextTitle,
-                    'Mesajlaşma uygulamaları için'),
+                    context.l10n.archiveExportForMessagingDesc),
                 if (widget.showTemgundrap) ...[
                   const Divider(),
                   _option(
                       ArchiveExportType.temgundrap,
                       Icons.assignment_outlined,
                       context.l10n.activityArchiveExportToTemgundrap,
-                      'Ayrı rapor akışında düzenlenebilir taslak oluştur'),
+                      context.l10n.archiveExportTemgundrapDraftDesc),
                 ],
               ]),
         ),

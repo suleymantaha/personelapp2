@@ -53,11 +53,18 @@ Future<pw.Document> pdfGenerateRoster({
 }
 
 pw.Widget pdfBuilderSummaryBox(List<MilitaryRosterRow> rows) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final groups = [
-    ('Hazır Kıta', rows.where((row) => row.groupCode == 'HAZIR_KITA').toList()),
-    ('Gülüşkür', rows.where((row) => row.groupCode == 'GULUSKUR').toList()),
     (
-      'Diğer Tüm Personel',
+      l10n.activityTemplateHazirKita,
+      rows.where((row) => row.groupCode == 'HAZIR_KITA').toList()
+    ),
+    (
+      l10n.activityTemplateGuluskur,
+      rows.where((row) => row.groupCode == 'GULUSKUR').toList()
+    ),
+    (
+      l10n.rosterGroupAllOtherPersonnel,
       rows
           .where(
             (row) =>
@@ -86,6 +93,7 @@ pw.Widget pdfBuilderSummaryBox(List<MilitaryRosterRow> rows) {
 }
 
 pw.Widget _buildSummaryColumn(String title, RankSummaryCounts counts) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final lines = [
     if (counts.subayCount > 0) 'SB. ${counts.subayCount}',
     if (counts.astsubayCount > 0) 'ASB. ${counts.astsubayCount}',
@@ -118,7 +126,7 @@ pw.Widget _buildSummaryColumn(String title, RankSummaryCounts counts) {
                 pw.Text('-', style: const pw.TextStyle(fontSize: 8.5)),
               pw.SizedBox(height: 3),
               pw.Text(
-                'Toplam ${counts.totalCount}',
+                l10n.rosterBoxTotalCount(counts.totalCount),
                 style: pw.TextStyle(
                   fontSize: 8.5,
                   fontWeight: pw.FontWeight.bold,

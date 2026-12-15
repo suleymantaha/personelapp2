@@ -1,7 +1,10 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'package:personelapp2/features/activity/domain/models/activity_create_request.dart';
 import 'package:personelapp2/features/activity/domain/models/parsed_activity_block.dart';
 import 'package:personelapp2/features/activity/domain/parser/bulk_text_parser.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class BulkActivityImportDraft {
   const BulkActivityImportDraft({
@@ -55,6 +58,7 @@ class BulkActivityImportDraft {
     Iterable<ParsedActivityBlock> blocks,
     Iterable<BulkDeclaredTotal> totals,
   ) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final issues = <BulkParseIssue>[];
     final previousLines = <String, int>{};
     for (final total in totals) {
@@ -79,10 +83,14 @@ class BulkActivityImportDraft {
         issues.add(
           BulkParseIssue(
             lineNumber: total.lineNumber,
-            rawLine: 'Toplam ${total.expectedCount}',
+            rawLine: l10n.bulkParseDeclaredTotalRawLine(total.expectedCount),
             code: 'declared_total_mismatch',
-            message:
-                '${total.teamName} ${total.activityType}: bildirilen ${total.expectedCount} kişi, ayrıştırılan $count kişi. Kaynak listeyi tamamlayıp yeniden ayrıştırın.',
+            message: l10n.bulkParseDeclaredTotalMismatch(
+              total.teamName,
+              total.activityType,
+              total.expectedCount,
+              count,
+            ),
             severity: BulkParseIssueSeverity.error,
           ),
         );
@@ -183,6 +191,7 @@ class BulkActivityImportPreparer {
 
   static BulkImportPreparation prepare(Iterable<ParsedActivityBlock> blocks,
       {bool isImageImport = false}) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final byDate = <String, List<ParsedActivityBlock>>{};
     for (final block in blocks) {
       byDate.putIfAbsent(block.parsedDate, () => []).add(block);
@@ -270,7 +279,9 @@ class BulkActivityImportPreparer {
                     : isImageImport || duty.toUpperCase() == 'HEYBET'
                         ? (item.person.sourceTimeRanges.isEmpty
                             ? null
-                            : 'Saat: ${item.person.sourceTimeRanges.join('; ')}')
+                            : l10n.bulkImportHoursNote(
+                                item.person.sourceTimeRanges.join('; '),
+                              ))
                         : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
                 teamId: item.block.taskTeamId,
               ),
@@ -283,7 +294,7 @@ class BulkActivityImportPreparer {
           ActivityCreateRequest(
             faaliyetAdi: activityName,
             tarih: entry.key,
-            olusturanKullanici: 'Admin (Toplu Aktarım)',
+            olusturanKullanici: l10n.bulkImportDefaultCreator,
             personnelAssignments: payloadEntry.value,
           ),
         );

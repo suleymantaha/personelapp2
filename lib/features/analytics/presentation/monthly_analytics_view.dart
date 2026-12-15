@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../activity/services/roster_share_file.dart';
 import '../domain/monthly_analytics_report.dart';
@@ -47,6 +49,7 @@ class _MonthlyAnalyticsViewState extends State<MonthlyAnalyticsView> {
 
   Future<void> _export() async {
     if (exporting) return;
+    final l10n = context.l10n;
     final snapshot = report;
     final box = context.findRenderObject() as RenderBox?;
     final origin =
@@ -61,13 +64,14 @@ class _MonthlyAnalyticsViewState extends State<MonthlyAnalyticsView> {
             'aylik_analiz_${snapshot.start}_${snapshot.end}.xlsx', bytes);
         await SharePlus.instance.share(ShareParams(
             files: [file],
-            text: 'Aylık görev analizi',
+            text: l10n.monthlyAnalyticsShareText,
             sharePositionOrigin: origin));
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('Excel dışa aktarılamadı. Tekrar deneyin.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.monthlyAnalyticsExcelExportFailed)),
+        );
       }
     } finally {
       if (mounted) setState(() => exporting = false);
@@ -75,69 +79,91 @@ class _MonthlyAnalyticsViewState extends State<MonthlyAnalyticsView> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Aylık Görev Özeti',
-            style: Theme.of(context).textTheme.titleLarge),
-        MonthlyPeriodSelector(
-            filter: widget.data.filter, onChanged: widget.onFilterChanged),
-        Text(
-            'Seçili dönem: ${report.start} — ${report.end} (${monthlyCount(report.totalDays)} gün)'),
-        Text(
-            '${report.teamLabel} · ${report.dutyLabel} · Durum: $_statusLabel'),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-            key: const ValueKey('monthly-export'),
-            onPressed: exporting ? null : _export,
-            icon: exporting
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.download),
-            label:
-                Text(exporting ? 'Excel hazırlanıyor…' : 'Excel dışa aktar')),
-        const SizedBox(height: 12),
-        MonthlyPersonnelSummary(report: report),
-        if (report.assignmentCount == 0)
-          const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              child: Text('Seçilen dönemde görev kaydı bulunamadı.')),
-        MonthlyDailyChart(report: report),
-        MonthlyReportSections(report: report),
-        const SizedBox(height: 12),
-        Card(
-            child: ExpansionTile(
-                title: const Text('Veri kapsamı ve kalite'),
-                subtitle: Text(
-                    '${monthlyCount(report.unknownTeamAssignments)} timi bilinmeyen · ${monthlyCount(report.unclassifiedAssignments)} sınıflandırılmamış'),
-                childrenPadding: const EdgeInsets.all(12),
-                children: [
-              Text('Referans: ${DateFormat('dd.MM.yyyy').format(report.asOf)}. '
-                  'Gelecek tarihler planlanandır; geçmiş kayıtlar tamamlanmayı kanıtlamaz. '
-                  'Kayıt yok, görev yapılmadığı anlamına gelmez.'),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(l10n.monthlyAnalyticsTitle,
+          style: Theme.of(context).textTheme.titleLarge),
+      MonthlyPeriodSelector(
+          filter: widget.data.filter, onChanged: widget.onFilterChanged),
+      Text(
+        l10n.monthlyAnalyticsSelectedPeriod(
+          report.start,
+          report.end,
+          monthlyCount(report.totalDays),
+        ),
+      ),
+      Text(
+        l10n.monthlyAnalyticsScopeLine(
+          report.teamLabel,
+          report.dutyLabel,
+          _statusLabel(l10n),
+        ),
+      ),
+      const SizedBox(height: 12),
+      FilledButton.icon(
+          key: const ValueKey('monthly-export'),
+          onPressed: exporting ? null : _export,
+          icon: exporting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.download),
+          label: Text(
+            exporting
+                ? l10n.monthlyAnalyticsPreparingExcel
+                : l10n.monthlyAnalyticsExportExcel,
+          )),
+      const SizedBox(height: 12),
+      MonthlyPersonnelSummary(report: report),
+      if (report.assignmentCount == 0)
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text(l10n.monthlyAnalyticsNoDutyInPeriod)),
+      MonthlyDailyChart(report: report),
+      MonthlyReportSections(report: report),
+      const SizedBox(height: 12),
+      Card(
+          child: ExpansionTile(
+              title: Text(l10n.monthlyAnalyticsDataScopeQualityTitle),
+              subtitle: Text(
+                l10n.monthlyAnalyticsDataScopeQualitySubtitle(
+                  monthlyCount(report.unknownTeamAssignments),
+                  monthlyCount(report.unclassifiedAssignments),
+                ),
+              ),
+              childrenPadding: const EdgeInsets.all(12),
+              children: [
+            Text(
+              l10n.monthlyAnalyticsQualityReferenceNote(
+                DateFormat('dd.MM.yyyy').format(report.asOf),
+              ),
+            ),
+            Text(
+              l10n.monthlyAnalyticsQualityTeamCoverageNote(
+                monthlyCount(report.knownTeamAssignments),
+                monthlyCount(report.unknownTeamAssignments),
+                monthlyCount(report.unclassifiedAssignments),
+              ),
+            ),
+            Text(l10n.monthlyAnalyticsQualityCountingNote),
+            if (widget.data.duplicateAssignments > 0 ||
+                widget.data.possibleDuplicateActivities > 0)
               Text(
-                  'Tim bilgisi bilinen: ${monthlyCount(report.knownTeamAssignments)}; '
-                  'bilinmeyen: ${monthlyCount(report.unknownTeamAssignments)}; '
-                  'sınıflandırılmamış: ${monthlyCount(report.unclassifiedAssignments)}. '
-                  'Tim kapsamı, tim bilgisi bilinen görevlendirmelerin payıdır.'),
-              const Text(
-                  'Sayılar faaliyet başlangıç tarihindeki kişi-görev kayıtlarıdır. '
-                  'İki güne yayılan görev ikinci kez sayılmaz. Görev alanına karışmış '
-                  'personel satırları yalnız doğrulanabiliyorsa faaliyet başlığındaki '
-                  'görevle gösterilir. Kaynak kayıtlar değiştirilmez; belirsiz etiketler korunur.'),
-              if (widget.data.duplicateAssignments > 0 ||
-                  widget.data.possibleDuplicateActivities > 0)
-                Text(
-                    'Kaynakta yinelenen atama: ${monthlyCount(widget.data.duplicateAssignments)}; '
-                    'olası yinelenen faaliyet: ${monthlyCount(widget.data.possibleDuplicateActivities)}.'),
-            ])),
-      ]);
+                l10n.monthlyAnalyticsQualityDuplicatesNote(
+                  monthlyCount(widget.data.duplicateAssignments),
+                  monthlyCount(widget.data.possibleDuplicateActivities),
+                ),
+              ),
+          ])),
+    ]);
+  }
 
-  String get _statusLabel => switch (report.status) {
-        'onaylandi' => 'Onaylanan',
-        'beklemede' => 'Bekleyen',
-        'reddedildi' => 'Reddedilen',
+  String _statusLabel(AppLocalizations l10n) => switch (report.status) {
+        'onaylandi' => l10n.analyticsStatusApprovedLong,
+        'beklemede' => l10n.analyticsStatusPending,
+        'reddedildi' => l10n.analyticsStatusRejected,
         _ => report.status,
       };
 }

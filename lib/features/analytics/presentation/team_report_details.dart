@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/team_analytics.dart';
 import 'team_report_records.dart';
 
@@ -31,8 +32,12 @@ void showTeamReportDetails(
               children: [
                 Text(title, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
-                Text('${groups.length} görev kaydı · '
-                    '${reportPeople(data.entries)} farklı kişi'),
+                Text(
+                  context.l10n.teamReportDetailsHeaderStats(
+                    groups.length,
+                    reportPeople(data.entries),
+                  ),
+                ),
                 if (explanation != null) ...[
                   const SizedBox(height: 12),
                   Text(explanation),
@@ -91,11 +96,16 @@ class _ActivityCard extends StatelessWidget {
             Text(first.activityName),
           ],
           const SizedBox(height: 8),
-          Text('${first.sourceDate} · ${people.length} kişi',
-              style: theme.textTheme.bodyMedium),
+          Text(
+            context.l10n.teamReportDetailsDateAndPeople(
+              first.sourceDate,
+              people.length,
+            ),
+            style: theme.textTheme.bodyMedium,
+          ),
           if (first.sourceDate.compareTo(start) < 0) ...[
             const SizedBox(height: 8),
-            Text('Önceki günden devam',
+            Text(context.l10n.monthlyMatrixContinuedFromPreviousDay,
                 style: theme.textTheme.labelLarge
                     ?.copyWith(color: theme.colorScheme.primary)),
           ],

@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'monthly_analytics_rows.dart';
 import 'team_analytics.dart';
 import 'x_day_summary.dart';
@@ -9,6 +11,7 @@ export 'x_day_summary.dart';
 class MonthlyAnalyticsReport {
   factory MonthlyAnalyticsReport(
       {required TeamAnalytics data, required DateTime asOf}) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final rows = _selectedRows(data);
     final byDate = <String, List<AnalyticsEntry>>{};
     for (final row in rows) {
@@ -31,20 +34,25 @@ class MonthlyAnalyticsReport {
               entries.map((entry) => entry.personnelId).toSet().length,
           isPlanned: date.isAfter(today),
           duties: _duties(entries),
-          teams: _teams(data, entries)));
+          teams: _teams(data, entries, l10n)));
     }
-    return MonthlyAnalyticsReport._(data, asOf, rows, days);
+    return MonthlyAnalyticsReport._(data, asOf, rows, days, l10n);
   }
 
-  MonthlyAnalyticsReport._(TeamAnalytics data, this.asOf,
-      List<AnalyticsEntry> rows, List<MonthlyAnalyticsDay> daily)
-      : start = data.filter.start,
+  MonthlyAnalyticsReport._(
+    TeamAnalytics data,
+    this.asOf,
+    List<AnalyticsEntry> rows,
+    List<MonthlyAnalyticsDay> daily,
+    AppLocalizations l10n,
+  )   : start = data.filter.start,
         end = data.filter.end,
         teamLabel = data.filter.teamId == null
-            ? 'Tüm timler'
-            : data.teams[data.filter.teamId] ?? 'Tim #${data.filter.teamId}',
+            ? l10n.analyticsAllTeamsLabel
+            : data.teams[data.filter.teamId] ??
+                l10n.analyticsTeamFallbackName(data.filter.teamId!),
         dutyLabel = data.filter.duty == null
-            ? 'Tüm görevler'
+            ? l10n.analyticsAllDutiesLabel
             : analyticsDutyLabel(data.filter.duty!),
         status = data.filter.status,
         currentHeadcount = data.currentHeadcount,
@@ -52,10 +60,10 @@ class MonthlyAnalyticsReport {
         assignmentCount = rows.length,
         uniquePersonnel = rows.map((r) => r.personnelId).toSet().length,
         knownTeamAssignments = rows
-            .where((r) => r.teamId != null || r.teamName == 'Tim dışı')
+            .where((r) => r.teamId != null || r.teamName == l10n.commonOutsideTeam)
             .length,
         unknownTeamAssignments = rows
-            .where((r) => r.teamId == null && r.teamName != 'Tim dışı')
+            .where((r) => r.teamId == null && r.teamName != l10n.commonOutsideTeam)
             .length,
         unclassifiedAssignments = rows
             .where(
@@ -63,7 +71,7 @@ class MonthlyAnalyticsReport {
             .length,
         days = List.unmodifiable(daily),
         duties = List.unmodifiable(_duties(rows)),
-        teams = List.unmodifiable(_teams(data, rows, includeEmpty: true)),
+        teams = List.unmodifiable(_teams(data, rows, l10n, includeEmpty: true)),
         executiveSummary = AnalyticsExecutiveSummary.fromAnalytics(data);
 
   final String start, end, teamLabel, dutyLabel, status;
@@ -118,8 +126,12 @@ List<MonthlyDutyCount> _duties(Iterable<AnalyticsEntry> rows) {
   return result;
 }
 
-List<MonthlyTeamRow> _teams(TeamAnalytics data, Iterable<AnalyticsEntry> rows,
-    {bool includeEmpty = false}) {
+List<MonthlyTeamRow> _teams(
+  TeamAnalytics data,
+  Iterable<AnalyticsEntry> rows,
+  AppLocalizations l10n, {
+  bool includeEmpty = false,
+}) {
   final counts = <int, Map<String, int>>{};
   final people = <int, Map<String, Set<int>>>{};
   if (includeEmpty) {
@@ -142,7 +154,10 @@ List<MonthlyTeamRow> _teams(TeamAnalytics data, Iterable<AnalyticsEntry> rows,
   }
   return [
     for (final id in data.sortTeamIds(counts.keys))
-      MonthlyTeamRow(id, data.teams[id] ?? 'Tim #$id', counts[id]!,
+      MonthlyTeamRow(
+        id,
+        data.teams[id] ?? l10n.analyticsTeamFallbackName(id),
+        counts[id]!,
           uniquePersonnel:
               (people[id]?.values.expand((ids) => ids).toSet() ?? {}).length,
           uniquePersonnelByDuty: {

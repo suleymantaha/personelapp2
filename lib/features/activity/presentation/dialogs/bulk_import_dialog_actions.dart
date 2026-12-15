@@ -164,6 +164,7 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
     if (actor == null) {
       throw StateError(context.l10n.authSessionFailed);
     }
+    final l10n = context.l10n;
     final dateConfirmed = await confirmImportDates(
       context: context,
       dates: _parsedBlocks.map((block) => block.parsedDate),
@@ -191,7 +192,7 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
                 ? duty
                 : timeRanges.isEmpty
                     ? null
-                    : 'Saat: ${timeRanges.join('; ')}',
+                    : l10n.bulkImportHoursNote(timeRanges.join('; ')),
             teamId: block.taskTeamId,
           ),
         );
@@ -220,7 +221,7 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
     try {
       final result = await widget.database.transaction(() async {
         if (ref.read(userSessionProvider) != actor) {
-          throw StateError('Oturum değişti.');
+          throw StateError(l10n.bulkImportSessionChangedError);
         }
         final ids =
             await _staged.persist(widget.database, actor, _parsedBlocks);
@@ -493,8 +494,11 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
 
     if (mounted) {
       AppNotifications.success(
-        '${item.rawRank} ${item.rawName} — $timName taslağına eklendi. '
-        'Kaydet ile kalıcı olur.',
+        context.l10n.bulkImportAddedToTeamDraftNotice(
+          item.rawRank,
+          item.rawName,
+          timName,
+        ),
         duration: const Duration(seconds: 3),
       );
     }

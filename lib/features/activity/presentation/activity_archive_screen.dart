@@ -358,7 +358,7 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                   key: const Key('archive-export-day'),
                   option: ModernActionOption(
                     value: 'export',
-                    title: 'Günün çıktısını al',
+                    title: context.l10n.activityArchiveExportDayTitle,
                     subtitle: context.l10n.activityArchiveExportPrintSubtitle,
                     icon: Icons.ios_share_rounded,
                   ),
@@ -504,7 +504,9 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                           : () => _showSelectedExportOptions(
                               activitiesAsync.value ?? [], personnelList),
                       icon: const Icon(Icons.ios_share),
-                      label: const Text('Seçilenlerin çıktısını al'),
+                      label: Text(
+                        context.l10n.activityArchiveExportSelectedButton,
+                      ),
                     ),
                   ],
                 ),

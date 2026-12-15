@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_personnel_summary.dart';
 
@@ -17,9 +18,13 @@ class MonthlyDayDetailMetrics extends StatelessWidget {
       });
 
   Widget _card(BuildContext context, bool compact, {required bool people}) {
-    final title = people ? 'Görev alan farklı kişi' : 'Toplam görevlendirme';
+    final l10n = context.l10n;
+    final title = people
+        ? l10n.monthlyDetailUniquePersonnelTitle
+        : l10n.monthlyDetailTotalAssignmentsTitle;
     final count = monthlyCount(people ? day.uniquePersonnel : day.assignments);
-    final unit = people ? 'kişi' : 'atama';
+    final unit =
+        people ? l10n.monthlyDetailPersonUnit : l10n.monthlyDetailAssignmentUnit;
     final theme = Theme.of(context);
     final numberStyle = theme.textTheme.headlineSmall?.copyWith(
         color: theme.colorScheme.primary, fontWeight: FontWeight.w700);
@@ -40,7 +45,9 @@ class MonthlyDayDetailMetrics extends StatelessWidget {
                     children: [
                       Text(
                           compact
-                              ? (people ? 'Farklı kişi' : 'Atama sayısı')
+                              ? (people
+                                  ? l10n.monthlyDetailUniquePersonnelCompact
+                                  : l10n.monthlyDetailAssignmentCountCompact)
                               : title,
                           style: theme.textTheme.labelMedium),
                       const SizedBox(height: 6),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
@@ -51,7 +52,11 @@ class PersonnelXView extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Tim takvimi açılamadı: $e')),
+          SnackBar(
+            content: Text(
+              context.l10n.personnelXOpenTeamCalendarFailed(e.toString()),
+            ),
+          ),
         );
       }
     }
@@ -59,6 +64,7 @@ class PersonnelXView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
@@ -77,7 +83,7 @@ class PersonnelXView extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Personel Çarpı (X) Takibi',
+                  l10n.personnelXTrackingTitle,
                   style: theme.textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
@@ -86,7 +92,7 @@ class PersonnelXView extends StatelessWidget {
                 key: const ValueKey('x-open-matrix'),
                 onPressed: () => AppNavigator.toMonthlyMatrix(context),
                 icon: const Icon(Icons.grid_on_rounded, size: 16),
-                label: const Text('Matris'),
+                label: Text(l10n.personnelXMatrixButton),
               ),
             ],
           ),
@@ -97,9 +103,9 @@ class PersonnelXView extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         if (allPeople.isEmpty)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Text('Seçilen dönemde çarpı (X) kaydı bulunamadı.'),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(l10n.personnelXNoRecordsInPeriod),
           )
         else
           ..._buildGroupedTeams(
@@ -174,7 +180,7 @@ class PersonnelXView extends StatelessWidget {
                   if (tid != null)
                     IconButton(
                       key: ValueKey('x-team-cal-$tid'),
-                      tooltip: 'Tim aylık takvimi',
+                      tooltip: context.l10n.personnelXTeamMonthlyCalendarTooltip,
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _openTeamCalendar(context, tid, teamName),
                       icon: Icon(
@@ -186,7 +192,7 @@ class PersonnelXView extends StatelessWidget {
                 ],
               ),
               subtitle: Text(
-                '${members.length} kişi',
+                context.l10n.analyticsPeopleFormattedCount('${members.length}'),
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant),
               ),
@@ -215,13 +221,14 @@ class PersonnelXView extends StatelessWidget {
     NumberFormat countFmt,
     bool isDark,
   ) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final dutyEntries = person.dutyDays.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final breakdownText = dutyEntries
         .take(4)
-        .map((e) => '${e.key}: ${e.value}g')
+        .map((e) => l10n.personnelXBreakdownDayItem(e.key, e.value))
         .join(' · ');
 
     return Card(
@@ -272,10 +279,15 @@ class PersonnelXView extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           [
-                            '${countFmt.format(person.taskCount)} görev',
+                            l10n.analyticsTasksFormattedCount(
+                              countFmt.format(person.taskCount),
+                            ),
                             if (person.maxConsecutiveXDays >= 2)
-                              '${person.maxConsecutiveXDays}g seri',
-                            if (person.leaveDays > 0) '${person.leaveDays}g iz/rap',
+                              l10n.personnelXStreakShort(
+                                person.maxConsecutiveXDays,
+                              ),
+                            if (person.leaveDays > 0)
+                              l10n.personnelXLeaveShort(person.leaveDays),
                           ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -297,7 +309,7 @@ class PersonnelXView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
-                      '${countFmt.format(person.xDays)} X',
+                      l10n.analyticsXCountValue(countFmt.format(person.xDays)),
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.onPrimaryContainer,
                         fontWeight: FontWeight.w800,
@@ -386,7 +398,7 @@ class PersonnelXView extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      'İZ ${person.leaveDays}',
+                      context.l10n.personnelXRibbonLeaveBadge(person.leaveDays),
                       maxLines: 1,
                       style: TextStyle(
                         color: scheme.onSurface,
@@ -426,13 +438,14 @@ class _DutyColorLegendBarState extends State<_DutyColorLegendBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final items = <(String, Color)>[
       for (final d in widget.duties)
         (d, DutyColorPalette.colorFor(d, isDark: isDark)),
-      ('İZ/RAP', scheme.outline),
+      (l10n.personnelXLeaveReportLegend, scheme.outline),
     ];
 
     return Container(
@@ -452,7 +465,7 @@ class _DutyColorLegendBarState extends State<_DutyColorLegendBar> {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Görev Renkleri (${items.length})',
+                  l10n.personnelXDutyColorsTitle(items.length),
                   style: theme.textTheme.labelMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurfaceVariant,
@@ -471,7 +484,9 @@ class _DutyColorLegendBarState extends State<_DutyColorLegendBar> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          _expanded ? 'Daralt' : 'Tümü',
+                          _expanded
+                              ? l10n.personnelXLegendCollapse
+                              : l10n.commonAll,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: scheme.primary,
                             fontWeight: FontWeight.w700,

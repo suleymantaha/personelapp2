@@ -57,9 +57,10 @@ class _ReassignExistingPersonnelDialogState
 
   Future<void> _save() async {
     if (_saving || _selectedIds.isEmpty) return;
+    final l10n = context.l10n;
     final actor = ref.read(userSessionProvider);
     if (actor == null || !actor.isAdmin) {
-      AppNotifications.error('Görev değiştirmek için yönetici yetkisi gerekli.');
+      AppNotifications.error(l10n.reassignAdminRequiredError);
       return;
     }
 
@@ -75,18 +76,16 @@ class _ReassignExistingPersonnelDialogState
           );
       if (!mounted) return;
       if (changed == 0) {
-        AppNotifications.info('Seçilen personelin görevi zaten aynı.');
+        AppNotifications.info(l10n.reassignDutyUnchangedInfo);
         return;
       }
-      AppNotifications.success('$changed personelin görevi güncellendi.');
+      AppNotifications.success(l10n.reassignDutyUpdatedSuccess(changed));
       Navigator.of(context).pop(true);
     } on AssignmentConflictException catch (error) {
-      if (mounted) AppNotifications.error(error.localizedMessage(context.l10n));
+      if (mounted) AppNotifications.error(error.localizedMessage(l10n));
     } on Object catch (_) {
       if (mounted) {
-        AppNotifications.error(
-          'Görevler değiştirilemedi. Güncel listeyi açıp tekrar deneyin.',
-        );
+        AppNotifications.error(l10n.reassignDutyFailedError);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -103,8 +102,8 @@ class _ReassignExistingPersonnelDialogState
       canPop: !_saving,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text(
-            'Mevcut personele görev ata',
+          title: Text(
+            context.l10n.activityReassignExistingOptionTitle,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -121,7 +120,10 @@ class _ReassignExistingPersonnelDialogState
                       children: [
                         Expanded(
                           child: Text(
-                            '${_selectedIds.length} / ${rows.length} personel seçildi',
+                            context.l10n.reassignSelectedRatio(
+                              _selectedIds.length,
+                              rows.length,
+                            ),
                             style: Theme.of(context).textTheme.titleSmall,
                           ),
                         ),
@@ -136,7 +138,9 @@ class _ReassignExistingPersonnelDialogState
                                     _selectedIds.addAll(rows.map((row) => row.id));
                                   }
                                 }),
-                          child: Text(allSelected ? 'Seçimi kaldır' : 'Tümünü seç'),
+                          child: Text(allSelected
+                              ? context.l10n.teamSelectionDeselectAll
+                              : context.l10n.teamSelectionSelectAll),
                         ),
                       ],
                     ),
@@ -164,7 +168,9 @@ class _ReassignExistingPersonnelDialogState
                                   }
                                 }),
                           title: Text(
-                            person?.adSoyad ?? 'Personel #${row.personelId}',
+                            person?.adSoyad ??
+                                context.l10n
+                                    .activityDetailPersonnelFallback(row.personelId),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -193,7 +199,8 @@ class _ReassignExistingPersonnelDialogState
                           key: const Key('archive-existing-duty-picker'),
                           onPressed: _saving ? null : _selectDuty,
                           icon: const Icon(Icons.assignment_ind_outlined),
-                          label: Text('Yeni görev: $_duty'),
+                          label: Text(
+                              context.l10n.reassignNewDutyButton(_duty)),
                         ),
                         const SizedBox(height: 8),
                         FilledButton(
@@ -206,7 +213,9 @@ class _ReassignExistingPersonnelDialogState
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : Text(
-                                  '${_selectedIds.length} kişinin görevini güncelle',
+                                  context.l10n.reassignUpdateCountButton(
+                                    _selectedIds.length,
+                                  ),
                                 ),
                         ),
                       ],

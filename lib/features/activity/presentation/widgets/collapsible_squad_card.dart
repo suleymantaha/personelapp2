@@ -127,7 +127,7 @@ class CollapsibleSquadCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${personCount!} kişi',
+                      context.l10n.collapsibleSquadPersonCount(personCount!),
                       style: TextStyle(
                         color: context.accentOrOlive,
                         fontSize: 12,
@@ -141,7 +141,9 @@ class CollapsibleSquadCard extends StatelessWidget {
                 IconButton(
                     key: expandKey,
                     onPressed: onToggle,
-                    tooltip: expanded ? 'Personeli gizle' : 'Personeli göster',
+                    tooltip: expanded
+                        ? context.l10n.collapsibleSquadHidePersonnel
+                        : context.l10n.collapsibleSquadShowPersonnel,
                     icon:
                         Icon(expanded ? Icons.expand_less : Icons.expand_more)),
               ],

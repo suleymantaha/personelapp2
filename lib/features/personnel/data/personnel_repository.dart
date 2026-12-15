@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/utils/password_policy.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +10,7 @@ import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/password_hasher.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_import_models.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 export 'package:personelapp2/features/personnel/domain/personnel_import_models.dart';
 
@@ -15,6 +18,9 @@ class PersonnelRepository {
   PersonnelRepository(this.db);
 
   final AppDatabase db;
+
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
 
   Stream<int?> watchCommanderTeam(String username) {
     final query = db.select(db.kullaniciTable).join([
@@ -153,14 +159,14 @@ class PersonnelRepository {
                 ))
               .getSingleOrNull();
           if (current == null || current.isDemo) {
-            throw ArgumentError('Güncellenecek personel bulunamadı.');
+            throw ArgumentError(_l10n.personnelUpdateTargetNotFoundError);
           }
           await updatePersonnel(
             current.copyWith(
               adSoyad: name,
-              rutbe: rank.isEmpty ? 'J.Er' : rank,
+              rutbe: rank.isEmpty ? kDefaultRank : rank,
               birlik: entry.birlik.trim().isEmpty
-                  ? 'Asayiş Timi'
+                  ? MilitaryStructureHelper.defaultUnit
                   : entry.birlik.trim(),
               timId: Value(entry.timId),
             ),
@@ -197,9 +203,7 @@ class PersonnelRepository {
                   (entry.timId != null ||
                       p.birlik.trim() == entry.birlik.trim()),
             )) {
-          throw ArgumentError(
-            'Aynı adlı personel var. Mevcut kişiyi güncelleyin veya ayrı kişi oluşturmayı seçin.',
-          );
+          throw ArgumentError(_l10n.personnelDuplicateSameNameError);
         }
         if (!entry.allowDuplicate && knownKeys.contains(key)) {
           skippedCount++;
@@ -209,9 +213,9 @@ class PersonnelRepository {
         final newId = await db.into(db.personelTable).insert(
               PersonelTableCompanion.insert(
                 adSoyad: name,
-                rutbe: rank.isEmpty ? 'J.Er' : rank,
+                rutbe: rank.isEmpty ? kDefaultRank : rank,
                 birlik: entry.birlik.trim().isEmpty
-                    ? 'Asayiş Timi'
+                    ? MilitaryStructureHelper.defaultUnit
                     : entry.birlik.trim(),
                 timId: Value(entry.timId),
                 kayitTarihi: kayitTarihi,
@@ -444,7 +448,7 @@ class PersonnelRepository {
             ..where((table) => table.id.equals(userId)))
           .getSingleOrNull();
       if (user == null || user.rol != 'tim_komutani') {
-        throw ArgumentError('Tim komutanı hesabı bulunamadı.');
+        throw ArgumentError(_l10n.personnelCommanderAccountNotFoundError);
       }
       final target = timId == null
           ? null
@@ -452,7 +456,7 @@ class PersonnelRepository {
                 ..where((table) => table.id.equals(timId)))
               .getSingleOrNull();
       if (timId != null && target == null) {
-        throw ArgumentError('Tim bulunamadı.');
+        throw ArgumentError(_l10n.personnelOrderSquadNotFoundError);
       }
       await (db.update(db.timTable)
             ..where(
@@ -503,7 +507,7 @@ class PersonnelRepository {
             ..where((p) => p.id.equals(personnelId)))
           .getSingle();
       if (!person.aktif || person.isDemo) {
-        throw ArgumentError('Aktif gerçek personel seçilmeli.');
+        throw ArgumentError(_l10n.personnelActiveRealRequiredError);
       }
       await updatePersonnel(person.copyWith(timId: Value(timId)));
 
@@ -543,9 +547,7 @@ class PersonnelRepository {
   /// Seed test personnel (e.g. 10 per squad) for trial/testing purposes
   Future<int> seedTestPersonnelPerSquad({int countPerSquad = 10}) async {
     if (!kDebugMode) {
-      throw StateError(
-        'Test verisi yalnızca geliştirme sürümünde oluşturulur.',
-      );
+      throw StateError(_l10n.personnelSeedDebugOnlyError);
     }
     final squads = await db.select(db.timTable).get();
     if (squads.isEmpty) return 0;
@@ -653,9 +655,7 @@ class PersonnelRepository {
   /// Only explicitly marked demo personnel may be permanently removed here.
   Future<int> deleteAllPersonnel() async {
     if (!kDebugMode) {
-      throw StateError(
-        'Test verisi temizliği yalnızca geliştirme sürümünde yapılır.',
-      );
+      throw StateError(_l10n.personnelClearDemoDebugOnlyError);
     }
     return db.transaction(() async {
       final demo = await (db.select(db.personelTable)

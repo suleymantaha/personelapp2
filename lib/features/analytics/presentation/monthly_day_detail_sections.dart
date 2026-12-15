@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_personnel_summary.dart';
 
@@ -6,78 +7,102 @@ class MonthlyDayDutySection extends StatelessWidget {
   const MonthlyDayDutySection({super.key, required this.day});
   final MonthlyAnalyticsDay day;
   @override
-  Widget build(BuildContext context) =>
-      _section(context, 'Görevler', Icons.assignment_outlined, [
-        for (final duty in day.duties)
-          Semantics(
-              container: true,
-              key: ValueKey('monthly-detail-duty-${duty.duty}'),
-              label: '${duty.duty}: ${monthlyCount(duty.count)} atama',
-              excludeSemantics: true,
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(duty.duty,
-                            style: Theme.of(context).textTheme.titleSmall),
-                        const SizedBox(height: 8),
-                        Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              _pill(
-                                  context, '${monthlyCount(duty.count)} atama'),
-                              Text(
-                                  '%${monthlyPercent(day.assignments == 0 ? 0 : duty.count / day.assignments)}',
-                                  style:
-                                      Theme.of(context).textTheme.labelMedium),
-                            ]),
-                        const SizedBox(height: 8),
-                        LinearProgressIndicator(
-                            value: day.assignments == 0
-                                ? 0
-                                : duty.count / day.assignments,
-                            minHeight: 5,
-                            borderRadius: BorderRadius.circular(8)),
-                      ]))),
-      ]);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _section(context, l10n.monthlyDetailDutiesHeader,
+        Icons.assignment_outlined, [
+      for (final duty in day.duties)
+        Semantics(
+            container: true,
+            key: ValueKey('monthly-detail-duty-${duty.duty}'),
+            label: l10n.monthlyDetailDutySemantics(
+              duty.duty,
+              monthlyCount(duty.count),
+            ),
+            excludeSemantics: true,
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(duty.duty,
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 8),
+                      Wrap(
+                          spacing: 8,
+                          runSpacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _pill(
+                              context,
+                              l10n.monthlyDetailAssignmentsPill(
+                                monthlyCount(duty.count),
+                              ),
+                            ),
+                            Text(
+                                '%${monthlyPercent(day.assignments == 0 ? 0 : duty.count / day.assignments)}',
+                                style:
+                                    Theme.of(context).textTheme.labelMedium),
+                          ]),
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(
+                          value: day.assignments == 0
+                              ? 0
+                              : duty.count / day.assignments,
+                          minHeight: 5,
+                          borderRadius: BorderRadius.circular(8)),
+                    ]))),
+    ]);
+  }
 }
 
 class MonthlyDayTeamSection extends StatelessWidget {
   const MonthlyDayTeamSection({super.key, required this.day});
   final MonthlyAnalyticsDay day;
   @override
-  Widget build(BuildContext context) =>
-      _section(context, 'Timler', Icons.groups_outlined, [
-        if (day.teams.isEmpty) const Text('Tim bilgisi bulunan kayıt yok.'),
-        for (final team in day.teams)
-          Semantics(
-              container: true,
-              key: ValueKey('monthly-detail-team-${team.teamId}'),
-              label:
-                  '${team.name}: ${monthlyCount(team.uniquePersonnel)} farklı kişi · ${monthlyCount(team.total)} görevlendirme',
-              excludeSemantics: true,
-              child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(team.name,
-                            style: Theme.of(context).textTheme.titleSmall),
-                        const SizedBox(height: 8),
-                        Wrap(spacing: 8, runSpacing: 6, children: [
-                          _pill(context,
-                              '${monthlyCount(team.uniquePersonnel)} farklı kişi'),
-                          _pill(context, '${monthlyCount(team.total)} atama'),
-                        ]),
-                      ]))),
-        const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child:
-                Text('Bir kişinin atanması tam tim görevi anlamına gelmez.')),
-      ]);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _section(context, l10n.monthlyDetailTeamsHeader,
+        Icons.groups_outlined, [
+      if (day.teams.isEmpty) Text(l10n.monthlyDetailNoTeamRecords),
+      for (final team in day.teams)
+        Semantics(
+            container: true,
+            key: ValueKey('monthly-detail-team-${team.teamId}'),
+            label: l10n.monthlyDetailTeamSemantics(
+              team.name,
+              monthlyCount(team.uniquePersonnel),
+              monthlyCount(team.total),
+            ),
+            excludeSemantics: true,
+            child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(team.name,
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 8, runSpacing: 6, children: [
+                        _pill(
+                          context,
+                          l10n.monthlyDetailUniquePeoplePill(
+                            monthlyCount(team.uniquePersonnel),
+                          ),
+                        ),
+                        _pill(
+                          context,
+                          l10n.monthlyDetailAssignmentsPill(
+                            monthlyCount(team.total),
+                          ),
+                        ),
+                      ]),
+                    ]))),
+      Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(l10n.monthlyDetailSinglePersonCaveat)),
+    ]);
+  }
 }
 
 Widget _section(

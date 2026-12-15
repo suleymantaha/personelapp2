@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 
 import 'package:drift/drift.dart';
@@ -11,6 +13,7 @@ import 'package:personelapp2/features/activity/domain/duty_coverage.dart';
 import 'package:personelapp2/features/activity/domain/models/activity_create_request.dart';
 
 import 'package:personelapp2/features/activity/data/activity_repository_results.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 export 'package:personelapp2/features/activity/domain/models/activity_create_request.dart';
 export 'package:personelapp2/features/activity/data/activity_repository_results.dart';
@@ -32,6 +35,11 @@ class ActivityRepository {
 
   final AppDatabase db;
 
+  static AppLocalizations get _repoL10n =>
+      lookupAppLocalizations(const Locale('tr'));
+
+  AppLocalizations get _l10n => _repoL10n;
+
   Future<int> deleteActivity(
       {required int activityId, required UserSessionState actor}) {
     _requireAdmin(actor);
@@ -45,9 +53,7 @@ class ActivityRepository {
 
   void _requireAdmin(UserSessionState actor) {
     if (!actor.isAdmin) {
-      throw const AuthorizationException(
-        'Bu işlem yalnızca yöneticiler tarafından yapılabilir.',
-      );
+      throw AuthorizationException(_l10n.activityRepoAdminOnlyError);
     }
   }
 
@@ -63,13 +69,11 @@ class ActivityRepository {
           ..where((table) => table.id.isIn(personnelIds)))
         .get();
     if (personnel.length != personnelIds.length) {
-      throw const AuthorizationException(
-        'Atama listesindeki personelden biri bulunamadı.',
-      );
+      throw AuthorizationException(_l10n.activityRepoPersonnelNotFoundError);
     }
     if (personnel.any((p) => !p.aktif || p.isDemo)) {
-      throw const AuthorizationException(
-        'Atama için aktif gerçek personel seçilmeli.',
+      throw AuthorizationException(
+        _l10n.activityRepoActivePersonnelRequiredError,
       );
     }
     if (actor.isAdmin) return;
@@ -77,8 +81,8 @@ class ActivityRepository {
     if (personnel.any((person) => person.timId != teamId) ||
         assignments.any((a) =>
             a.isOutsideTeam || (a.teamId != null && a.teamId != teamId))) {
-      throw const AuthorizationException(
-        'Tim komutanı yalnızca kendi timindeki personele atama yapabilir.',
+      throw AuthorizationException(
+        _l10n.activityRepoCommanderOwnSquadOnlyError,
       );
     }
   }

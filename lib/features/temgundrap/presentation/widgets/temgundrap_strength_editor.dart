@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
 class TemgundrapStrengthEditor extends StatelessWidget {
@@ -22,9 +23,9 @@ class TemgundrapStrengthEditor extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Mevcut',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(context.l10n.temgundrapStrengthTitle,
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 LayoutBuilder(builder: (context, constraints) {
                   final width = constraints.maxWidth >= 700
@@ -54,7 +55,7 @@ class TemgundrapStrengthEditor extends StatelessWidget {
                       }));
                 }),
                 const SizedBox(height: 12),
-                Text('TOPLAM: ${value.total}',
+                Text(context.l10n.temgundrapStrengthTotal(value.total),
                     key: const Key('strength-total'),
                     style: const TextStyle(fontWeight: FontWeight.bold)),
               ],

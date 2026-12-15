@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_day_detail_sections.dart';
 import 'monthly_day_detail_metrics.dart';
@@ -34,13 +36,15 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
   }
 
   MonthlyAnalyticsDay get day => widget.day;
-  String get _status => day.assignments == 0
-      ? 'Kayıt yok'
+  String _status(AppLocalizations l10n) => day.assignments == 0
+      ? l10n.commonNoRecord
       : day.isPlanned
-          ? 'Planlanan'
-          : 'Kayıtlı';
+          ? l10n.monthlyDailyPlanned
+          : l10n.monthlyDailyRecorded;
   @override
-  Widget build(BuildContext context) => FractionallySizedBox(
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return FractionallySizedBox(
       heightFactor: .94,
       child: SafeArea(
           top: false,
@@ -58,7 +62,9 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                     Padding(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: Text(
-                            '${monthlyCount(day.teams.length)} timden personel görevlendirildi.',
+                            l10n.monthlyDetailTeamsAssignedNote(
+                              monthlyCount(day.teams.length),
+                            ),
                             style: Theme.of(context).textTheme.bodySmall)),
                   Padding(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -67,16 +73,18 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                           segments: [
                             ButtonSegment(
                                 value: false,
-                                label: const Text('Görevler',
-                                    key:
-                                        ValueKey('monthly-detail-tab-duties'))),
+                                label: Text(l10n.monthlyDetailDutiesHeader,
+                                    key: const ValueKey(
+                                        'monthly-detail-tab-duties'))),
                             ButtonSegment(
                                 value: true,
                                 label: Text(
                                     MediaQuery.textScalerOf(context).scale(1) >=
                                             1.4
-                                        ? 'Timler'
-                                        : 'Timler (${day.teams.length})',
+                                        ? l10n.monthlyDetailTeamsHeader
+                                        : l10n.monthlyDetailTeamsTabWithCount(
+                                            day.teams.length,
+                                          ),
                                     key: const ValueKey(
                                         'monthly-detail-tab-teams'))),
                           ],
@@ -93,16 +101,18 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                     children: [
                   Text(
                       day.assignments == 0
-                          ? 'Bu gün için görev kaydı bulunamadı. Görev yapılmadığı sonucu çıkarılamaz.'
+                          ? l10n.monthlyDetailEmptyDayCaveat
                           : day.isPlanned
-                              ? 'İleri tarihli görevlendirmeler planlanandır.'
-                              : 'Kayıt bulunması görevin tamamlandığını göstermez.',
+                              ? l10n.monthlyDetailPlannedDayCaveat
+                              : l10n.monthlyDetailRecordedDayCaveat,
                       style: Theme.of(context).textTheme.bodySmall),
                   if (_unknown > 0)
                     Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                            'Tim bilgisi bulunmayan: ${monthlyCount(_unknown)} atama',
+                            l10n.monthlyDetailUnknownTeamCount(
+                              monthlyCount(_unknown),
+                            ),
                             style: Theme.of(context).textTheme.bodySmall)),
                   if (day.assignments > 0) ...[
                     const SizedBox(height: 16),
@@ -113,11 +123,14 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                   ],
                 ])),
           ])));
+  }
 
   int get _unknown =>
       day.assignments - day.teams.fold<int>(0, (sum, team) => sum + team.total);
 
   Widget _header(BuildContext context) {
+    final l10n = context.l10n;
+    final status = _status(l10n);
     final date = DateTime.parse(day.date);
     final colors = Theme.of(context).colorScheme;
     final compact = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
@@ -126,14 +139,14 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
         child:
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (!compact)
-            Text('Günlük ayrıntı',
+            Text(l10n.monthlyDetailHeaderOverline,
                 style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(height: 4),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
                 child: Semantics(
                     label:
-                        '${DateFormat('dd.MM.yyyy').format(date)} · $_status',
+                        '${DateFormat('dd.MM.yyyy').format(date)} · $status',
                     excludeSemantics: true,
                     child: Text(
                         DateFormat(
@@ -144,7 +157,7 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                                 : Theme.of(context).textTheme.titleLarge)
                             ?.copyWith(fontWeight: FontWeight.w700)))),
             IconButton(
-                tooltip: 'Kapat',
+                tooltip: l10n.commonClose,
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.close)),
           ]),
@@ -157,7 +170,7 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
                   Text(DateFormat('EEEE', 'tr_TR').format(date),
                       style: Theme.of(context).textTheme.bodyMedium),
                 Chip(
-                    label: Text(_status),
+                    label: Text(status),
                     avatar: Icon(
                         day.assignments == 0
                             ? Icons.event_busy_outlined

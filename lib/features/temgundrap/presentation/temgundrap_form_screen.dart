@@ -162,7 +162,7 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
       }).toList();
 
       if (toAdd.isEmpty) {
-        AppNotifications.info('Seçilen tüm faaliyetler zaten formda ekli.');
+        AppNotifications.info(context.l10n.temgundrapAllSelectedAlreadyAdded);
         return;
       }
 

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_personnel_summary.dart';
 import 'monthly_day_detail_sheet.dart';
@@ -10,6 +11,7 @@ class MonthlyDailyChart extends StatelessWidget {
   final MonthlyAnalyticsReport report;
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final maxCount = report.days
         .fold<int>(0, (value, day) => math.max(value, day.assignments));
     return Card(
@@ -22,22 +24,24 @@ class MonthlyDailyChart extends StatelessWidget {
                       alignment: WrapAlignment.spaceBetween,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Text('Günlük görevlendirmeler',
+                        Text(l10n.monthlyDailyAssignmentsTitle,
                             style: Theme.of(context).textTheme.titleMedium),
                         TextButton.icon(
                             onPressed: () => _chooseDay(context),
                             icon: const Icon(Icons.calendar_today_outlined,
                                 size: 16),
-                            label: const Text('Gün seç')),
+                            label: Text(l10n.monthlyDailySelectDay)),
                       ]),
                   Wrap(spacing: 12, runSpacing: 4, children: [
-                    _legend(context, 'Kayıtlı', false),
-                    _legend(context, 'Planlanan', true),
-                    const Text('— Kayıt yok'),
+                    _legend(context, l10n.monthlyDailyRecorded, false),
+                    _legend(context, l10n.monthlyDailyPlanned, true),
+                    Text(l10n.monthlyDailyDashNoRecord),
                   ]),
                   const SizedBox(height: 8),
-                  Text('En yüksek: ${monthlyCount(maxCount)} atama',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    l10n.monthlyDailyPeakAssignments(monthlyCount(maxCount)),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 8),
                   LayoutBuilder(builder: (context, constraints) {
                     // One whole month fits on mobile; longer selected periods scroll.
@@ -74,8 +78,7 @@ class MonthlyDailyChart extends StatelessWidget {
                               ]),
                             ])));
                   }),
-                  const Text(
-                      'Günlük personel ataması · Ayrıntı için güne dokunun.'),
+                  Text(l10n.monthlyDailyTouchHint),
                 ])));
   }
 
@@ -112,14 +115,18 @@ class MonthlyDailyChart extends StatelessWidget {
       ]);
 
   Widget _bar(BuildContext context, MonthlyAnalyticsDay day, int maxCount) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
     final state = day.assignments == 0
-        ? 'Kayıt yok'
+        ? l10n.commonNoRecord
         : day.isPlanned
-            ? 'Planlanan'
-            : 'Kayıtlı';
-    final label =
-        '${day.date}: ${monthlyCount(day.assignments)} atama · $state';
+            ? l10n.monthlyDailyPlanned
+            : l10n.monthlyDailyRecorded;
+    final label = l10n.monthlyDailyBarSemantics(
+      day.date,
+      monthlyCount(day.assignments),
+      state,
+    );
     return Semantics(
         label: label,
         button: true,
@@ -154,7 +161,7 @@ class MonthlyDailyChart extends StatelessWidget {
         initialDate: DateTime.parse(report.start),
         firstDate: DateTime.parse(report.start),
         lastDate: DateTime.parse(report.end),
-        helpText: 'Ayrıntısı görüntülenecek gün');
+        helpText: context.l10n.monthlyDailyPickerHelpText);
     if (date == null || !context.mounted) return;
     final label = DateFormat('yyyy-MM-dd').format(date);
     showMonthlyDayDetail(

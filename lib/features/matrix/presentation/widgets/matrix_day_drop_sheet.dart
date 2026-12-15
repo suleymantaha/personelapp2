@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
@@ -106,9 +107,10 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
     String? targetActivityName,
   }) async {
     if (_busy) return;
+    final l10n = context.l10n;
     final duty = _selectedDuty;
     if (duty == null) {
-      AppNotifications.warning('Önce görev veya durum seçin.');
+      AppNotifications.warning(l10n.matrixDropSelectDutyFirst);
       return;
     }
     setState(() => _busy = true);
@@ -145,8 +147,10 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
       final targetStr = DateFormat('dd.MM').format(widget.targetDate);
       AppNotifications.approvalResult(
         !widget.session.isAdmin
-            ? '$targetStr kaydı yönetici onayına gönderildi.'
-            : (move ? '$targetStr tarihine taşındı.' : '$targetStr tarihine eklendi.'),
+            ? l10n.matrixDropSentForApproval(targetStr)
+            : (move
+                ? l10n.matrixDayMovedToDate(targetStr)
+                : l10n.matrixDropAddedToDate(targetStr)),
         pendingApproval: !widget.session.isAdmin,
       );
       Navigator.of(context).pop();
@@ -156,10 +160,12 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
     setState(() => _busy = false);
     if (result.outcome == MatrixAssignOutcome.conflict) {
       AppNotifications.warning(
-        'Çakışma: ${widget.person.adSoyad} için hedef günde başka bir kayıt var.',
+        l10n.matrixDropConflictPersonTarget(widget.person.adSoyad),
       );
     } else {
-      AppNotifications.error('İşlem başarısız: ${result.errorMessage ?? ''}');
+      AppNotifications.error(
+        l10n.matrixDropActionFailed(result.errorMessage ?? ''),
+      );
     }
   }
 
@@ -175,6 +181,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final srcStr = DateFormat('dd.MM').format(widget.sourceDate);
     final dstStr = DateFormat('dd.MM.yyyy').format(widget.targetDate);
     final source = _primarySource;
@@ -194,7 +201,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
-                  'Kaynak: ${source.activityName} (${source.duty})',
+                  l10n.matrixDropSourceInfo(source.activityName, source.duty),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -203,16 +210,16 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
               SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<bool>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: false,
-                      icon: Icon(Icons.copy_rounded, size: 16),
-                      label: Text('Kopyala'),
+                      icon: const Icon(Icons.copy_rounded, size: 16),
+                      label: Text(l10n.matrixDropCopySegment),
                     ),
                     ButtonSegment(
                       value: true,
-                      icon: Icon(Icons.drive_file_move_outlined, size: 16),
-                      label: Text('Taşı'),
+                      icon: const Icon(Icons.drive_file_move_outlined, size: 16),
+                      label: Text(l10n.matrixDropMoveSegment),
                     ),
                   ],
                   selected: {_moveMode},
@@ -226,11 +233,11 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
             DropdownButtonFormField<String>(
               initialValue: _selectedDuty,
               isExpanded: true,
-              hint: const Text('Görev seçin'),
+              hint: Text(l10n.matrixDropSelectDutyHint),
               isDense: true,
-              decoration: const InputDecoration(
-                labelText: 'Görev / Durum',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.matrixDayDutyStatusLabel,
+                border: const OutlineInputBorder(),
               ),
               items: _duties
                   .map(
@@ -257,13 +264,17 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                         : Icons.copy_rounded,
                     size: 18,
                   ),
-                  label: Text(_moveMode ? 'Buraya Taşı' : 'Buraya Kopyala'),
+                  label: Text(
+                    _moveMode
+                        ? l10n.matrixDropMoveHereButton
+                        : l10n.matrixDropCopyHereButton,
+                  ),
                 ),
               ),
             ],
             const SizedBox(height: 12),
             Text(
-              'Hedef Günün Görev Kartları',
+              l10n.matrixDropTargetDayCardsHeader,
               style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
@@ -271,7 +282,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
               const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
             else if (_targetActivities.isEmpty)
               Text(
-                'Bu günde henüz faaliyet kartı yok.',
+                l10n.matrixDropNoCardsOnDay,
                 style: Theme.of(context).textTheme.bodySmall,
               )
             else
@@ -299,7 +310,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
               child: OutlinedButton.icon(
                 onPressed: _busy ? null : _openNewCardDialog,
                 icon: const Icon(Icons.add_circle_outline, size: 18),
-                label: const Text('Yeni Görev Kartı Oluştur'),
+                label: Text(l10n.matrixDropCreateNewCardButton),
               ),
             ),
           ],

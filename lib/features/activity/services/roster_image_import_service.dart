@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show Locale;
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -7,6 +8,7 @@ import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:personelapp2/features/activity/domain/ocr/roster_ocr_name_extractor.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class RosterImageImportResult {
   const RosterImageImportResult({
@@ -23,12 +25,19 @@ class RosterImageImportResult {
 }
 
 class RosterImageImportService {
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
   static const MethodChannel _androidOcr = MethodChannel('nizam/ocr');
-  static const XTypeGroup _imageType = XTypeGroup(
-    label: 'Liste görseli',
-    extensions: <String>['jpg', 'jpeg', 'png', 'heic', 'webp'],
-    mimeTypes: <String>['image/jpeg', 'image/png', 'image/heic', 'image/webp'],
-  );
+  static XTypeGroup get _imageType => XTypeGroup(
+        label: _l10n.rosterImageTypeLabel,
+        extensions: const <String>['jpg', 'jpeg', 'png', 'heic', 'webp'],
+        mimeTypes: const <String>[
+          'image/jpeg',
+          'image/png',
+          'image/heic',
+          'image/webp'
+        ],
+      );
 
   bool get isSupportedPlatform =>
       !kIsWeb &&
@@ -45,8 +54,8 @@ class RosterImageImportService {
     }
 
     final file = await openFile(
-      acceptedTypeGroups: const <XTypeGroup>[_imageType],
-      confirmButtonText: 'Görseli seç',
+      acceptedTypeGroups: <XTypeGroup>[_imageType],
+      confirmButtonText: _l10n.rosterImageConfirmButton,
     );
     if (file == null) return null;
 
@@ -76,7 +85,7 @@ class RosterImageImportService {
     return RosterImageImportResult(
       bulkImportText: extraction.toBulkImportText(),
       extractedNameCount: extraction.names.length,
-      sourceName: 'Android görsel seçici',
+      sourceName: _l10n.rosterImageAndroidPickerSource,
       rawOcrText: rawText,
     );
   }
@@ -118,19 +127,21 @@ class RosterImageImportUnsupportedException implements Exception {
 
   @override
   String toString() =>
-      'Görselden aktarım yalnızca Android ve iOS cihazlarda kullanılabilir.';
+      lookupAppLocalizations(const Locale('tr')).rosterImageUnsupportedError;
 }
 
 class RosterImageImportNoNamesException implements Exception {
   const RosterImageImportNoNamesException();
 
   @override
-  String toString() => 'Görselde eşleştirilecek personel adı bulunamadı.';
+  String toString() =>
+      lookupAppLocalizations(const Locale('tr')).rosterImageNoNamesError;
 }
 
 class RosterImageImportEmptyFileException implements Exception {
   const RosterImageImportEmptyFileException();
 
   @override
-  String toString() => 'Seçilen görsel dosyası boş okunuyor.';
+  String toString() =>
+      lookupAppLocalizations(const Locale('tr')).rosterImageEmptyFileError;
 }

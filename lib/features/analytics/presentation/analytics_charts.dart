@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
@@ -19,42 +20,43 @@ class AnalyticsMetricsView extends StatelessWidget {
                 ? (constraints.maxWidth - 24) / 3
                 : (constraints.maxWidth - 48) / 5;
 
+        final l10n = context.l10n;
         final metricColors = AnalyticsColors.series(context);
         final items = [
           (
-            'Tim Katılımı',
+            l10n.analyticsMetricTeamParticipationTitle,
             metrics.participations,
             Icons.flag_rounded,
             metricColors[0],
-            'En az bir tim personelinin görevlendirildiği faaliyet; tam tim demek değildir'
+            l10n.analyticsMetricTeamParticipationTooltip,
           ),
           (
-            'Görev Günü',
+            l10n.analyticsMetricDutyDayTitle,
             metrics.dutyDays,
             Icons.calendar_month_rounded,
             metricColors[1],
-            'Görevlendirme bulunan benzersiz takvim günü'
+            l10n.analyticsMetricDutyDayTooltip,
           ),
           (
-            'Benzersiz Personel',
+            l10n.analyticsMetricUniquePersonnelTitle,
             metrics.uniquePersonnel,
             Icons.groups_rounded,
             metricColors[2],
-            'Görev alan kişi sayısı'
+            l10n.analyticsMetricUniquePersonnelTooltip,
           ),
           (
-            'Kişi–Görev',
+            l10n.analyticsMetricPersonTaskTitle,
             metrics.personnelTasks,
             Icons.assignment_ind_rounded,
             metricColors[3],
-            'Kişi-faaliyet tekil ataması'
+            l10n.analyticsMetricPersonTaskTooltip,
           ),
           (
-            'Personel–Gün',
+            l10n.analyticsMetricPersonDayTitle,
             metrics.personnelDays,
             Icons.event_available_rounded,
             metricColors[4],
-            'Adam-gün toplam yükü'
+            l10n.analyticsMetricPersonDayTooltip,
           ),
         ];
 
@@ -215,6 +217,7 @@ class AnalyticsCharts extends StatelessWidget {
     BuildContext context,
     List<(String, int, String)> rows,
   ) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final max = rows.fold<int>(0, (m, row) => row.$2 > m ? row.$2 : m);
 
@@ -238,7 +241,7 @@ class AnalyticsCharts extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Görev Karşılaştırması',
+                    l10n.analyticsDutyComparisonTitle,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -247,7 +250,7 @@ class AnalyticsCharts extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'Katılım Payı',
+                  l10n.analyticsParticipationShareLabel,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 11,
@@ -257,9 +260,9 @@ class AnalyticsCharts extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             if (rows.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('Gösterilecek görev verisi yok.')),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text(l10n.analyticsNoDutyDataToShow)),
               )
             else
               for (var i = 0; i < rows.length; i++) ...[
@@ -283,6 +286,7 @@ class AnalyticsCharts extends StatelessWidget {
     int max,
     Color color,
   ) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final duty = row.$1;
     final count = row.$2;
@@ -290,7 +294,7 @@ class AnalyticsCharts extends StatelessWidget {
     final ratio = max == 0 ? 0.0 : count / max;
 
     return Semantics(
-      label: '$duty: $count katılım (%$pct)',
+      label: l10n.analyticsDutyParticipationSemantics(duty, count, pct),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -314,7 +318,7 @@ class AnalyticsCharts extends StatelessWidget {
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
-                  '$count tim katılımı',
+                  l10n.analyticsTeamParticipationsCount(count),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -362,6 +366,7 @@ class AnalyticsCharts extends StatelessWidget {
     BuildContext context,
     List<AnalyticsMonth> months,
   ) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final maxParticipation = months.fold<int>(
         0,
@@ -388,20 +393,21 @@ class AnalyticsCharts extends StatelessWidget {
               children: [
                 Icon(Icons.trending_up_rounded,
                     color: theme.colorScheme.primary, size: 20),
-                Text('Aylık Trend',
+                Text(l10n.analyticsMonthlyTrendTitle,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     )),
+                _legendChip(l10n.analyticsLegendTeamParticipation,
+                    AnalyticsColors.teamParticipation(context)),
                 _legendChip(
-                    'Tim katılımı', AnalyticsColors.teamParticipation(context)),
-                _legendChip('Gün', AnalyticsColors.days(context)),
+                    l10n.analyticsLegendDay, AnalyticsColors.days(context)),
               ],
             ),
             const SizedBox(height: 16),
             if (months.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('Gösterilecek aylık trend yok.')),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: Text(l10n.analyticsNoMonthlyTrendToShow)),
               )
             else
               for (var i = 0; i < months.length; i++) ...[
@@ -447,12 +453,13 @@ class AnalyticsCharts extends StatelessWidget {
       monthDisplay = item.month;
     }
 
+    final l10n = context.l10n;
     final pCount = item.metrics.participations;
     final dCount = item.metrics.dutyDays;
     final ratio = maxParticipation == 0 ? 0.0 : pCount / maxParticipation;
 
     return Semantics(
-      label: '$monthDisplay: $pCount katılım, $dCount gün',
+      label: l10n.analyticsMonthRowSemantics(monthDisplay, pCount, dCount),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -476,7 +483,7 @@ class AnalyticsCharts extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  '$pCount k.',
+                  l10n.analyticsParticipationsAbbrev(pCount),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
@@ -492,7 +499,7 @@ class AnalyticsCharts extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  '$dCount g.',
+                  l10n.analyticsDaysAbbrev(dCount),
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,

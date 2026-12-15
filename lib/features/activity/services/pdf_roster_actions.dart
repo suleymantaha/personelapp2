@@ -26,10 +26,11 @@ Future<void> pdfShareRoster({
   );
   final file = await createRosterShareFile(fileName, await pdf.save());
 
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   await SharePlus.instance.share(
     ShareParams(
       files: [file],
-      text: '$faaliyetAdi - Resmi İsim Listesi PDF Dökümanı',
+      text: l10n.rosterPdfShareText(faaliyetAdi),
     ),
   );
 }
@@ -76,6 +77,7 @@ Future<void> pdfShowStylePickerAndShare(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
     builder: (ctx) {
+      final l10n = ctx.l10n;
       final colors = Theme.of(ctx).colorScheme;
       return SafeArea(
         child: Padding(
@@ -83,13 +85,14 @@ Future<void> pdfShowStylePickerAndShare(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'PDF Şablon Görünüm Stili Seçiniz',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              Text(
+                l10n.pdfStylePickerTitle,
+                style:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
-                'Çıktı almak istediğiniz resmi PDF düzenini seçin:',
+                l10n.pdfStylePickerSubtitle,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
               ),
@@ -104,13 +107,14 @@ Future<void> pdfShowStylePickerAndShare(
                     size: 20,
                   ),
                 ),
-                title: const Text(
-                  'Stil 1: Dikey Blok Mimarisi (VIP Format)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                title: Text(
+                  l10n.pdfStyle1Title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
-                subtitle: const Text(
-                  'Birlik ve özel görev alanlarını kesintisiz blok görünümünde gösterir.',
-                  style: TextStyle(fontSize: 11),
+                subtitle: Text(
+                  l10n.pdfStyle1Subtitle,
+                  style: const TextStyle(fontSize: 11),
                 ),
                 onTap: () => Navigator.pop(ctx, PdfRosterStyle.verticalBlock),
               ),
@@ -119,15 +123,17 @@ Future<void> pdfShowStylePickerAndShare(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: colors.secondaryContainer,
-                  child: Icon(Icons.table_rows, color: colors.onSecondaryContainer, size: 20),
+                  child: Icon(Icons.table_rows,
+                      color: colors.onSecondaryContainer, size: 20),
                 ),
-                title: const Text(
-                  'Stil 2: Akıllı Sayfa Kırılımı Formatı',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                title: Text(
+                  l10n.pdfStyle2Title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
-                subtitle: const Text(
-                  'Klasik 5 sütunlu tablo. Her satır tam çizgili ve sayfa geçişlerine dayanıklıdır.',
-                  style: TextStyle(fontSize: 11),
+                subtitle: Text(
+                  l10n.pdfStyle2Subtitle,
+                  style: const TextStyle(fontSize: 11),
                 ),
                 onTap: () => Navigator.pop(ctx, PdfRosterStyle.smartPageChunk),
               ),
@@ -136,15 +142,17 @@ Future<void> pdfShowStylePickerAndShare(
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: colors.tertiaryContainer,
-                  child: Icon(Icons.view_day, color: colors.onTertiaryContainer, size: 20),
+                  child: Icon(Icons.view_day,
+                      color: colors.onTertiaryContainer, size: 20),
                 ),
-                title: const Text(
-                  'Stil 3: Askeri Şerit Başlık Formatı',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                title: Text(
+                  l10n.pdfStyle3Title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
-                subtitle: const Text(
-                  'Her Birlik/Tim grubunun ilk satırını gri bantla vurgular.',
-                  style: TextStyle(fontSize: 11),
+                subtitle: Text(
+                  l10n.pdfStyle3Subtitle,
+                  style: const TextStyle(fontSize: 11),
                 ),
                 onTap: () => Navigator.pop(ctx, PdfRosterStyle.headerBand),
               ),

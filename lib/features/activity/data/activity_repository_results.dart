@@ -196,6 +196,8 @@ class AssignmentConflictException implements Exception {
         return l10n.assignmentConflictDateChange(date ?? '');
       case 'report_conflict':
         return l10n.assignmentConflictReport(date ?? '');
+      case 'already_assigned':
+        return l10n.transferPersonnelAlreadyInTarget;
       default:
         return message;
     }

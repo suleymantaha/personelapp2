@@ -18,6 +18,6 @@ extension _PersonnelOrderActions on _PersonnelManagementScreenState {
         ref.invalidate(allPersonnelProvider);
         ref.invalidate(historicalPersonnelProvider);
         _updatePersonnelView(() => _ordering = false);
-        AppNotifications.success('Sıralama kaydedildi.');
+        AppNotifications.success(context.l10n.personnelOrderSaved);
       });
 }

@@ -285,9 +285,9 @@ class DashboardSettings {
                               Icons.history_rounded,
                               color: context.accentOrOlive,
                             ),
-                            title: const Text('Görev timi geçmişini onar'),
-                            subtitle: const Text(
-                              'Önizleme ve doğrulanmış tam yedek ile güvenli onarım',
+                            title: Text(context.l10n.dashboardRepairTaskTeamTitle),
+                            subtitle: Text(
+                              context.l10n.dashboardRepairTaskTeamSubtitle,
                             ),
                             onTap: () async {
                               if (!(ref.read(userSessionProvider)?.isAdmin ??

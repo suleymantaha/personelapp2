@@ -70,7 +70,7 @@ class AppNotificationCard extends StatelessWidget {
                   child: Text(notification.actionLabel!),
                 ),
               IconButton(
-                tooltip: 'Bildirimi kapat',
+                tooltip: context.l10n.notificationDismissTooltip,
                 onPressed: onDismiss,
                 icon: const Icon(Icons.close),
               ),

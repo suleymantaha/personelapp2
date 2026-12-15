@@ -2,6 +2,7 @@ class OfficialRosterTitle {
   const OfficialRosterTitle._();
 
   static const unitName = 'KOVANCILAR JÖH TB.K.LIĞI';
+  static const defaultMemberUnit = 'J.Komd.Öz.Hrk.Tb.Klığı';
   static const defaultActivityName = 'HEYBET TEPE PUSU FAALİYETİ';
 
   static String format(

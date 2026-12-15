@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class StartupFailure extends StatelessWidget {
   const StartupFailure({super.key, required this.storageUnavailable});
@@ -6,27 +7,26 @@ class StartupFailure extends StatelessWidget {
   final bool storageUnavailable;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Nizam',
-        home: Scaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Text(
-                  storageUnavailable
-                      ? 'Kalıcı ve güvenli tarayıcı depolaması kullanılamıyor. '
-                          'Gizli pencere yerine normal bir tarayıcı penceresi '
-                          'kullanın ve site depolamasına izin verin. '
-                          'Sorun sürerse Android uygulamasını kullanın.'
-                      : 'Nizam başlatılamadı. Mevcut kayıtlar silinmedi. '
-                          'Uygulamayı yeniden açın; sorun sürerse destek alın.',
-                  textAlign: TextAlign.center,
-                ),
+  Widget build(BuildContext context) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
+    return MaterialApp(
+      title: l10n.appTitle,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Text(
+                storageUnavailable
+                    ? l10n.startupStorageUnavailableMessage
+                    : l10n.startupGenericFailureMessage,
+                textAlign: TextAlign.center,
               ),
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }

@@ -18,7 +18,7 @@ class _ArchiveExportTimeOptionsState extends State<ArchiveExportTimeOptions> {
         leading: const Icon(Icons.schedule),
         title: Text(context.l10n.archiveExportSheetTimeRangeLabel),
         subtitle: Text(widget.controller.text.isEmpty
-            ? 'Eklemek için açın'
+            ? context.l10n.archiveExportTimeTapToOpen
             : widget.controller.text),
         children: [
           TextField(

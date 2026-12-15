@@ -1,9 +1,16 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/services/task_team_history.dart';
+import 'package:personelapp2/core/utils/military_structure_helper.dart';
+import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class PersonnelBackupService {
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
   PersonnelBackupService(this.db);
   final AppDatabase db;
 
@@ -74,16 +81,14 @@ class PersonnelBackupService {
   /// Import personnel and squads from JSON string
   Future<int> importBackupJson(String jsonString) async {
     if (utf8.encode(jsonString).length > maxBackupBytes) {
-      throw const FormatException('Yedek dosyası izin verilen boyutu aşıyor.');
+      throw FormatException(_l10n.backupMaxSizeExceededError);
     }
     final decoded = _decodeBackup(jsonString);
     if (decoded is! Map<String, Object?>) {
-      throw const FormatException(
-        'Yedek verisi beklenen JSON nesnesi formatında değil.',
-      );
+      throw FormatException(_l10n.personnelBackupInvalidObjectError);
     }
     if (decoded['version'] != backupVersion) {
-      throw const FormatException('Yedek sürümü desteklenmiyor.');
+      throw FormatException(_l10n.personnelBackupUnsupportedVersionError);
     }
 
     final squads = _readObjectList(decoded['squads'], fieldName: 'squads');
@@ -102,7 +107,7 @@ class PersonnelBackupService {
         personnel.length > maxPersonnelCount ||
         aliases.length > maxPersonnelCount * 5 ||
         membershipHistory.length > maxPersonnelCount * 5) {
-      throw const FormatException('Yedek çok fazla kayıt içeriyor.');
+      throw FormatException(_l10n.personnelBackupTooManyRecordsError);
     }
 
     for (final record in [...squads, ...personnel]) {
@@ -115,15 +120,15 @@ class PersonnelBackupService {
     for (final event in membershipHistory) {
       final personId = _readNullableInt(event, 'personelId');
       if (personId == null) {
-        throw const FormatException(
-            'Tim geçmişindeki personel kimliği geçersiz.');
+        throw FormatException(
+            _l10n.personnelBackupInvalidHistoryPersonIdError);
       }
       (historyByPerson[personId] ??= []).add(event);
     }
     final sourcePersonnelCounts = <String, int>{};
     for (final person in personnel) {
       final key = _personnelKey(
-        _readString(person, 'rutbe', fallback: 'J.Uzm.Çvş.'),
+        _readString(person, 'rutbe', fallback: kFallbackSpecialistRank),
         _readString(person, 'adSoyad'),
       );
       sourcePersonnelCounts.update(key, (count) => count + 1,
@@ -181,8 +186,12 @@ class PersonnelBackupService {
 
       for (final p in personnel) {
         final adSoyad = _readString(p, 'adSoyad');
-        final rutbe = _readString(p, 'rutbe', fallback: 'J.Uzm.Çvş.');
-        final birlik = _readString(p, 'birlik', fallback: '1.J.KÖK.Tug.K.lığı');
+        final rutbe = _readString(p, 'rutbe', fallback: kFallbackSpecialistRank);
+        final birlik = _readString(
+          p,
+          'birlik',
+          fallback: MilitaryStructureHelper.defaultUnit,
+        );
         final key = _personnelKey(rutbe, adSoyad);
         if (adSoyad.isEmpty) continue;
 
@@ -294,8 +303,7 @@ class PersonnelBackupService {
     final value = record['sortOrder'];
     if (value == null) return null;
     if (value is! int || value < 0) {
-      throw const FormatException(
-          'sortOrder negatif olmayan tam sayı olmalıdır.');
+      throw FormatException(_l10n.personnelBackupInvalidSortOrderError);
     }
     return value;
   }
@@ -309,7 +317,7 @@ class PersonnelBackupService {
     if (normalized.startsWith('```') && normalized.endsWith('```')) {
       final firstLineEnd = normalized.indexOf('\n');
       if (firstLineEnd == -1) {
-        throw const FormatException('Yedek kod bloğu boş.');
+        throw FormatException(_l10n.personnelBackupEmptyCodeBlockError);
       }
       normalized =
           normalized.substring(firstLineEnd + 1, normalized.length - 3).trim();
@@ -322,9 +330,7 @@ class PersonnelBackupService {
         decoded = jsonDecode(decoded.trim());
       }
     } on FormatException {
-      throw const FormatException(
-        'Yedek metni geçerli JSON biçiminde değil. Metnin tamamını kopyalayın.',
-      );
+      throw FormatException(_l10n.personnelBackupInvalidJsonTextError);
     }
     return decoded;
   }
@@ -334,10 +340,12 @@ class PersonnelBackupService {
     required String fieldName,
   }) {
     if (value is! List) {
-      throw FormatException('$fieldName alanı bir liste olmalıdır.');
+      throw FormatException(
+          _l10n.personnelBackupFieldMustBeListError(fieldName));
     }
     if (value.any((item) => item is! Map<Object?, Object?>)) {
-      throw FormatException('$fieldName alanında geçersiz kayıt var.');
+      throw FormatException(
+          _l10n.personnelBackupFieldInvalidRecordError(fieldName));
     }
 
     return value
@@ -358,7 +366,7 @@ class PersonnelBackupService {
     final value = data[key];
     if (value == null) return fallback;
     if (value is! String || value.length > maxTextLength) {
-      throw FormatException('$key alanı geçersiz.');
+      throw FormatException(_l10n.backupInvalidFieldError(key));
     }
     return value;
   }
@@ -433,7 +441,7 @@ class PersonnelBackupService {
     if ((event['tarih'] != '' && TaskTeamHistory.validDay(date) == null) ||
         (action != 'eklendi' && action != 'çıkarıldı') ||
         ((event['timId'] != null || action == 'eklendi') && teamId == null)) {
-      throw const FormatException('Tim geçmişinde geçersiz kayıt var.');
+      throw FormatException(_l10n.personnelBackupInvalidHistoryRecordError);
     }
     return TimUyelikGecmisiTableCompanion.insert(
       personelId: personnelId,

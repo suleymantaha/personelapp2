@@ -1,5 +1,8 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'app_backup_service.dart';
 
 /// Captures raw values too: export sanitization must never hide stale changes.
@@ -35,6 +38,7 @@ class TaskTeamRepairGuard {
   }
 
   Future<String> safeBackup() async {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final violations = await db.customSelect('PRAGMA foreign_key_check').get();
     final orphanHistory = await db
         .customSelect(
@@ -42,8 +46,7 @@ class TaskTeamRepairGuard {
             'ON p.id=h.personel_id WHERE p.id IS NULL LIMIT 1')
         .get();
     if (violations.isNotEmpty || orphanHistory.isNotEmpty) {
-      throw StateError(
-          'Kayıpsız yedek oluşturulamıyor; bozuk başvurular korunuyor.');
+      throw StateError(l10n.repairGuardBrokenReferencesError);
     }
     final tables = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type='table'")
@@ -54,7 +57,7 @@ class TaskTeamRepairGuard {
       'sqlite_sequence'
     };
     if (tables.any((t) => !supported.contains(t.read<String>('name')))) {
-      throw StateError('Yedekte desteklenmeyen tablo var; onarım yapılamaz.');
+      throw StateError(l10n.repairGuardUnsupportedTableError);
     }
     final json = await backup.exportBackupJson();
     backup.verifyLosslessBackupJson(json);

@@ -1,6 +1,9 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/roster_rank_order.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class RosterMatrixXResult {
   const RosterMatrixXResult({
@@ -37,7 +40,10 @@ RosterMatrixXResult applyRosterMatrixXRule(
   final excluded = <RosterMatrixXExcludedPerson>[];
   for (final row in rows) {
     final id = row.personelId;
-    if (id == null) throw StateError('Personel kimliği eksik.');
+    if (id == null) {
+      throw StateError(lookupAppLocalizations(const Locale('tr'))
+          .rosterMatrixMissingPersonnelIdError);
+    }
     final xDays = matrixData[id]
             ?.entries
             .where((entry) =>

@@ -223,8 +223,8 @@ class _TemgundrapImportActivitiesDialogState
                             child: Text(
                               _selectedActivityIds.length ==
                                       _availableActivities.length
-                                  ? 'Seçimi Kaldır'
-                                  : 'Tümünü Seç',
+                                  ? l10n.commonDeselectAllTitle
+                                  : l10n.commonSelectAllTitle,
                             ),
                           ),
                         ],
@@ -255,7 +255,13 @@ class _TemgundrapImportActivitiesDialogState
                                 ),
                               ),
                               subtitle: Text(
-                                '$personCount Personel Görevli${isAdded ? ' • (Zaten Eklendi)' : ''}',
+                                isAdded
+                                    ? l10n.temgundrapImportPersonnelAssignedAlreadyAdded(
+                                        personCount,
+                                      )
+                                    : l10n.temgundrapImportPersonnelAssigned(
+                                        personCount,
+                                      ),
                                 style: TextStyle(
                                   color: isAdded ? Theme.of(context).colorScheme.primary : null,
                                 ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'bulk_import_confirm_section.dart';
@@ -27,10 +28,12 @@ class BulkImportOutcomeList extends StatelessWidget {
             final item = outcomes[index - (description.isEmpty ? 0 : 1)];
             final added = item.status == ActivityImportStatus.added;
             final color = added ? context.accentOrOlive : context.pendingColor;
+            final l10n = context.l10n;
             final reason = switch (item.status) {
-              ActivityImportStatus.added => 'Personele görev eklendi',
-              ActivityImportStatus.alreadyAssigned => 'Bu kartta zaten kayıtlı',
-              ActivityImportStatus.conflict => 'Aynı gün görev kaydı var',
+              ActivityImportStatus.added => l10n.bulkImportOutcomeAdded,
+              ActivityImportStatus.alreadyAssigned =>
+                l10n.bulkImportOutcomeAlreadyAssigned,
+              ActivityImportStatus.conflict => l10n.bulkImportOutcomeConflict,
             };
             return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -58,7 +61,9 @@ class BulkImportOutcomeList extends StatelessWidget {
                                     fontSize: 13)),
                             if (item.existingDescription?.trim().isNotEmpty ??
                                 false)
-                              Text('Mevcut kayıt: ${item.existingDescription}',
+                              Text(
+                                  l10n.bulkImportOutcomeExistingRecord(
+                                      item.existingDescription!),
                                   style: TextStyle(
                                       color: context.textSecondary,
                                       fontSize: 13)),

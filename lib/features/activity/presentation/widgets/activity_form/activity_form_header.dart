@@ -96,7 +96,8 @@ class ActivityFormHeader extends StatelessWidget {
                     key: const Key('activity-template-list'),
                     shrinkWrap: true,
                     children: templates.map((template) {
-                      final isOther = template == 'Diğer';
+                      final isOther =
+                          template == sheetContext.l10n.commonOther;
                       final selected =
                           activityNameController.text.trim() == template;
                       return ListTile(
@@ -143,7 +144,7 @@ class ActivityFormHeader extends StatelessWidget {
       },
     );
     if (!context.mounted || template == null) return;
-    if (template == 'Diğer') {
+    if (template == context.l10n.commonOther) {
       await _showCustomActivityDialog(context);
       return;
     }

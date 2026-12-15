@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import '../domain/watch_roster.dart';
@@ -56,13 +57,13 @@ class _WatchRosterDaysState extends State<WatchRosterDays> {
             child: Column(children: [
               Row(children: [
                 for (final label in [
-                  'Pzt',
-                  'Sal',
-                  'Çar',
-                  'Per',
-                  'Cum',
-                  'Cmt',
-                  'Paz'
+                  context.l10n.weekdayShortMon,
+                  context.l10n.weekdayShortTue,
+                  context.l10n.weekdayShortWed,
+                  context.l10n.weekdayShortThu,
+                  context.l10n.weekdayShortFri,
+                  context.l10n.weekdayShortSat,
+                  context.l10n.weekdayShortSun,
                 ])
                   Expanded(
                       child: Center(
@@ -84,12 +85,12 @@ class _WatchRosterDaysState extends State<WatchRosterDays> {
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.circle, size: 7, color: colors.primary),
           const SizedBox(width: 8),
-          const Flexible(child: Text('Onaylı nöbet kaydı bulunan gün')),
+          Flexible(child: Text(context.l10n.watchRosterApprovedDayLegend)),
         ]),
         if (widget.roster.isEmpty)
-          const Padding(
-              padding: EdgeInsets.only(top: 16),
-              child: Text('Bu ay için görüntülenebilir onaylı nöbet kaydı yok.',
+          Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: Text(context.l10n.watchRosterEmptyMonth,
                   textAlign: TextAlign.center)),
       ]),
     );
@@ -110,7 +111,7 @@ class _WatchRosterDaysState extends State<WatchRosterDays> {
       onTap: () => _open(date),
       selected: selected,
       label:
-          '${date.split('-').reversed.join('.')} ${marked ? 'Nöbet kaydı var' : 'Kayıt yok'}',
+          '${date.split('-').reversed.join('.')} ${marked ? context.l10n.watchRosterDayHasRecord : context.l10n.commonNoRecord}',
       child: ExcludeSemantics(
           child: Padding(
         padding: const EdgeInsets.all(2),

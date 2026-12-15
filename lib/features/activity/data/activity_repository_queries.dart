@@ -9,7 +9,8 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
     _requireAdmin(actor);
     final normalizedName = newName.trim().replaceAll(RegExp(r'\s+'), ' ');
     if (normalizedName.isEmpty) {
-      throw ArgumentError.value(newName, 'newName', 'Faaliyet adı boş olamaz.');
+      throw ArgumentError.value(
+          newName, 'newName', _l10n.activityRepoNameEmptyError);
     }
     return db.transaction(() async {
       await requireOutputAuthority(actor);
@@ -316,8 +317,7 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
             ..where((table) => table.id.equals(activityId)))
           .getSingle();
       if (expectedDate != null && activity.tarih != expectedDate) {
-        throw StateError(
-            'Faaliyet tarihi değişti; görev timini yeniden doğrulayın.');
+        throw StateError(_l10n.activityRepoDateChangedReconfirmTeamError);
       }
       final existingRows = await (db.select(db.faaliyetPersonelAtamaTable)
             ..where((table) => table.faaliyetId.equals(activityId)))
@@ -437,9 +437,7 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
     return db.transaction(() async {
       await requireOutputAuthority(actor);
       if (!actor.isAdmin) {
-        throw const AuthorizationException(
-          'Toplu faaliyet içe aktarma yalnızca yöneticilere açıktır.',
-        );
+        throw AuthorizationException(_l10n.activityRepoBulkImportAdminOnlyError);
       }
       final ids = <int>[];
       final outcomes = <ActivityImportOutcome>[];
@@ -566,9 +564,12 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
         outcomes: outcomes,
         conflictDescriptions: [
           for (final item in skipped)
-            '${names[item.personelId] ?? 'Personel #${item.personelId}'}: '
-                '${item.date} tarihinde mevcut kaydı nedeniyle '
-                '${item.activity} faaliyetine eklenmedi.',
+            _l10n.activityRepoBatchConflictDescription(
+              names[item.personelId] ??
+                  _l10n.activityDetailPersonnelFallback(item.personelId),
+              item.date,
+              item.activity,
+            ),
         ],
       );
     });

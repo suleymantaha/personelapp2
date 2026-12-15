@@ -1,7 +1,10 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/theme/document_palette.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Helper module for generating HTML-based Excel (.xls) documents
 class ExcelHtmlGenerator {
@@ -10,6 +13,7 @@ class ExcelHtmlGenerator {
     required String tarih,
     required List<MilitaryRosterRow> rows,
   }) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final titleHeader = MilitaryRosterExporter.escapeXml(
         OfficialRosterTitle.format(faaliyetAdi, tarih));
 
@@ -27,7 +31,7 @@ class ExcelHtmlGenerator {
       ..writeln(' <x:ExcelWorkbook>')
       ..writeln('  <x:ExcelWorksheets>')
       ..writeln('   <x:ExcelWorksheet>')
-      ..writeln('    <x:Name>İsim Listesi</x:Name>')
+      ..writeln('    <x:Name>${l10n.rosterExportSheetName}</x:Name>')
       ..writeln('    <x:WorksheetOptions>')
       ..writeln('     <x:DisplayGridlines/>')
       ..writeln('    </x:WorksheetOptions>')
@@ -68,11 +72,11 @@ class ExcelHtmlGenerator {
       )
       // Table Headers
       ..writeln('  <tr>')
-      ..writeln('    <th style="width: 50px;">S. NU</th>')
-      ..writeln('    <th style="width: 140px;">BİRLİĞİ</th>')
-      ..writeln('    <th style="width: 130px;">RÜTBE</th>')
-      ..writeln('    <th style="width: 220px;">ADI SOYADI</th>')
-      ..writeln('    <th style="width: 160px;">DİĞER</th>')
+      ..writeln('    <th style="width: 50px;">${l10n.rosterHeaderSerialNo}</th>')
+      ..writeln('    <th style="width: 140px;">${l10n.rosterHeaderUnit}</th>')
+      ..writeln('    <th style="width: 130px;">${l10n.rosterHeaderRank}</th>')
+      ..writeln('    <th style="width: 220px;">${l10n.rosterHeaderFullName}</th>')
+      ..writeln('    <th style="width: 160px;">${l10n.rosterHeaderOther}</th>')
       ..writeln('  </tr>');
 
     // Data Rows with Vertical Merging
@@ -162,15 +166,15 @@ class ExcelHtmlGenerator {
         '  <tr style="height: 12px;"><td colspan="5" style="border: none;"></td></tr>',
       )
       ..writeln(
-        '  <tr><td colspan="5" class="summary-hdr">GÖREV VE MEVCUT ÖZETİ</td></tr>',
+        '  <tr><td colspan="5" class="summary-hdr">${l10n.rosterSummarySectionTitle}</td></tr>',
       );
 
     final dutySummaryItems = [
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Hazır Kıta', 'HAZIR_KITA', rows),
+          l10n.activityTemplateHazirKita, 'HAZIR_KITA', rows),
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Gülüşkür', 'GULUSKUR', rows),
-      'Diğer Görevler: $digerCount Personel',
+          l10n.activityTemplateGuluskur, 'GULUSKUR', rows),
+      l10n.rosterOtherDutiesCount(digerCount),
     ];
     for (final item in dutySummaryItems) {
       sb.writeln(
@@ -180,16 +184,18 @@ class ExcelHtmlGenerator {
 
     final summaryItems = [
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Hazır Kıta', 'HAZIR_KITA', rows),
+          l10n.activityTemplateHazirKita, 'HAZIR_KITA', rows),
       MilitaryRosterExporter.specialDutyRankSummary(
-          'Gülüşkür', 'GULUSKUR', rows),
-      if (counts.subayCount > 0) 'Subay: ${counts.subayCount}',
-      if (counts.astsubayCount > 0) 'Astsubay: ${counts.astsubayCount}',
+          l10n.activityTemplateGuluskur, 'GULUSKUR', rows),
+      if (counts.subayCount > 0) l10n.rosterRankCountOfficer(counts.subayCount),
+      if (counts.astsubayCount > 0)
+        l10n.rosterRankCountNco(counts.astsubayCount),
       if (counts.uzmanJandarmaCount > 0)
-        'Uzman Jandarma: ${counts.uzmanJandarmaCount}',
-      if (counts.uzmanErbasCount > 0) 'Uzman Erbaş: ${counts.uzmanErbasCount}',
-      if (counts.erCount > 0) 'Er / Erbaş: ${counts.erCount}',
-      'TOPLAM MEVCUT: ${counts.totalCount} Personel',
+        l10n.rosterRankCountSpecialistGendarmerie(counts.uzmanJandarmaCount),
+      if (counts.uzmanErbasCount > 0)
+        l10n.rosterRankCountSpecialistSergeant(counts.uzmanErbasCount),
+      if (counts.erCount > 0) l10n.rosterRankCountEnlisted(counts.erCount),
+      l10n.rosterTotalStrengthPersonnel(counts.totalCount),
     ];
 
     for (final item in summaryItems) {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 
 class BulkImportResultHeader extends StatelessWidget {
@@ -13,13 +14,14 @@ class BulkImportResultHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final accent = context.accentOrOlive;
     final statusColor = skipped > 0 ? context.pendingColor : accent;
     final status = added == 0
-        ? 'Yeni personel eklenmedi'
+        ? l10n.bulkImportResultNoneAdded
         : skipped > 0
-            ? 'Kısmen tamamlandı'
-            : 'Tamamlandı';
+            ? l10n.bulkImportResultPartial
+            : l10n.bulkImportResultCompleted;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Center(
           child: Container(
@@ -29,7 +31,7 @@ class BulkImportResultHeader extends StatelessWidget {
               decoration: BoxDecoration(
                   color: context.textMuted,
                   borderRadius: BorderRadius.circular(8)))),
-      Text('Aktarım sonucu',
+      Text(l10n.bulkImportResultTitle,
           style: Theme.of(context)
               .textTheme
               .headlineSmall
@@ -49,11 +51,11 @@ class BulkImportResultHeader extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: IntrinsicHeight(
               child: Row(children: [
-            _metric(
-                context, added, 'Eklendi', Icons.check_circle_outline, accent),
+            _metric(context, added, l10n.bulkImportResultAddedMetric,
+                Icons.check_circle_outline, accent),
             VerticalDivider(color: context.cardBorderColor),
-            _metric(
-                context, skipped, 'Atlandı', Icons.block, context.pendingColor),
+            _metric(context, skipped, l10n.bulkImportResultSkippedMetric,
+                Icons.block, context.pendingColor),
           ]))),
     ]);
   }

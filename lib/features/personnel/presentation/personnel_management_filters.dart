@@ -14,13 +14,13 @@ extension _PersonnelManagementFilters on _PersonnelManagementScreenState {
               controller: _searchController,
               autofocus: true,
               decoration: InputDecoration(
-                  hintText: 'Personel, rütbe veya tim ara',
+                  hintText: context.l10n.personnelSearchFieldHint,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _searchQuery.isEmpty
                       ? null
                       : IconButton(
                           icon: const Icon(Icons.clear),
-                          tooltip: 'Aramayı temizle',
+                          tooltip: context.l10n.personnelClearSearchTooltip,
                           onPressed: () {
                             _searchController.clear();
                             _updatePersonnelView(() => _searchQuery = '');

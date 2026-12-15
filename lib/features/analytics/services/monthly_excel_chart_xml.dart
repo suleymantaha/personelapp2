@@ -1,4 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
+import 'dart:ui' show Locale;
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:xml/xml.dart';
 
 String _text(String value) => XmlText(value).toXmlString();
@@ -26,10 +28,13 @@ String monthlyChartXml(String sheet, List<String> labels, List<int> values,
 </c:ser>''';
   }
 
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final seriesXml = horizontal
-      ? series(0, 'B', values, 'Görevlendirme', '2470A0')
-      : series(0, 'D', values, 'Kayıtlı atama', '2470A0') +
-          series(1, 'E', planned!, 'Planlanan atama', 'E59D23');
+      ? series(0, 'B', values, l10n.analyticsExcelColAssignment, '2470A0')
+      : series(
+              0, 'D', values, l10n.analyticsExcelColRecordedAssignment, '2470A0') +
+          series(
+              1, 'E', planned!, l10n.analyticsExcelColPlannedAssignment, 'E59D23');
   return '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"
  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
@@ -50,17 +55,19 @@ String monthlyChartXml(String sheet, List<String> labels, List<int> values,
 <c:plotVisOnly val="1"/><c:dispBlanksAs val="zero"/></c:chart></c:chartSpace>''';
 }
 
-String monthlyChartDrawing(int index) =>
-    '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+String monthlyChartDrawing(int index) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
+  return '''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
 <xdr:oneCellAnchor><xdr:from><xdr:col>6</xdr:col><xdr:colOff>0</xdr:colOff>
 <xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
 <xdr:ext cx="8382000" cy="4572000"/><xdr:graphicFrame macro="">
-<xdr:nvGraphicFramePr><xdr:cNvPr id="$index" name="Görevlendirme $index"/>
+<xdr:nvGraphicFramePr><xdr:cNvPr id="$index" name="${_text(l10n.analyticsExcelChartDrawingName(index))}"/>
 <xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>
 <xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
 <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">
 <c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart"
  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/>
 </a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>''';
+}

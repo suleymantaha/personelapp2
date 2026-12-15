@@ -164,7 +164,7 @@ class TemgundrapOperation {
     final rawIssuingUnit = json['issuingUnit'] as String? ?? '';
     return TemgundrapOperation(
       id: json['id'] as String,
-      issuingUnit: rawIssuingUnit == 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.K.LIĞI'
+      issuingUnit: rawIssuingUnit == legacyTemgundrapIssuingUnit
           ? defaultTemgundrapIssuingUnit
           : rawIssuingUnit,
       operationArea: json['operationArea'] as String? ?? '',

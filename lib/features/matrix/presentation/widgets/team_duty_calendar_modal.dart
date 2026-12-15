@@ -55,10 +55,10 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
     }
   }
 
-  String _dutyLabel(TeamDayDutyDto day) {
+  String _dutyLabel(BuildContext context, TeamDayDutyDto day) {
     if (day.gorevGruplari.isEmpty) return day.gorevKodu;
     if (day.gorevGruplari.length > 1) {
-      return '${day.gorevGruplari.length} grup';
+      return context.l10n.matrixGroupCountLabel(day.gorevGruplari.length);
     }
     return DutyAbbreviationMapper.getAbbreviation(
       day.gorevGruplari.first.gorev,
@@ -162,15 +162,29 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
                     ),
                   ),
                   Row(
-                    children: const [
-                      'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz',
-                    ].map((name) => Expanded(
-                      child: Center(
-                        child: Text(name,
-                            style: TextStyle(
-                                fontSize: 11, fontWeight: FontWeight.w600)),
-                      ),
-                    )).toList(),
+                    children: [
+                      context.l10n.weekdayShortMon,
+                      context.l10n.weekdayShortTue,
+                      context.l10n.weekdayShortWed,
+                      context.l10n.weekdayShortThu,
+                      context.l10n.weekdayShortFri,
+                      context.l10n.weekdayShortSat,
+                      context.l10n.weekdayShortSun,
+                    ]
+                        .map(
+                          (name) => Expanded(
+                            child: Center(
+                              child: Text(
+                                name,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
                   ),
                   const SizedBox(height: 8),
                   LayoutBuilder(
@@ -256,7 +270,7 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
                                     if (hasDuty) ...[
                                       const SizedBox(height: 2),
                                       Text(
-                                        _dutyLabel(day),
+                                        _dutyLabel(context, day),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         textAlign: TextAlign.center,

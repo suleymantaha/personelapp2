@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 
 class PersonnelOrderGroup extends StatelessWidget {
   const PersonnelOrderGroup(
@@ -42,7 +43,8 @@ class PersonnelOrderGroup extends StatelessWidget {
                         title: Text(name,
                             style:
                                 const TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text('${people.length} personel'),
+                        subtitle:
+                            Text(context.l10n.personnelCountLabel(people.length)),
                         trailing: Icon(
                             expanded ? Icons.expand_less : Icons.expand_more))),
                 if (teamIndex != null)
@@ -50,16 +52,16 @@ class PersonnelOrderGroup extends StatelessWidget {
                       index: teamIndex!,
                       enabled: enabled,
                       child: Semantics(
-                          label: '$name timini sırala',
+                          label: context.l10n.personnelOrderSortTeamSemantics(name),
                           child: Padding(
                               key: ValueKey('order-team-handle-$teamId'),
                               padding: const EdgeInsets.all(14),
                               child: const Icon(Icons.drag_indicator)))),
               ]),
               if (expanded && people.isEmpty)
-                const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('Bu timde personel yok.')),
+                Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(context.l10n.personnelEmptyTeam)),
               if (expanded && people.isNotEmpty)
                 ReorderableListView.builder(
                     shrinkWrap: true,
@@ -75,11 +77,13 @@ class PersonnelOrderGroup extends StatelessWidget {
                           key: ValueKey('order-person-${person.id}'),
                           customSemanticsActions: {
                             if (enabled && index > 0)
-                              const CustomSemanticsAction(label: 'Yukarı taşı'):
-                                  () => onReorder(index, index - 1),
+                              CustomSemanticsAction(
+                                  label: context.l10n.commonMoveUp): () =>
+                                  onReorder(index, index - 1),
                             if (enabled && index < people.length - 1)
-                              const CustomSemanticsAction(label: 'Aşağı taşı'):
-                                  () => onReorder(index, index + 1),
+                              CustomSemanticsAction(
+                                  label: context.l10n.commonMoveDown): () =>
+                                  onReorder(index, index + 1),
                           },
                           child: Container(
                               decoration: BoxDecoration(
@@ -137,8 +141,9 @@ class PersonnelOrderGroup extends StatelessWidget {
                                     index: index,
                                     enabled: enabled,
                                     child: Semantics(
-                                        label:
-                                            '${person.adSoyad} sırasını değiştir',
+                                        label: context.l10n
+                                            .personnelOrderSortPersonSemantics(
+                                                person.adSoyad),
                                         child: Padding(
                                             key: ValueKey(
                                                 'order-person-handle-${person.id}'),

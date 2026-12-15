@@ -1,12 +1,18 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/auth/domain/user_session.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/personnel/data/personnel_repository.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/models/parsed_activity_block.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Negative IDs belong only to this dialog and never reach repository writes.
 class StagedBulkImport {
   final people = <int, PersonelTableCompanion>{};
+
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
 
   static Future<int?> authorizedTeam(
       AppDatabase db, UserSessionState? actor) async {
@@ -19,14 +25,14 @@ class StagedBulkImport {
 
   static Future<void> requireActor(
       AppDatabase db, UserSessionState? actor) async {
-    if (actor == null) throw StateError('Oturum gerekli.');
+    if (actor == null) throw StateError(_l10n.bulkImportSessionRequiredError);
     final account = await (db.select(db.kullaniciTable)
           ..where((t) => t.kullaniciAdi.equals(actor.username)))
         .getSingleOrNull();
     if (account == null ||
         account.rol != actor.role.storageValue ||
         (!actor.isAdmin && await authorizedTeam(db, actor) == null)) {
-      throw StateError('Oturum yetkisi değişti.');
+      throw StateError(_l10n.bulkImportSessionAuthorityChangedError);
     }
   }
 
@@ -40,7 +46,7 @@ class StagedBulkImport {
     final ids = <int, int>{};
     for (final entry in people.entries.where((e) => used.contains(e.key))) {
       if (!actor.isAdmin) {
-        throw StateError('Yeni personel için yönetici gerekli.');
+        throw StateError(_l10n.bulkImportNewPersonnelAdminRequiredError);
       }
       final p = entry.value;
       ids[entry.key] = await PersonnelRepository(db).addPersonnel(

@@ -50,7 +50,9 @@ class BulkImportHeaderBanner extends StatelessWidget {
                 ),
                 if (!isKeyboardVisible)
                   Text(
-                    isImageImport ? 'Görselden okunan liste' : 'WhatsApp / Telegram',
+                    isImageImport
+                        ? context.l10n.bulkImportHeaderImageSource
+                        : context.l10n.bulkImportHeaderMessagingSource,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: context.textSecondary, fontSize: 11),

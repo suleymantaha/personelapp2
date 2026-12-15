@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'roster_signature.dart';
 import 'roster_share_file.dart';
 
@@ -7,6 +9,7 @@ import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/exporter/excel_html_generator.dart';
 import 'package:personelapp2/features/activity/services/exporter/excel_xml_generator.dart';
 import 'package:personelapp2/features/activity/services/exporter/excel_xlsx_generator.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
 class MilitaryRosterRow {
@@ -85,16 +88,20 @@ class MilitaryRosterExporter {
     String groupCode,
     List<MilitaryRosterRow> rows,
   ) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final groupRows = rows.where((row) => row.groupCode == groupCode).toList();
     final counts = RankSummaryCounts.calculate(
       groupRows.map((row) => row.rutbe).toList(),
     );
-    return '$label: ${counts.totalCount} Personel '
-        '(Subay: ${counts.subayCount} • '
-        'Astsubay: ${counts.astsubayCount} • '
-        'Uzman Jandarma: ${counts.uzmanJandarmaCount} • '
-        'Uzman Erbaş: ${counts.uzmanErbasCount} • '
-        'Diğer: ${counts.digerCount})';
+    return l10n.rosterSpecialDutyRankSummary(
+      label,
+      counts.totalCount,
+      counts.subayCount,
+      counts.astsubayCount,
+      counts.uzmanJandarmaCount,
+      counts.uzmanErbasCount,
+      counts.digerCount,
+    );
   }
 
   /// Generates HTML Excel file (.xls) with UTF-8 BOM for native opening
@@ -128,6 +135,7 @@ class MilitaryRosterExporter {
     required List<MilitaryRosterRow> rows,
     String? timeRange,
   }) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final titleHeader = formatOfficialTitle(
       faaliyetAdi,
       tarih,
@@ -137,9 +145,7 @@ class MilitaryRosterExporter {
       ..writeln('==============================================')
       ..writeln(titleHeader)
       ..writeln('==============================================')
-      ..writeln(
-        'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER',
-      )
+      ..writeln(l10n.militaryRosterPlainTextHeader)
       ..writeln(
         '----------------------------------------------------------------------',
       );
@@ -213,12 +219,13 @@ class MilitaryRosterExporter {
     );
     final file = await createRosterShareFile(fileName, bytes);
 
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     await SharePlus.instance.share(
       ShareParams(
         files: [
           file,
         ],
-        text: '$faaliyetAdi - Resmi İsim Listesi Excel Dökümanı',
+        text: l10n.rosterExcelShareText(faaliyetAdi),
       ),
     );
   }
@@ -274,12 +281,13 @@ class MilitaryRosterExporter {
     );
     final file = await createRosterShareFile(fileName, bytes);
 
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     await SharePlus.instance.share(
       ShareParams(
         files: [
           file,
         ],
-        text: '$title - Günlük Tüm Faaliyetler Birleşik Excel Dökümanı',
+        text: l10n.rosterMasterExcelShareText(title),
       ),
     );
   }

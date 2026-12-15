@@ -148,8 +148,11 @@ class ActivityAssignmentDetails extends ConsumerWidget {
         await showRosterFormatActions(context,
             name: activity.faaliyetAdi,
             date: activity.tarih,
-            subtitle: '${activity.tarih} · ${activity.faaliyetAdi} · '
-                '${buildRosterRows(selection).length} onaylı görev personeli',
+            subtitle: context.l10n.activityExportCardSubtitle(
+              activity.tarih,
+              activity.faaliyetAdi,
+              buildRosterRows(selection).length,
+            ),
             loadRows: () => loadCurrentRows(selection));
       } catch (error) {
         if (context.mounted) {
@@ -202,9 +205,12 @@ class ActivityAssignmentDetails extends ConsumerWidget {
                           ListTile(
                             key: const Key('activity-reassign-existing-option'),
                             leading: const Icon(Icons.assignment_ind_outlined),
-                            title: const Text('Mevcut personele görev ata'),
-                            subtitle: const Text(
-                              'Eklenmiş personeli seçerek görevini değiştir',
+                            title: Text(
+                              context.l10n.activityReassignExistingOptionTitle,
+                            ),
+                            subtitle: Text(
+                              context
+                                  .l10n.activityReassignExistingOptionSubtitle,
                             ),
                             onTap: () =>
                                 Navigator.of(sheetContext).pop('reassign'),
@@ -360,8 +366,10 @@ class ActivityAssignmentDetails extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-              '${filteredAssignments.map((a) => a.gorevTimId).toSet().length} tim · '
-              '${filteredAssignments.map((a) => a.personelId).toSet().length} personel',
+              context.l10n.activityTeamPersonnelCountSummary(
+                filteredAssignments.map((a) => a.gorevTimId).toSet().length,
+                filteredAssignments.map((a) => a.personelId).toSet().length,
+              ),
               style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 8),
           ..._buildAssignmentContent(
@@ -383,7 +391,7 @@ class ActivityAssignmentDetails extends ConsumerWidget {
                 key: const Key('activity-detail-export'),
                 onPressed: filteredAssignments.isEmpty ? null : exportActivity,
                 icon: const Icon(Icons.ios_share),
-                label: const Text('Faaliyetin çıktısını al')),
+                label: Text(context.l10n.activityDetailExportAction)),
             TextButton.icon(
                 key: const Key('activity-detail-report'),
                 onPressed: filteredAssignments.isEmpty
@@ -397,7 +405,7 @@ class ActivityAssignmentDetails extends ConsumerWidget {
                         }
                       },
                 icon: const Icon(Icons.assignment_outlined),
-                label: const Text('TEMGÜNDRAP taslağı oluştur')),
+                label: Text(context.l10n.activityDetailCreateTemgundrapDraft)),
           ],
         ],
       ),

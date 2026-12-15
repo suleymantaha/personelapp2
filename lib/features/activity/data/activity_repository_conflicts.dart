@@ -72,7 +72,8 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
           targetDate.compareTo(report.raporBitis) <= 0) {
         result.putIfAbsent(
           report.personelId,
-          () => 'Rapor • ${report.raporBaslangic} - ${report.raporBitis}',
+          () =>
+              '${_l10n.activityRepoReportLabel} • ${report.raporBaslangic} - ${report.raporBitis}',
         );
       }
     }
@@ -114,7 +115,7 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
             '${day.day.toString().padLeft(2, '0')}';
         entriesByPersonAndDate
             .putIfAbsent('${report.personelId}|$date', () => [])
-            .add('Rapor');
+            .add(_l10n.activityRepoReportLabel);
         day = DateTime(day.year, day.month, day.day + 1);
       }
     }
@@ -124,7 +125,7 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
       final parts = entry.key.split('|');
       final personId = int.parse(parts.first);
       conflicts.add(
-        '${names[personId] ?? 'Personel #$personId'} • ${parts.last}: '
+        '${names[personId] ?? _l10n.activityDetailPersonnelFallback(personId)} • ${parts.last}: '
         '${entry.value.join(' | ')}',
       );
     }

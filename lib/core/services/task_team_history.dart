@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class TaskTeamSnapshot {
   const TaskTeamSnapshot(this.teamId, this.teamName);
@@ -59,7 +62,8 @@ class TaskTeamHistory {
       }
       if (day == latest) {
         final snapshot = action == 'çıkarıldı'
-            ? const TaskTeamSnapshot(null, 'Tim dışı')
+            ? TaskTeamSnapshot(
+                null, lookupAppLocalizations(const Locale('tr')).commonOutOfSquad)
             : TaskTeamSnapshot(teamId, teamName!);
         states['${snapshot.teamId}:${snapshot.teamName}'] = snapshot;
       }
@@ -77,7 +81,10 @@ class TaskTeamHistory {
     final registeredDay = validDay(person.read<String>('kayit_tarihi'));
     if (registeredDay == null || registeredDay.compareTo(date) > 0) return null;
     final teamId = person.readNullable<int>('tim_id');
-    if (teamId == null) return const TaskTeamSnapshot(null, 'Tim dışı');
+    if (teamId == null) {
+      return TaskTeamSnapshot(
+          null, lookupAppLocalizations(const Locale('tr')).commonOutOfSquad);
+    }
     final teamName = person.readNullable<String>('tim_adi');
     if (teamName == null || teamName.trim().isEmpty) return null;
     return TaskTeamSnapshot(teamId, teamName);

@@ -212,7 +212,7 @@ class PersonnelMatchActions extends StatelessWidget {
                       context.l10n.bulkImportAddToTeamAction(
                         teamName.toLowerCase().contains('tim')
                             ? teamName
-                            : '$teamName Timine',
+                            : context.l10n.bulkImportAddToTeamSuffix(teamName),
                       ),
                       style: const TextStyle(
                         fontSize: 12,

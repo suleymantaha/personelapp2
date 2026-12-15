@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale;
+
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
+
 class MilitaryStructureHelper {
   static int? _teamNumber(String value) {
     final normalized = value.toUpperCase().replaceAll('İ', 'I').trim();
@@ -75,8 +79,19 @@ class MilitaryStructureHelper {
       return "3'üncü Bl.";
     }
 
-    return timOrBirlik.isNotEmpty ? timOrBirlik : 'Asayiş Timi';
+    return timOrBirlik.isNotEmpty ? timOrBirlik : defaultUnit;
   }
+
+  static const String defaultUnit = 'Asayiş Timi';
+  static const List<String> commonUnits = [
+    "1'inci Bl.",
+    "2'nci Bl.",
+    "3'üncü Bl.",
+    "1'inci Bl. K.H",
+    "2'nci Bl. K.H",
+    "3'üncü Bl. K.H",
+    'K.H',
+  ];
 
   /// Returns primary roster category order: 10 (Nöbet Heyeti), 20 (Operasyonel), 30 (Hazır Kıta), 40 (Gülüşkür)
   static int getDutyCategoryOrder(String duty) {
@@ -254,10 +269,12 @@ class MilitaryStructureHelper {
         dutyUpper.contains('HAZIRKITA') ||
         dutyUpper.contains('GÜLÜŞKÜR') ||
         dutyUpper.contains('GULUSKUR');
+    final unknownSquad = lookupAppLocalizations(const Locale('tr'))
+        .activityDetailUnknownSquadHistory;
     final teamOrFallback =
-        (timName.trim().isNotEmpty && timName != 'Tim geçmişi bilinmiyor')
+        (timName.trim().isNotEmpty && timName != unknownSquad)
             ? timName
-            : (birlik.trim().isNotEmpty ? birlik : 'Tim geçmişi bilinmiyor');
+            : (birlik.trim().isNotEmpty ? birlik : unknownSquad);
 
     if (isCompanyDuty) {
       return getBolukName(teamOrFallback);

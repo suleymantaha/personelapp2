@@ -212,7 +212,9 @@ class BulkImportSaveHandler {
     }
     final result = await database.transaction(() async {
       final freshActor = currentActor == null ? actor : currentActor();
-      if (freshActor != actor) throw StateError('Oturum değişti.');
+      if (freshActor != actor) {
+        throw StateError(l10n.bulkImportSessionChangedError);
+      }
       await StagedBulkImport.requireActor(database, freshActor);
       final ids =
           await (staged ?? StagedBulkImport()).persist(database, actor, blocks);

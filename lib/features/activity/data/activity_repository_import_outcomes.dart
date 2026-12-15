@@ -66,14 +66,15 @@ extension ActivityRepositoryImportOutcomes on ActivityRepository {
                   d.compareTo(report.raporBaslangic) >= 0 &&
                   d.compareTo(report.raporBitis) <= 0)) {
             descriptions.add(
-                'Rapor • ${report.raporBaslangic} - ${report.raporBitis}'
+                '${_l10n.activityRepoReportLabel} • ${report.raporBaslangic} - ${report.raporBitis}'
                 '${report.aciklama?.trim().isNotEmpty == true ? ' • ${report.aciklama}' : ''}');
           }
         }
       }
       return ActivityImportOutcome(
         personnelId: input.personnelId,
-        name: person?.adSoyad ?? 'Personel #${input.personnelId}',
+        name: person?.adSoyad ??
+            _l10n.activityDetailPersonnelFallback(input.personnelId),
         rank: person?.rutbe ?? '',
         activityName: activityName,
         date: date,

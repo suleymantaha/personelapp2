@@ -112,9 +112,9 @@ class _CorrectnessPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            '$personnelCount personel  •  $cardCount kart  •  $dayCount gün'
+            '${context.l10n.bulkImportOverviewCounts(personnelCount, cardCount, dayCount)}'
             '${criticalCount > 0 ? '  •  ${context.l10n.bulkImportCriticalErrors(criticalCount)}' : ''}'
-            '${reviewCount > 0 ? '  •  $reviewCount inceleme' : ''}',
+            '${reviewCount > 0 ? context.l10n.bulkImportOverviewReviewSuffix(reviewCount) : ''}',
             style: TextStyle(fontSize: 12, color: context.textSecondary),
           ),
           if (onConfirmAllSuggestions != null) ...[

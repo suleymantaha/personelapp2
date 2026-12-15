@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'bulk_import_confirm_section.dart';
@@ -42,6 +43,7 @@ class BulkImportResultSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final skipped =
         outcomes.where((o) => o.status != ActivityImportStatus.added).toList();
     final added =
@@ -54,7 +56,7 @@ class BulkImportResultSheet extends StatelessWidget {
         ? fallbackContext
         : contexts.length == 1
             ? contexts.single
-            : '${contexts.length} faaliyet / tarih';
+            : l10n.bulkImportResultActivityDateCount(contexts.length);
     return PopScope(
         canPop: false,
         child: SafeArea(
@@ -84,9 +86,9 @@ class BulkImportResultSheet extends StatelessWidget {
                                             color: context.accentOrOlive,
                                             size: 23),
                                         const SizedBox(width: 8),
-                                        const Flexible(
-                                            child: Text(
-                                                'Mevcut kayıtlar korunuyor.')),
+                                        Flexible(
+                                            child: Text(l10n
+                                                .bulkImportResultExistingPreserved)),
                                       ])),
                               SizedBox(
                                   height: 52,
@@ -103,12 +105,13 @@ class BulkImportResultSheet extends StatelessWidget {
                                                   BorderRadius.circular(16))),
                                       onPressed: () =>
                                           Navigator.of(context).pop(),
-                                      child: const Text('Tamam'))),
+                                      child: Text(l10n.commonOk))),
                             ]))))));
   }
 
   Widget _resultContent(BuildContext context, List<ActivityImportOutcome> added,
       List<ActivityImportOutcome> skipped, String activityContext) {
+    final l10n = context.l10n;
     final header = BulkImportResultHeader(
         added: addedCount,
         skipped: skippedCount,
@@ -118,13 +121,12 @@ class BulkImportResultSheet extends StatelessWidget {
         unselectedLabelColor: context.textSecondary,
         indicatorColor: context.accentOrOlive,
         tabs: [
-          Tab(text: 'Atlananlar ($skippedCount)'),
-          Tab(text: 'Eklenenler ($addedCount)'),
+          Tab(text: l10n.bulkImportResultSkippedTab(skippedCount)),
+          Tab(text: l10n.bulkImportResultAddedTab(addedCount)),
         ]);
     final pages = TabBarView(children: [
-      _outcomeTab(skipped,
-          'Zaten kayıtlı veya aynı gün görev kaydı bulunan personeller eklenmedi.'),
-      _outcomeTab(added, 'Görev kaydı başarıyla eklenen personeller.'),
+      _outcomeTab(context, skipped, l10n.bulkImportResultSkippedExplanation),
+      _outcomeTab(context, added, l10n.bulkImportResultAddedExplanation),
     ]);
     // Large accessibility text needs to scroll the summary as well as the rows.
     if (MediaQuery.textScalerOf(context).scale(14) > 21) {
@@ -143,8 +145,11 @@ class BulkImportResultSheet extends StatelessWidget {
     ]);
   }
 
-  Widget _outcomeTab(List<ActivityImportOutcome> items, String explanation) =>
+  Widget _outcomeTab(BuildContext context, List<ActivityImportOutcome> items,
+          String explanation) =>
       BulkImportOutcomeList(
           outcomes: items,
-          description: items.isEmpty ? 'Bu grupta personel yok.' : explanation);
+          description: items.isEmpty
+              ? context.l10n.bulkImportResultEmptyGroup
+              : explanation);
 }

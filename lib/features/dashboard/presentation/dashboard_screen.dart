@@ -39,8 +39,8 @@ class DashboardScreen extends ConsumerWidget {
       ),
       DashboardActionItem(
         icon: Icons.insights_outlined,
-        title: 'Tim Görev Analizi',
-        subtitle: 'Katılım, görev günleri ve karşılaştırmalar',
+        title: context.l10n.dashboardTeamAnalyticsTitle,
+        subtitle: context.l10n.dashboardTeamAnalyticsSubtitle,
         tone: DashboardActionTone.neutral,
         onTap: () => AppNavigator.toTeamAnalytics(context),
       ),
@@ -94,7 +94,7 @@ class DashboardScreen extends ConsumerWidget {
         ),
       DashboardActionItem(
         icon: Icons.table_chart_outlined,
-        title: 'TEMGÜNDRAP',
+        title: context.l10n.dashboardTemgundrapTitle,
         subtitle: context.l10n.dashboardTemgundrapSubtitle,
         tone: DashboardActionTone.neutral,
         onTap: () => AppNavigator.toTemgundrap(context),
@@ -135,7 +135,7 @@ class DashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nizam'),
+        title: Text(context.l10n.appTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -245,16 +245,18 @@ class DashboardScreen extends ConsumerWidget {
 Widget temgundrapDashboardCardPreview() {
   return MaterialApp(
     home: Scaffold(
-      body: Center(
-        child: SizedBox(
-          width: 180,
-          height: 184,
-          child: DashboardMenuCard(
-            icon: Icons.table_chart_outlined,
-            title: 'TEMGÜNDRAP',
-            subtitle: 'Çizelge oluştur ve yönet',
-            tone: DashboardActionTone.neutral,
-            onTap: _previewNoop,
+      body: Builder(
+        builder: (context) => Center(
+          child: SizedBox(
+            width: 180,
+            height: 184,
+            child: DashboardMenuCard(
+              icon: Icons.table_chart_outlined,
+              title: context.l10n.dashboardTemgundrapTitle,
+              subtitle: context.l10n.dashboardTemgundrapSubtitle,
+              tone: DashboardActionTone.neutral,
+              onTap: _previewNoop,
+            ),
           ),
         ),
       ),

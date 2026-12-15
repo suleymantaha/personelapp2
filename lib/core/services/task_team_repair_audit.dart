@@ -1,4 +1,7 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Raw SQL keeps the additive audit independent of generated application models.
 class TaskTeamRepairAudit {
@@ -24,9 +27,10 @@ class TaskTeamRepairAudit {
           .toList();
 
   static List<Map<String, Object?>> parse(Object? value) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     if (value == null) return [];
     if (value is! List || value.length > 100000) {
-      throw const FormatException('Onarım denetim kaydı geçersiz.');
+      throw FormatException(l10n.repairAuditInvalidError);
     }
     const keys = {
       'id',
@@ -50,7 +54,7 @@ class TaskTeamRepairAudit {
           (item['old_team_name'] != null && item['old_team_name'] is! String) ||
           item['new_team_name'] is! String ||
           item['backup_checksum'] is! String) {
-        throw const FormatException('Onarım denetim kaydı geçersiz.');
+        throw FormatException(l10n.repairAuditInvalidError);
       }
       return Map<String, Object?>.from(item);
     }).toList();

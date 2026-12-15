@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/x_day_summary.dart';
 
 /// Displays each team's Min - Average - Max X range against the unit benchmark.
@@ -12,6 +13,7 @@ class TeamLoadRangeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (summary.teams.isEmpty) return const SizedBox.shrink();
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final avgFmt = NumberFormat('0.0', 'tr_TR');
     final globalMax = summary.teams
@@ -37,7 +39,7 @@ class TeamLoadRangeCard extends StatelessWidget {
               spacing: 8,
               children: [
                 Text(
-                  'TİM YÜK ARALIĞI · MİN — ORT — MAX',
+                  l10n.teamLoadRangeTitle,
                   style: theme.textTheme.labelMedium?.copyWith(
                     letterSpacing: 0.5,
                     fontWeight: FontWeight.w700,
@@ -45,7 +47,7 @@ class TeamLoadRangeCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Birlik Ort: ${avgFmt.format(unitAvg)} X',
+                  l10n.teamLoadRangeUnitAvg(avgFmt.format(unitAvg)),
                   style: theme.textTheme.labelSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: theme.colorScheme.primary,
@@ -107,7 +109,11 @@ class _TeamRangeRow extends StatelessWidget {
               ),
             ),
             Text(
-              '${team.minX}–${team.maxX} X  (Ort. ${avgFmt.format(team.averageXPerPerson)})',
+              context.l10n.teamLoadRangeRowStats(
+                team.minX,
+                team.maxX,
+                avgFmt.format(team.averageXPerPerson),
+              ),
               style: theme.textTheme.labelSmall?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: theme.colorScheme.onSurfaceVariant,
@@ -121,7 +127,7 @@ class _TeamRangeRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
-                '%$effPct Fiili',
+                context.l10n.analyticsEffectivePercentValue(effPct),
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w700,
                   color: theme.colorScheme.onSecondaryContainer,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_personnel_summary.dart';
@@ -12,6 +13,7 @@ class MonthlyReportSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -26,12 +28,12 @@ class MonthlyReportSections extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Görev dağılımı',
+            Text(l10n.monthlyReportDutyDistributionTitle,
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(
-              'Yüzdeler, seçili dönemdeki tüm görevlendirmelerin payıdır.',
+              l10n.monthlyReportDutyDistributionSubtitle,
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
@@ -52,18 +54,18 @@ class MonthlyReportSections extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('Tim × görev matrisi',
+            Text(l10n.monthlyReportTeamDutyMatrixTitle,
                 style: theme.textTheme.titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(
-              'Her hücre farklı kişi / atama sayısıdır. Satır toplamındaki kişiler görevler arasında tekilleştirilir. Yana kaydırın.',
+              l10n.monthlyReportTeamDutyMatrixSubtitle,
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
             if (report.teams.isEmpty)
-              const Text('Yetkili tim kaydı bulunamadı.')
+              Text(l10n.monthlyReportNoAuthorizedTeams)
             else
               SingleChildScrollView(
                   scrollDirection: Axis.horizontal, child: _matrix(context)),
@@ -74,6 +76,7 @@ class MonthlyReportSections extends StatelessWidget {
   }
 
   Widget _dutyRow(BuildContext context, MonthlyDutyCount duty) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final ratio =
@@ -83,7 +86,11 @@ class MonthlyReportSections extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(
-          '${duty.duty} · ${monthlyCount(duty.count)} atama · %${monthlyPercent(ratio)}',
+          l10n.monthlyReportDutyRowLabel(
+            duty.duty,
+            monthlyCount(duty.count),
+            monthlyPercent(ratio),
+          ),
           style: theme.textTheme.bodyMedium
               ?.copyWith(fontWeight: FontWeight.w600),
         ),
@@ -103,6 +110,7 @@ class MonthlyReportSections extends StatelessWidget {
   }
 
   Widget _matrix(BuildContext context) {
+    final l10n = context.l10n;
     final maxCell = report.teams
         .expand((team) => team.duties.values)
         .fold<int>(1, (max, value) => value > max ? value : max);
@@ -110,10 +118,10 @@ class MonthlyReportSections extends StatelessWidget {
         dataRowMinHeight: 48,
         dataRowMaxHeight: double.infinity,
         columns: [
-          const DataColumn(label: Text('Tim')),
+          DataColumn(label: Text(l10n.monthlyReportColTeam)),
           for (final duty in report.duties)
             DataColumn(label: SizedBox(width: 150, child: Text(duty.duty))),
-          const DataColumn(label: Text('Toplam'), numeric: true)
+          DataColumn(label: Text(l10n.monthlyReportColTotal), numeric: true)
         ],
         rows: [
           for (final team in report.teams)
@@ -126,9 +134,19 @@ class MonthlyReportSections extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary.withValues(
                         alpha: (team.duties[duty.duty] ?? 0) / maxCell * 0.3),
                     child: Text(
-                        '${monthlyCount(team.uniquePersonnelByDuty[duty.duty] ?? 0)} kişi / ${monthlyCount(team.duties[duty.duty] ?? 0)} atama'))),
+                      l10n.monthlyReportMatrixCellValue(
+                        monthlyCount(
+                          team.uniquePersonnelByDuty[duty.duty] ?? 0,
+                        ),
+                        monthlyCount(team.duties[duty.duty] ?? 0),
+                      ),
+                    ))),
               DataCell(Text(
-                  '${monthlyCount(team.uniquePersonnel)} kişi / ${monthlyCount(team.total)} atama')),
+                l10n.monthlyReportMatrixCellValue(
+                  monthlyCount(team.uniquePersonnel),
+                  monthlyCount(team.total),
+                ),
+              )),
             ])
         ]);
   }

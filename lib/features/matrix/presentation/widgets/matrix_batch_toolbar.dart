@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 enum MatrixBatchActionMode { add, remove }
 
@@ -19,13 +21,13 @@ class MatrixBatchToolbar extends StatelessWidget {
     required this.onCancel,
   });
 
-  static const quickCardNames = [
-    'HEYBET',
-    'HAZIR KITA',
-    'GÜLÜŞKÜR',
-    'NÖBET',
-    'İZİN / RAPOR',
-  ];
+  static List<String> quickCardNamesFor(AppLocalizations l10n) => [
+        l10n.matrixQuickCardHeybet,
+        l10n.matrixQuickCardReadyForce,
+        l10n.matrixQuickCardGuluskur,
+        l10n.matrixQuickCardWatch,
+        l10n.matrixQuickCardLeaveReport,
+      ];
 
   final MatrixBatchActionMode mode;
   final bool canRemove;
@@ -42,8 +44,10 @@ class MatrixBatchToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final isRemove = mode == MatrixBatchActionMode.remove;
+    final quickCards = quickCardNamesFor(l10n);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -64,16 +68,16 @@ class MatrixBatchToolbar extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: SegmentedButton<MatrixBatchActionMode>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: MatrixBatchActionMode.add,
-                    icon: Icon(Icons.add_circle_outline, size: 16),
-                    label: Text('Seri Ekle'),
+                    icon: const Icon(Icons.add_circle_outline, size: 16),
+                    label: Text(l10n.matrixBatchAddSegment),
                   ),
                   ButtonSegment(
                     value: MatrixBatchActionMode.remove,
-                    icon: Icon(Icons.remove_circle_outline, size: 16),
-                    label: Text('Seri Çıkar'),
+                    icon: const Icon(Icons.remove_circle_outline, size: 16),
+                    label: Text(l10n.matrixBatchRemoveSegment),
                   ),
                 ],
                 selected: {mode},
@@ -90,13 +94,18 @@ class MatrixBatchToolbar extends StatelessWidget {
                   child: DropdownButtonFormField<String>(
                     initialValue: selectedDuty,
                     isExpanded: true,
-                    hint: const Text('Görev seç', overflow: TextOverflow.ellipsis),
+                    hint: Text(
+                      l10n.matrixBatchSelectDutyHint,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     isDense: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Görev',
-                      border: OutlineInputBorder(),
-                      contentPadding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: InputDecoration(
+                      labelText: l10n.matrixBatchDutyLabel,
+                      border: const OutlineInputBorder(),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                     items: duties
                         .map((d) => DropdownMenuItem(
@@ -116,15 +125,20 @@ class MatrixBatchToolbar extends StatelessWidget {
                   child: DropdownButtonFormField<String>(
                     initialValue: selectedCardName,
                     isExpanded: true,
-                    hint: const Text('Kart seç', overflow: TextOverflow.ellipsis),
-                    isDense: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Kart (yoksa)',
-                      border: OutlineInputBorder(),
-                      contentPadding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    hint: Text(
+                      l10n.matrixBatchSelectCardHint,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    items: quickCardNames
+                    isDense: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.matrixBatchFallbackCardLabel,
+                      border: const OutlineInputBorder(),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                    ),
+                    items: quickCards
                         .map((n) => DropdownMenuItem(
                               value: n,
                               child: Text(n, overflow: TextOverflow.ellipsis),
@@ -141,12 +155,12 @@ class MatrixBatchToolbar extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Eklemek istediğiniz günlere dokunun (günde tek kart varsa ona eklenir).',
+              l10n.matrixBatchTapDaysToAdd,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else
             Text(
-              'Çıkarmak istediğiniz dolu günlere dokunun.',
+              l10n.matrixBatchTapDaysToRemove,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: cs.error,
                     fontWeight: FontWeight.w600,
@@ -158,7 +172,7 @@ class MatrixBatchToolbar extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: busy ? null : onCancel,
-                child: const Text('Kapat'),
+                child: Text(l10n.commonClose),
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
@@ -180,8 +194,8 @@ class MatrixBatchToolbar extends StatelessWidget {
                 ),
                 label: Text(
                   isRemove
-                      ? 'Çıkar ($selectedCount)'
-                      : 'Ekle ($selectedCount)',
+                      ? l10n.matrixBatchRemoveCountButton(selectedCount)
+                      : l10n.matrixBatchAddCountButton(selectedCount),
                 ),
               ),
             ],

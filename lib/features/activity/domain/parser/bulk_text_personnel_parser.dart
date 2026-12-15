@@ -1,6 +1,7 @@
 part of 'bulk_text_parser.dart';
 
 PersonnelListParseResult _parsePersonnelList(String rawText) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final personnel = <ParsedPersonnelItem>[];
   final issues = <BulkParseIssue>[];
   var nextIndex = 1;
@@ -33,7 +34,7 @@ PersonnelListParseResult _parsePersonnelList(String rawText) {
           lineNumber: lineNumber,
           rawLine: rawSubLine,
           code: 'invalid_personnel',
-          message: 'Personel satırı çözümlenemedi.',
+          message: l10n.bulkParseInvalidPersonnel,
           severity: BulkParseIssueSeverity.error,
         ));
         continue;
@@ -46,7 +47,7 @@ PersonnelListParseResult _parsePersonnelList(String rawText) {
           lineNumber: lineNumber,
           rawLine: rawSubLine,
           code: 'unknown_rank',
-          message: 'Rütbe tanınamadı.',
+          message: l10n.bulkParseUnknownRank,
           severity: BulkParseIssueSeverity.warning,
         ));
       }

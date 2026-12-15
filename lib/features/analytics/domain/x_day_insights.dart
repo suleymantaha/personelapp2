@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:ui' show Locale;
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'team_analytics.dart';
 import 'x_day_summary.dart';
 
@@ -39,9 +41,10 @@ int computeBalanceScore(List<PersonnelXRow> personnel) {
 }
 
 String balanceScoreLabel(int score) {
-  if (score >= 75) return 'Dengeli';
-  if (score >= 50) return 'Orta Denge';
-  return 'Dengesiz';
+  final l10n = lookupAppLocalizations(const Locale('tr'));
+  if (score >= 75) return l10n.analyticsBalanceBalanced;
+  if (score >= 50) return l10n.analyticsBalanceModerate;
+  return l10n.analyticsBalanceUnbalanced;
 }
 
 /// Builds concise, rule-based offline end-of-month insights.
@@ -50,6 +53,7 @@ List<String> buildExecutiveInsights({
   required List<PersonnelXRow> personnel,
   required double unitAverageX,
 }) {
+  final l10n = lookupAppLocalizations(const Locale('tr'));
   final result = <String>[];
   if (teams.length >= 2 && unitAverageX > 0) {
     final sortedTeams = List<TeamXRow>.from(teams)
@@ -59,7 +63,9 @@ List<String> buildExecutiveInsights({
         (((busiest.averageXPerPerson - unitAverageX) / unitAverageX) * 100)
             .round();
     if (diffPct >= 10) {
-      result.add('${busiest.teamName} ortalamadan +%$diffPct yüklü');
+      result.add(
+        l10n.analyticsInsightTeamAboveAvg(busiest.teamName, diffPct),
+      );
     }
   }
   if (personnel.isNotEmpty) {
@@ -68,7 +74,10 @@ List<String> buildExecutiveInsights({
     );
     if (longest.maxConsecutiveXDays >= 4) {
       result.add(
-        '${longest.maxConsecutiveXDays} gün kesintisiz X (${_shortName(longest.personnelName)})',
+        l10n.analyticsInsightConsecutiveX(
+          longest.maxConsecutiveXDays,
+          _shortName(longest.personnelName),
+        ),
       );
     }
   }
@@ -77,7 +86,9 @@ List<String> buildExecutiveInsights({
   if (highLeaveTeams.isNotEmpty) {
     final t = highLeaveTeams.first;
     final effPct = (t.effectiveRate * 100).round();
-    result.add('${t.teamName} ${t.leaveDays} gün İZ/RAP (%$effPct fiili)');
+    result.add(
+      l10n.analyticsInsightHighLeaveTeam(t.teamName, t.leaveDays, effPct),
+    );
   }
   return List.unmodifiable(result);
 }

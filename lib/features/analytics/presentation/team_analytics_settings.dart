@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import '../domain/team_analytics.dart';
 import 'team_analytics_dates.dart';
@@ -27,15 +28,16 @@ class _TeamAnalyticsSettingsState extends ConsumerState<TeamAnalyticsSettings> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final async = ref.watch(teamAnalyticsProvider(filter));
     return FractionallySizedBox(
       heightFactor: .88,
       child: Column(children: [
         ListTile(
-          title: const Text('Analiz ayarları'),
+          title: Text(l10n.analyticsSettingsTooltip),
           trailing: IconButton(
               key: const ValueKey('analytics-settings-close'),
-              tooltip: 'Kapat',
+              tooltip: l10n.commonClose,
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.close)),
         ),
@@ -45,7 +47,7 @@ class _TeamAnalyticsSettingsState extends ConsumerState<TeamAnalyticsSettings> {
             const Divider(),
             async.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stack) => const Text('Filtreler yüklenemedi.'),
+              error: (error, stack) => Text(l10n.analyticsFiltersLoadFailed),
               data: (data) => TeamAnalyticsFilters(
                   data: data,
                   onChanged: _change,
@@ -55,12 +57,12 @@ class _TeamAnalyticsSettingsState extends ConsumerState<TeamAnalyticsSettings> {
             const Divider(),
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
-              title: const Text('Analiz Metodolojisi'),
+              title: Text(l10n.analyticsMethodologyTitle),
               onTap: () => showAnalyticsMethodology(context),
             ),
             ListTile(
               leading: const Icon(Icons.brightness_6_outlined),
-              title: const Text('Temayı değiştir'),
+              title: Text(l10n.analyticsToggleTheme),
               onTap: () => ref.read(themeModeProvider.notifier).state =
                   Theme.of(context).brightness == Brightness.dark
                       ? ThemeMode.light
@@ -68,7 +70,7 @@ class _TeamAnalyticsSettingsState extends ConsumerState<TeamAnalyticsSettings> {
             ),
             ListTile(
               leading: const Icon(Icons.refresh_rounded),
-              title: const Text('Yenile'),
+              title: Text(l10n.analyticsRefresh),
               onTap: () => ref.invalidate(teamAnalyticsProvider(filter)),
             ),
           ]),
@@ -80,18 +82,18 @@ class _TeamAnalyticsSettingsState extends ConsumerState<TeamAnalyticsSettings> {
 
 void showAnalyticsMethodology(BuildContext context) => showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
-          title: const Text('Görev kayıtları nasıl sayılır?'),
-          content: const SingleChildScrollView(
-              child: Text(
-                  'Her tim seçilen tarihte bir kez listelenir. Kişi sayıları tekil personeldir. '
-                  'Her faaliyet ve görev ayrı bir görev kaydıdır; matriste birden fazla '
-                  'güne işaretlenmesi yeni kayıt oluşturmaz. Önceki günden devam eden '
-                  'görevin başlangıç tarihi detayda korunur. Bir kişinin katılımı tüm timin '
-                  'görevlendirildiği anlamına gelmez. Bu ekran kayıtları değiştirmez.')),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Kapat'))
-          ],
-        ));
+    builder: (context) {
+      final l10n = context.l10n;
+      return AlertDialog(
+        title: Text(l10n.analyticsMethodologyDialogTitle),
+        content: SingleChildScrollView(
+          child: Text(l10n.analyticsMethodologyDialogBody),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.commonClose),
+          )
+        ],
+      );
+    });

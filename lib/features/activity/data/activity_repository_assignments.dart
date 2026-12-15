@@ -151,7 +151,7 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
             ..where((f) => f.id.equals(faaliyetId)))
           .getSingle();
       if (activity.tarih != tarih) {
-        throw StateError('Faaliyet tarihi değişti; kaydı yenileyin.');
+        throw StateError(_l10n.activityRepoDateChangedRefreshError);
       }
       final duplicate = await (db.select(db.faaliyetPersonelAtamaTable)
             ..where(
@@ -220,8 +220,7 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
       }
 
       if (expectedDate != null && activity.tarih != expectedDate) {
-        throw StateError(
-            'Faaliyet tarihi değişti; görev timini yeniden doğrulayın.');
+        throw StateError(_l10n.activityRepoDateChangedReconfirmTeamError);
       }
 
       final existingInActivity = await (db.select(db.faaliyetPersonelAtamaTable)
@@ -263,8 +262,10 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
           decisions.add(
               (assignment: assignment, status: ActivityImportStatus.conflict));
           conflictDescriptions.add(
-            'Personel #${assignment.personnelId}: '
-            '${activity.tarih} tarihinde başka bir kayıt bulunuyor.',
+            _l10n.activityRepoOtherRecordOnDate(
+              assignment.personnelId,
+              activity.tarih,
+            ),
           );
           continue;
         }

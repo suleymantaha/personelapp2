@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import '../../activity/services/roster_share_file.dart';
 import '../domain/team_analytics.dart';
@@ -101,6 +102,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
     AnalyticsExecutiveSummary summary,
   ) async {
     if (_exportingPdf) return;
+    final l10n = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
     final origin =
         box == null ? null : box.localToGlobal(Offset.zero) & box.size;
@@ -116,14 +118,13 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
       );
       await SharePlus.instance.share(ShareParams(
         files: [file],
-        text: 'Görev, Tim ve Çarpı (X) Analiz Raporu',
+        text: l10n.analyticsPdfShareText,
         sharePositionOrigin: origin,
       ));
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('PDF raporu oluşturulamadı. Tekrar deneyin.')),
+          SnackBar(content: Text(l10n.analyticsPdfExportFailed)),
         );
       }
     } finally {
@@ -133,6 +134,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final async = ref.watch(teamAnalyticsProvider(filter));
     final loadedData = async.valueOrNull;
     final loadedSummary = loadedData == null
@@ -141,11 +143,11 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Tim Görev Analizi'),
+        title: Text(l10n.dashboardTeamAnalyticsTitle),
         actions: [
           IconButton(
             key: const ValueKey('analytics-watch-roster'),
-            tooltip: 'Nöbet çizelgesi',
+            tooltip: l10n.analyticsWatchRosterTooltip,
             onPressed: () => AppNavigator.toWatchRoster(
               context,
               initialMonth: analyticsDate(filter.start),
@@ -155,7 +157,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
           if (loadedData != null && loadedSummary != null)
             IconButton(
               key: const ValueKey('analytics-pdf-export'),
-              tooltip: 'PDF özet raporu',
+              tooltip: l10n.analyticsPdfSummaryTooltip,
               onPressed: _exportingPdf
                   ? null
                   : () => _exportPdf(loadedData, loadedSummary),
@@ -169,7 +171,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
             ),
           IconButton(
             key: const ValueKey('analytics-settings'),
-            tooltip: 'Analiz ayarları',
+            tooltip: l10n.analyticsSettingsTooltip,
             onPressed: _settings,
             icon: const Icon(Icons.settings_outlined),
           ),
@@ -181,10 +183,10 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Analiz yüklenemedi.'),
+              Text(l10n.analyticsLoadFailed),
               FilledButton.tonal(
                 onPressed: () => ref.invalidate(teamAnalyticsProvider(filter)),
-                child: const Text('Tekrar dene'),
+                child: Text(l10n.commonTryAgain),
               ),
             ],
           ),
@@ -215,7 +217,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                     Card(
                       child: ExpansionTile(
                         key: const ValueKey('report-advanced-charts'),
-                        title: const Text('Grafikler ve aylık eğilimler'),
+                        title: Text(l10n.analyticsAdvancedChartsTitle),
                         childrenPadding: const EdgeInsets.all(12),
                         children: [
                           MonthlyAnalyticsView(
@@ -230,7 +232,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                     Card(
                       child: ExpansionTile(
                         key: const ValueKey('monthly-legacy-detail'),
-                        title: const Text('Tim bazında faaliyet ayrıntıları'),
+                        title: Text(l10n.analyticsTeamActivityDetailsTitle),
                         childrenPadding: const EdgeInsets.all(12),
                         children: [TeamMonthlyDutyView(data: data)],
                       ),
@@ -248,6 +250,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   }
 
   Widget _periodHeader(BuildContext context, TeamAnalytics data) {
+    final l10n = context.l10n;
     final periodText = filter.start == filter.end
         ? DateFormat('dd.MM.yyyy').format(analyticsDate(filter.start))
         : '${filter.start} — ${filter.end}';
@@ -280,12 +283,13 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                   Text(
                     [
                       if (filter.teamId != null)
-                        data.teams[filter.teamId] ?? 'Seçili tim',
+                        data.teams[filter.teamId] ??
+                            l10n.analyticsSelectedTeamFallback,
                       if (filter.duty != null) filter.duty!,
                       if (filter.status != 'onaylandi')
                         filter.status == 'beklemede'
-                            ? 'Bekleyen'
-                            : 'Reddedilen',
+                            ? l10n.analyticsStatusPending
+                            : l10n.analyticsStatusRejected,
                     ].join(' · '),
                     key: const ValueKey('analytics-active-filters'),
                     style: Theme.of(context).textTheme.bodySmall,
@@ -300,15 +304,16 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   }
 
   Widget _tabs() {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           for (final tab in [
-            (0, 'overview', 'Timler'),
-            (1, 'monthly', 'Aylık Döküm'),
-            (2, 'details', 'Kayıt Ayrıntısı'),
+            (0, 'overview', l10n.analyticsTabTeams),
+            (1, 'monthly', l10n.analyticsTabMonthlyBreakdown),
+            (2, 'details', l10n.analyticsTabRecordDetails),
           ])
             Padding(
               padding: const EdgeInsets.only(right: 8),

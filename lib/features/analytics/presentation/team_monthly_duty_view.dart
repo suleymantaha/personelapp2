@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../domain/team_analytics.dart';
 
 /// Compares *team participation* and *personnel workload* without presenting
@@ -11,13 +12,14 @@ class TeamMonthlyDutyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final teamIds = data.orderedTeamIds;
 
     if (teamIds.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('Seçilen filtrelerde aylık tim görev kaydı bulunamadı.'),
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.teamMonthlyEmptyFiltered),
         ),
       );
     }
@@ -25,19 +27,17 @@ class TeamMonthlyDutyView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Timler Arası Görev Denge Analizi',
+        Text(l10n.teamMonthlyBalanceTitle,
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),
         Text(
-          'Tim bazında görev alan farklı kişiler ve görevlendirmeler gösterilir. '
-          'Bir kişinin atanması tam tim görevi anlamına gelmez. '
-          'Kişi-görev sayısı personel mevcudu değildir.',
+          l10n.teamMonthlyBalanceDescription,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
         for (final teamId in teamIds) _teamCard(context, teamId),
         const SizedBox(height: 14),
-        Text('Aylık Tim Görev Dağılım Tablosu',
+        Text(l10n.teamMonthlyDistributionTableTitle,
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 10),
         for (final month in data.monthly.reversed)
@@ -48,10 +48,11 @@ class TeamMonthlyDutyView extends StatelessWidget {
   }
 
   Widget _teamCard(BuildContext context, int teamId) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final team = data.forTeam(teamId);
     final metrics = team.metrics;
-    final name = data.teams[teamId] ?? 'Tim #$teamId';
+    final name = data.teams[teamId] ?? l10n.analyticsTeamFallbackName(teamId);
     final dutyMetrics = {
       for (final duty in team.duties) duty: team.forDuty(duty).metrics,
     };
@@ -112,10 +113,11 @@ class TeamMonthlyDutyView extends StatelessWidget {
           ],
         );
 
+    final l10n = context.l10n;
     return Wrap(spacing: 16, runSpacing: 8, children: [
-      stat(metrics.personnelTasks, 'kişi-görev'),
-      stat(metrics.dutyDays, 'görev günü'),
-      stat(metrics.uniquePersonnel, 'farklı kişi'),
+      stat(metrics.personnelTasks, l10n.teamMonthlyStatPersonTask),
+      stat(metrics.dutyDays, l10n.teamMonthlyStatDutyDay),
+      stat(metrics.uniquePersonnel, l10n.teamMonthlyStatUniquePerson),
     ]);
   }
 
@@ -158,16 +160,21 @@ class TeamMonthlyDutyView extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.w600)),
                 ),
                 const SizedBox(width: 6),
-                Text('${metrics.personnelTasks} atama',
-                    style: theme.textTheme.labelMedium),
+                Text(
+                  context.l10n
+                      .monthlyDetailAssignmentsPill('${metrics.personnelTasks}'),
+                  style: theme.textTheme.labelMedium,
+                ),
                 const SizedBox(width: 8),
                 const Icon(Icons.chevron_right_rounded, size: 18),
               ]),
               const SizedBox(height: 3),
               Text(
-                '${metrics.personnelTasks} kişi-görev · '
-                '${metrics.uniquePersonnel} farklı kişi · '
-                '${metrics.dutyDays} gün',
+                context.l10n.teamMonthlyDutyRowSubtitle(
+                  metrics.personnelTasks,
+                  metrics.uniquePersonnel,
+                  metrics.dutyDays,
+                ),
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 5),
@@ -210,8 +217,10 @@ class TeamMonthlyDutyView extends StatelessWidget {
             style: theme.textTheme.titleSmall
                 ?.copyWith(fontWeight: FontWeight.w600)),
         subtitle: Text(
-          '${month.metrics.personnelTasks} kişi-görev · '
-          '${month.metrics.dutyDays} gün',
+          context.l10n.teamMonthlyMonthSubtitle(
+            month.metrics.personnelTasks,
+            month.metrics.dutyDays,
+          ),
           style: theme.textTheme.bodySmall,
         ),
         children: [
@@ -231,8 +240,10 @@ class TeamMonthlyDutyView extends StatelessWidget {
         .toList();
     if (teamEntries.isEmpty) return const SizedBox.shrink();
 
+    final l10n = context.l10n;
     final theme = Theme.of(context);
-    final teamName = data.teams[teamId] ?? 'Tim #$teamId';
+    final teamName =
+        data.teams[teamId] ?? l10n.analyticsTeamFallbackName(teamId);
     final metrics = AnalyticsMetrics(teamEntries, start, end);
     final duties = teamEntries.map((entry) => entry.duty).toSet().toList()
       ..sort();
@@ -251,8 +262,10 @@ class TeamMonthlyDutyView extends StatelessWidget {
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(fontWeight: FontWeight.bold)),
               Text(
-                '${metrics.personnelTasks} kişi-görev · '
-                '${metrics.dutyDays} gün',
+                l10n.teamMonthlyMonthSubtitle(
+                  metrics.personnelTasks,
+                  metrics.dutyDays,
+                ),
                 style: theme.textTheme.bodySmall,
               ),
             ],
@@ -270,9 +283,11 @@ class TeamMonthlyDutyView extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 title: Text(duty, style: theme.textTheme.bodySmall),
                 subtitle: Text(
-                  '${count.personnelTasks} kişi-görev · '
-                  '${count.uniquePersonnel} kişi · '
-                  '${count.dutyDays} gün',
+                  l10n.teamMonthlyMonthDutySubtitle(
+                    count.personnelTasks,
+                    count.uniquePersonnel,
+                    count.dutyDays,
+                  ),
                   style: theme.textTheme.labelSmall,
                 ),
                 trailing: const Icon(Icons.chevron_right_rounded, size: 18),
@@ -313,32 +328,37 @@ class TeamMonthlyDutyView extends StatelessWidget {
           initialChildSize: 0.65,
           minChildSize: 0.3,
           maxChildSize: 0.95,
-          builder: (context, controller) => ListView(
-            controller: controller,
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              Text('Görevdeki Personel',
-                  style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 4),
-              Text('$teamName · $duty'),
-              const SizedBox(height: 4),
-              Text(
-                '${metrics.personnelTasks} kişi-görev · '
-                '${metrics.uniquePersonnel} farklı kişi',
-              ),
-              const SizedBox(height: 8),
-              for (final entry in ordered)
-                ListTile(
-                  dense: true,
-                  title: Text(entry.personnelName),
-                  subtitle: Text(
-                    '${entry.sourceDate} · ${entry.activityName}',
+          builder: (context, controller) {
+            final l10n = context.l10n;
+            return ListView(
+              controller: controller,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              children: [
+                Text(l10n.teamMonthlyPersonnelInDutyTitle,
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text('$teamName · $duty'),
+                const SizedBox(height: 4),
+                Text(
+                  l10n.teamMonthlyPersonnelInDutyStats(
+                    metrics.personnelTasks,
+                    metrics.uniquePersonnel,
                   ),
                 ),
-              if (ordered.isEmpty)
-                const Text('Bu dönemde başlayan yeni görevlendirme yok.'),
-            ],
-          ),
+                const SizedBox(height: 8),
+                for (final entry in ordered)
+                  ListTile(
+                    dense: true,
+                    title: Text(entry.personnelName),
+                    subtitle: Text(
+                      '${entry.sourceDate} · ${entry.activityName}',
+                    ),
+                  ),
+                if (ordered.isEmpty)
+                  Text(l10n.teamMonthlyNoNewAssignmentsInPeriod),
+              ],
+            );
+          },
         ),
       ),
     );

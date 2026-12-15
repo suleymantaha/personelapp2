@@ -1,5 +1,6 @@
 const defaultTemgundrapUnitTitle = 'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI';
 const defaultTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.HRK.K.LIĞI';
+const legacyTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.K.LIĞI';
 
 const defaultTemgundrapPurposes = <String>[
   'GÖREVLENDİRME',
@@ -32,7 +33,7 @@ const defaultTemgundrapOperationAreas = <String>[
 ];
 
 const defaultTemgundrapVehicleCatalog = <String, List<String>>{
-  'TRANSİT': ['23 JAA 240'],
+  'TRANSİT': [],
   'DOBLO': [],
   'RANGER': [],
   'AMAROK': [],

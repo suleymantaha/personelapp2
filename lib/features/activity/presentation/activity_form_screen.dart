@@ -38,15 +38,15 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
   bool _allowPop = false;
   bool _preparingTaskTeams = false;
 
-  static const _activityTemplates = [
-    'Heybet',
-    'Hazır Kıta',
-    'Gülüşkür',
-    'Nöbet',
-    'Devriye',
-    'Görev',
-    'Diğer',
-  ];
+  List<String> _activityTemplates(BuildContext context) => [
+        context.l10n.activityTemplateHeybet,
+        context.l10n.activityTemplateHazirKita,
+        context.l10n.activityTemplateGuluskur,
+        context.l10n.activityTemplateNobet,
+        context.l10n.activityTemplateDevriye,
+        context.l10n.activityTemplateGorev,
+        context.l10n.commonOther,
+      ];
 
   @override
   void initState() {
@@ -218,7 +218,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
       selectedPersonnel: selectedPersonnel,
       squadNames: {for (final squad in squads) squad.id: squad.timAdi},
       activityNameController: _activityNameController,
-      activityTemplates: _activityTemplates,
+      activityTemplates: _activityTemplates(context),
       availableDuties: availableDuties,
       showNameError: _showNameError,
       onPickDate: _pickDate,
@@ -227,7 +227,7 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
         _showNameError = false;
       }),
       onActivityTemplateSelected: (template) => setState(() {
-        final value = template == 'Diğer' ? '' : template;
+        final value = template == context.l10n.commonOther ? '' : template;
         _activityNameController.text = value;
         _draft.setActivityName(value);
         _showNameError = false;

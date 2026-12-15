@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 
 class ArchiveActionBar extends StatelessWidget {
   const ArchiveActionBar({
@@ -20,15 +21,18 @@ class ArchiveActionBar extends StatelessWidget {
             Expanded(
                 flex: 3,
                 child: _action('archive-select-visible', Icons.checklist,
-                    'Faaliyet seç', onSelect)),
+                    context.l10n.archiveActionSelect, onSelect)),
             Expanded(
                 flex: 4,
-                child: _action('archive-prepare-cards',
-                    Icons.playlist_add_check, 'Kartları birleştir', onCombine)),
+                child: _action(
+                    'archive-prepare-cards',
+                    Icons.playlist_add_check,
+                    context.l10n.archiveActionCombine,
+                    onCombine)),
             Expanded(
                 flex: 2,
                 child: _action('archive-reorder-visible', Icons.swap_vert,
-                    'Sırala', onReorder)),
+                    context.l10n.archiveActionReorder, onReorder)),
           ],
         ),
       );

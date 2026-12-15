@@ -1,7 +1,10 @@
+import 'dart:ui' show Locale;
+
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Applies the official roster rules used by PDF, print and Excel exports.
 ///
@@ -80,7 +83,9 @@ String _rosterUnit(
   Map<int, String> squadNames,
 ) {
   return MilitaryStructureHelper.getRosterBirlikName(
-    timName: assignment.gorevTimAdi ?? 'Tim geçmişi bilinmiyor',
+    timName: assignment.gorevTimAdi ??
+        lookupAppLocalizations(const Locale('tr'))
+            .activityDetailUnknownSquadHistory,
     birlik: person?.birlik ?? '',
     duty: assignment.gorevVeyaIzin,
   );

@@ -97,6 +97,7 @@ class _MatrixDayManagementSheetState
     final session = widget.session;
     final assignmentId = entry.assignmentId;
     if (session == null || !_isAdmin || assignmentId == null) return;
+    final l10n = context.l10n;
 
     final baseDuties = DutyOrLeaveType.dutiesForRole(isAdmin: true);
     final duties = baseDuties.contains(entry.duty)
@@ -109,16 +110,16 @@ class _MatrixDayManagementSheetState
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: Text('Görevi Düzenle • ${entry.activityName}'),
+          title: Text(l10n.matrixManageEditDutyTitle(entry.activityName)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: selectedDuty,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Görev / Durum',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.matrixDayDutyStatusLabel,
+                  border: const OutlineInputBorder(),
                 ),
                 items: duties
                     .map(
@@ -135,9 +136,9 @@ class _MatrixDayManagementSheetState
               const SizedBox(height: 12),
               TextField(
                 controller: noteCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Açıklama',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.matrixManageNoteLabel,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -145,11 +146,11 @@ class _MatrixDayManagementSheetState
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(false),
-              child: const Text('İptal'),
+              child: Text(l10n.commonCancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              child: const Text('Güncelle'),
+              child: Text(l10n.commonUpdateLabel),
             ),
           ],
         ),
@@ -171,16 +172,16 @@ class _MatrixDayManagementSheetState
       if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      AppNotifications.success('Atama güncellendi.');
+      AppNotifications.success(l10n.matrixManageAssignmentUpdated);
       Navigator.of(context).pop();
     } on AssignmentConflictException {
       if (!mounted) return;
       AppNotifications.warning(
-        'Çakışma: bu personelin ${entry.sourceDate} tarihinde başka bir kaydı var.',
+        l10n.matrixManageConflictOnDate(entry.sourceDate),
       );
     } catch (e) {
       if (!mounted) return;
-      AppNotifications.error('Güncellenemedi: $e');
+      AppNotifications.error(l10n.matrixManageUpdateFailed(e.toString()));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -190,26 +191,33 @@ class _MatrixDayManagementSheetState
     final session = widget.session;
     final assignmentId = entry.assignmentId;
     if (session == null || !_isAdmin || assignmentId == null) return;
+    final l10n = context.l10n;
 
     final warningText = entry.isContinuationDay
-        ? '${widget.person.adSoyad}, "${entry.activityName}" kartından çıkarılacak.\n\n'
-            'Uyarı: Bu kayıt ${entry.sourceDate} tarihli görevden devrediyor; '
-            'çıkarırsanız her iki gündeki kayıt da silinir.'
-        : '${widget.person.adSoyad}, "${entry.activityName}" (${entry.sourceDate}) kartından çıkarılsın mı?';
+        ? l10n.matrixManageRemoveContinuationWarning(
+            widget.person.adSoyad,
+            entry.activityName,
+            entry.sourceDate,
+          )
+        : l10n.matrixManageRemoveConfirm(
+            widget.person.adSoyad,
+            entry.activityName,
+            entry.sourceDate,
+          );
 
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Personeli Çıkar'),
+        title: Text(l10n.matrixManageRemovePersonTitle),
         content: Text(warningText),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('İptal'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Çıkar'),
+            child: Text(l10n.matrixManageRemoveAction),
           ),
         ],
       ),
@@ -225,19 +233,18 @@ class _MatrixDayManagementSheetState
         final deleteEmpty = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Boş Kartı Temizle'),
+            title: Text(l10n.matrixManageCleanEmptyCardTitle),
             content: Text(
-              '"${entry.activityName}" kartında başka personel kalmadı. '
-              'Boş faaliyet kartını da silmek ister misiniz?',
+              l10n.matrixManageCleanEmptyCardConfirm(entry.activityName),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(false),
-                child: const Text('Kalsın'),
+                child: Text(l10n.matrixManageKeepCard),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                child: const Text('Kartı Sil'),
+                child: Text(l10n.matrixManageDeleteCard),
               ),
             ],
           ),
@@ -249,11 +256,13 @@ class _MatrixDayManagementSheetState
       if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      AppNotifications.success('${widget.person.adSoyad} karttan çıkarıldı.');
+      AppNotifications.success(
+        l10n.matrixManagePersonRemoved(widget.person.adSoyad),
+      );
       Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
-      AppNotifications.error('Çıkarılamadı: $e');
+      AppNotifications.error(l10n.matrixManageRemoveFailed(e.toString()));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -261,6 +270,7 @@ class _MatrixDayManagementSheetState
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final entries = widget.cell?.entries ?? const <MatrixDayEntry>[];
     final dateText = DateFormat('dd.MM.yyyy').format(widget.date);
 
@@ -285,7 +295,7 @@ class _MatrixDayManagementSheetState
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'Bu tarihte kayıtlı görev veya izin yok.',
+                  l10n.matrixManageNoRecordsOnDate,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               )
@@ -295,15 +305,15 @@ class _MatrixDayManagementSheetState
                   contentPadding: EdgeInsets.zero,
                   title: Text(entry.activityName),
                   subtitle: Text(
-                    context.l10n.monthlyMatrixOriginalDate(
+                    l10n.monthlyMatrixOriginalDate(
                           entry.duty,
                           entry.sourceDate,
                         ) +
                         (entry.isContinuationDay
-                            ? '\n${context.l10n.monthlyMatrixContinuedFromPreviousDay}'
+                            ? '\n${l10n.monthlyMatrixContinuedFromPreviousDay}'
                             : '') +
                         ((entry.note?.trim().isNotEmpty ?? false)
-                            ? '\nNot: ${entry.note!.trim()}'
+                            ? '\n${l10n.matrixManageNotePrefix(entry.note!.trim())}'
                             : ''),
                   ),
                   trailing: Row(
@@ -318,18 +328,18 @@ class _MatrixDayManagementSheetState
                       ),
                       if (_canAdd && entry.activityId > 0)
                         IconButton(
-                          tooltip: 'Başka güne kopyala / taşı',
+                          tooltip: l10n.matrixManageCopyMoveTooltip,
                           icon: const Icon(Icons.copy_all_outlined, size: 20),
                           onPressed: _busy ? null : () => _copyOrMoveEntry(entry),
                         ),
                       if (_isAdmin && entry.assignmentId != null) ...[
                         IconButton(
-                          tooltip: 'Görevi düzenle',
+                          tooltip: l10n.matrixManageEditDutyTooltip,
                           icon: const Icon(Icons.edit_outlined, size: 20),
                           onPressed: _busy ? null : () => _editEntry(entry),
                         ),
                         IconButton(
-                          tooltip: 'Personeli çıkar',
+                          tooltip: l10n.matrixManageRemovePersonTooltip,
                           icon: const Icon(Icons.delete_outline, size: 20),
                           onPressed: _busy ? null : () => _removeEntry(entry),
                         ),
@@ -347,8 +357,8 @@ class _MatrixDayManagementSheetState
                   icon: const Icon(Icons.person_add_alt_1, size: 18),
                   label: Text(
                     entries.isEmpty
-                        ? 'Bu Güne Kayıt Ekle'
-                        : 'Bu Güne Başka Kayıt Ekle',
+                        ? l10n.matrixManageAddRecordToday
+                        : l10n.matrixManageAddAnotherRecordToday,
                   ),
                 ),
               ),

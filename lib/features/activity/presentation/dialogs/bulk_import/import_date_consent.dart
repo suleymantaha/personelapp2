@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 
 Future<bool> confirmImportDates({
   required BuildContext context,
@@ -6,6 +7,7 @@ Future<bool> confirmImportDates({
   String? targetDate,
   DateTime? now,
 }) async {
+  final l10n = context.l10n;
   final sourceDates = dates.toSet().toList()..sort();
   final writeDates = targetDate == null ? sourceDates : [targetDate];
   final clock = now ?? DateTime.now();
@@ -18,16 +20,16 @@ Future<bool> confirmImportDates({
     if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw) ||
         parsed == null ||
         parsed.toIso8601String().substring(0, 10) != raw) {
-      invalid.add(raw.isEmpty ? 'Tarih belirtilmedi' : raw);
+      invalid.add(raw.isEmpty ? l10n.bulkImportDateUnspecified : raw);
     }
   }
   if (invalid.isEmpty) {
     for (final raw in writeDates) {
       final date = DateTime.parse(raw);
       if (date.isBefore(today)) {
-        warnings.add('Geçmiş tarih: ${_displayDay(raw)}');
+        warnings.add(l10n.importDatePastWarning(_displayDay(raw)));
       } else if (date.isAfter(lastUnconfirmedDay)) {
-        warnings.add('Bugünden 3 günden fazla ileride: ${_displayDay(raw)}');
+        warnings.add(l10n.importDateFutureWarning(_displayDay(raw)));
       }
     }
   }
@@ -38,33 +40,31 @@ Future<bool> confirmImportDates({
   final approved = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title:
-          Text(invalid.isEmpty ? 'Kayıt tarihini onayla' : 'Tarihi düzeltin'),
+      title: Text(invalid.isEmpty
+          ? dialogContext.l10n.importDateConfirmTitle
+          : dialogContext.l10n.importDateFixTitle),
       content: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
             if (invalid.isNotEmpty)
-              Text('Geçersiz tarih: ${invalid.join(', ')}. '
-                  'Kayıttan önce önizlemede tarihi düzeltin.')
+              Text(dialogContext.l10n
+                  .importDateInvalidMessage(invalid.join(', ')))
             else ...[
               if (differentTarget) ...[
-                Text('Kaynak tarihleri: '
-                    '${sourceDates.map(_displayDay).join(', ')}'),
+                Text(dialogContext.l10n.importDateSourceDatesLabel(
+                    sourceDates.map(_displayDay).join(', '))),
                 const SizedBox(height: 8),
-                Text('Hedef kartın tarihi: ${_displayDay(targetDate)}. '
-                    'Yeni kart oluşturulmayacak; personeller bu karta '
-                    've bu tarihe eklenecek. Kaynak tarihlerini korumak '
-                    'için iptal edip genel toplu aktarımı kullanın.'),
+                Text(dialogContext.l10n
+                    .importDateTargetCardMessage(_displayDay(targetDate))),
                 const SizedBox(height: 12),
               ],
               for (final warning in warnings)
                 Padding(
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(warning)),
-              const Text('Onay verirseniz kayıt belirtilen güne yazılacak. '
-                  'Henüz hiçbir kayıt yapılmadı.'),
+              Text(dialogContext.l10n.importDateWriteConfirmationNotice),
             ],
           ],
         ),
@@ -73,13 +73,13 @@ Future<bool> confirmImportDates({
         TextButton(
           key: const Key('import-date-cancel'),
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: const Text('İptal'),
+          child: Text(dialogContext.l10n.commonCancel),
         ),
         if (invalid.isEmpty)
           FilledButton(
             key: const Key('import-date-approve'),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Onayla ve devam et'),
+            child: Text(dialogContext.l10n.importDateApproveAndContinue),
           ),
       ],
     ),

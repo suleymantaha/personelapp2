@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/services/backup_file_gateway.dart';
 import 'package:personelapp2/core/services/task_team_repair_service.dart';
@@ -43,12 +44,13 @@ class _TaskTeamRepairDialogState extends ConsumerState<TaskTeamRepairDialog>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final isAdmin = ref.watch(userSessionProvider)?.isAdmin ?? false;
     final hasCandidates = _preview?.candidates.isNotEmpty ?? false;
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
-        title: const Text('Görev timi geçmişini onar'),
+        title: Text(l10n.dashboardRepairTaskTeamTitle),
         scrollable: true,
         content: SizedBox(
             width: 560,
@@ -57,9 +59,9 @@ class _TaskTeamRepairDialogState extends ConsumerState<TaskTeamRepairDialog>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (!isAdmin)
-                  const Text('Bu işlem için yönetici yetkisi gerekir.')
+                  Text(l10n.taskTeamRepairAdminRequired)
                 else if (_repaired != null)
-                  Text('$_repaired kayıt onarıldı.')
+                  Text(l10n.taskTeamRepairRepairedCount(_repaired!))
                 else if (_preview != null)
                   TaskTeamRepairPreviewContent(preview: _preview!),
                 if (_busy)
@@ -77,24 +79,24 @@ class _TaskTeamRepairDialogState extends ConsumerState<TaskTeamRepairDialog>
               onPressed: _busy
                   ? null
                   : () => Navigator.pop(context, _repaired != null),
-              child: const Text('Kapat')),
+              child: Text(l10n.commonClose)),
           if (isAdmin && _repaired == null) ...[
             TextButton(
                 onPressed: _busy ? null : _prepare,
-                child: const Text('Önizlemeyi yenile')),
+                child: Text(l10n.taskTeamRepairRefreshPreview)),
             if (hasCandidates) ...[
               TextButton(
                   key: const Key('repair-save'),
                   onPressed: _busy ? null : _save,
-                  child: const Text('Yedeği kaydet')),
+                  child: Text(l10n.backupConfirmSaveButton)),
               TextButton(
                   key: const Key('repair-verify'),
                   onPressed: _busy || !_saved ? null : _verify,
-                  child: const Text('Kaydedilen yedeği doğrula')),
+                  child: Text(l10n.taskTeamRepairVerifySavedBackup)),
               FilledButton(
                   key: const Key('repair-apply'),
                   onPressed: _busy || _verified == null ? null : _apply,
-                  child: const Text('Uygula')),
+                  child: Text(l10n.commonApply)),
             ],
           ],
         ],

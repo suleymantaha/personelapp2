@@ -1,4 +1,6 @@
+import 'dart:ui' show Locale;
 import 'package:excel/excel.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_excel_chart_package.dart';
 import 'monthly_excel_cell_style.dart';
@@ -8,104 +10,126 @@ class MonthlyAnalyticsExcelExporter {
   const MonthlyAnalyticsExcelExporter._();
 
   static List<int> generate(MonthlyAnalyticsReport report) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final excel = Excel.createExcel();
-    _summary(excel, report);
-    _daily(excel, report);
-    _duties(excel, report);
-    _teams(excel, report);
-    _quality(excel, report);
-    _personnelX(excel, report);
-    excel.setDefaultSheet('Özet');
+    _summary(excel, report, l10n);
+    _daily(excel, report, l10n);
+    _duties(excel, report, l10n);
+    _teams(excel, report, l10n);
+    _quality(excel, report, l10n);
+    _personnelX(excel, report, l10n);
+    excel.setDefaultSheet(l10n.analyticsExcelSheetSummary);
     excel.delete('Sheet1');
     return addMonthlyExcelCharts(excel.encode()!, report);
   }
 
-  static void _summary(Excel excel, MonthlyAnalyticsReport r) {
-    _sheet(excel, 'Özet', [
-      ['Aylık görev özeti', 'Değer'],
-      ['Başlangıç (dahil)', r.start],
-      ['Bitiş (dahil)', r.end],
-      ['Referans tarihi', r.asOf.toIso8601String().substring(0, 10)],
-      ['Tim kapsamı', r.teamLabel],
-      ['Görev kapsamı', r.dutyLabel],
+  static void _summary(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
+    _sheet(excel, l10n.analyticsExcelSheetSummary, [
+      [l10n.analyticsExcelSummaryColMetric, l10n.analyticsExcelSummaryColValue],
+      [l10n.analyticsExcelStartInclusive, r.start],
+      [l10n.analyticsExcelEndInclusive, r.end],
+      [l10n.analyticsExcelReferenceDate, r.asOf.toIso8601String().substring(0, 10)],
+      [l10n.analyticsExcelTeamScope, r.teamLabel],
+      [l10n.analyticsExcelDutyScope, r.dutyLabel],
       [
-        'Durum kapsamı',
+        l10n.analyticsExcelStatusScope,
         switch (r.status) {
-          'onaylandi' => 'Onaylanan',
-          'beklemede' => 'Bekleyen',
-          'reddedildi' => 'Reddedilen',
+          'onaylandi' => l10n.analyticsStatusApprovedLong,
+          'beklemede' => l10n.analyticsStatusPending,
+          'reddedildi' => l10n.analyticsStatusRejected,
           _ => r.status,
         }
       ],
-      ['Toplam görevlendirme (kişi sayısı değil)', r.assignmentCount],
-      ['Görev alan farklı kişi', r.uniquePersonnel],
-      ['Kayıt bulunan gün', r.recordedDays],
-      ['Seçili gün', r.totalDays],
-      ['Timi bilinen görevlendirme', r.knownTeamAssignments],
-      ['Timi bilinmeyen görevlendirme', r.unknownTeamAssignments],
-      ['Tim bilgisi kapsamı (%)', r.teamCoverage * 100],
-      ['Kayıt bulunmayan gün', r.totalDays - r.recordedDays],
+      [l10n.analyticsExcelTotalAssignmentsNotPeople, r.assignmentCount],
+      [l10n.monthlyDetailUniquePersonnelTitle, r.uniquePersonnel],
+      [l10n.analyticsExcelRecordedDays, r.recordedDays],
+      [l10n.analyticsExcelSelectedDays, r.totalDays],
+      [l10n.analyticsExcelKnownTeamAssignments, r.knownTeamAssignments],
+      [l10n.analyticsExcelUnknownTeamAssignments, r.unknownTeamAssignments],
+      [l10n.analyticsExcelTeamCoveragePct, r.teamCoverage * 100],
+      [l10n.analyticsExcelUnrecordedDays, r.totalDays - r.recordedDays],
       [
-        'Planlanan görevlendirme',
+        l10n.analyticsExcelPlannedAssignments,
         r.days
             .where((d) => d.isPlanned)
             .fold<int>(0, (sum, day) => sum + day.assignments)
       ],
-      ['Personel mevcudu (güncel)', r.currentHeadcount ?? 'Bilinmiyor'],
+      [l10n.monthlySummaryHeadcountTitle, r.currentHeadcount ?? l10n.commonUnknown],
       [
-        'Mevcut bilgisi tarihi',
-        r.headcountAsOf?.toIso8601String().substring(0, 10) ?? 'Bilinmiyor'
+        l10n.analyticsExcelHeadcountDate,
+        r.headcountAsOf?.toIso8601String().substring(0, 10) ?? l10n.commonUnknown
       ],
     ]);
   }
 
-  static void _daily(Excel excel, MonthlyAnalyticsReport r) {
-    _sheet(excel, 'Günlük', [
+  static void _daily(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
+    _sheet(excel, l10n.analyticsExcelSheetDaily, [
       [
-        'Tarih',
-        'Görevlendirme',
-        'Tarih niteliği',
-        'Kayıtlı atama',
-        'Planlanan atama'
+        l10n.analyticsExcelColDate,
+        l10n.analyticsExcelColAssignment,
+        l10n.analyticsExcelColDateNature,
+        l10n.analyticsExcelColRecordedAssignment,
+        l10n.analyticsExcelColPlannedAssignment,
       ],
       for (final day in r.days)
         [
           day.date,
           day.assignments,
           day.assignments == 0
-              ? 'Kayıt yok'
+              ? l10n.commonNoRecord
               : day.isPlanned
-                  ? 'Planlanan'
-                  : 'Geçmiş / bugün',
+                  ? l10n.monthlyDailyPlanned
+                  : l10n.analyticsExcelPastOrToday,
           day.isPlanned ? 0 : day.assignments,
           day.isPlanned ? day.assignments : 0,
         ],
     ]);
   }
 
-  static void _duties(Excel excel, MonthlyAnalyticsReport r) {
-    _sheet(excel, 'Görevler', [
-      ['Görev', 'Görevlendirme', 'Pay (%)'],
+  static void _duties(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
+    _sheet(excel, l10n.analyticsExcelSheetDuties, [
+      [
+        l10n.analyticsDutyFieldLabel,
+        l10n.analyticsExcelColAssignment,
+        l10n.analyticsExcelColSharePct,
+      ],
       for (final duty in r.duties)
         [
           duty.duty,
           duty.count,
           r.assignmentCount == 0 ? 0.0 : duty.count / r.assignmentCount * 100
         ],
-      if (r.duties.isEmpty) ['Kayıt yok', 0, 0.0],
+      if (r.duties.isEmpty) [l10n.commonNoRecord, 0, 0.0],
     ]);
   }
 
-  static void _teams(Excel excel, MonthlyAnalyticsReport r) {
-    _sheet(excel, 'Tim Matrisi', [
+  static void _teams(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
+    final sheetName = l10n.analyticsExcelSheetTeamMatrix;
+    _sheet(excel, sheetName, [
       [
-        'Tim',
+        l10n.monthlyReportColTeam,
         for (final duty in r.duties) ...[
-          '${duty.duty} · farklı kişi',
-          '${duty.duty} · görevlendirme'
+          l10n.analyticsExcelDutyUniquePeopleCol(duty.duty),
+          l10n.analyticsExcelDutyAssignmentCol(duty.duty),
         ],
-        'Toplam farklı kişi',
-        'Toplam görevlendirme'
+        l10n.analyticsExcelTotalUniquePeople,
+        l10n.monthlyDetailTotalAssignmentsTitle,
       ],
       for (final team in r.teams)
         [
@@ -118,70 +142,91 @@ class MonthlyAnalyticsExcelExporter {
           team.total
         ],
     ]);
-    excel['Tim Matrisi'].setRowHeight(0, 64);
+    excel[sheetName].setRowHeight(0, 64);
   }
 
-  static void _quality(Excel excel, MonthlyAnalyticsReport r) {
+  static void _quality(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
     _sheet(
         excel,
-        'Kalite',
+        l10n.analyticsExcelSheetQuality,
         [
-          ['Kontrol / tanım', 'Değer / açıklama'],
-          ['Timi bilinmeyen görevlendirme', r.unknownTeamAssignments],
-          ['Sınıflandırılmamış görev', r.unclassifiedAssignments],
           [
-            'Sayım birimi',
-            'Faaliyet / personel / tarihsel tim / normalize görev başına tek görevlendirme.'
+            l10n.analyticsExcelQualityColCheck,
+            l10n.analyticsExcelQualityColExplanation,
+          ],
+          [l10n.analyticsExcelUnknownTeamAssignments, r.unknownTeamAssignments],
+          [l10n.analyticsExcelUnclassifiedDuty, r.unclassifiedAssignments],
+          [
+            l10n.analyticsExcelQualityCountingUnit,
+            l10n.analyticsExcelQualityCountingUnitDesc,
           ],
           [
-            'Tarih',
-            'Kaynak faaliyet tarihi sayılır; iki günlük kapsama ayrıca eklenmez.'
+            l10n.analyticsExcelColDate,
+            l10n.analyticsExcelQualityDateDesc,
           ],
           [
-            'Tim matrisi',
-            'Yalnız bilinen tarihsel timler. Bilinmeyen timler genel toplamda yer alır.'
+            l10n.analyticsExcelQualityTeamMatrix,
+            l10n.analyticsExcelQualityTeamMatrixDesc,
           ],
           [
-            'Planlanan',
-            'Referans tarihinden sonraki kaynak tarihler planlanandır.'
-          ],
-          ['Tamamlanma', 'Geçmiş tarih tamamlanmış görev kanıtı değildir.'],
-          [
-            'Boş gün',
-            'Kayıt yok anlamına gelir; görev yapılmadığını kanıtlamaz.'
+            l10n.monthlyDailyPlanned,
+            l10n.analyticsExcelQualityPlannedDesc,
           ],
           [
-            'Görev adları',
-            'Yalnız açık HAZIRKITA alias eşlemesi uygulanır; diğer etiketleri gözden geçirin.'
+            l10n.analyticsExcelQualityCompletion,
+            l10n.analyticsExcelQualityCompletionDesc,
           ],
           [
-            'Kapsam',
-            'Seçili başlangıç ve bitiş dahil edilir; kısmi dönem tam ay sayılmaz.'
+            l10n.analyticsExcelQualityEmptyDay,
+            l10n.analyticsExcelQualityEmptyDayDesc,
           ],
           [
-            'Tim bilgisi kapsamı',
-            'Timi bilinen görevlendirme / tüm görevlendirmeler; veri yoksa 0.'
+            l10n.analyticsExcelQualityDutyNames,
+            l10n.analyticsExcelQualityDutyNamesDesc,
           ],
           [
-            'Personel mevcudu (güncel)',
-            'Yetkili, aktif, demo olmayan personelin güncel mevcudu; tarih/görev/durum filtrelerinden bağımsızdır. Geçmiş ay mevcudu değildir.'
+            l10n.analyticsExcelQualityScope,
+            l10n.analyticsExcelQualityScopeDesc,
           ],
           [
-            'Görev alan farklı kişi',
-            'Seçili dönemdeki farklı personel sayısıdır. Aynı kişi birden çok görevlendirmede yer alabilir.'
+            l10n.analyticsExcelQualityTeamCoverage,
+            l10n.analyticsExcelQualityTeamCoverageDesc,
           ],
           [
-            'Tim matrisi kişi sayıları',
-            'Görev başına farklı kişi sayıları toplanmaz. Bir görevli bütün timin görev aldığı anlamına gelmez.'
+            l10n.monthlySummaryHeadcountTitle,
+            l10n.analyticsExcelQualityHeadcountDesc,
+          ],
+          [
+            l10n.monthlyDetailUniquePersonnelTitle,
+            l10n.analyticsExcelQualityUniquePeopleDesc,
+          ],
+          [
+            l10n.analyticsExcelQualityMatrixPeople,
+            l10n.analyticsExcelQualityMatrixPeopleDesc,
           ],
         ],
         wide: true);
   }
 
-  static void _personnelX(Excel excel, MonthlyAnalyticsReport r) {
+  static void _personnelX(
+    Excel excel,
+    MonthlyAnalyticsReport r,
+    AppLocalizations l10n,
+  ) {
     final people = r.executiveSummary.personnel;
-    _sheet(excel, 'Personel X', [
-      ['S.No', 'Personel', 'Tim', 'Net X Günü', 'Yapılan Görev', 'Görev Kırılımı'],
+    _sheet(excel, l10n.analyticsExcelSheetPersonnelX, [
+      [
+        l10n.matrixExcelColSequence,
+        l10n.watchExportPerson,
+        l10n.monthlyReportColTeam,
+        l10n.analyticsExcelColNetXDays,
+        l10n.analyticsHeroCompactCompletedTasks,
+        l10n.analyticsExcelColDutyBreakdown,
+      ],
       for (var i = 0; i < people.length; i++)
         [
           i + 1,
@@ -192,10 +237,10 @@ class MonthlyAnalyticsExcelExporter {
           people[i]
               .dutyDays
               .entries
-              .map((e) => '${e.key}: ${e.value} X')
+              .map((e) => '${e.key}: ${l10n.analyticsXCountValue('${e.value}')}')
               .join(', '),
         ],
-      if (people.isEmpty) ['-', 'Kayıt yok', '-', 0, 0, '-'],
+      if (people.isEmpty) ['-', l10n.commonNoRecord, '-', 0, 0, '-'],
     ]);
   }
 

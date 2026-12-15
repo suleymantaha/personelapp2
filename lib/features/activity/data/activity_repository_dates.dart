@@ -76,7 +76,7 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
         actor: actor,
       );
       if (expectedDate != null && preview.oldDate != expectedDate) {
-        throw StateError('Faaliyet tarihi değişti; kaydı yenileyin.');
+        throw StateError(_l10n.activityRepoDateChangedRefreshError);
       }
       if (preview.status != ActivityDateChangeStatus.success) {
         return ActivityDateChangeResult(
@@ -99,7 +99,7 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
         final expected = {for (final row in expectedAssignments) row.id: row};
         if (assignments.length != expected.length ||
             assignments.any((row) => expected[row.id] != row)) {
-          throw StateError('Atama listesi değişti; kaydı yenileyin.');
+          throw StateError(_l10n.activityRepoAssignmentListChangedError);
         }
       }
       final reports = await _loadDomainReports();
@@ -124,7 +124,9 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
         }
       }
 
-      final automaticTitle = 'Günlük Faaliyet (${activity.tarih})';
+      final automaticTitle = _l10n.activityRepoAutomaticDailyTitle(
+        activity.tarih,
+      );
       final teamUpdates = await _dateChangeTeamUpdates(
           assignments: assignments,
           date: newDate,
@@ -132,7 +134,7 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
           confirmations: teamConfirmations,
           requiredIds: preview.teamConfirmationPersonnelIds);
       final newTitle = activity.faaliyetAdi == automaticTitle
-          ? 'Günlük Faaliyet ($newDate)'
+          ? _l10n.activityRepoAutomaticDailyTitle(newDate)
           : activity.faaliyetAdi;
       for (final entry in teamUpdates.entries) {
         await (db.update(db.faaliyetPersonelAtamaTable)

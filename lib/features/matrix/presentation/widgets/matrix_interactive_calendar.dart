@@ -118,17 +118,28 @@ class _MatrixInteractiveCalendarState
     final session = widget.session;
     final entries = widget.statusByDay[sourceDay]?.entries ?? const [];
     if (session == null || !_canRemove || entries.isEmpty) return;
+    final l10n = context.l10n;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Kaydı Çıkar'),
+        title: Text(l10n.matrixCalendarRemoveRecordTitle),
         content: Text(
-          '${widget.person.adSoyad} • $sourceDay.${widget.selectedMonth.month} tarihindeki '
-          '${entries.length} kayıt çıkarılsın mı?',
+          l10n.matrixCalendarRemoveDayConfirm(
+            widget.person.adSoyad,
+            sourceDay,
+            widget.selectedMonth.month,
+            entries.length,
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çıkar')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.matrixManageRemoveAction),
+          ),
         ],
       ),
     );
@@ -142,15 +153,16 @@ class _MatrixInteractiveCalendarState
     if (res.removed > 0) {
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      AppNotifications.success('${res.removed} kayıt çıkarıldı.');
+      AppNotifications.success(l10n.matrixCalendarRecordsRemoved(res.removed));
     } else if (res.failed > 0) {
-      AppNotifications.error('Kayıt çıkarılamadı.');
+      AppNotifications.error(l10n.matrixCalendarRemoveSingleFailed);
     }
   }
 
   Future<void> _applyBatch() async {
     final session = widget.session;
     if (session == null || _busy || _selectedDays.isEmpty) return;
+    final l10n = context.l10n;
     final sorted = _selectedDays.toList()..sort();
 
     if (_batchAction == MatrixBatchActionMode.remove) {
@@ -162,13 +174,22 @@ class _MatrixInteractiveCalendarState
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: const Text('Toplu Çıkar'),
+          title: Text(l10n.matrixCalendarBatchRemoveTitle),
           content: Text(
-            '${widget.person.adSoyad} için seçili ${sorted.length} gündeki kayıtlar çıkarılsın mı?',
+            l10n.matrixCalendarBatchRemoveConfirm(
+              widget.person.adSoyad,
+              sorted.length,
+            ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('İptal')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Çıkar')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.commonCancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l10n.matrixManageRemoveAction),
+            ),
           ],
         ),
       );
@@ -185,11 +206,13 @@ class _MatrixInteractiveCalendarState
         ref.invalidate(pendingAssignmentsProvider);
         AppNotifications.success(
           res.failed > 0
-              ? '${res.removed} kayıt çıkarıldı, ${res.failed} kayıt çıkarılamadı.'
-              : '${res.removed} kayıt çıkarıldı.',
+              ? l10n.matrixCalendarRecordsRemovedPartial(res.removed, res.failed)
+              : l10n.matrixCalendarRecordsRemoved(res.removed),
         );
       } else if (res.failed > 0) {
-        AppNotifications.error('${res.failed} kayıt çıkarılamadı.');
+        AppNotifications.error(
+          l10n.matrixCalendarRecordsRemoveFailedCount(res.failed),
+        );
       }
       setState(() {
         _busy = false;
@@ -220,14 +243,14 @@ class _MatrixInteractiveCalendarState
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
     }
-    final parts = <String>['${res.succeeded} güne eklendi'];
-    if (res.conflicts > 0) parts.add('${res.conflicts} gün çakışma');
-    if (res.failed > 0) parts.add('${res.failed} gün hata');
+    final parts = <String>[l10n.matrixCalendarAddedDaysPart(res.succeeded)];
+    if (res.conflicts > 0) parts.add(l10n.matrixDayConflictDaysPart(res.conflicts));
+    if (res.failed > 0) parts.add(l10n.matrixDayFailedDaysPart(res.failed));
     final msg = '${parts.join(', ')}.';
     if (res.succeeded > 0) {
       AppNotifications.approvalResult(msg, pendingApproval: !session.isAdmin);
     } else if (res.failed > 0 && res.conflicts == 0) {
-      AppNotifications.error('Kayıt eklenemedi ($msg)');
+      AppNotifications.error(l10n.matrixCalendarAddFailedSummary(msg));
     } else {
       AppNotifications.warning(msg);
     }
@@ -270,7 +293,9 @@ class _MatrixInteractiveCalendarState
                   color: _batchMode ? context.accentOrOlive : null,
                 ),
                 label: Text(
-                  _batchMode ? 'Seri Açık' : 'Seri Ekle/Çıkar',
+                  _batchMode
+                      ? context.l10n.matrixCalendarBatchOpenChip
+                      : context.l10n.matrixCalendarBatchToggleChip,
                   style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 onPressed: _busy ? null : _toggleBatchMode,
@@ -404,7 +429,7 @@ class _MatrixInteractiveCalendarState
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                'Çıkarmak için buraya bırak',
+                                context.l10n.matrixCalendarDropToRemove,
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,

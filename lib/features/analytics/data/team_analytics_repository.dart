@@ -1,9 +1,11 @@
+import 'dart:ui' show Locale;
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/auth/domain/user_session.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/domain/duty_coverage.dart';
 import 'package:personelapp2/features/personnel/data/personnel_repository.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/team_analytics.dart';
 import '../domain/monthly_analytics_rows.dart';
 import '../domain/analytics_duty_resolver.dart';
@@ -121,6 +123,7 @@ class TeamAnalyticsRepository {
       required DateTime headcountAsOf,
       required AnalyticsDutyResolver dutyResolver,
       Map<int, Set<String>> reportLeaves = const {}}) {
+    final l10n = lookupAppLocalizations(const Locale('tr'));
     final entries = <AnalyticsEntry>[];
     final unknown = <AnalyticsEntry>[];
     final availableDuties = <String>{};
@@ -162,13 +165,13 @@ class TeamAnalyticsRepository {
           personnelId: p.id,
           personnelName: p.adSoyad,
           teamId: a.gorevTimId,
-          teamName: names[a.gorevTimId] ?? a.gorevTimAdi ?? 'Timi bilinmiyor',
+          teamName: names[a.gorevTimId] ?? a.gorevTimAdi ?? l10n.commonUnknownTeam,
           duty: duty,
           status: a.durum,
           coveredDates: dates);
       if (a.gorevTimId == null) {
         if (isAdmin) {
-          if (a.gorevTimAdi == 'Tim dışı') {
+          if (a.gorevTimAdi == l10n.commonOutsideTeam) {
             entries.add(entry);
             activities
                 .putIfAbsent(
