@@ -8,6 +8,7 @@ import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_import_activities_dialog.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   for (final scenario in [
@@ -19,6 +20,7 @@ void main() {
   ]) {
     testWidgets('TEM import refreshes selected scope on submit: $scenario',
         (tester) async {
+      SharedPreferences.setMockInitialValues({});
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
       final team = await db.into(db.timTable).insert(

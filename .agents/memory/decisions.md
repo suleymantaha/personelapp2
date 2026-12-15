@@ -20,3 +20,15 @@
 - **Durum:** ACTIVE
 - **Karar:** Kullanıcıya görünen tüm UI metinleri, dışa aktarım başlıkları/mesajları (PDF, Excel, HTML, XML, PNG, yedekleme) ve repository/servis kullanıcı hata mesajları `lib/l10n/app_tr.arb` üzerinden (`l10n.yaml` + `flutter gen-l10n`) üretilir; widget'larda `context.l10n`, servis/domain katmanında `lookupAppLocalizations(const Locale('tr'))` kullanılır. Koda örnek telefon/plaka/kişi verisi veya eski ürün adı yazılmaz; yalnızca kanonik DB durum/rol kodları ve resmi tabur alan sözleşmeleri domain sabiti olarak tutulur.
 - **Neden:** Tüm ekran ve çıktılarda dil/terminoloji tutarlılığı sağlamak, sızmış örnek verileri temizlemek ve `dart run tool/find_hardcoded.dart` ile sıfır hardcoded UI metni kapısını korumak.
+
+## DEC-004 — Raporlama V2 Kokpit, Birleşik `DutyColorPalette` ve Matris İçi X Sekmesi
+- **Tarih:** 2026-12-15
+- **Durum:** ACTIVE
+- **Karar:** Çarpı (X) takibi tim odaklı hizalı kartlarla `MonthlyMatrixScreen` içine sekme (`Matris` / `Çarpı (X) Takibi`) olarak taşındı; tüm görev/izin renkleri merkezi `DutyColorPalette` üzerinde birleştirildi; analitik sayfası V2 kokpit (denge skoru, tim aralık grafiği, satır içi `PersonnelCalendarSheet` yönetimi ve 16:9 PDF/Excel özeti) yapısına geçirildi.
+- **Neden:** Çarpı gün sayısı, görev dağılımı ve tim dengesini tek bakışta sade biçimde izlemek ve ekranlar arası renk/veri kopukluğunu önlemek.
+
+## DEC-005 — TEMGÜNDRAP Matbu Açıklama Şablonları
+- **Tarih:** 2026-12-15
+- **Durum:** ACTIVE
+- **Karar:** Faaliyet kayıtlarından TEMGÜNDRAP'a aktarım yapılırken görev türüne göre eşleşen yerel matbu açıklama şablonları (`TemgundrapDescriptionTemplates` + `SharedPreferences`) otomatik veya seçmeli olarak uygulanır; eşleşme yoksa kart başlığı korunur.
+- **Neden:** Standart günlük faaliyet açıklamalarının her aktarımda tekrar elle yazılmasını önlemek.

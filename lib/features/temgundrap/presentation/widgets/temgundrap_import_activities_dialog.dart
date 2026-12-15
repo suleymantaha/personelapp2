@@ -7,6 +7,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_activity_converter.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_description_picker.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
 class TemgundrapImportActivitiesDialog extends ConsumerStatefulWidget {
@@ -147,10 +148,18 @@ class _TemgundrapImportActivitiesDialogState
                 sources: selectedActivities,
                 selectedAssignmentIds: selectedAssignments.map((a) => a.id),
               );
+      if (!mounted) return;
+      final descriptions = await pickTemgundrapDescriptions(
+        context,
+        activities: snapshot.operationalActivities,
+        assignments: snapshot.assignments,
+      );
+      if (descriptions == null || !mounted) return;
       final operations = TemgundrapActivityConverter.convertAll(
         activities: snapshot.operationalActivities,
         allAssignments: snapshot.assignments,
         personnelMap: snapshot.personnelMap,
+        descriptions: descriptions,
       );
       if (mounted) Navigator.pop(context, operations);
     } catch (error) {

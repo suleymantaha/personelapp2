@@ -11665,6 +11665,114 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER'**
   String get militaryRosterPlainTextHeader;
+
+  /// No description provided for @temgundrapDescriptionTemplatesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklamalar'**
+  String get temgundrapDescriptionTemplatesTitle;
+
+  /// No description provided for @temgundrapDescriptionTemplatesOpenSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklamalar açılamadı veya kaydedilemedi.'**
+  String get temgundrapDescriptionTemplatesOpenSaveFailed;
+
+  /// No description provided for @temgundrapDescriptionTemplatesEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz matbu açıklama eklenmedi.'**
+  String get temgundrapDescriptionTemplatesEmpty;
+
+  /// No description provided for @temgundrapDescriptionTemplatesRemoveTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak listeden kaldır'**
+  String get temgundrapDescriptionTemplatesRemoveTooltip;
+
+  /// No description provided for @temgundrapDescriptionTemplatesCancel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get temgundrapDescriptionTemplatesCancel;
+
+  /// No description provided for @temgundrapDescriptionTemplatesAdd.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ekle'**
+  String get temgundrapDescriptionTemplatesAdd;
+
+  /// No description provided for @temgundrapDescriptionTemplatesSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get temgundrapDescriptionTemplatesSave;
+
+  /// No description provided for @temgundrapDescriptionTemplatesAddTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklama ekle'**
+  String get temgundrapDescriptionTemplatesAddTitle;
+
+  /// No description provided for @temgundrapDescriptionTemplatesEditTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklamayı düzenle'**
+  String get temgundrapDescriptionTemplatesEditTitle;
+
+  /// No description provided for @temgundrapDescriptionTemplatesActivityTypeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet türü'**
+  String get temgundrapDescriptionTemplatesActivityTypeLabel;
+
+  /// No description provided for @temgundrapDescriptionTemplatesPickTypeTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kayıtlı türlerden seç'**
+  String get temgundrapDescriptionTemplatesPickTypeTooltip;
+
+  /// No description provided for @temgundrapDescriptionTemplatesTypeRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Faaliyet türü zorunlu.'**
+  String get temgundrapDescriptionTemplatesTypeRequired;
+
+  /// No description provided for @temgundrapDescriptionTemplatesTextLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklama'**
+  String get temgundrapDescriptionTemplatesTextLabel;
+
+  /// No description provided for @temgundrapDescriptionTemplatesTextRequired.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama zorunlu.'**
+  String get temgundrapDescriptionTemplatesTextRequired;
+
+  /// No description provided for @temgundrapDescriptionTemplatesApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get temgundrapDescriptionTemplatesApply;
+
+  /// No description provided for @temgundrapDescriptionPickerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matbu açıklama: {activityName}'**
+  String temgundrapDescriptionPickerTitle(String activityName);
+
+  /// No description provided for @temgundrapDescriptionUseCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart başlığını kullan'**
+  String get temgundrapDescriptionUseCardTitle;
+
+  /// No description provided for @temgundrapDescriptionCancelImport.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarımı iptal et'**
+  String get temgundrapDescriptionCancelImport;
 }
 
 class _AppLocalizationsDelegate

@@ -7020,4 +7020,66 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get militaryRosterPlainTextHeader =>
       'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER';
+
+  @override
+  String get temgundrapDescriptionTemplatesTitle => 'Matbu açıklamalar';
+
+  @override
+  String get temgundrapDescriptionTemplatesOpenSaveFailed =>
+      'Matbu açıklamalar açılamadı veya kaydedilemedi.';
+
+  @override
+  String get temgundrapDescriptionTemplatesEmpty =>
+      'Henüz matbu açıklama eklenmedi.';
+
+  @override
+  String get temgundrapDescriptionTemplatesRemoveTooltip =>
+      'Taslak listeden kaldır';
+
+  @override
+  String get temgundrapDescriptionTemplatesCancel => 'Vazgeç';
+
+  @override
+  String get temgundrapDescriptionTemplatesAdd => 'Ekle';
+
+  @override
+  String get temgundrapDescriptionTemplatesSave => 'Kaydet';
+
+  @override
+  String get temgundrapDescriptionTemplatesAddTitle => 'Matbu açıklama ekle';
+
+  @override
+  String get temgundrapDescriptionTemplatesEditTitle =>
+      'Matbu açıklamayı düzenle';
+
+  @override
+  String get temgundrapDescriptionTemplatesActivityTypeLabel => 'Faaliyet türü';
+
+  @override
+  String get temgundrapDescriptionTemplatesPickTypeTooltip =>
+      'Kayıtlı türlerden seç';
+
+  @override
+  String get temgundrapDescriptionTemplatesTypeRequired =>
+      'Faaliyet türü zorunlu.';
+
+  @override
+  String get temgundrapDescriptionTemplatesTextLabel => 'Matbu açıklama';
+
+  @override
+  String get temgundrapDescriptionTemplatesTextRequired => 'Açıklama zorunlu.';
+
+  @override
+  String get temgundrapDescriptionTemplatesApply => 'Uygula';
+
+  @override
+  String temgundrapDescriptionPickerTitle(String activityName) {
+    return 'Matbu açıklama: $activityName';
+  }
+
+  @override
+  String get temgundrapDescriptionUseCardTitle => 'Kart başlığını kullan';
+
+  @override
+  String get temgundrapDescriptionCancelImport => 'Aktarımı iptal et';
 }

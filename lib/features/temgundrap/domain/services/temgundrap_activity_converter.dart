@@ -34,6 +34,7 @@ class TemgundrapActivityConverter {
     required List<FaaliyetPersonelAtamaTableData> allAssignments,
     required Map<int, PersonelTableData> personnelMap,
     String? issuingUnit,
+    Map<int, String> descriptions = const {},
   }) {
     final assignmentsByActivity = <int, List<FaaliyetPersonelAtamaTableData>>{};
     for (final a in allAssignments) {
@@ -46,6 +47,7 @@ class TemgundrapActivityConverter {
         assignments: assignmentsByActivity[activity.id] ?? const [],
         personnelMap: personnelMap,
         issuingUnit: issuingUnit,
+        description: descriptions[activity.id],
       );
     }).toList();
   }
@@ -57,6 +59,7 @@ class TemgundrapActivityConverter {
     required List<FaaliyetPersonelAtamaTableData> assignments,
     required Map<int, PersonelTableData> personnelMap,
     String? issuingUnit,
+    String? description,
   }) {
     // 1. Calculate Strength
     var officer = 0;
@@ -210,7 +213,9 @@ class TemgundrapActivityConverter {
       startAt: startAt,
       endAt: endAt,
       purpose: purpose,
-      description: activity.faaliyetAdi.trim(),
+      description: description?.trim().isNotEmpty == true
+          ? description!.trim()
+          : activity.faaliyetAdi.trim(),
     );
   }
 }

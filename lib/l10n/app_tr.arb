@@ -5518,5 +5518,30 @@
   "bulkImportDefaultCreator": "Admin (Toplu Aktarım)",
   "monthlyMatrixTabGrid": "Matris",
   "monthlyMatrixTabXTracking": "Çarpı (X) Takibi",
-  "militaryRosterPlainTextHeader": "S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER"
+  "militaryRosterPlainTextHeader": "S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER",
+  "temgundrapDescriptionTemplatesTitle": "Matbu açıklamalar",
+  "temgundrapDescriptionTemplatesOpenSaveFailed": "Matbu açıklamalar açılamadı veya kaydedilemedi.",
+  "temgundrapDescriptionTemplatesEmpty": "Henüz matbu açıklama eklenmedi.",
+  "temgundrapDescriptionTemplatesRemoveTooltip": "Taslak listeden kaldır",
+  "temgundrapDescriptionTemplatesCancel": "Vazgeç",
+  "temgundrapDescriptionTemplatesAdd": "Ekle",
+  "temgundrapDescriptionTemplatesSave": "Kaydet",
+  "temgundrapDescriptionTemplatesAddTitle": "Matbu açıklama ekle",
+  "temgundrapDescriptionTemplatesEditTitle": "Matbu açıklamayı düzenle",
+  "temgundrapDescriptionTemplatesActivityTypeLabel": "Faaliyet türü",
+  "temgundrapDescriptionTemplatesPickTypeTooltip": "Kayıtlı türlerden seç",
+  "temgundrapDescriptionTemplatesTypeRequired": "Faaliyet türü zorunlu.",
+  "temgundrapDescriptionTemplatesTextLabel": "Matbu açıklama",
+  "temgundrapDescriptionTemplatesTextRequired": "Açıklama zorunlu.",
+  "temgundrapDescriptionTemplatesApply": "Uygula",
+  "temgundrapDescriptionPickerTitle": "Matbu açıklama: {activityName}",
+  "@temgundrapDescriptionPickerTitle": {
+    "placeholders": {
+      "activityName": {
+        "type": "String"
+      }
+    }
+  },
+  "temgundrapDescriptionUseCardTitle": "Kart başlığını kullan",
+  "temgundrapDescriptionCancelImport": "Aktarımı iptal et"
 }

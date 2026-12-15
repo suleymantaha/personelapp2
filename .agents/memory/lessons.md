@@ -20,3 +20,15 @@
 - **Belirti:** Matristen görev taşırken çakışmada kaynak kaydın silinmesi + boş hayalet kart kalması; ay değişiminde 30/31 günlerinin sonraki aya taşması; `timId IS NULL` komutanlarda 20-X kuralının atlanması; `Tim dışı` nöbetlerin ve `RaporKayitTable` raporlarının çapraz-modülde kaybolması.
 - **Kök Neden:** `createActivityWithAssignments` çakışmada exception atmak yerine boş kart açıp atamayı sessizce atlıyordu; UI katmanı `person.copyWith(timId: ...)` ile bellek içi modeli değiştiriyordu; tarih hesaplarında `Duration(days: 1)` ve eksik `didUpdateWidget` kullanılmıştı.
 - **Önleyici Aksiyon:** Tekil matris ekleme/taşıma işlemlerinde `assignOrMoveOnMatrixDate` (tek `db.transaction` + `excludeAssignmentId`) kullan; `PersonelTableData.timId` modelini görünüm gruplaması için asla mutasyona uğratma; takvim günü ilerletmelerinde `Duration(days: 1)` yerine `DateTime(y, m, d + 1)` ve gün farklarında `DateTime.utc(y, m, d)` kullan.
+
+## LES-004 — Eski Dal Entegrasyonunda Flutter 3.50+ `material_ui`, L10n ve A4 Sayfalama Korunumu
+- **Tarih:** 2026-12-15
+- **Belirti:** Eski dallardan (`feat/temgundrap-templates-and-roster-pagination` vb.) doğrudan merge/cherry-pick yapıldığında `package:flutter/material.dart` importları `deprecated_member_use` üretir, sabit Türkçe UI metinleri `find_hardcoded.dart` kapısını bozar ve eski sayfalama commit'leri (`9fec30b`) güncel A4 düzeltmeleriyle (`924a924`) çakışır.
+- **Kök Neden:** Flutter 3.50+ `package:material_ui/material_ui.dart` geçişi ve `DEC-003` tam `app_tr.arb` yerelleştirmesi eski dallardan sonra devreye alındı.
+- **Önleyici Aksiyon:** Eski dal entegrasyonunda yalnızca güncel mimariyle uyumlu özellik commit'lerini seçerek al; yeni/taşınan dosyaları `package:material_ui/material_ui.dart` ve `app_tr.arb` (`flutter gen-l10n`) yapısına uyarla; `SharedPreferences` kullanan akışların widget testlerinde Windows `FakeAsync` takılmasını önlemek için `SharedPreferences.setMockInitialValues({})` kur ve tam `flutter test` ile doğrula.
+
+## LES-005 — Paralel Konuşma Takibinde `RUN_STATE_IDLE` Arka Plan Görev Tuzağı
+- **Tarih:** 2026-12-15
+- **Belirti:** `ConversationService/GetConversation` çıktısı `RUN_STATE_IDLE` görünürken ilgili konuşmanın arka plan `flutter test` veya `flutter build` komutu hala çalışıyor olabilir ve görev bittiğinde konuşma yeniden uyanıp commit atar.
+- **Kök Neden:** Asenkron arka plan komutu bekleyen konuşmalar bildirim gelene kadar sunucu tarafında `IDLE` durumunda bekler.
+- **Önleyici Aksiyon:** Paralel konuşmaları beklerken `runState == RUN_STATE_IDLE` kontrolüne ek olarak `.system_generated/tasks/` loglarını, son transcript adımını ve `git status` temizliğini doğrulamadan dal birleştirmeye başlama.

@@ -1,7 +1,9 @@
 import 'dart:convert';
 
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TemgundrapApproverDefaults {
@@ -47,6 +49,29 @@ class TemgundrapRepository {
 
   static const _storageKey = 'temgundrap_documents_v1';
   static const _defaultsKey = 'temgundrap_approver_defaults_v1';
+
+  static const _descriptionTemplatesKey = 'temgundrap_description_templates_v1';
+
+  Future<Map<String, List<String>>> getDescriptionTemplates() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_descriptionTemplatesKey);
+    if (raw == null) return {};
+    final json = jsonDecode(raw) as Map<String, dynamic>;
+    return json.map((key, texts) =>
+        MapEntry(key, List<String>.from(texts as List<dynamic>)));
+  }
+
+  Future<void> saveDescriptionTemplates(Map<String, List<String>> entries) =>
+      _serialized(() async {
+        final prefs = await SharedPreferences.getInstance();
+        if (!await prefs.setString(
+            _descriptionTemplatesKey, jsonEncode(entries))) {
+          throw StateError(
+            lookupAppLocalizations(const Locale('tr'))
+                .temgundrapDescriptionTemplatesOpenSaveFailed,
+          );
+        }
+      });
 
   Future<TemgundrapApproverDefaults> getApproverDefaults() async {
     final prefs = await SharedPreferences.getInstance();

@@ -248,12 +248,12 @@ Line 441: if ((event['tarih'] != '' && TaskTeamHistory.validDay(date) == null) |
 Line 442: (action != 'eklendi' && action != 'çıkarıldı') ||
 
 lib\features\temgundrap\domain\services\temgundrap_activity_converter.dart (6 oge)
-Line 129: String purpose = 'GÖREVLENDİRME';
-Line 132: purpose = 'YOL EMNİYETİ';
-Line 137: purpose = 'NAKİL EMNİYETİ';
-Line 139: purpose = 'DEVRİYE';
-Line 141: purpose = 'ASAYİŞ';
-Line 148: if (p == 'DİĞER' || p == 'GÖREVLENDİRME') continue;
+Line 132: String purpose = 'GÖREVLENDİRME';
+Line 135: purpose = 'YOL EMNİYETİ';
+Line 140: purpose = 'NAKİL EMNİYETİ';
+Line 142: purpose = 'DEVRİYE';
+Line 144: purpose = 'ASAYİŞ';
+Line 151: if (p == 'DİĞER' || p == 'GÖREVLENDİRME') continue;
 
 lib\core\database\database.dart (5 oge)
 Line 101: 'SELECT a.id, a.personel_id, f.tarih FROM faaliyet_personel_atama_table a '
@@ -284,11 +284,11 @@ Line 14: 'Eğt.Hrk. ve İsth.Ks.A',
 Line 16: RosterSigner('TASDİK EDEN', 'Serdar YILDIZ', 'J.Yb.', 'J.Komd.Öz.Hrk.Tb.K.'),
 
 lib\features\temgundrap\data\temgundrap_repository.dart (5 oge)
-Line 61: 'Failed to decode TEMGÜNDRAP approver defaults JSON',
-Line 69: throw StateError('Failed to save TEMGÜNDRAP approver defaults');
-Line 92: 'Failed to decode TEMGÜNDRAP documents JSON',
-Line 137: 'Failed to rollback TEMGÜNDRAP storage after write failure',
-Line 156: if (!saved) throw StateError('Failed to save TEMGÜNDRAP documents to storage');
+Line 86: 'Failed to decode TEMGÜNDRAP approver defaults JSON',
+Line 94: throw StateError('Failed to save TEMGÜNDRAP approver defaults');
+Line 117: 'Failed to decode TEMGÜNDRAP documents JSON',
+Line 162: 'Failed to rollback TEMGÜNDRAP storage after write failure',
+Line 181: if (!saved) throw StateError('Failed to save TEMGÜNDRAP documents to storage');
 
 lib\core\services\task_team_history.dart (4 oge)
 Line 35: 'SELECT h.tarih, h.islem, h.tim_id, t.tim_adi FROM '
