@@ -103,6 +103,10 @@ class ExcelXmlGenerator {
         ..value = IntCellValue(day)
         ..cellStyle = headerStyle;
     }
+    final totalXCol = daysInMonth + 3;
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: totalXCol, rowIndex: 0))
+      ..value = TextCellValue('Toplam X')
+      ..cellStyle = headerStyle;
 
     // Personnel Data Rows
     for (var i = 0; i < personnel.length; i++) {
@@ -122,6 +126,7 @@ class ExcelXmlGenerator {
         ..cellStyle = cellNormalStyle;
 
       final pStatusMap = matrixData[p.id] ?? {};
+      var totalX = 0;
 
       for (var day = 1; day <= daysInMonth; day++) {
         final status = pStatusMap[day]?.displayCode ?? '-';
@@ -132,6 +137,7 @@ class ExcelXmlGenerator {
         if (status == 'X') {
           cellText = 'X';
           styleToUse = cellGorevliStyle;
+          totalX++;
         } else if (status == 'İZ') {
           cellText = 'İZ';
           styleToUse = cellIzinliStyle;
@@ -154,6 +160,11 @@ class ExcelXmlGenerator {
           ..value = TextCellValue(cellText)
           ..cellStyle = styleToUse;
       }
+
+      sheet.cell(CellIndex.indexByColumnRow(
+          columnIndex: totalXCol, rowIndex: rowIndex))
+        ..value = IntCellValue(totalX)
+        ..cellStyle = cellNormalStyle;
     }
 
     sheet
@@ -163,6 +174,7 @@ class ExcelXmlGenerator {
     for (var day = 1; day <= daysInMonth; day++) {
       sheet.setColumnWidth(day + 2, 5);
     }
+    sheet.setColumnWidth(totalXCol, 12);
 
     final encoded = excel.encode();
     return encoded ?? <int>[];

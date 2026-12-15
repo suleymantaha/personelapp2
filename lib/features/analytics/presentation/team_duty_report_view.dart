@@ -1,6 +1,8 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import '../domain/team_analytics.dart';
+import '../domain/x_day_summary.dart';
 import 'team_report_details.dart';
 import 'team_report_records.dart';
 
@@ -51,6 +53,11 @@ class TeamDutyReportView extends StatelessWidget {
 
   Widget _team(BuildContext context, int id) {
     final slice = data.forTeam(id);
+    final summary = AnalyticsExecutiveSummary.fromAnalytics(slice);
+    final teamX = summary.teamById(id);
+    final avgText = teamX == null
+        ? ''
+        : ' · ${teamX.totalXDays} X (Ort. ${NumberFormat('0.0', 'tr_TR').format(teamX.averageXPerPerson)} X)';
     final name = data.teams[id] ?? 'Tim #$id';
     final theme = Theme.of(context);
     final duties = slice.duties
@@ -80,7 +87,7 @@ class TeamDutyReportView extends StatelessWidget {
               style: theme.textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.bold)),
           subtitle: Text('${reportRecords(slice.entries).length} görev kaydı · '
-              '${reportPeople(slice.entries)} farklı kişi'),
+              '${reportPeople(slice.entries)} farklı kişi$avgText'),
           children: [
             Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),

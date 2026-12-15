@@ -33,5 +33,7 @@ void main() {
     final sheet = Excel.decodeBytes(bytes).tables.values.single;
     expect(sheet.rows[1][14]!.value.toString(), 'X');
     expect(sheet.rows[1][15]!.value.toString(), '-');
+    expect(sheet.rows[0][34]!.value.toString(), 'Toplam X');
+    expect(sheet.rows[1][34]!.value, IntCellValue(1));
   });
 }

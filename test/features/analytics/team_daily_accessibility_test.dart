@@ -45,6 +45,7 @@ void main() {
       await tester.pumpAndSettle();
       final duty = find.byKey(const ValueKey('report-duty-1-NÖBETÇİ HEYETİ'));
       await tester.ensureVisible(duty);
+      await tester.pumpAndSettle();
       await tester.tap(duty);
       await tester.pumpAndSettle();
       expect(find.text('Uzun Personel Adı'), findsOneWidget);

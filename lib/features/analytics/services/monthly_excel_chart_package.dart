@@ -76,8 +76,9 @@ List<int> addMonthlyExcelCharts(
 }
 
 void _freezeHeaders(Archive archive) {
-  for (var id = 1; id <= 5; id++) {
+  for (var id = 1; id <= 6; id++) {
     final path = 'xl/worksheets/sheet$id.xml';
+    if (archive.findFile(path) == null) continue;
     final sheet = XmlDocument.parse(_read(archive, path));
     final view = sheet.findAllElements('sheetView').single;
     // pane must precede selection in CT_SheetView. Replace both, retaining

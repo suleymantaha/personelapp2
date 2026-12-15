@@ -14,6 +14,7 @@ class MonthlyAnalyticsExcelExporter {
     _duties(excel, report);
     _teams(excel, report);
     _quality(excel, report);
+    _personnelX(excel, report);
     excel.setDefaultSheet('Özet');
     excel.delete('Sheet1');
     return addMonthlyExcelCharts(excel.encode()!, report);
@@ -175,6 +176,27 @@ class MonthlyAnalyticsExcelExporter {
           ],
         ],
         wide: true);
+  }
+
+  static void _personnelX(Excel excel, MonthlyAnalyticsReport r) {
+    final people = r.executiveSummary.personnel;
+    _sheet(excel, 'Personel X', [
+      ['S.No', 'Personel', 'Tim', 'Net X Günü', 'Yapılan Görev', 'Görev Kırılımı'],
+      for (var i = 0; i < people.length; i++)
+        [
+          i + 1,
+          people[i].personnelName,
+          people[i].teamName,
+          people[i].xDays,
+          people[i].taskCount,
+          people[i]
+              .dutyDays
+              .entries
+              .map((e) => '${e.key}: ${e.value} X')
+              .join(', '),
+        ],
+      if (people.isEmpty) ['-', 'Kayıt yok', '-', 0, 0, '-'],
+    ]);
   }
 
   static void _sheet(Excel excel, String name, List<List<Object>> rows,

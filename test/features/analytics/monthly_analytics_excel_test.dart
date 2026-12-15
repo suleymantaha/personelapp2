@@ -13,7 +13,7 @@ void main() {
     final bytes =
         MonthlyAnalyticsExcelExporter.generate(report(headcount: 2407));
     final archive = ZipDecoder().decodeBytes(bytes);
-    for (var id = 1; id <= 5; id++) {
+    for (var id = 1; id <= 6; id++) {
       final sheet = XmlDocument.parse(utf8.decode(archive
           .findFile('xl/worksheets/sheet$id.xml')!
           .content as List<int>));
@@ -75,7 +75,7 @@ void main() {
     final bytes = MonthlyAnalyticsExcelExporter.generate(report());
     final book = Excel.decodeBytes(bytes);
     expect(book.tables.keys,
-        ['Özet', 'Günlük', 'Görevler', 'Tim Matrisi', 'Kalite']);
+        ['Özet', 'Günlük', 'Görevler', 'Tim Matrisi', 'Kalite', 'Personel X']);
     Object? value(String sheet, String cell) =>
         book[sheet].cell(CellIndex.indexByString(cell)).value;
     expect(value('Özet', 'B8'), IntCellValue(3));

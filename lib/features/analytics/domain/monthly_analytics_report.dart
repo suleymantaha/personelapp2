@@ -1,6 +1,8 @@
 import 'monthly_analytics_rows.dart';
 import 'team_analytics.dart';
+import 'x_day_summary.dart';
 export 'monthly_analytics_rows.dart';
+export 'x_day_summary.dart';
 
 /// Immutable source-date report shared by UI and XLSX. Covered days deliberately
 /// do not turn a single assignment into multiple new assignments.
@@ -57,7 +59,8 @@ class MonthlyAnalyticsReport {
             .length,
         days = List.unmodifiable(daily),
         duties = List.unmodifiable(_duties(rows)),
-        teams = List.unmodifiable(_teams(data, rows, includeEmpty: true));
+        teams = List.unmodifiable(_teams(data, rows, includeEmpty: true)),
+        executiveSummary = AnalyticsExecutiveSummary.fromAnalytics(data);
 
   final String start, end, teamLabel, dutyLabel, status;
   final DateTime asOf;
@@ -71,6 +74,7 @@ class MonthlyAnalyticsReport {
   final List<MonthlyAnalyticsDay> days;
   final List<MonthlyDutyCount> duties;
   final List<MonthlyTeamRow> teams;
+  final AnalyticsExecutiveSummary executiveSummary;
   int get recordedDays => days.where((day) => day.assignments > 0).length;
   int get totalDays => days.length;
   double get teamCoverage =>
