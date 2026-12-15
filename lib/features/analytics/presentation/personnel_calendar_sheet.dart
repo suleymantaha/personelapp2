@@ -208,31 +208,64 @@ class _PersonnelCalendarSheetState
           ),
           if (monthDuties.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 4,
-              children: [
-                for (final duty in monthDuties)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          color: DutyColorPalette.colorFor(duty, isDark: isDark),
-                          shape: BoxShape.circle,
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < monthDuties.length; i++)
+                    Builder(builder: (context) {
+                      final duty = monthDuties[i];
+                      final color =
+                          DutyColorPalette.colorFor(duty, isDark: isDark);
+                      final textColor = isDark
+                          ? Color.lerp(color, Colors.white, 0.45)!
+                          : Color.lerp(color, Colors.black, 0.30)!;
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          right: i == monthDuties.length - 1 ? 0 : 6,
                         ),
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        duty,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
-              ],
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: color.withValues(
+                              alpha: isDark ? 0.18 : 0.12,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: color.withValues(
+                                alpha: isDark ? 0.50 : 0.40,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: color,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 5),
+                              Text(
+                                duty,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: textColor,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 12),

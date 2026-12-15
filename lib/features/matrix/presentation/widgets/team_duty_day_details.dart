@@ -56,8 +56,9 @@ class TeamDutyDayDetails extends StatelessWidget {
     BuildContext context,
     TeamDutyGroupDto group,
     int index,
-    int groupIndex,
-  ) {
+    int groupIndex, {
+    required double width,
+  }) {
     final name = group.personelAdlari[index];
     final isDuplicate =
         group.personelAdlari.where((value) => value == name).length > 1;
@@ -66,11 +67,9 @@ class TeamDutyDayDetails extends StatelessWidget {
         : null;
     final label = isDuplicate && id != null ? '$name (#$id)' : name;
 
-    return ConstrainedBox(
+    return SizedBox(
       key: ValueKey('team-day-person-chip-$groupIndex-$index'),
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width - 64,
-      ),
+      width: width,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: context.colorScheme.surfaceContainer,
@@ -80,15 +79,14 @@ class TeamDutyDayDetails extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
-            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.person_outline_rounded,
                   size: 16, color: context.textSecondary),
               const SizedBox(width: 7),
-              Flexible(
+              Expanded(
                 child: Text(
                   label,
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context)
                       .textTheme
@@ -304,18 +302,41 @@ class TeamDutyDayDetails extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
-                                children: [
-                                  for (var i = 0;
-                                      i < group.personelAdlari.length;
-                                      i++)
-                                    _personChip(context, group, i, groupIndex),
-                                ],
-                              ),
+                            LayoutBuilder(
+                              builder: (context, constraints) {
+                                final largeText =
+                                    MediaQuery.textScalerOf(context).scale(1) >=
+                                        1.35;
+                                final cols = largeText ||
+                                        constraints.maxWidth < 260
+                                    ? 1
+                                    : constraints.maxWidth >= 520
+                                        ? 3
+                                        : 2;
+                                const gap = 8.0;
+                                final tileWidth = (constraints.maxWidth -
+                                        (cols - 1) * gap) /
+                                    cols;
+                                return Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Wrap(
+                                    spacing: gap,
+                                    runSpacing: gap,
+                                    children: [
+                                      for (var i = 0;
+                                          i < group.personelAdlari.length;
+                                          i++)
+                                        _personChip(
+                                          context,
+                                          group,
+                                          i,
+                                          groupIndex,
+                                          width: tileWidth,
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
                           ],
                         ),
