@@ -10,6 +10,10 @@ import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
+import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
+import 'package:personelapp2/features/analytics/domain/x_day_summary.dart';
+import 'package:personelapp2/features/analytics/presentation/personnel_x_view.dart';
+import 'package:personelapp2/features/analytics/presentation/team_analytics_provider.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_personnel_order.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_management_sheet.dart';
@@ -37,6 +41,7 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   bool _isMobileSearchOpen = false;
+  int _selectedTab = 0;
 
   // Her bir timin açık/kapalı durumunu takip eden Set (null = timsiz)
   final Set<int?> _expandedTeamIds = {};
@@ -109,7 +114,9 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
               personnel: orderMatrixPersonnel(availablePersonnel, squads),
               matrixData: matrixData,
             );
-    final body = personnelAsync.when(
+    final body = _selectedTab == 1
+        ? _buildXTrackingTab(context)
+        : personnelAsync.when(
       data: (rawPersonnelList) {
         final filteredPersonnel = _personnelAvailableToSession(
           rawPersonnelList,
@@ -158,6 +165,13 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
           Center(child: Text('${context.l10n.commonError}: $err')),
     );
 
+    final tabbedBody = Column(
+      children: [
+        _buildModeTabs(context),
+        Expanded(child: body),
+      ],
+    );
+
     if (context.isMobile) {
       return _guardSearchBack(Scaffold(
         body: TurkishFlagWatermarkBackground(
@@ -171,7 +185,7 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
                 onExport: onExport,
               ),
             ],
-            body: body,
+            body: tabbedBody,
           ),
         ),
       ));
@@ -185,8 +199,88 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
         onExport: onExport,
       ),
       body: TurkishFlagWatermarkBackground(
-        child: body,
+        child: tabbedBody,
       ),
     ));
+  }
+
+  Widget _buildModeTabs(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+        child: Row(
+          children: [
+            for (final tab in [
+              (0, 'grid', 'Matris', Icons.grid_on_rounded),
+              (1, 'x', 'Çarpı (X) Takibi', Icons.bar_chart_rounded),
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ChoiceChip(
+                  key: ValueKey('matrix-tab-${tab.$2}'),
+                  avatar: Icon(
+                    tab.$4,
+                    size: 16,
+                    color: _selectedTab == tab.$1
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                  label: Text(tab.$3),
+                  selected: _selectedTab == tab.$1,
+                  selectedColor: scheme.primaryContainer,
+                  checkmarkColor: scheme.onPrimaryContainer,
+                  labelStyle: TextStyle(
+                    color: _selectedTab == tab.$1
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurface,
+                    fontWeight: _selectedTab == tab.$1
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                  ),
+                  onSelected: (_) => setState(() => _selectedTab = tab.$1),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildXTrackingTab(BuildContext context) {
+    final start = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
+    final end = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
+    final fmt = DateFormat('yyyy-MM-dd');
+    final filter = AnalyticsFilter(
+      start: fmt.format(start),
+      end: fmt.format(end),
+    );
+    final analyticsAsync = ref.watch(teamAnalyticsProvider(filter));
+    return analyticsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (err, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('${context.l10n.commonError}: $err'),
+        ),
+      ),
+      data: (data) {
+        final summary = AnalyticsExecutiveSummary.fromAnalytics(data);
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+              children: [
+                PersonnelXView(summary: summary, showMatrixButton: false),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

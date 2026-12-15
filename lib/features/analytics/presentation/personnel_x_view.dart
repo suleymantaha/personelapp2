@@ -12,9 +12,14 @@ import '../domain/x_day_summary.dart';
 import 'personnel_calendar_sheet.dart';
 
 class PersonnelXView extends StatelessWidget {
-  const PersonnelXView({super.key, required this.summary});
+  const PersonnelXView({
+    super.key,
+    required this.summary,
+    this.showMatrixButton = true,
+  });
 
   final AnalyticsExecutiveSummary summary;
+  final bool showMatrixButton;
 
   Future<void> _openTeamCalendar(
     BuildContext context,
@@ -68,44 +73,30 @@ class PersonnelXView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Personel Çarpı (X) Takibi',
-                style: theme.textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ),
-            TextButton.icon(
-              key: const ValueKey('x-open-matrix'),
-              onPressed: () => AppNavigator.toMonthlyMatrix(context),
-              icon: const Icon(Icons.grid_on_rounded, size: 16),
-              label: const Text('Matris'),
-            ),
-          ],
-        ),
-        if (legendDuties.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 10,
-            runSpacing: 6,
+        if (showMatrixButton) ...[
+          Row(
             children: [
-              for (final duty in legendDuties)
-                _legendDot(
-                  context,
-                  duty,
-                  DutyColorPalette.colorFor(duty, isDark: isDark),
+              Expanded(
+                child: Text(
+                  'Personel Çarpı (X) Takibi',
+                  style: theme.textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.bold),
                 ),
-              _legendDot(
-                context,
-                'İZ/RAP',
-                theme.colorScheme.outline.withValues(alpha: 0.7),
+              ),
+              TextButton.icon(
+                key: const ValueKey('x-open-matrix'),
+                onPressed: () => AppNavigator.toMonthlyMatrix(context),
+                icon: const Icon(Icons.grid_on_rounded, size: 16),
+                label: const Text('Matris'),
               ),
             ],
           ),
+          const SizedBox(height: 8),
         ],
-        const SizedBox(height: 12),
+        if (legendDuties.isNotEmpty) ...[
+          _DutyColorLegendBar(duties: legendDuties),
+          const SizedBox(height: 12),
+        ],
         if (allPeople.isEmpty)
           const Padding(
             padding: EdgeInsets.all(24),
@@ -454,28 +445,190 @@ class PersonnelXView extends StatelessWidget {
     );
   }
 
-  Widget _legendDot(BuildContext context, String label, Color color) => Row(
-        mainAxisSize: MainAxisSize.min,
+  String _shortDuty(String duty) {
+    final abbr = DutyAbbreviationMapper.getAbbreviation(duty).trim();
+    if (abbr.isNotEmpty && abbr.length <= 5) return abbr;
+    final clean = duty.trim();
+    return clean.length <= 4 ? clean : clean.substring(0, 4);
+  }
+}
+
+class _DutyColorLegendBar extends StatefulWidget {
+  const _DutyColorLegendBar({required this.duties});
+
+  final List<String> duties;
+
+  @override
+  State<_DutyColorLegendBar> createState() => _DutyColorLegendBarState();
+}
+
+class _DutyColorLegendBarState extends State<_DutyColorLegendBar> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final items = <(String, Color)>[
+      for (final d in widget.duties)
+        (d, DutyColorPalette.colorFor(d, isDark: isDark)),
+      ('İZ/RAP', scheme.outline),
+    ];
+
+    return Container(
+      key: const ValueKey('x-duty-legend'),
+      padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.palette_outlined, size: 15, color: scheme.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'Görev Renkleri (${items.length})',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (items.length > 4)
+                InkWell(
+                  key: const ValueKey('x-legend-toggle'),
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () => setState(() => _expanded = !_expanded),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _expanded ? 'Daralt' : 'Tümü',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Icon(
+                          _expanded
+                              ? Icons.expand_less_rounded
+                              : Icons.expand_more_rounded,
+                          size: 16,
+                          color: scheme.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (!_expanded)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < items.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        right: i == items.length - 1 ? 0 : 6,
+                      ),
+                      child: _pill(context, items[i].$1, items[i].$2, isDark),
+                    ),
+                ],
+              ),
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final cols = constraints.maxWidth >= 520 ? 3 : 2;
+                final cellWidth =
+                    (constraints.maxWidth - (cols - 1) * 6) / cols;
+                return Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final item in items)
+                      SizedBox(
+                        width: cellWidth,
+                        child: _pill(
+                          context,
+                          item.$1,
+                          item.$2,
+                          isDark,
+                          expand: true,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pill(
+    BuildContext context,
+    String label,
+    Color color,
+    bool isDark, {
+    bool expand = false,
+  }) {
+    final theme = Theme.of(context);
+    final textColor = isDark
+        ? Color.lerp(color, Colors.white, 0.45)!
+        : Color.lerp(color, Colors.black, 0.30)!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: isDark ? 0.18 : 0.12),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.50 : 0.40),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         children: [
           Container(
             width: 8,
             height: 8,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+          const SizedBox(width: 6),
+          if (expand)
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: textColor,
+                  fontWeight: FontWeight.w700,
                 ),
-          ),
+              ),
+            )
+          else
+            Text(
+              label,
+              maxLines: 1,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: textColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
         ],
-      );
-
-  String _shortDuty(String duty) {
-    final abbr = DutyAbbreviationMapper.getAbbreviation(duty).trim();
-    if (abbr.isNotEmpty && abbr.length <= 5) return abbr;
-    final clean = duty.trim();
-    return clean.length <= 4 ? clean : clean.substring(0, 4);
+      ),
+    );
   }
 }

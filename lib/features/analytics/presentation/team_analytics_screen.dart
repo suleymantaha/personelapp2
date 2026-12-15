@@ -11,7 +11,6 @@ import 'analytics_balance_hero.dart';
 import 'analytics_details.dart';
 import 'monthly_analytics_view.dart';
 import 'monthly_period_selector.dart';
-import 'personnel_x_view.dart';
 import 'team_analytics_notice.dart';
 import 'team_analytics_provider.dart';
 import 'team_analytics_settings.dart';
@@ -43,7 +42,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   @override
   void initState() {
     super.initState();
-    selectedTab = widget.initialTab.clamp(0, 3);
+    selectedTab = widget.initialTab.clamp(0, 2);
     final now = DateTime.now();
     final format = DateFormat('yyyy-MM-dd');
     filter = widget.initialFilter ??
@@ -70,7 +69,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
       });
 
   void _selectTab(int tab) => setState(() {
-        if (tab == 2 && filter.start == filter.end) {
+        if (tab == 1 && filter.start == filter.end) {
           dailyReturnFilter = filter;
           final date = analyticsDate(filter.start);
           filter = AnalyticsFilter(
@@ -226,9 +225,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                         ],
                       ),
                     ),
-                  ] else if (selectedTab == 1)
-                    PersonnelXView(summary: summary)
-                  else if (selectedTab == 2) ...[
+                  ] else if (selectedTab == 1) ...[
                     MonthlyAnalyticsView(data: data, onFilterChanged: _change),
                     Card(
                       child: ExpansionTile(
@@ -310,9 +307,8 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
         children: [
           for (final tab in [
             (0, 'overview', 'Timler'),
-            (1, 'personnel', 'Çarpı (X)'),
-            (2, 'monthly', 'Aylık Döküm'),
-            (3, 'details', 'Kayıt Ayrıntısı'),
+            (1, 'monthly', 'Aylık Döküm'),
+            (2, 'details', 'Kayıt Ayrıntısı'),
           ])
             Padding(
               padding: const EdgeInsets.only(right: 8),
