@@ -127,10 +127,9 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                   ),
                 ),
 
-                // Tim Açıldığında Gösterilecek 31 Günlük Matris Tablosu
+                // Tim Açıldığında Gösterilecek Aylık Matris Tablosu
                 if (isExpanded)
-                  SingleChildScrollView(
-                    child: Row(
+                  Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Sticky Left Personnel Column
@@ -161,7 +160,9 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                         child: Text(
                                           context.l10n.matrixOrderNumberShort,
                                           style: TextStyle(
-                                            color: context.onAccentOrOlive,
+                                            color: context.dayHeaderTextColor(
+                                              isToday: false,
+                                            ),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 11,
                                           ),
@@ -172,7 +173,9 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                         child: Text(
                                           context.l10n.personnelRank,
                                           style: TextStyle(
-                                            color: context.onAccentOrOlive,
+                                            color: context.dayHeaderTextColor(
+                                              isToday: false,
+                                            ),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 11,
                                           ),
@@ -182,7 +185,9 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                         child: Text(
                                           context.l10n.personnelFullName,
                                           style: TextStyle(
-                                            color: context.onAccentOrOlive,
+                                            color: context.dayHeaderTextColor(
+                                              isToday: false,
+                                            ),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 11,
                                           ),
@@ -194,7 +199,9 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                           context.l10n.matrixTotalShort,
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
-                                            color: context.onAccentOrOlive,
+                                            color: context.dayHeaderTextColor(
+                                              isToday: false,
+                                            ),
                                             fontWeight: FontWeight.bold,
                                             fontSize: 11,
                                           ),
@@ -211,14 +218,7 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                 final rowNumber = index + 1;
                                 final pStatusMap = matrixData[p.id] ?? {};
                                 final dutyCount = pStatusMap.values
-                                    .where(
-                                      (s) =>
-                                          _getAbbreviation(s) != '-' &&
-                                          _getAbbreviation(s) != 'İZ' &&
-                                          _getAbbreviation(s) != 'RAP' &&
-                                          _getAbbreviation(s) != 'İST' &&
-                                          _getAbbreviation(s) != 'SVK',
-                                    )
+                                    .where((s) => s.displayCode == 'X')
                                     .length;
 
                                 return SizedBox(
@@ -396,39 +396,90 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                                                   _selectedMonth.month &&
                                               DateTime.now().day == day;
 
+                                          final cellDesc =
+                                              '${p.adSoyad}, $day.${_selectedMonth.month}.${_selectedMonth.year}, '
+                                              '${cell == null ? context.l10n.matrixEmpty : cell.entries.map((e) => e.duty).join(" / ")}';
+
                                           return SizedBox(
                                             width: 44,
-                                            child: GestureDetector(
-                                              onTap: () => _showCellDetails(
-                                                context,
-                                                p,
-                                                day,
-                                                cell,
-                                                statusByDay: pStatusMap,
-                                              ),
-                                              child: Container(
-                                                margin: const EdgeInsets.all(
-                                                  2,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: bgColor,
-                                                  borderRadius:
-                                                      BorderRadius.circular(6),
-                                                  border: Border.all(
-                                                    color:
-                                                        context.cellBorderColor(
-                                                      isToday: isToday,
+                                            child: Semantics(
+                                              button: true,
+                                              label: cellDesc,
+                                              child: Tooltip(
+                                                message: cellDesc,
+                                                child: Material(
+                                                  color:
+                                                      VisualPalette.transparent,
+                                                  child: InkWell(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      6,
                                                     ),
-                                                    width: isToday ? 2.0 : 1.2,
-                                                  ),
-                                                ),
-                                                alignment: Alignment.center,
-                                                child: Text(
-                                                  label,
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 12,
-                                                    color: textColor,
+                                                    onTap: () =>
+                                                        _showCellDetails(
+                                                      context,
+                                                      p,
+                                                      day,
+                                                      cell,
+                                                      statusByDay: pStatusMap,
+                                                    ),
+                                                    child: Container(
+                                                      margin:
+                                                          const EdgeInsets.all(
+                                                        2,
+                                                      ),
+                                                      decoration: BoxDecoration(
+                                                        color: bgColor,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(6),
+                                                        border: Border.all(
+                                                          color: context
+                                                              .cellBorderColor(
+                                                            isToday: isToday,
+                                                          ),
+                                                          width: isToday
+                                                              ? 2.0
+                                                              : 1.2,
+                                                        ),
+                                                      ),
+                                                      child: Stack(
+                                                        alignment:
+                                                            Alignment.center,
+                                                        children: [
+                                                          Text(
+                                                            label,
+                                                            style: TextStyle(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontSize: 12,
+                                                              color: textColor,
+                                                            ),
+                                                          ),
+                                                          if (cell?.hasConflict ==
+                                                                  true &&
+                                                              cell!.entries
+                                                                      .length >
+                                                                  1)
+                                                            Positioned(
+                                                              top: 3,
+                                                              right: 3,
+                                                              child: Container(
+                                                                width: 6,
+                                                                height: 6,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: context
+                                                                      .rejectedColor,
+                                                                  shape: BoxShape
+                                                                      .circle,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                        ],
+                                                      ),
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -445,7 +496,6 @@ extension _MonthlyMatrixDesktopView on _MonthlyMatrixScreenState {
                         ),
                       ],
                     ),
-                  ),
               ],
             ),
           );

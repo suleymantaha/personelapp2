@@ -115,7 +115,7 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
         entriesByPersonAndDate
             .putIfAbsent('${report.personelId}|$date', () => [])
             .add('Rapor');
-        day = day.add(const Duration(days: 1));
+        day = DateTime(day.year, day.month, day.day + 1);
       }
     }
     final conflicts = <String>[];

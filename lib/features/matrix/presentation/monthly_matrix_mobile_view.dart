@@ -27,6 +27,7 @@ extension _MonthlyMatrixMobileView on _MonthlyMatrixScreenState {
             padding: EdgeInsets.zero,
             margin: const EdgeInsets.only(bottom: 10),
             child: ExpansionTile(
+              key: ValueKey('matrix-team-$teamId'),
               initiallyExpanded: false, // Varsayılan KAPALI!
               minTileHeight: 76,
               tilePadding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
@@ -76,14 +77,7 @@ extension _MonthlyMatrixMobileView on _MonthlyMatrixScreenState {
                 final personnelIndex = personnelList.indexOf(p);
                 final pStatusMap = matrixData[p.id] ?? {};
                 final dutyCount = pStatusMap.values
-                    .where(
-                      (s) =>
-                          _getAbbreviation(s) != '-' &&
-                          _getAbbreviation(s) != 'İZ' &&
-                          _getAbbreviation(s) != 'RAP' &&
-                          _getAbbreviation(s) != 'İST' &&
-                          _getAbbreviation(s) != 'SVK',
-                    )
+                    .where((s) => s.displayCode == 'X')
                     .length;
 
                 return Container(
@@ -177,6 +171,9 @@ extension _MonthlyMatrixMobileView on _MonthlyMatrixScreenState {
                           children: [
                             Divider(color: context.cardBorderColor),
                             MatrixInteractiveCalendar(
+                              key: ValueKey(
+                                'matrix-cal-${p.id}-${_selectedMonth.year}-${_selectedMonth.month}',
+                              ),
                               person: p,
                               selectedMonth: _selectedMonth,
                               daysInMonth: daysInMonth,

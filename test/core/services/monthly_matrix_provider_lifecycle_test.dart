@@ -19,6 +19,7 @@ class _TrackingMatrixRepository extends MatrixRepository {
     String yearMonth, {
     int? timId,
     String? commanderUsername,
+    Set<int>? personnelIds,
   }) {
     final controller = StreamController<Map<int, Map<int, MatrixDayCell>>>();
     controller.onListen = () {

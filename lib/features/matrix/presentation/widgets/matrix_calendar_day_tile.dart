@@ -101,6 +101,19 @@ class MatrixCalendarDayTile extends StatelessWidget {
                   size: 11,
                   color: isRemoveMode ? cs.error : context.accentOrOlive,
                 ),
+              )
+            else if (cell?.hasConflict == true && cell!.entries.length > 1)
+              Positioned(
+                top: 3,
+                right: 3,
+                child: Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: cs.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
               ),
           ],
         ),
@@ -115,6 +128,8 @@ class MatrixCalendarDayTile extends StatelessWidget {
 
     Widget tile = Semantics(
       button: true,
+      enabled: !disabledInRemove,
+      selected: batchMode ? isSelected : null,
       label: semanticsLabel,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -130,6 +145,16 @@ class MatrixCalendarDayTile extends StatelessWidget {
       onAcceptWithDetails: (d) => onDropFromDay(d.data),
       builder: (ctx, candidate, _) {
         final hovered = candidate.isNotEmpty;
+        final inner = Semantics(
+          button: true,
+          label: semanticsLabel,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onTap,
+            child: _buildBox(ctx, isDropHover: hovered),
+          ),
+        );
+        if (!hasStatus) return inner;
         return LongPressDraggable<int>(
           data: day,
           delay: const Duration(milliseconds: 260),
@@ -150,15 +175,7 @@ class MatrixCalendarDayTile extends StatelessWidget {
             ),
           ),
           childWhenDragging: _buildBox(ctx, opacity: 0.35),
-          child: Semantics(
-            button: true,
-            label: semanticsLabel,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(10),
-              onTap: onTap,
-              child: _buildBox(ctx, isDropHover: hovered),
-            ),
-          ),
+          child: inner,
         );
       },
     );

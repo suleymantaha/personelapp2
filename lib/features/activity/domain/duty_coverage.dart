@@ -22,10 +22,13 @@ class DutyCoverage {
   }) {
     final parsed = DateTime.tryParse(startDate);
     if (parsed == null) return [startDate];
-    final dates = [DateFormat('yyyy-MM-dd').format(parsed)];
+    final base = DateTime(parsed.year, parsed.month, parsed.day);
+    final dates = [DateFormat('yyyy-MM-dd').format(base)];
     if (spansTwoDays(duty)) {
       dates.add(
-        DateFormat('yyyy-MM-dd').format(parsed.add(const Duration(days: 1))),
+        DateFormat('yyyy-MM-dd').format(
+          DateTime(base.year, base.month, base.day + 1),
+        ),
       );
     }
     return dates;

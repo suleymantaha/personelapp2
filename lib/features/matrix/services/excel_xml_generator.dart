@@ -1,5 +1,6 @@
 import 'package:personelapp2/core/theme/document_palette.dart';
 import 'dart:io';
+import 'dart:ui' show Rect;
 import 'package:flutter/foundation.dart';
 import 'package:personelapp2/features/activity/services/roster_share_file.dart';
 import 'package:excel/excel.dart';
@@ -180,21 +181,40 @@ class ExcelXmlGenerator {
     return encoded ?? <int>[];
   }
 
-  /// Cleans up old exported XML/XLSX files in temporary directory to prevent cache bloat
+  /// Cleans up old exported XML/XLSX files and roster_export_* temp folders
+  /// older than 24 hours to prevent cache bloat.
   static Future<void> cleanOldExports() async {
     if (kIsWeb) return;
     try {
       final dir = await getTemporaryDirectory();
-      if (dir.existsSync()) {
-        final files = dir.listSync();
-        final now = DateTime.now();
-        for (final entity in files) {
-          if (entity is File &&
-              (entity.path.endsWith('.xlsx') || entity.path.endsWith('.xml'))) {
-            final stat = entity.statSync();
-            if (now.difference(stat.modified).inDays >= 1) {
-              await entity.delete();
+      if (!dir.existsSync()) return;
+      final entities = dir.listSync();
+      final now = DateTime.now();
+      for (final entity in entities) {
+        if (entity is Directory) {
+          final name = entity.uri.pathSegments
+              .where((segment) => segment.isNotEmpty)
+              .lastOrNull;
+          if (name != null && name.startsWith('roster_export_')) {
+            final files =
+                entity.listSync(recursive: true).whereType<File>().toList();
+            var newestModified = files.isEmpty
+                ? entity.statSync().modified
+                : files.first.statSync().modified;
+            for (final file in files.skip(1)) {
+              final m = file.statSync().modified;
+              if (m.isAfter(newestModified)) newestModified = m;
             }
+            if (now.difference(newestModified).inDays >= 1) {
+              await entity.delete(recursive: true);
+            }
+          }
+        } else if (entity is File &&
+            (entity.path.endsWith('Faaliyet_Matrisi.xlsx') ||
+                entity.path.contains('Faaliyet_Matrisi_'))) {
+          final stat = entity.statSync();
+          if (now.difference(stat.modified).inDays >= 1) {
+            await entity.delete();
           }
         }
       }
@@ -207,6 +227,7 @@ class ExcelXmlGenerator {
     required Map<int, Map<int, MatrixDayCell>> matrixData,
     required int year,
     required int month,
+    Rect? sharePositionOrigin,
   }) async {
     await cleanOldExports();
 
@@ -217,13 +238,15 @@ class ExcelXmlGenerator {
       month: month,
     );
 
+    final paddedMonth = month.toString().padLeft(2, '0');
     final file = await createRosterShareFile(
-        'Faaliyet_Matrisi_${year}_$month.xlsx', bytes);
+        'Faaliyet_Matrisi_${year}_$paddedMonth.xlsx', bytes);
 
     await SharePlus.instance.share(
       ShareParams(
         files: [file],
         text: 'Jandarma Görev Takip - Aylık Faaliyet Matrisi Excel Çıktısı',
+        sharePositionOrigin: sharePositionOrigin,
       ),
     );
   }

@@ -18,7 +18,11 @@ class AnalyticsFilter {
       this.teamId,
       this.duty,
       this.status = AssignmentStatus.onaylandi}) {
-    final days = analyticsDate(end).difference(analyticsDate(start)).inDays;
+    final startD = analyticsDate(start);
+    final endD = analyticsDate(end);
+    final days = DateTime.utc(endD.year, endD.month, endD.day)
+        .difference(DateTime.utc(startD.year, startD.month, startD.day))
+        .inDays;
     if (days < 0 || days > 365) throw ArgumentError('Aralık 1–366 gün olmalı');
     if (![
       AssignmentStatus.onaylandi,

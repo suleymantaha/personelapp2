@@ -484,7 +484,12 @@ class PersonnelRepository {
   }
 
   Future<int> deleteSquad(int id) {
-    return (db.delete(db.timTable)..where((tbl) => tbl.id.equals(id))).go();
+    return db.transaction(() async {
+      await (db.update(db.timUyelikGecmisiTable)
+            ..where((tbl) => tbl.timId.equals(id)))
+          .write(const TimUyelikGecmisiTableCompanion(timId: Value(null)));
+      return (db.delete(db.timTable)..where((tbl) => tbl.id.equals(id))).go();
+    });
   }
 
   /// Assign a personnel as commander of a squad by creating/updating user account

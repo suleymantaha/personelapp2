@@ -149,11 +149,11 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
       bottom: _searchQuery.trim().isEmpty
           ? null
           : PreferredSize(
-              preferredSize: const Size.fromHeight(28),
+              preferredSize: const Size.fromHeight(36),
               child: Container(
                 width: double.infinity,
-                height: 28,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                height: 36,
+                padding: const EdgeInsets.only(left: 16, right: 4),
                 alignment: Alignment.centerLeft,
                 color: Theme.of(context).colorScheme.surface,
                 child: Row(
@@ -170,9 +170,11 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
                         ),
                       ),
                     ),
-                    InkWell(
-                      onTap: _clearSearch,
-                      child: const Icon(Icons.close_rounded, size: 18),
+                    IconButton(
+                      tooltip: context.l10n.matrixClearSearchTooltip,
+                      visualDensity: VisualDensity.compact,
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.close_rounded, size: 18),
                     ),
                   ],
                 ),
@@ -282,17 +284,26 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
       if (session == null || session.isAdmin) return true;
       return session.timId != null &&
           (person.timId == session.timId || matrixData.containsKey(person.id));
-    }).map((person) {
-      final taskTeams =
-          (matrixData[person.id]?.values ?? const <MatrixDayCell>[])
-              .expand((cell) => cell.entries)
-              .map((entry) => entry.taskTeamId)
-              .whereType<int>()
-              .toSet();
-      return taskTeams.length == 1
-          ? person.copyWith(timId: Value(taskTeams.single))
-          : person;
     }).toList();
+  }
+
+  int? _displayTeamIdForMonth(
+    PersonelTableData person,
+    Map<int, Map<int, MatrixDayCell>> matrixData,
+  ) {
+    final now = DateTime.now();
+    final isPastMonth = _selectedMonth.year < now.year ||
+        (_selectedMonth.year == now.year && _selectedMonth.month < now.month);
+    if (person.aktif && person.timId != null && !isPastMonth) {
+      return person.timId;
+    }
+    final taskTeams = (matrixData[person.id]?.values ?? const <MatrixDayCell>[])
+        .expand((cell) => cell.entries)
+        .map((entry) => entry.taskTeamId)
+        .whereType<int>()
+        .toSet();
+    if (taskTeams.length == 1) return taskTeams.single;
+    return person.timId;
   }
 
   bool _matchesPersonnelSearch(PersonelTableData person) {
@@ -365,12 +376,18 @@ extension _MonthlyMatrixAppBar on _MonthlyMatrixScreenState {
       if (currentPeople.isEmpty) {
         throw StateError(l10n.matrixNoAuthorizedRecordsForExport);
       }
+      if (!mounted) return;
+      final box = context.findRenderObject() as RenderBox?;
+      final shareOrigin = box != null && box.hasSize
+          ? box.localToGlobal(Offset.zero) & box.size
+          : null;
       await ExcelXmlGenerator.exportAndShareXml(
           personnel: orderMatrixPersonnel(
               currentPeople, ref.read(allSquadsProvider).valueOrNull ?? []),
           matrixData: currentMatrix,
           year: _selectedMonth.year,
-          month: _selectedMonth.month);
+          month: _selectedMonth.month,
+          sharePositionOrigin: shareOrigin);
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

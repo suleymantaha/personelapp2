@@ -14,3 +14,9 @@
 - **Belirti:** Yalnızca `pubspec.yaml` veya temiz kurulum başarısına güvenmek gerçek cihazda yükseltme/veri kaybı riski yaratır.
 - **Kök Neden:** Önceki dağıtılmış `versionCode`, imza SHA-256 ve yerinde güncelleme (`adb install -r`) farkları.
 - **Önleyici Aksiyon:** `AGENTS.md` APK kontrol listesini eksiksiz uygula; ayrı test emülatörü (`nizam-nobet-test`) kullan.
+
+## LES-003 — Matris Transfer Atomikliği, DST Takvim Aritmetiği ve Sanal `timId` Mutasyonu
+- **Tarih:** 2026-12-15
+- **Belirti:** Matristen görev taşırken çakışmada kaynak kaydın silinmesi + boş hayalet kart kalması; ay değişiminde 30/31 günlerinin sonraki aya taşması; `timId IS NULL` komutanlarda 20-X kuralının atlanması; `Tim dışı` nöbetlerin ve `RaporKayitTable` raporlarının çapraz-modülde kaybolması.
+- **Kök Neden:** `createActivityWithAssignments` çakışmada exception atmak yerine boş kart açıp atamayı sessizce atlıyordu; UI katmanı `person.copyWith(timId: ...)` ile bellek içi modeli değiştiriyordu; tarih hesaplarında `Duration(days: 1)` ve eksik `didUpdateWidget` kullanılmıştı.
+- **Önleyici Aksiyon:** Tekil matris ekleme/taşıma işlemlerinde `assignOrMoveOnMatrixDate` (tek `db.transaction` + `excludeAssignmentId`) kullan; `PersonelTableData.timId` modelini görünüm gruplaması için asla mutasyona uğratma; takvim günü ilerletmelerinde `Duration(days: 1)` yerine `DateTime(y, m, d + 1)` ve gün farklarında `DateTime.utc(y, m, d)` kullan.

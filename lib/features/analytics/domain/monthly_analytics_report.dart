@@ -51,8 +51,12 @@ class MonthlyAnalyticsReport {
         headcountAsOf = data.headcountAsOf,
         assignmentCount = rows.length,
         uniquePersonnel = rows.map((r) => r.personnelId).toSet().length,
-        knownTeamAssignments = rows.where((r) => r.teamId != null).length,
-        unknownTeamAssignments = rows.where((r) => r.teamId == null).length,
+        knownTeamAssignments = rows
+            .where((r) => r.teamId != null || r.teamName == 'Tim dışı')
+            .length,
+        unknownTeamAssignments = rows
+            .where((r) => r.teamId == null && r.teamName != 'Tim dışı')
+            .length,
         unclassifiedAssignments = rows
             .where(
                 (r) => !isClassifiedAnalyticsDuty(analyticsDutyLabel(r.duty)))

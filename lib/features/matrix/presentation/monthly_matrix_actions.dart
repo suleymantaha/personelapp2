@@ -20,25 +20,36 @@ extension _MonthlyMatrixActions on _MonthlyMatrixScreenState {
     String timAdi,
   ) async {
     if (timId == null) return;
-    final session = ref.read(userSessionProvider);
-    if (session?.isAdmin != true) {
-      final team = session == null ? null :
-        await ref.read(personnelRepositoryProvider).currentCommanderTeam(session.username);
-      if (team != timId) return;
+    try {
+      final session = ref.read(userSessionProvider);
+      if (session?.isAdmin != true) {
+        final team = session == null
+            ? null
+            : await ref
+                .read(personnelRepositoryProvider)
+                .currentCommanderTeam(session.username);
+        if (team != timId) return;
+      }
+      if (!context.mounted) return;
+      final repository = ref.read(matrixRepositoryProvider);
+      final calendarData = await repository.getTeamMonthlyCalendar(
+        timId: timId,
+        timAdi: timAdi,
+        year: _selectedMonth.year,
+        month: _selectedMonth.month,
+      );
+      if (!context.mounted) return;
+      await TeamDutyCalendarModal.show(
+        context,
+        calendarData: calendarData,
+      );
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.l10n.commonError}: $e')),
+        );
+      }
     }
-    if (!context.mounted) return;
-    final repository = ref.read(matrixRepositoryProvider);
-    final calendarData = await repository.getTeamMonthlyCalendar(
-      timId: timId,
-      timAdi: timAdi,
-      year: _selectedMonth.year,
-      month: _selectedMonth.month,
-    );
-    if (!context.mounted) return;
-    await TeamDutyCalendarModal.show(
-      context,
-      calendarData: calendarData,
-    );
   }
 
   Future<void> _showCellDetails(

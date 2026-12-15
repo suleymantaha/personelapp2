@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
-import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 
 enum MatrixAssignOutcome { added, conflict, failed }
@@ -76,63 +75,20 @@ class MatrixDayTransferService {
     final cleanNote =
         (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote;
     try {
-      final existingForDate = await repo.watchAssignmentsByDate(dateStr).first;
-      final alreadyOnDate = existingForDate.any(
-        (row) =>
-            row.personelId == person.id &&
-            row.durum != AssignmentStatus.reddedildi,
+      final res = await repo.assignOrMoveOnMatrixDate(
+        personelId: person.id,
+        targetDate: dateStr,
+        duty: duty,
+        actor: session,
+        existingActivityId: existingActivityId,
+        newActivityName: newActivityName,
+        note: cleanNote,
+        preferExistingSingleCard: preferExistingSingleCard,
       );
-      if (alreadyOnDate) {
-        return const MatrixTransferResult(outcome: MatrixAssignOutcome.conflict);
-      }
-      var activityId = existingActivityId;
-      if (activityId == null) {
-        final dayActivities = await repo.getActivitiesByDate(dateStr);
-        if (preferExistingSingleCard && dayActivities.length == 1) {
-          activityId = dayActivities.first.id;
-        } else if (newActivityName != null &&
-            newActivityName.trim().isNotEmpty) {
-          final normalized = newActivityName.trim().toUpperCase();
-          for (final act in dayActivities) {
-            if (act.faaliyetAdi.trim().toUpperCase() == normalized) {
-              activityId = act.id;
-              break;
-            }
-          }
-        }
-      }
-      if (activityId != null) {
-        await repo.addSingleAssignment(
-          faaliyetId: activityId,
-          personelId: person.id,
-          gorevVeyaIzin: duty,
-          tarih: dateStr,
-          taskTeamId: person.timId,
-          isOutsideTeam: false,
-          aciklama: cleanNote,
-          actor: session,
-        );
-      } else {
-        final name = (newActivityName == null || newActivityName.trim().isEmpty)
-            ? duty.toUpperCase()
-            : newActivityName.trim();
-        await repo.createActivityWithAssignments(
-          faaliyetAdi: name,
-          tarih: dateStr,
-          olusturanKullanici: session.username,
-          personnelAssignments: [
-            PersonnelAssignmentInput(
-              personnelId: person.id,
-              duty: duty,
-              teamId: person.timId,
-              isOutsideTeam: false,
-              note: cleanNote,
-            ),
-          ],
-          actor: session,
-        );
-      }
-      return const MatrixTransferResult(outcome: MatrixAssignOutcome.added);
+      return MatrixTransferResult(
+        outcome: MatrixAssignOutcome.added,
+        emptiedSourceActivityId: res.emptiedSourceActivityId,
+      );
     } on AssignmentConflictException {
       return const MatrixTransferResult(outcome: MatrixAssignOutcome.conflict);
     } catch (e) {
@@ -156,30 +112,37 @@ class MatrixDayTransferService {
     String? overrideNote,
     bool preferExistingSingleCard = false,
   }) async {
-    final assigned = await assignToDate(
-      repo: repo,
-      person: person,
-      targetDate: targetDate,
-      duty: overrideDuty ?? sourceEntry.duty,
-      session: session,
-      existingActivityId: targetActivityId,
-      newActivityName: targetActivityName ?? sourceEntry.activityName,
-      note: overrideNote ?? sourceEntry.note,
-      preferExistingSingleCard: preferExistingSingleCard,
-    );
-    if (!assigned.isSuccess) return assigned;
-
-    int? emptiedId;
-    if (move && canRemoveFor(session) && sourceEntry.assignmentId != null) {
-      await repo.deleteAssignment(sourceEntry.assignmentId!, actor: session);
-      if (await repo.countAssignmentsForActivity(sourceEntry.activityId) == 0) {
-        emptiedId = sourceEntry.activityId;
-      }
+    final dateStr = _dateFmt.format(targetDate);
+    final rawNote = overrideNote ?? sourceEntry.note;
+    final trimmedNote = rawNote?.trim();
+    final cleanNote =
+        (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote;
+    final moveId =
+        (move && canRemoveFor(session)) ? sourceEntry.assignmentId : null;
+    try {
+      final res = await repo.assignOrMoveOnMatrixDate(
+        personelId: person.id,
+        targetDate: dateStr,
+        duty: overrideDuty ?? sourceEntry.duty,
+        actor: session,
+        existingActivityId: targetActivityId,
+        newActivityName: targetActivityName ?? sourceEntry.activityName,
+        note: cleanNote,
+        preferExistingSingleCard: preferExistingSingleCard,
+        moveFromAssignmentId: moveId,
+      );
+      return MatrixTransferResult(
+        outcome: MatrixAssignOutcome.added,
+        emptiedSourceActivityId: res.emptiedSourceActivityId,
+      );
+    } on AssignmentConflictException {
+      return const MatrixTransferResult(outcome: MatrixAssignOutcome.conflict);
+    } catch (e) {
+      return MatrixTransferResult(
+        outcome: MatrixAssignOutcome.failed,
+        errorMessage: '$e',
+      );
     }
-    return MatrixTransferResult(
-      outcome: MatrixAssignOutcome.added,
-      emptiedSourceActivityId: emptiedId,
-    );
   }
 
   static Future<MatrixBatchAssignResult> batchAssign({

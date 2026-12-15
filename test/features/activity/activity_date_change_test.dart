@@ -141,7 +141,12 @@ void main() {
 
       final matrix = await matrixRepository.watchMonthlyMatrix('2026-07').first;
       expect(matrix[approvedPerson]?[27]?.displayCode, 'X');
-      expect(matrix[approvedPerson]?[28], isNull);
+      expect(matrix[approvedPerson]?[28]?.displayCode, 'RAP');
+      expect(
+        matrix[approvedPerson]?[28]?.entries.single.duty,
+        DutyOrLeaveType.raporlu,
+      );
+      expect(matrix[pendingPerson]?[28], isNull);
       expect(
         matrix[approvedPerson]?[27]?.entries.single.duty,
         DutyOrLeaveType.heybet,

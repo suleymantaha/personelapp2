@@ -15,6 +15,7 @@ final teamAnalyticsProvider = StreamProvider.autoDispose
       .customSelect('SELECT 1 AS revision', readsFrom: {
         db.faaliyetPersonelAtamaTable,
         db.gunlukFaaliyetTable,
+        db.raporKayitTable,
         db.personelTable,
         db.timTable,
         db.kullaniciTable,

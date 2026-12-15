@@ -1,1 +1,3 @@
 {"date":"2026-12-14","topic":"continuous-learning-setup","learned":["Proje içi öğrenme ve aksiyon hafızası .agents/memory/ altında kuruldu","Windows ortamında git komutları için -c safe.directory=F:/personelapp2 gerekli"],"actions":["ACT-001 DONE: Hafıza dosyaları, kural, skill ve SessionStart/Stop kancaları eklendi"]}
+
+{"date":"2026-12-15","topic":"matrix-audit-and-tdd-fixes","learned":["LES-003: Matris tekil/taşıma işlemleri tek transaction içinde (assignOrMoveOnMatrixDate) çalışmalı, person.timId UI'da mutasyona uğratılmamalı ve takvim aritmetiğinde DateTime(y,m,d+1) / DateTime.utc kullanılmalı"],"actions":["ACT-002 DONE: Matris veri/domain/çapraz-modül/UI/Excel hataları 21 yeni TDD regresyon testiyle kapatıldı"]}

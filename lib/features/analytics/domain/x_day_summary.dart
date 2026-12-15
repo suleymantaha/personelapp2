@@ -94,8 +94,12 @@ class AnalyticsExecutiveSummary {
   factory AnalyticsExecutiveSummary.fromAnalytics(TeamAnalytics data) {
     final start = data.filter.start;
     final end = data.filter.end;
-    final totalDays =
-        analyticsDate(end).difference(analyticsDate(start)).inDays + 1;
+    final startD = analyticsDate(start);
+    final endD = analyticsDate(end);
+    final totalDays = DateTime.utc(endD.year, endD.month, endD.day)
+            .difference(DateTime.utc(startD.year, startD.month, startD.day))
+            .inDays +
+        1;
 
     final recordedDaysSet = <String>{};
     final allTasks = <(int, String)>{};

@@ -37,11 +37,49 @@ class TeamAnalyticsRepository {
       final dutyResolver = AnalyticsDutyResolver(
           nameRows.map((r) => r.read(personnel.adSoyad)).whereType<String>());
       final headcount = await _currentHeadcount(scope, filter.teamId);
+      final reportLeaves = await _medicalReportDates(filter, scope);
       return _aggregate(rows, filter, names, scope, actor.isAdmin,
           headcount: headcount,
           headcountAsOf: DateTime.now(),
-          dutyResolver: dutyResolver);
+          dutyResolver: dutyResolver,
+          reportLeaves: reportLeaves);
     });
+  }
+
+  Future<Map<int, Set<String>>> _medicalReportDates(
+      AnalyticsFilter filter, int? scope) async {
+    final query = db.select(db.raporKayitTable).join([
+      innerJoin(db.personelTable,
+          db.personelTable.id.equalsExp(db.raporKayitTable.personelId)),
+    ])
+      ..where(db.personelTable.isDemo.equals(false) &
+          db.raporKayitTable.raporBaslangic.isSmallerOrEqualValue(filter.end) &
+          db.raporKayitTable.raporBitis.isBiggerOrEqualValue(filter.start));
+    if (scope != null) query.where(db.personelTable.timId.equals(scope));
+    final selectedTeam = filter.teamId;
+    if (selectedTeam != null) {
+      query.where(db.personelTable.timId.equals(selectedTeam));
+    }
+    final rows = await query.get();
+    final result = <int, Set<String>>{};
+    for (final row in rows) {
+      final r = row.readTable(db.raporKayitTable);
+      final start = DateTime.tryParse(r.raporBaslangic);
+      final end = DateTime.tryParse(r.raporBitis);
+      if (start == null || end == null) continue;
+      for (var d = DateTime(start.year, start.month, start.day);
+          !d.isAfter(end);
+          d = DateTime(d.year, d.month, d.day + 1)) {
+        final dateStr = '${d.year.toString().padLeft(4, '0')}-'
+            '${d.month.toString().padLeft(2, '0')}-'
+            '${d.day.toString().padLeft(2, '0')}';
+        if (dateStr.compareTo(filter.start) >= 0 &&
+            dateStr.compareTo(filter.end) <= 0) {
+          result.putIfAbsent(r.personelId, () => {}).add(dateStr);
+        }
+      }
+    }
+    return result;
   }
 
   Future<int> _currentHeadcount(int? scope, int? selectedTeam) async {
@@ -55,10 +93,11 @@ class TeamAnalyticsRepository {
   }
 
   Future<List<TypedResult>> _rows(AnalyticsFilter filter) {
-    final previous = analyticsDate(filter.start)
-        .subtract(const Duration(days: 1))
-        .toIso8601String()
-        .substring(0, 10);
+    final start = analyticsDate(filter.start);
+    final prevDate = DateTime(start.year, start.month, start.day - 1);
+    final previous = '${prevDate.year.toString().padLeft(4, '0')}-'
+        '${prevDate.month.toString().padLeft(2, '0')}-'
+        '${prevDate.day.toString().padLeft(2, '0')}';
     return (db.select(db.faaliyetPersonelAtamaTable).join([
       innerJoin(
           db.gunlukFaaliyetTable,
@@ -80,13 +119,16 @@ class TeamAnalyticsRepository {
       Map<int, String> names, int? scope, bool isAdmin,
       {required int headcount,
       required DateTime headcountAsOf,
-      required AnalyticsDutyResolver dutyResolver}) {
+      required AnalyticsDutyResolver dutyResolver,
+      Map<int, Set<String>> reportLeaves = const {}}) {
     final entries = <AnalyticsEntry>[];
     final unknown = <AnalyticsEntry>[];
     final availableDuties = <String>{};
     final seen = <(int, int, int?, String, String)>{};
     final activities = <(String, String), Set<int>>{};
-    final leaveDatesByPerson = <int, Set<String>>{};
+    final leaveDatesByPerson = <int, Set<String>>{
+      for (final item in reportLeaves.entries) item.key: {...item.value},
+    };
     var duplicates = 0;
     for (final row in rows) {
       final a = row.readTable(db.faaliyetPersonelAtamaTable);
@@ -125,7 +167,17 @@ class TeamAnalyticsRepository {
           status: a.durum,
           coveredDates: dates);
       if (a.gorevTimId == null) {
-        if (isAdmin && a.gorevTimAdi != 'Tim dışı') unknown.add(entry);
+        if (isAdmin) {
+          if (a.gorevTimAdi == 'Tim dışı') {
+            entries.add(entry);
+            activities
+                .putIfAbsent(
+                    (f.tarih, f.faaliyetAdi.trim().toUpperCase()), () => {})
+                .add(f.id);
+          } else {
+            unknown.add(entry);
+          }
+        }
         continue;
       }
       names.putIfAbsent(a.gorevTimId!, () => entry.teamName);

@@ -1,5 +1,4 @@
 import 'package:personelapp2/core/theme/visual_palette.dart';
-import 'package:drift/drift.dart' show Value;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -127,10 +126,11 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
           for (final squad in squads) squad.id: squad.timAdi,
         };
 
-        // Personnel'i tim bazlı grupla
+        // Personnel'i tim bazlı grupla (person.timId mutasyona uğratılmadan)
         final groupedPersonnel = <int?, List<PersonelTableData>>{};
         for (final person in personnelList) {
-          groupedPersonnel.putIfAbsent(person.timId, () => []).add(person);
+          final groupTimId = _displayTeamIdForMonth(person, matrixData);
+          groupedPersonnel.putIfAbsent(groupTimId, () => []).add(person);
         }
 
         final mobileBody = _buildMonthlyMobileBody(
@@ -158,7 +158,7 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
           Center(child: Text('${context.l10n.commonError}: $err')),
     );
 
-    if (MediaQuery.sizeOf(context).width < 680) {
+    if (context.isMobile) {
       return _guardSearchBack(Scaffold(
         body: TurkishFlagWatermarkBackground(
           child: NestedScrollView(

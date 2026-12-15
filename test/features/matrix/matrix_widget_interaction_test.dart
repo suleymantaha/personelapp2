@@ -93,17 +93,20 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await tester.pumpWidget(createTestWidget());
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
 
-      final navButton = find.byIcon(Icons.chevron_right);
-      if (navButton.evaluate().isNotEmpty) {
-        await tester.tap(navButton.first);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 200));
-      }
+      final now = DateTime.now();
+      final currentLabel = DateFormat('MMM yyyy', 'tr_TR').format(now);
+      final nextLabel = DateFormat('MMM yyyy', 'tr_TR')
+          .format(DateTime(now.year, now.month + 1));
+      expect(find.text(currentLabel), findsOneWidget);
 
-      expect(find.byType(MonthlyMatrixScreen), findsOneWidget);
+      final navButton = find.byIcon(Icons.chevron_right_rounded);
+      expect(navButton, findsOneWidget);
+      await tester.tap(navButton);
+      await tester.pumpAndSettle();
+
+      expect(find.text(nextLabel), findsOneWidget);
     });
   });
 }

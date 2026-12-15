@@ -319,7 +319,7 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
             personnelId: personelId,
           );
         }
-        day = day.add(const Duration(days: 1));
+        day = DateTime(day.year, day.month, day.day + 1);
       }
       return db.into(db.raporKayitTable).insert(
             RaporKayitTableCompanion.insert(
@@ -329,6 +329,182 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
               aciklama: Value(aciklama),
             ),
           );
+    });
+  }
+
+  /// Atomically assigns or moves a single personnel record on [targetDate]
+  /// from the monthly matrix. Never creates an empty activity card or deletes
+  /// [moveFromAssignmentId] when a duty/report conflict exists.
+  Future<({int activityId, int assignmentId, int? emptiedSourceActivityId})>
+      assignOrMoveOnMatrixDate({
+    required int personelId,
+    required String targetDate,
+    required String duty,
+    required UserSessionState actor,
+    int? existingActivityId,
+    String? newActivityName,
+    String? note,
+    bool preferExistingSingleCard = false,
+    int? moveFromAssignmentId,
+  }) {
+    final normalizedDuty = duty.trim();
+    if (normalizedDuty.isEmpty) {
+      throw ArgumentError.value(duty, 'duty', 'Görev boş olamaz.');
+    }
+    return db.transaction(() async {
+      await requireOutputAuthority(actor);
+      FaaliyetPersonelAtamaTableData? sourceAssignment;
+      if (moveFromAssignmentId != null) {
+        _requireAdmin(actor);
+        sourceAssignment = await (db.select(db.faaliyetPersonelAtamaTable)
+              ..where((t) => t.id.equals(moveFromAssignmentId)))
+            .getSingleOrNull();
+        if (sourceAssignment == null) {
+          throw ArgumentError('Kaynak atama bulunamadı: $moveFromAssignmentId');
+        }
+        if (sourceAssignment.personelId != personelId) {
+          throw ArgumentError('Kaynak atama personeli eşleşmiyor.');
+        }
+      }
+
+      int? resolvedTeamId;
+      var resolvedOutsideTeam = false;
+      try {
+        final resolved = await resolveAssignmentTeam(
+          assignment: PersonnelAssignmentInput(
+            personnelId: personelId,
+            duty: normalizedDuty,
+            note: note,
+          ),
+          date: targetDate,
+          actor: actor,
+        );
+        resolvedTeamId = resolved.teamId;
+        resolvedOutsideTeam = resolved.teamId == null;
+      } on TaskTeamRequiredException {
+        if (!actor.isAdmin) rethrow;
+        final dbPerson = await (db.select(db.personelTable)
+              ..where((p) => p.id.equals(personelId)))
+            .getSingle();
+        await _requirePersonnelScope(actor, [
+          PersonnelAssignmentInput(
+            personnelId: personelId,
+            duty: normalizedDuty,
+            teamId: dbPerson.timId,
+            isOutsideTeam: dbPerson.timId == null,
+            note: note,
+          ),
+        ]);
+        resolvedTeamId = dbPerson.timId;
+        resolvedOutsideTeam = dbPerson.timId == null;
+      }
+
+      final reports = await _loadDomainReports();
+      final existingAssignments = await _loadExistingAssignments();
+      final conflictStatus = ConflictChecker.evaluateAssignmentStatus(
+        personelId: personelId,
+        targetDate: targetDate,
+        targetDuty: normalizedDuty,
+        reports: reports,
+        existingAssignments: existingAssignments,
+        excludeAssignmentId: moveFromAssignmentId,
+      );
+      if (conflictStatus == AssignmentStatus.beklemede) {
+        throw AssignmentConflictException(
+          'Assignment conflict on $targetDate.',
+          code: 'has_duty_or_record',
+          date: targetDate,
+          personnelId: personelId,
+        );
+      }
+
+      var targetActivityId = existingActivityId;
+      if (targetActivityId != null) {
+        final targetAct = await (db.select(db.gunlukFaaliyetTable)
+              ..where((t) => t.id.equals(targetActivityId!)))
+            .getSingleOrNull();
+        if (targetAct == null) {
+          throw ArgumentError('Hedef faaliyet bulunamadı: $targetActivityId');
+        }
+        if (targetAct.tarih != targetDate) {
+          throw StateError('Faaliyet tarihi değişti; kaydı yenileyin.');
+        }
+      } else {
+        final dayActivities = await getActivitiesByDate(targetDate);
+        final trimmedName = newActivityName?.trim() ?? '';
+        if (trimmedName.isNotEmpty) {
+          final normalizedTarget = _normalizeActivityName(trimmedName);
+          for (final act in dayActivities) {
+            if (_normalizeActivityName(act.faaliyetAdi) == normalizedTarget) {
+              targetActivityId = act.id;
+              break;
+            }
+          }
+        } else if (preferExistingSingleCard && dayActivities.length == 1) {
+          targetActivityId = dayActivities.first.id;
+        }
+
+        targetActivityId ??= await db.into(db.gunlukFaaliyetTable).insert(
+              GunlukFaaliyetTableCompanion.insert(
+                faaliyetAdi: trimmedName.isEmpty
+                    ? normalizedDuty.toUpperCase()
+                    : trimmedName,
+                tarih: targetDate,
+                olusturanKullanici: actor.username,
+                olusturmaTarihi: DateTime.now().toIso8601String(),
+              ),
+            );
+      }
+
+      int? emptiedSourceActivityId;
+      if (sourceAssignment != null) {
+        await (db.delete(db.faaliyetPersonelAtamaTable)
+              ..where((t) => t.id.equals(sourceAssignment!.id)))
+            .go();
+        if (sourceAssignment.faaliyetId != targetActivityId &&
+            await countAssignmentsForActivity(sourceAssignment.faaliyetId) ==
+                0) {
+          emptiedSourceActivityId = sourceAssignment.faaliyetId;
+        }
+      }
+
+      final duplicate = await (db.select(db.faaliyetPersonelAtamaTable)
+            ..where(
+              (t) =>
+                  t.faaliyetId.equals(targetActivityId!) &
+                  t.personelId.equals(personelId),
+            ))
+          .getSingleOrNull();
+      if (duplicate != null) {
+        throw AssignmentConflictException(
+          'Personnel already assigned to target activity.',
+          code: 'already_assigned',
+          date: targetDate,
+          personnelId: personelId,
+        );
+      }
+
+      final finalStatus = actor.isAdmin
+          ? AssignmentStatus.onaylandi
+          : AssignmentStatus.beklemede;
+      final insertedId = await db.into(db.faaliyetPersonelAtamaTable).insert(
+            await _newAssignment(
+              actor: actor,
+              faaliyetId: targetActivityId,
+              personelId: personelId,
+              gorevVeyaIzin: normalizedDuty,
+              durum: finalStatus,
+              aciklama: Value(note),
+              taskTeamId: resolvedTeamId,
+              isOutsideTeam: resolvedOutsideTeam,
+            ),
+          );
+
+      return (
+        activityId: targetActivityId,
+        assignmentId: insertedId,
+        emptiedSourceActivityId: emptiedSourceActivityId,
+      );
     });
   }
 }

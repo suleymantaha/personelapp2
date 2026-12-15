@@ -139,9 +139,10 @@ class _MatrixDayCopyMoveSheetState
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
     }
-    final summary = res.conflicts > 0
-        ? '${res.succeeded} güne kopyalandı, ${res.conflicts} gün çakışma nedeniyle atlandı.'
-        : '${res.succeeded} güne kopyalandı.';
+    final parts = <String>['${res.succeeded} güne kopyalandı'];
+    if (res.conflicts > 0) parts.add('${res.conflicts} gün çakışma');
+    if (res.failed > 0) parts.add('${res.failed} gün hata');
+    final summary = '${parts.join(', ')}.';
     if (res.succeeded > 0) {
       AppNotifications.approvalResult(
         summary,
@@ -150,7 +151,11 @@ class _MatrixDayCopyMoveSheetState
       Navigator.of(context).pop(true);
     } else {
       setState(() => _busy = false);
-      AppNotifications.warning(summary);
+      if (res.failed > 0 && res.conflicts == 0) {
+        AppNotifications.error('Kopyalanamadı ($summary)');
+      } else {
+        AppNotifications.warning(summary);
+      }
     }
   }
 
@@ -158,7 +163,7 @@ class _MatrixDayCopyMoveSheetState
   Widget build(BuildContext context) {
     final monthLabel = DateFormat('MMMM yyyy', 'tr_TR').format(widget.sourceDate);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

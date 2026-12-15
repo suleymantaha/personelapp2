@@ -98,9 +98,11 @@ class _MatrixDayManagementSheetState
     final assignmentId = entry.assignmentId;
     if (session == null || !_isAdmin || assignmentId == null) return;
 
-    final duties = DutyOrLeaveType.dutiesForRole(isAdmin: true);
-    var selectedDuty =
-        duties.contains(entry.duty) ? entry.duty : duties.first;
+    final baseDuties = DutyOrLeaveType.dutiesForRole(isAdmin: true);
+    final duties = baseDuties.contains(entry.duty)
+        ? baseDuties
+        : [entry.duty, ...baseDuties];
+    var selectedDuty = entry.duty;
     final noteCtrl = TextEditingController(text: entry.note ?? '');
 
     final confirmed = await showDialog<bool>(
@@ -113,12 +115,18 @@ class _MatrixDayManagementSheetState
             children: [
               DropdownButtonFormField<String>(
                 initialValue: selectedDuty,
+                isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'Görev / Durum',
                   border: OutlineInputBorder(),
                 ),
                 items: duties
-                    .map((d) => DropdownMenuItem(value: d, child: Text(d)))
+                    .map(
+                      (d) => DropdownMenuItem(
+                        value: d,
+                        child: Text(d, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setDialogState(() => selectedDuty = v);
@@ -160,9 +168,9 @@ class _MatrixDayManagementSheetState
             aciklama: note.isEmpty ? null : note,
             actor: session,
           );
+      if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      if (!mounted) return;
       AppNotifications.success('Atama güncellendi.');
       Navigator.of(context).pop();
     } on AssignmentConflictException {
@@ -234,13 +242,13 @@ class _MatrixDayManagementSheetState
             ],
           ),
         );
-        if (deleteEmpty == true) {
+        if (deleteEmpty == true && mounted) {
           await repo.deleteActivity(activityId: entry.activityId, actor: session);
         }
       }
+      if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      if (!mounted) return;
       AppNotifications.success('${widget.person.adSoyad} karttan çıkarıldı.');
       Navigator.of(context).pop();
     } catch (e) {
@@ -257,7 +265,7 @@ class _MatrixDayManagementSheetState
     final dateText = DateFormat('dd.MM.yyyy').format(widget.date);
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -302,10 +310,13 @@ class _MatrixDayManagementSheetState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        entry.isPending ? 'B' : 'X',
+                        MatrixDayCell.codeForDuty(
+                          entry.duty,
+                          isPending: entry.isPending,
+                        ),
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      if (_canAdd)
+                      if (_canAdd && entry.activityId > 0)
                         IconButton(
                           tooltip: 'Başka güne kopyala / taşı',
                           icon: const Icon(Icons.copy_all_outlined, size: 20),

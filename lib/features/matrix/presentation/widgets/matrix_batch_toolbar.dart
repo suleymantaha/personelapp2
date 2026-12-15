@@ -89,7 +89,8 @@ class MatrixBatchToolbar extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: selectedDuty,
-                    hint: const Text('Görev seç'),
+                    isExpanded: true,
+                    hint: const Text('Görev seç', overflow: TextOverflow.ellipsis),
                     isDense: true,
                     decoration: const InputDecoration(
                       labelText: 'Görev',
@@ -114,7 +115,8 @@ class MatrixBatchToolbar extends StatelessWidget {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: selectedCardName,
-                    hint: const Text('Kart seç'),
+                    isExpanded: true,
+                    hint: const Text('Kart seç', overflow: TextOverflow.ellipsis),
                     isDense: true,
                     decoration: const InputDecoration(
                       labelText: 'Kart (yoksa)',

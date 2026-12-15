@@ -9,7 +9,11 @@ int computeMaxConsecutiveDays(Set<String> dates) {
   var best = 1;
   var current = 1;
   for (var i = 1; i < sorted.length; i++) {
-    final diff = sorted[i].difference(sorted[i - 1]).inDays;
+    final cur = sorted[i];
+    final prev = sorted[i - 1];
+    final diff = DateTime.utc(cur.year, cur.month, cur.day)
+        .difference(DateTime.utc(prev.year, prev.month, prev.day))
+        .inDays;
     if (diff == 1) {
       current++;
       if (current > best) best = current;

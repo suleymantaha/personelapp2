@@ -122,11 +122,13 @@ class _RosterOutputPreviewScreenState
       throw StateError(context.l10n.commonSessionNotVerified);
     }
     await ref.read(activityRepositoryProvider).requireOutputAuthority(session);
+    final personnelIds =
+        widget.rows.map((r) => r.personelId).whereType<int>().toSet();
     return ref
         .read(matrixRepositoryProvider)
         .watchMonthlyMatrix(
           _month,
-          commanderUsername: session.isAdmin ? null : session.username,
+          personnelIds: personnelIds,
         )
         .first;
   }

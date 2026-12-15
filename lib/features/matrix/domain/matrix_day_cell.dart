@@ -43,6 +43,9 @@ class MatrixDayCell {
         final statusA = _statusWeight(a.assignmentStatus);
         final statusB = _statusWeight(b.assignmentStatus);
         if (statusA != statusB) return statusA.compareTo(statusB);
+        final opA = DutyOrLeaveType.isOperationalDuty(a.duty) ? 0 : 1;
+        final opB = DutyOrLeaveType.isOperationalDuty(b.duty) ? 0 : 1;
+        if (opA != opB) return opA.compareTo(opB);
         return a.activityId.compareTo(b.activityId);
       });
     final approved = sorted.where(
@@ -59,13 +62,20 @@ class MatrixDayCell {
   static int _statusWeight(String status) =>
       status == AssignmentStatus.onaylandi ? 0 : 1;
 
-  static String _codeForEntry(MatrixDayEntry entry) {
-    if (entry.isPending) return 'B';
-    final duty = entry.duty.toUpperCase();
-    if (duty.contains('İZİN')) return 'İZ';
-    if (duty.contains('İSTİRAHAT')) return 'İST';
-    if (duty.contains('RAPOR')) return 'RAP';
-    if (duty.contains('SEVK')) return 'SVK';
+  static String codeForDuty(String duty, {required bool isPending}) {
+    if (isPending) return 'B';
+    final normalized = duty
+        .toUpperCase()
+        .replaceAll('İ', 'I')
+        .replaceAll('Ş', 'S')
+        .trim();
+    if (normalized.contains('IZIN')) return 'İZ';
+    if (normalized.contains('ISTIRAHAT')) return 'İST';
+    if (normalized.contains('RAPOR')) return 'RAP';
+    if (normalized.contains('SEVK')) return 'SVK';
     return 'X';
   }
+
+  static String _codeForEntry(MatrixDayEntry entry) =>
+      codeForDuty(entry.duty, isPending: entry.isPending);
 }

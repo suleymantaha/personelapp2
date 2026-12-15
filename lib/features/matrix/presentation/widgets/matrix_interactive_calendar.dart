@@ -54,8 +54,22 @@ class _MatrixInteractiveCalendarState
       );
 
   @override
-  void initState() {
-    super.initState();
+  void didUpdateWidget(covariant MatrixInteractiveCalendar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.person.id != widget.person.id ||
+        oldWidget.selectedMonth.year != widget.selectedMonth.year ||
+        oldWidget.selectedMonth.month != widget.selectedMonth.month) {
+      _selectedDays.clear();
+      _draggingDay = null;
+      return;
+    }
+    _selectedDays.removeWhere(
+      (d) =>
+          d < 1 ||
+          d > widget.daysInMonth ||
+          (_batchAction == MatrixBatchActionMode.remove &&
+              widget.statusByDay[d] == null),
+    );
   }
 
   String _statusForColor(MatrixDayCell? cell) {
@@ -121,6 +135,8 @@ class _MatrixInteractiveCalendarState
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
       AppNotifications.success('${res.removed} kayıt çıkarıldı.');
+    } else if (res.failed > 0) {
+      AppNotifications.error('Kayıt çıkarılamadı.');
     }
   }
 
@@ -159,7 +175,13 @@ class _MatrixInteractiveCalendarState
       if (res.removed > 0) {
         ref.invalidate(filteredActivitiesProvider);
         ref.invalidate(pendingAssignmentsProvider);
-        AppNotifications.success('${res.removed} kayıt çıkarıldı.');
+        AppNotifications.success(
+          res.failed > 0
+              ? '${res.removed} kayıt çıkarıldı, ${res.failed} kayıt çıkarılamadı.'
+              : '${res.removed} kayıt çıkarıldı.',
+        );
+      } else if (res.failed > 0) {
+        AppNotifications.error('${res.failed} kayıt çıkarılamadı.');
       }
       setState(() {
         _busy = false;
@@ -174,6 +196,7 @@ class _MatrixInteractiveCalendarState
     if (duty == null || cardName == null) return;
     setState(() => _busy = true);
     final dates = sorted
+        .where((d) => d >= 1 && d <= widget.daysInMonth)
         .map((d) => DateTime(widget.selectedMonth.year, widget.selectedMonth.month, d))
         .toList();
     final res = await MatrixDayTransferService.batchAssign(
@@ -189,11 +212,14 @@ class _MatrixInteractiveCalendarState
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
     }
-    final msg = res.conflicts > 0
-        ? '${res.succeeded} güne eklendi, ${res.conflicts} gün çakışma nedeniyle atlandı.'
-        : '${res.succeeded} güne eklendi.';
+    final parts = <String>['${res.succeeded} güne eklendi'];
+    if (res.conflicts > 0) parts.add('${res.conflicts} gün çakışma');
+    if (res.failed > 0) parts.add('${res.failed} gün hata');
+    final msg = '${parts.join(', ')}.';
     if (res.succeeded > 0) {
       AppNotifications.approvalResult(msg, pendingApproval: !session.isAdmin);
+    } else if (res.failed > 0 && res.conflicts == 0) {
+      AppNotifications.error('Kayıt eklenemedi ($msg)');
     } else {
       AppNotifications.warning(msg);
     }

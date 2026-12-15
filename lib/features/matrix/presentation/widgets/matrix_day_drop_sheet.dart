@@ -81,14 +81,23 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
   }
 
   Future<void> _loadTargetActivities() async {
-    final dateStr = DateFormat('yyyy-MM-dd').format(widget.targetDate);
-    final list =
-        await ref.read(activityRepositoryProvider).getActivitiesByDate(dateStr);
-    if (!mounted) return;
-    setState(() {
-      _targetActivities = list;
-      _loading = false;
-    });
+    try {
+      final dateStr = DateFormat('yyyy-MM-dd').format(widget.targetDate);
+      final list = await ref
+          .read(activityRepositoryProvider)
+          .getActivitiesByDate(dateStr);
+      if (!mounted) return;
+      setState(() {
+        _targetActivities = list;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _targetActivities = const [];
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _execute({
@@ -171,7 +180,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
     final source = _primarySource;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -190,59 +199,68 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                 ),
               ),
             const SizedBox(height: 12),
-            if (source != null) ...[
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: _busy ? null : () => _execute(move: false),
-                      icon: const Icon(Icons.copy_rounded, size: 18),
-                      label: const Text('Buraya Kopyala'),
+            if (_canMove) ...[
+              SizedBox(
+                width: double.infinity,
+                child: SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(
+                      value: false,
+                      icon: Icon(Icons.copy_rounded, size: 16),
+                      label: Text('Kopyala'),
                     ),
-                  ),
-                  if (_canMove) ...[
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton.tonalIcon(
-                        onPressed: _busy ? null : () => _execute(move: true),
-                        icon: const Icon(Icons.drive_file_move_outlined, size: 18),
-                        label: const Text('Buraya Taşı'),
-                      ),
+                    ButtonSegment(
+                      value: true,
+                      icon: Icon(Icons.drive_file_move_outlined, size: 16),
+                      label: Text('Taşı'),
                     ),
                   ],
-                ],
+                  selected: {_moveMode},
+                  onSelectionChanged: _busy
+                      ? null
+                      : (s) => setState(() => _moveMode = s.first),
+                ),
               ),
               const SizedBox(height: 12),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _selectedDuty,
-                    hint: const Text('Görev seçin'),
-                    isDense: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Görev / Durum',
-                      border: OutlineInputBorder(),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedDuty,
+              isExpanded: true,
+              hint: const Text('Görev seçin'),
+              isDense: true,
+              decoration: const InputDecoration(
+                labelText: 'Görev / Durum',
+                border: OutlineInputBorder(),
+              ),
+              items: _duties
+                  .map(
+                    (d) => DropdownMenuItem(
+                      value: d,
+                      child: Text(d, overflow: TextOverflow.ellipsis),
                     ),
-                    items: _duties
-                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                        .toList(),
-                    onChanged: _busy
-                        ? null
-                        : (v) => setState(() => _selectedDuty = v),
-                  ),
-                ),
-                if (_canMove) ...[
-                  const SizedBox(width: 8),
-                  FilterChip(
-                    label: const Text('Taşı'),
-                    selected: _moveMode,
-                    onSelected: _busy ? null : (v) => setState(() => _moveMode = v),
-                  ),
-                ],
-              ],
+                  )
+                  .toList(),
+              onChanged:
+                  _busy ? null : (v) => setState(() => _selectedDuty = v),
             ),
+            if (source != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  onPressed: (_busy || _selectedDuty == null)
+                      ? null
+                      : () => _execute(move: _moveMode),
+                  icon: Icon(
+                    _moveMode
+                        ? Icons.drive_file_move_outlined
+                        : Icons.copy_rounded,
+                    size: 18,
+                  ),
+                  label: Text(_moveMode ? 'Buraya Taşı' : 'Buraya Kopyala'),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             Text(
               'Hedef Günün Görev Kartları',

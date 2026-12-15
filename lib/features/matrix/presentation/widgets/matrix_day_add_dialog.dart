@@ -76,15 +76,26 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   }
 
   Future<void> _loadExistingActivities() async {
-    final list =
-        await ref.read(activityRepositoryProvider).getActivitiesByDate(_dateStr);
-    if (!mounted) return;
-    setState(() {
-      _existingActivities = list;
-      _useExistingCard = list.isNotEmpty;
-      _selectedActivityId = null;
-      _loadingActivities = false;
-    });
+    try {
+      final list = await ref
+          .read(activityRepositoryProvider)
+          .getActivitiesByDate(_dateStr);
+      if (!mounted) return;
+      setState(() {
+        _existingActivities = list;
+        _useExistingCard = list.isNotEmpty;
+        _selectedActivityId = null;
+        _loadingActivities = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _existingActivities = const [];
+        _useExistingCard = false;
+        _selectedActivityId = null;
+        _loadingActivities = false;
+      });
+    }
   }
 
   bool get _canSubmit {
@@ -155,36 +166,48 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
           final choice = await ExistingActivityDialog.show(context, matches);
           if (choice == null || !mounted) return;
           if (choice.action == ExistingActivityAction.merge) {
-            await repo.mergeAssignmentsIntoActivity(
+            final mergeRes = await repo.mergeAssignmentsIntoActivity(
               expectedDate: _dateStr,
               activityId: choice.activityId!,
               personnelAssignments: confirmed,
               updateDifferentAssignments: choice.updateDifferentAssignments,
               actor: widget.session,
             );
+            if (mergeRes.addedCount == 0 &&
+                mergeRes.updatedCount == 0 &&
+                mergeRes.conflictSkippedCount > 0) {
+              throw AssignmentConflictException(
+                'Assignment conflict on $_dateStr.',
+                code: 'has_duty_or_record',
+                date: _dateStr,
+                personnelId: item.personnelId,
+              );
+            }
           } else {
-            await repo.createActivityWithAssignments(
-              faaliyetAdi: cardName,
-              tarih: _dateStr,
-              olusturanKullanici: widget.session.username,
-              personnelAssignments: confirmed,
+            await repo.assignOrMoveOnMatrixDate(
+              personelId: item.personnelId,
+              targetDate: _dateStr,
+              duty: item.duty,
               actor: widget.session,
+              newActivityName: cardName,
+              note: item.note,
             );
           }
         } else {
-          await repo.createActivityWithAssignments(
-            faaliyetAdi: cardName,
-            tarih: _dateStr,
-            olusturanKullanici: widget.session.username,
-            personnelAssignments: confirmed,
+          await repo.assignOrMoveOnMatrixDate(
+            personelId: item.personnelId,
+            targetDate: _dateStr,
+            duty: item.duty,
             actor: widget.session,
+            newActivityName: cardName,
+            note: item.note,
           );
         }
       }
 
+      if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
-      if (!mounted) return;
       final isCommander = !widget.session.isAdmin;
       AppNotifications.approvalResult(
         isCommander
@@ -239,6 +262,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 if (_useExistingCard)
                   DropdownButtonFormField<int>(
                     initialValue: _selectedActivityId,
+                    isExpanded: true,
                     hint: const Text('Faaliyet kartı seçin'),
                     decoration: InputDecoration(
                       labelText: 'Günün Faaliyet Kartı',
@@ -290,6 +314,7 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: _selectedDuty,
+                  isExpanded: true,
                   hint: const Text('Görev / durum seçin'),
                   decoration: InputDecoration(
                     labelText: 'Görev / Durum',

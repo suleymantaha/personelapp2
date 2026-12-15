@@ -51,7 +51,8 @@ class TeamAnalyticsDates extends StatelessWidget {
             key: const ValueKey('analytics-previous-day'),
             onPressed: date.isAfter(DateTime(2000))
                 ? () {
-                    final previous = date.subtract(const Duration(days: 1));
+                    final previous =
+                        DateTime(date.year, date.month, date.day - 1);
                     _set(previous, previous);
                   }
                 : null,
@@ -72,7 +73,7 @@ class TeamAnalyticsDates extends StatelessWidget {
             key: const ValueKey('analytics-next-day'),
             onPressed: date.isBefore(DateTime(2100))
                 ? () {
-                    final next = date.add(const Duration(days: 1));
+                    final next = DateTime(date.year, date.month, date.day + 1);
                     _set(next, next);
                   }
                 : null,

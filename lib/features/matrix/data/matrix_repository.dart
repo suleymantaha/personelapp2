@@ -13,46 +13,110 @@ class MatrixRepository {
   final AppDatabase db;
 
   Stream<Map<int, Map<int, MatrixDayCell>>> watchMonthlyMatrix(
-    String yearMonth, {int? timId, String? commanderUsername}
-  ) {
+    String yearMonth, {
+    int? timId,
+    String? commanderUsername,
+    Set<int>? personnelIds,
+  }) {
     final monthStart = DateTime.tryParse('$yearMonth-01');
     if (monthStart == null) {
       return Stream.value(const <int, Map<int, MatrixDayCell>>{});
     }
-    final nextMonth = DateTime(monthStart.year, monthStart.month + 1);
-    final query = db.select(db.faaliyetPersonelAtamaTable).join([
-      innerJoin(
-        db.gunlukFaaliyetTable,
-        db.gunlukFaaliyetTable.id.equalsExp(
-          db.faaliyetPersonelAtamaTable.faaliyetId,
-        ),
-      ),
-      if (commanderUsername != null) ...[
-        innerJoin(db.timTable,
-          db.timTable.id.equalsExp(db.faaliyetPersonelAtamaTable.gorevTimId)),
-        innerJoin(db.kullaniciTable,
-          db.kullaniciTable.id.equalsExp(db.timTable.timKomutaniId) &
-          db.kullaniciTable.timId.equalsExp(db.timTable.id)),
-      ],
-    ])..where(
-      db.gunlukFaaliyetTable.tarih.isBiggerOrEqualValue(
-            DateFormat(
-              'yyyy-MM-dd',
-            ).format(monthStart.subtract(const Duration(days: 1))),
-          ) &
-          db.gunlukFaaliyetTable.tarih.isSmallerThanValue(
-            DateFormat('yyyy-MM-dd').format(nextMonth),
+    if (personnelIds != null && personnelIds.isEmpty) {
+      return Stream.value(const <int, Map<int, MatrixDayCell>>{});
+    }
+    return db
+        .customSelect(
+          'SELECT 1 AS matrix_rev',
+          readsFrom: {
+            db.faaliyetPersonelAtamaTable,
+            db.gunlukFaaliyetTable,
+            db.raporKayitTable,
+            db.personelTable,
+            if (commanderUsername != null) ...{
+              db.timTable,
+              db.kullaniciTable,
+            },
+          },
+        )
+        .watch()
+        .asyncMap(
+          (_) => _loadMonthlyMatrix(
+            yearMonth: yearMonth,
+            monthStart: monthStart,
+            timId: timId,
+            commanderUsername: commanderUsername,
+            personnelIds: personnelIds,
           ),
-    );
+        );
+  }
 
-    if (timId != null) {
-      query.where(db.faaliyetPersonelAtamaTable.gorevTimId.equals(timId));
-    }
-    if (commanderUsername != null) {
-      query.where(db.kullaniciTable.kullaniciAdi.equals(commanderUsername) &
-        db.kullaniciTable.rol.equals('tim_komutani'));
-    }
-    return query.watch().map((rows) {
+  Future<Map<int, Map<int, MatrixDayCell>>> _loadMonthlyMatrix({
+    required String yearMonth,
+    required DateTime monthStart,
+    int? timId,
+    String? commanderUsername,
+    Set<int>? personnelIds,
+  }) {
+    return db.transaction(() async {
+      var effectiveTimId = timId;
+      if (commanderUsername != null) {
+        final commanderRows = await (db.select(db.kullaniciTable).join([
+          innerJoin(
+            db.timTable,
+            (db.timTable.id.equalsExp(db.kullaniciTable.timId) |
+                    db.kullaniciTable.timId.isNull()) &
+                db.timTable.timKomutaniId.equalsExp(db.kullaniciTable.id),
+          ),
+        ])
+              ..where(
+                db.kullaniciTable.kullaniciAdi.equals(commanderUsername) &
+                    db.kullaniciTable.rol.equals('tim_komutani'),
+              ))
+            .get();
+        if (commanderRows.length != 1) {
+          return const <int, Map<int, MatrixDayCell>>{};
+        }
+        final resolvedTimId = commanderRows.single.readTable(db.timTable).id;
+        if (effectiveTimId != null && effectiveTimId != resolvedTimId) {
+          return const <int, Map<int, MatrixDayCell>>{};
+        }
+        effectiveTimId = resolvedTimId;
+      }
+
+      final fmt = DateFormat('yyyy-MM-dd');
+      final prevDayStr = fmt.format(
+        DateTime(monthStart.year, monthStart.month, 0),
+      );
+      final monthStartStr = fmt.format(monthStart);
+      final nextMonth = DateTime(monthStart.year, monthStart.month + 1);
+      final nextMonthStr = fmt.format(nextMonth);
+
+      final query = db.select(db.faaliyetPersonelAtamaTable).join([
+        innerJoin(
+          db.gunlukFaaliyetTable,
+          db.gunlukFaaliyetTable.id.equalsExp(
+            db.faaliyetPersonelAtamaTable.faaliyetId,
+          ),
+        ),
+      ])
+        ..where(
+          db.gunlukFaaliyetTable.tarih.isBiggerOrEqualValue(prevDayStr) &
+              db.gunlukFaaliyetTable.tarih.isSmallerThanValue(nextMonthStr),
+        );
+
+      if (effectiveTimId != null) {
+        query.where(
+          db.faaliyetPersonelAtamaTable.gorevTimId.equals(effectiveTimId),
+        );
+      }
+      if (personnelIds != null) {
+        query.where(
+          db.faaliyetPersonelAtamaTable.personelId.isIn(personnelIds),
+        );
+      }
+
+      final rows = await query.get();
       final entriesByPersonAndDay = <int, Map<int, List<MatrixDayEntry>>>{};
       for (final row in rows) {
         final assignment = row.readTable(db.faaliyetPersonelAtamaTable);
@@ -71,9 +135,7 @@ class MatrixRepository {
             assignment.personelId,
             () => {},
           );
-          personDays
-              .putIfAbsent(day, () => [])
-              .add(
+          personDays.putIfAbsent(day, () => []).add(
                 MatrixDayEntry(
                   activityId: activity.id,
                   assignmentId: assignment.id,
@@ -84,6 +146,58 @@ class MatrixRepository {
                   isContinuationDay: index > 0,
                   note: assignment.aciklama,
                   taskTeamId: assignment.gorevTimId,
+                ),
+              );
+        }
+      }
+
+      final reportQuery = db.select(db.raporKayitTable).join([
+        innerJoin(
+          db.personelTable,
+          db.personelTable.id.equalsExp(db.raporKayitTable.personelId),
+        ),
+      ])
+        ..where(
+          db.personelTable.isDemo.equals(false) &
+              db.raporKayitTable.raporBaslangic
+                  .isSmallerThanValue(nextMonthStr) &
+              db.raporKayitTable.raporBitis
+                  .isBiggerOrEqualValue(monthStartStr),
+        );
+      if (personnelIds != null) {
+        reportQuery.where(db.raporKayitTable.personelId.isIn(personnelIds));
+      }
+      final reportRows = await reportQuery.get();
+      for (final row in reportRows) {
+        final report = row.readTable(db.raporKayitTable);
+        final person = row.readTable(db.personelTable);
+        if (effectiveTimId != null &&
+            person.timId != effectiveTimId &&
+            !entriesByPersonAndDay.containsKey(person.id)) {
+          continue;
+        }
+        final start = DateTime.tryParse(report.raporBaslangic);
+        final end = DateTime.tryParse(report.raporBitis);
+        if (start == null || end == null) continue;
+        for (var d = DateTime(start.year, start.month, start.day);
+            !d.isAfter(end);
+            d = DateTime(d.year, d.month, d.day + 1)) {
+          final dateStr = fmt.format(d);
+          if (!dateStr.startsWith(yearMonth)) continue;
+          final personDays = entriesByPersonAndDay.putIfAbsent(
+            person.id,
+            () => {},
+          );
+          personDays.putIfAbsent(d.day, () => []).add(
+                MatrixDayEntry(
+                  activityId: -report.id,
+                  activityName: 'Tıbbi Rapor',
+                  duty: DutyOrLeaveType.raporlu,
+                  assignmentStatus: AssignmentStatus.onaylandi,
+                  sourceDate: report.raporBaslangic,
+                  isContinuationDay: dateStr != report.raporBaslangic,
+                  note: report.aciklama,
+                  taskTeamId: effectiveTimId ?? person.timId,
                 ),
               );
         }
@@ -106,49 +220,55 @@ class MatrixRepository {
     required String timAdi,
     required int year,
     required int month,
-  }) async {
-    final yearMonth = '$year-${month.toString().padLeft(2, '0')}';
-    final daysInMonth = DateTime(year, month + 1, 0).day;
-    final monthStart = DateTime(year, month, 1);
-    final nextMonth = DateTime(year, month + 1);
-    final people =
-        await (db.select(db.personelTable)
-          ..where((p) => p.isDemo.equals(false))).get();
-    final personnelById = {for (final p in people) p.id: p};
-    final history =
-        await (db.select(db.timUyelikGecmisiTable)
-              ..where(
-                (h) => h.tarih.isSmallerThanValue(
-                  DateFormat('yyyy-MM-dd').format(nextMonth),
-                ),
-              )
-              ..orderBy([
-                (h) => OrderingTerm.desc(h.tarih),
-                (h) => OrderingTerm.desc(h.id),
-              ]))
-            .get();
-    final historyByPerson = <int, List<TimUyelikGecmisiTableData>>{};
-    for (final entry in history) {
-      historyByPerson.putIfAbsent(entry.personelId, () => []).add(entry);
-    }
-    final rows =
-        await (db.select(db.faaliyetPersonelAtamaTable).join([
-          innerJoin(
-            db.gunlukFaaliyetTable,
-            db.gunlukFaaliyetTable.id.equalsExp(
-              db.faaliyetPersonelAtamaTable.faaliyetId,
-            ),
-          ),
-        ])..where(
-          db.gunlukFaaliyetTable.tarih.isBiggerOrEqualValue(
-                DateFormat(
-                  'yyyy-MM-dd',
-                ).format(monthStart.subtract(const Duration(days: 1))),
-              ) &
-              db.gunlukFaaliyetTable.tarih.isSmallerThanValue(
+  }) {
+    return db.transaction(() async {
+      final yearMonth = '$year-${month.toString().padLeft(2, '0')}';
+      final daysInMonth = DateTime(year, month + 1, 0).day;
+      final prevMonthEnd = DateTime(year, month, 0);
+      final nextMonth = DateTime(year, month + 1);
+      final people = await (db.select(db.personelTable)
+            ..where((p) => p.isDemo.equals(false)))
+          .get();
+      final personnelById = {for (final p in people) p.id: p};
+      final history = await (db.select(db.timUyelikGecmisiTable)
+            ..where(
+              (h) => h.tarih.isSmallerThanValue(
                 DateFormat('yyyy-MM-dd').format(nextMonth),
               ),
-        )).get();
+            )
+            ..orderBy([
+              (h) => OrderingTerm.desc(h.tarih),
+              (h) => OrderingTerm.desc(h.id),
+            ]))
+          .get();
+      final historyByPerson = <int, List<TimUyelikGecmisiTableData>>{};
+      for (final entry in history) {
+        historyByPerson.putIfAbsent(entry.personelId, () => []).add(entry);
+      }
+      for (final list in historyByPerson.values) {
+        list.sort((a, b) {
+          final cmp =
+              b.tarih.split('T').first.compareTo(a.tarih.split('T').first);
+          return cmp != 0 ? cmp : b.id.compareTo(a.id);
+        });
+      }
+      final rows = await (db.select(db.faaliyetPersonelAtamaTable).join([
+        innerJoin(
+          db.gunlukFaaliyetTable,
+          db.gunlukFaaliyetTable.id.equalsExp(
+            db.faaliyetPersonelAtamaTable.faaliyetId,
+          ),
+        ),
+      ])
+            ..where(
+              db.gunlukFaaliyetTable.tarih.isBiggerOrEqualValue(
+                    DateFormat('yyyy-MM-dd').format(prevMonthEnd),
+                  ) &
+                  db.gunlukFaaliyetTable.tarih.isSmallerThanValue(
+                    DateFormat('yyyy-MM-dd').format(nextMonth),
+                  ),
+            ))
+          .get();
     final groupedByDay = <int, Map<({String duty, String status}), Set<int>>>{};
     final continuingByDay =
         <int, Map<({String duty, String status}), Set<int>>>{};
@@ -304,5 +424,6 @@ class MatrixRepository {
         yukHesabiTam: rosterHistoryKnown,
       ),
     );
+    });
   }
 }
