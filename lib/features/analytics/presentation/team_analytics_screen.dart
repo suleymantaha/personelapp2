@@ -7,8 +7,8 @@ import '../../activity/services/roster_share_file.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
 import '../services/monthly_analytics_pdf_exporter.dart';
+import 'analytics_balance_hero.dart';
 import 'analytics_details.dart';
-import 'analytics_executive_strip.dart';
 import 'monthly_analytics_view.dart';
 import 'monthly_period_selector.dart';
 import 'personnel_x_view.dart';
@@ -16,6 +16,7 @@ import 'team_analytics_notice.dart';
 import 'team_analytics_provider.dart';
 import 'team_analytics_settings.dart';
 import 'team_duty_report_view.dart';
+import 'team_load_range_card.dart';
 import 'team_monthly_duty_view.dart';
 
 class TeamAnalyticsScreen extends ConsumerStatefulWidget {
@@ -201,11 +202,15 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                 children: [
                   _periodHeader(context, data),
                   const SizedBox(height: 10),
-                  AnalyticsExecutiveStrip(summary: summary),
+                  AnalyticsBalanceHero(summary: summary),
                   const SizedBox(height: 12),
                   _tabs(),
                   const SizedBox(height: 14),
                   if (selectedTab == 0) ...[
+                    if (summary.teams.length > 1) ...[
+                      TeamLoadRangeCard(summary: summary),
+                      const SizedBox(height: 12),
+                    ],
                     TeamDutyReportView(data: data),
                     TeamAnalyticsNotice(data: data),
                     Card(

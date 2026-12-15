@@ -1,0 +1,85 @@
+import 'dart:math' as math;
+import 'team_analytics.dart';
+import 'x_day_summary.dart';
+
+/// Computes the longest streak of consecutive calendar days in [dates].
+int computeMaxConsecutiveDays(Set<String> dates) {
+  if (dates.isEmpty) return 0;
+  final sorted = dates.map(analyticsDate).toList()..sort();
+  var best = 1;
+  var current = 1;
+  for (var i = 1; i < sorted.length; i++) {
+    final diff = sorted[i].difference(sorted[i - 1]).inDays;
+    if (diff == 1) {
+      current++;
+      if (current > best) best = current;
+    } else if (diff > 1) {
+      current = 1;
+    }
+  }
+  return best;
+}
+
+/// Computes a 0-100 workload fairness score across personnel/teams.
+/// 100 means completely even distribution; lower means wider dispersion.
+int computeBalanceScore(List<PersonnelXRow> personnel) {
+  if (personnel.length <= 1) return 100;
+  final values = personnel.map((p) => p.xDays.toDouble()).toList();
+  final mean = values.reduce((a, b) => a + b) / values.length;
+  if (mean <= 0) return 100;
+  final variance =
+      values.fold<double>(0, (sum, v) => sum + math.pow(v - mean, 2)) /
+          values.length;
+  final cv = math.sqrt(variance) / mean;
+  return ((1.0 - cv.clamp(0.0, 1.0)) * 100).round().clamp(0, 100);
+}
+
+String balanceScoreLabel(int score) {
+  if (score >= 75) return 'Dengeli';
+  if (score >= 50) return 'Orta Denge';
+  return 'Dengesiz';
+}
+
+/// Builds concise, rule-based offline end-of-month insights.
+List<String> buildExecutiveInsights({
+  required List<TeamXRow> teams,
+  required List<PersonnelXRow> personnel,
+  required double unitAverageX,
+}) {
+  final result = <String>[];
+  if (teams.length >= 2 && unitAverageX > 0) {
+    final sortedTeams = List<TeamXRow>.from(teams)
+      ..sort((a, b) => b.averageXPerPerson.compareTo(a.averageXPerPerson));
+    final busiest = sortedTeams.first;
+    final diffPct =
+        (((busiest.averageXPerPerson - unitAverageX) / unitAverageX) * 100)
+            .round();
+    if (diffPct >= 10) {
+      result.add('${busiest.teamName} ortalamadan +%$diffPct yüklü');
+    }
+  }
+  if (personnel.isNotEmpty) {
+    final longest = personnel.reduce(
+      (a, b) => a.maxConsecutiveXDays >= b.maxConsecutiveXDays ? a : b,
+    );
+    if (longest.maxConsecutiveXDays >= 4) {
+      result.add(
+        '${longest.maxConsecutiveXDays} gün kesintisiz X (${_shortName(longest.personnelName)})',
+      );
+    }
+  }
+  final highLeaveTeams = teams.where((t) => t.leaveDays >= 5).toList()
+    ..sort((a, b) => b.leaveDays.compareTo(a.leaveDays));
+  if (highLeaveTeams.isNotEmpty) {
+    final t = highLeaveTeams.first;
+    final effPct = (t.effectiveRate * 100).round();
+    result.add('${t.teamName} ${t.leaveDays} gün İZ/RAP (%$effPct fiili)');
+  }
+  return List.unmodifiable(result);
+}
+
+String _shortName(String fullName) {
+  final parts = fullName.trim().split(RegExp(r'\s+'));
+  if (parts.length <= 2) return fullName.trim();
+  return '${parts[parts.length - 2]} ${parts.last}';
+}

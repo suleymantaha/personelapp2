@@ -121,10 +121,12 @@ class TeamAnalytics {
       this.currentHeadcount,
       this.headcountAsOf,
       this.duplicateAssignments = 0,
-      this.possibleDuplicateActivities = 0})
+      this.possibleDuplicateActivities = 0,
+      Map<int, int> leaveDaysByPersonnel = const {}})
       : entries = List.unmodifiable(entries),
         unknownEntries = List.unmodifiable(unknownEntries),
         teams = Map.unmodifiable(teams),
+        leaveDaysByPersonnel = Map.unmodifiable(leaveDaysByPersonnel),
         availableDuties = List.unmodifiable(
             (availableDuties ?? entries.map((e) => e.duty)).toSet().toList()
               ..sort());
@@ -132,6 +134,7 @@ class TeamAnalytics {
   final List<AnalyticsEntry> entries;
   final List<AnalyticsEntry> unknownEntries;
   final Map<int, String> teams;
+  final Map<int, int> leaveDaysByPersonnel;
   final List<String> availableDuties;
 
   /// Current active roster snapshot, not the headcount of the selected period.
@@ -200,9 +203,11 @@ class TeamAnalytics {
   TeamAnalytics forTeam(int id) => TeamAnalytics(
       filter: filter,
       entries: entries.where((e) => e.teamId == id),
-      teams: {id: teams[id] ?? 'Tim #$id'});
+      teams: {id: teams[id] ?? 'Tim #$id'},
+      leaveDaysByPersonnel: leaveDaysByPersonnel);
   TeamAnalytics forDuty(String duty) => TeamAnalytics(
       filter: filter,
       entries: entries.where((e) => e.duty == duty),
-      teams: teams);
+      teams: teams,
+      leaveDaysByPersonnel: leaveDaysByPersonnel);
 }

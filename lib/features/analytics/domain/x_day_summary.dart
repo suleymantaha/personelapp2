@@ -1,5 +1,7 @@
+import 'dart:math' as math;
 import 'monthly_analytics_rows.dart';
 import 'team_analytics.dart';
+import 'x_day_insights.dart';
 
 class PersonnelXRow {
   PersonnelXRow({
@@ -8,6 +10,9 @@ class PersonnelXRow {
     required this.teamId,
     required this.teamName,
     required this.xDays,
+    required this.leaveDays,
+    required this.totalPeriodDays,
+    required this.maxConsecutiveXDays,
     required this.taskCount,
     required Map<String, int> dutyDays,
   }) : dutyDays = Map.unmodifiable(dutyDays);
@@ -17,8 +22,16 @@ class PersonnelXRow {
   final int? teamId;
   final String teamName;
   final int xDays;
+  final int leaveDays;
+  final int totalPeriodDays;
+  final int maxConsecutiveXDays;
   final int taskCount;
   final Map<String, int> dutyDays;
+
+  int get availableDays => math.max(1, totalPeriodDays - leaveDays);
+
+  /// Ratio of net X days to available (non-leave) days, clamped to [0, 1].
+  double get effectiveRate => (xDays / availableDays).clamp(0.0, 1.0);
 }
 
 class TeamXRow {
@@ -26,6 +39,10 @@ class TeamXRow {
     required this.teamId,
     required this.teamName,
     required this.totalXDays,
+    required this.minX,
+    required this.maxX,
+    required this.leaveDays,
+    required this.totalPeriodDays,
     required this.activeDays,
     required this.taskCount,
     required this.uniquePersonnel,
@@ -35,6 +52,10 @@ class TeamXRow {
   final int teamId;
   final String teamName;
   final int totalXDays;
+  final int minX;
+  final int maxX;
+  final int leaveDays;
+  final int totalPeriodDays;
   final int activeDays;
   final int taskCount;
   final int uniquePersonnel;
@@ -42,6 +63,13 @@ class TeamXRow {
 
   double get averageXPerPerson =>
       uniquePersonnel == 0 ? 0 : totalXDays / uniquePersonnel;
+
+  double get effectiveRate {
+    if (uniquePersonnel == 0) return 0;
+    final available =
+        math.max(1, uniquePersonnel * totalPeriodDays - leaveDays);
+    return (totalXDays / available).clamp(0.0, 1.0);
+  }
 }
 
 class DutySummaryRow {
@@ -62,8 +90,6 @@ class DutySummaryRow {
   final int teamCount;
 }
 
-/// Unified, matrix-consistent summary of net X days, executed tasks, and team
-/// workload for the selected period.
 class AnalyticsExecutiveSummary {
   factory AnalyticsExecutiveSummary.fromAnalytics(TeamAnalytics data) {
     final start = data.filter.start;
@@ -83,9 +109,8 @@ class AnalyticsExecutiveSummary {
     final personDutyDates = <int, Map<String, Set<String>>>{};
 
     final teamDates = <int, Set<String>>{};
-    final teamPersonDates = <int, Set<(int, String)>>{};
+    final teamPersonDates = <int, Map<int, Set<String>>>{};
     final teamTasks = <int, Set<(int, String)>>{};
-    final teamPeople = <int, Set<int>>{};
     final teamDutyTasks = <int, Map<String, Set<int>>>{};
 
     final dutyTasks = <String, Set<int>>{};
@@ -126,16 +151,15 @@ class AnalyticsExecutiveSummary {
       final tid = entry.teamId;
       if (tid != null) {
         teamDates.putIfAbsent(tid, () => {}).addAll(dates);
-        teamPeople.putIfAbsent(tid, () => {}).add(entry.personnelId);
         teamTasks.putIfAbsent(tid, () => {}).add(taskKey);
         teamDutyTasks
             .putIfAbsent(tid, () => {})
             .putIfAbsent(duty, () => {})
             .add(entry.activityId);
-        final tpd = teamPersonDates.putIfAbsent(tid, () => {});
-        for (final d in dates) {
-          tpd.add((entry.personnelId, d));
-        }
+        teamPersonDates
+            .putIfAbsent(tid, () => {})
+            .putIfAbsent(entry.personnelId, () => {})
+            .addAll(dates);
         dutyTeams.putIfAbsent(duty, () => {}).add(tid);
       }
 
@@ -156,6 +180,9 @@ class AnalyticsExecutiveSummary {
           teamId: personTeamId[id],
           teamName: personTeamName[id] ?? 'Timi bilinmiyor',
           xDays: personDates[id]!.length,
+          leaveDays: data.leaveDaysByPersonnel[id] ?? 0,
+          totalPeriodDays: totalDays,
+          maxConsecutiveXDays: computeMaxConsecutiveDays(personDates[id]!),
           taskCount: personTasks[id]?.length ?? 0,
           dutyDays: _sortedCountMap(personDutyDates[id] ?? const {}),
         ),
@@ -168,14 +195,15 @@ class AnalyticsExecutiveSummary {
 
     final teamRows = [
       for (final tid in data.orderedTeamIds)
-        TeamXRow(
-          teamId: tid,
-          teamName: data.teams[tid] ?? 'Tim #$tid',
-          totalXDays: teamPersonDates[tid]?.length ?? 0,
-          activeDays: teamDates[tid]?.length ?? 0,
-          taskCount: teamTasks[tid]?.length ?? 0,
-          uniquePersonnel: teamPeople[tid]?.length ?? 0,
-          dutyTaskCounts: _sortedCountMap(teamDutyTasks[tid] ?? const {}),
+        _buildTeamRow(
+          tid: tid,
+          name: data.teams[tid] ?? 'Tim #$tid',
+          perPersonDates: teamPersonDates[tid] ?? const {},
+          activeDates: teamDates[tid] ?? const {},
+          tasks: teamTasks[tid] ?? const {},
+          dutyTasks: teamDutyTasks[tid] ?? const {},
+          leaveDaysByPerson: data.leaveDaysByPersonnel,
+          totalDays: totalDays,
         ),
     ];
 
@@ -196,6 +224,16 @@ class AnalyticsExecutiveSummary {
         return byX != 0 ? byX : a.duty.compareTo(b.duty);
       });
 
+    final avgX =
+        personDates.isEmpty ? 0.0 : allPersonDates.length / personDates.length;
+    final balance = computeBalanceScore(personnelRows);
+    final totalLeaves = personnelRows.fold<int>(0, (s, p) => s + p.leaveDays);
+    final effRate = personnelRows.isEmpty
+        ? 0.0
+        : (allPersonDates.length /
+                math.max(1, personnelRows.length * totalDays - totalLeaves))
+            .clamp(0.0, 1.0);
+
     return AnalyticsExecutiveSummary._(
       start: start,
       end: end,
@@ -205,6 +243,13 @@ class AnalyticsExecutiveSummary {
       totalTasks: allTasks.length,
       uniquePersonnel: personDates.length,
       currentHeadcount: data.currentHeadcount,
+      balanceScore: balance,
+      effectiveRate: effRate,
+      insights: buildExecutiveInsights(
+        teams: teamRows,
+        personnel: personnelRows,
+        unitAverageX: avgX,
+      ),
       teams: teamRows,
       personnel: personnelRows,
       duties: dutyRows,
@@ -220,10 +265,14 @@ class AnalyticsExecutiveSummary {
     required this.totalTasks,
     required this.uniquePersonnel,
     required this.currentHeadcount,
+    required this.balanceScore,
+    required this.effectiveRate,
+    required List<String> insights,
     required List<TeamXRow> teams,
     required List<PersonnelXRow> personnel,
     required List<DutySummaryRow> duties,
-  })  : teams = List.unmodifiable(teams),
+  })  : insights = List.unmodifiable(insights),
+        teams = List.unmodifiable(teams),
         personnel = List.unmodifiable(personnel),
         duties = List.unmodifiable(duties);
 
@@ -235,9 +284,14 @@ class AnalyticsExecutiveSummary {
   final int totalTasks;
   final int uniquePersonnel;
   final int? currentHeadcount;
+  final int balanceScore;
+  final double effectiveRate;
+  final List<String> insights;
   final List<TeamXRow> teams;
   final List<PersonnelXRow> personnel;
   final List<DutySummaryRow> duties;
+
+  String get balanceLabel => balanceScoreLabel(balanceScore);
 
   double get averageXPerPerson =>
       uniquePersonnel == 0 ? 0 : totalXDays / uniquePersonnel;
@@ -249,6 +303,37 @@ class AnalyticsExecutiveSummary {
       if (team.teamId == id) return team;
     }
     return null;
+  }
+
+  static TeamXRow _buildTeamRow({
+    required int tid,
+    required String name,
+    required Map<int, Set<String>> perPersonDates,
+    required Set<String> activeDates,
+    required Set<(int, String)> tasks,
+    required Map<String, Set<int>> dutyTasks,
+    required Map<int, int> leaveDaysByPerson,
+    required int totalDays,
+  }) {
+    final counts = perPersonDates.values.map((s) => s.length).toList();
+    final totalX = counts.fold<int>(0, (s, c) => s + c);
+    final minX = counts.isEmpty ? 0 : counts.reduce(math.min);
+    final maxX = counts.isEmpty ? 0 : counts.reduce(math.max);
+    final teamLeaves = perPersonDates.keys
+        .fold<int>(0, (s, pid) => s + (leaveDaysByPerson[pid] ?? 0));
+    return TeamXRow(
+      teamId: tid,
+      teamName: name,
+      totalXDays: totalX,
+      minX: minX,
+      maxX: maxX,
+      leaveDays: teamLeaves,
+      totalPeriodDays: totalDays,
+      activeDays: activeDates.length,
+      taskCount: tasks.length,
+      uniquePersonnel: perPersonDates.length,
+      dutyTaskCounts: _sortedCountMap(dutyTasks),
+    );
   }
 
   static Map<String, int> _sortedCountMap(Map<String, Set<Object>> source) {

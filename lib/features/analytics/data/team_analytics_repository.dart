@@ -86,6 +86,7 @@ class TeamAnalyticsRepository {
     final availableDuties = <String>{};
     final seen = <(int, int, int?, String, String)>{};
     final activities = <(String, String), Set<int>>{};
+    final leaveDatesByPerson = <int, Set<String>>{};
     var duplicates = 0;
     for (final row in rows) {
       final a = row.readTable(db.faaliyetPersonelAtamaTable);
@@ -93,7 +94,6 @@ class TeamAnalyticsRepository {
       final p = row.readTable(db.personelTable);
       final duty = dutyResolver.resolve(
           duty: a.gorevVeyaIzin, activityName: f.faaliyetAdi);
-      if (!DutyOrLeaveType.isOperationalDuty(duty)) continue;
       if (scope != null && a.gorevTimId != scope) continue;
       if (filter.teamId != null && a.gorevTimId != filter.teamId) continue;
       final dates = DutyCoverage.coveredDates(startDate: f.tarih, duty: duty)
@@ -101,6 +101,10 @@ class TeamAnalyticsRepository {
               d.compareTo(filter.start) >= 0 && d.compareTo(filter.end) <= 0)
           .toList();
       if (dates.isEmpty) continue;
+      if (!DutyOrLeaveType.isOperationalDuty(duty)) {
+        leaveDatesByPerson.putIfAbsent(p.id, () => {}).addAll(dates);
+        continue;
+      }
       availableDuties.add(duty);
       if (filter.duty != null && duty != analyticsDutyLabel(filter.duty!)) {
         continue;
@@ -141,7 +145,11 @@ class TeamAnalyticsRepository {
         availableDuties: availableDuties,
         duplicateAssignments: duplicates,
         possibleDuplicateActivities:
-            activities.values.fold(0, (n, ids) => n + ids.length - 1));
+            activities.values.fold(0, (n, ids) => n + ids.length - 1),
+        leaveDaysByPersonnel: {
+          for (final item in leaveDatesByPerson.entries)
+            item.key: item.value.length,
+        });
   }
 
   int _compare(AnalyticsEntry a, AnalyticsEntry b) {
