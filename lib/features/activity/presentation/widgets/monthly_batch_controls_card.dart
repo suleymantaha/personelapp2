@@ -56,6 +56,10 @@ class MonthlyBatchControlsCard extends StatelessWidget {
                 SegmentedButton<MonthlyBatchExportFormat>(
                   segments: [
                     ButtonSegment(
+                      value: MonthlyBatchExportFormat.excelMultiSheet,
+                      label: Text(l10n.monthlyBatchFormatMultiSheetExcel),
+                    ),
+                    ButtonSegment(
                       value: MonthlyBatchExportFormat.pdf,
                       label: Text(l10n.monthlyBatchFormatPdf),
                     ),

@@ -1,5 +1,23 @@
 part of 'excel_xlsx_generator.dart';
 
+class _BuiltRosterSheet {
+  const _BuiltRosterSheet({
+    required this.sheet,
+    required this.sheetName,
+    required this.summaryStartRow,
+    required this.lastPrintRowNumber,
+    required this.printScale,
+    required this.pageBreakRows,
+  });
+
+  final Sheet sheet;
+  final String sheetName;
+  final int summaryStartRow;
+  final int lastPrintRowNumber;
+  final int? printScale;
+  final List<int> pageBreakRows;
+}
+
 List<int> _generateMilitaryExcelBytes({
   required String faaliyetAdi,
   required String tarih,
@@ -10,9 +28,47 @@ List<int> _generateMilitaryExcelBytes({
   String? timeRange,
   required bool paginateForPrint,
 }) {
+  final built = _buildMilitaryRosterSheet(
+    faaliyetAdi: faaliyetAdi,
+    tarih: tarih,
+    rows: rows,
+    mergeCells: mergeCells,
+    includeSignatures: includeSignatures,
+    signers: signers,
+    timeRange: timeRange,
+    paginateForPrint: paginateForPrint,
+  );
+  final encoded = _encodeRosterLayout(
+    built.sheet,
+    built.summaryStartRow,
+    built.pageBreakRows,
+  );
+  if (encoded == null) return <int>[];
+  return _applyPrintSettings(
+    encoded,
+    sheetName: built.sheetName,
+    endRow: built.lastPrintRowNumber,
+    endColumn: 'G',
+    repeatHeaderRange: r'$1:$2',
+    printScale: built.printScale,
+    pageBreakRows: built.pageBreakRows,
+  );
+}
+
+_BuiltRosterSheet _buildMilitaryRosterSheet({
+  required String faaliyetAdi,
+  required String tarih,
+  required List<MilitaryRosterRow> rows,
+  String? customSheetName,
+  bool mergeCells = true,
+  bool includeSignatures = false,
+  List<RosterSigner> signers = heybetRosterSigners,
+  String? timeRange,
+  required bool paginateForPrint,
+}) {
   final l10n = lookupAppLocalizations(const Locale('tr'));
   final excel = Excel.createExcel();
-  final sheetName = l10n.rosterExportSheetName;
+  final sheetName = customSheetName ?? l10n.rosterExportSheetName;
   final sheet = excel[sheetName];
   excel.setDefaultSheet(sheetName);
   if (excel.tables.containsKey('Sheet1')) {
@@ -347,14 +403,11 @@ List<int> _generateMilitaryExcelBytes({
     }
   }
 
-  final encoded = _encodeRosterLayout(sheet, summaryStartRow, print.breaks);
-  if (encoded == null) return <int>[];
-  return _applyPrintSettings(
-    encoded,
+  return _BuiltRosterSheet(
+    sheet: sheet,
     sheetName: sheetName,
-    endRow: lastPrintRowNumber,
-    endColumn: 'G',
-    repeatHeaderRange: r'$1:$2',
+    summaryStartRow: summaryStartRow,
+    lastPrintRowNumber: lastPrintRowNumber,
     printScale: print.scale,
     pageBreakRows: print.breaks,
   );

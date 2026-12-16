@@ -11828,6 +11828,12 @@ abstract class AppLocalizations {
   /// **'Varsayılana Sıfırla'**
   String get monthlyBatchCarryoverReset;
 
+  /// No description provided for @monthlyBatchFormatMultiSheetExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek Excel (01, 02...)'**
+  String get monthlyBatchFormatMultiSheetExcel;
+
   /// No description provided for @monthlyBatchFormatPdf.
   ///
   /// In tr, this message translates to:
@@ -11839,6 +11845,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Excel (Gün Gün)'**
   String get monthlyBatchFormatExcel;
+
+  /// No description provided for @monthlyBatchSaveSingleExcelAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel Kaydet'**
+  String get monthlyBatchSaveSingleExcelAction;
+
+  /// No description provided for @monthlyBatchShareSingleExcelAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel Paylaş'**
+  String get monthlyBatchShareSingleExcelAction;
+
+  /// No description provided for @monthlyBatchSingleFileSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel dosyası kaydedildi: {path}'**
+  String monthlyBatchSingleFileSavedSuccess(String path);
 
   /// No description provided for @monthlyBatchApplyXRuleLabel.
   ///

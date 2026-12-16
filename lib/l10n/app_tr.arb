@@ -5553,8 +5553,19 @@
   "monthlyBatchCarryoverRulesDesc": "Bir önceki günden otomatik devredecek görev/kart anahtarları. Yıl içinde değişen görevleri buradan ekleyip çıkarabilirsiniz.",
   "monthlyBatchCarryoverAddHint": "Yeni görev adı (örn: KULE NÖB.)",
   "monthlyBatchCarryoverReset": "Varsayılana Sıfırla",
+  "monthlyBatchFormatMultiSheetExcel": "Tek Excel (01, 02...)",
   "monthlyBatchFormatPdf": "PDF (Gün Gün)",
   "monthlyBatchFormatExcel": "Excel (Gün Gün)",
+  "monthlyBatchSaveSingleExcelAction": "Excel Kaydet",
+  "monthlyBatchShareSingleExcelAction": "Excel Paylaş",
+  "monthlyBatchSingleFileSavedSuccess": "Excel dosyası kaydedildi: {path}",
+  "@monthlyBatchSingleFileSavedSuccess": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
   "monthlyBatchApplyXRuleLabel": "20 Gün X Sınırı Uygula",
   "monthlyBatchApplyXRuleSub": "Her gün kendi tarihine kadar olan X sayısına göre filtrelenir.",
   "monthlyBatchRankOrderLabel": "Rütbe Sırasına Göre",

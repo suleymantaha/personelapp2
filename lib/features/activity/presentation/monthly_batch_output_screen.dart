@@ -38,7 +38,7 @@ class _MonthlyBatchOutputScreenState
   late DateTime _month = _parseInitialMonth(widget.initialYearMonth);
   Set<String> _rules = Set<String>.from(CarryoverDutyPreferences.defaultRules);
   List<MonthlyBatchDayPlan> _plans = [];
-  MonthlyBatchExportFormat _format = MonthlyBatchExportFormat.pdf;
+  MonthlyBatchExportFormat _format = MonthlyBatchExportFormat.excelMultiSheet;
   bool _applyXRule = true;
   bool _rankOrdered = false;
   bool _loading = true;
@@ -153,8 +153,55 @@ class _MonthlyBatchOutputScreenState
               .first
           : null;
 
-      final result = await MonthlyBatchRosterExporter(ref.read(databaseProvider))
-          .generateFiles(
+      final exporter = MonthlyBatchRosterExporter(ref.read(databaseProvider));
+      if (_format == MonthlyBatchExportFormat.excelMultiSheet) {
+        final singleFile = await exporter.generateMultiSheetExcel(
+          yearMonth: _yearMonth,
+          plans: _plans,
+          documentTitle: l10n.rosterOutputSelectedCardsTitle,
+          signers: signers,
+          matrixData: matrixData,
+          applyXRule: _applyXRule,
+          rankOrdered: _rankOrdered,
+          authorizedTeamId: teamId,
+          selectedSquadId: widget.selectedSquadId,
+          onProgress: (done, total, date) {
+            if (!mounted || date.isEmpty) return;
+            setState(() {
+              _progressText =
+                  l10n.monthlyBatchProgressText(done + 1, total, date);
+            });
+          },
+        );
+        if (!mounted) return;
+        if (singleFile == null) {
+          AppNotifications.warning(l10n.monthlyBatchNoExportableDays);
+          return;
+        }
+        if (asZip) {
+          await MonthlyBatchFileWriter.shareSingleFile(
+            fileName: singleFile.fileName,
+            bytes: singleFile.bytes,
+            shareText: l10n.monthlyBatchZipShareText(
+              _yearMonth,
+              _plans.where((p) => p.hasSelection).length,
+            ),
+          );
+        } else {
+          final savedPath = await MonthlyBatchFileWriter.saveSingleFileToDevice(
+            fileName: singleFile.fileName,
+            bytes: singleFile.bytes,
+          );
+          if (savedPath != null && mounted) {
+            AppNotifications.success(
+              l10n.monthlyBatchSingleFileSavedSuccess(savedPath),
+            );
+          }
+        }
+        return;
+      }
+
+      final result = await exporter.generateFiles(
         plans: _plans,
         format: _format,
         documentTitle: l10n.rosterOutputSelectedCardsTitle,
@@ -305,8 +352,16 @@ class _MonthlyBatchOutputScreenState
                   onPressed: _exporting || _loading || readyDays == 0
                       ? null
                       : () => _runExport(asZip: false),
-                  icon: const Icon(Icons.folder_outlined),
-                  label: Text(l10n.monthlyBatchSaveFolderAction),
+                  icon: Icon(
+                    _format == MonthlyBatchExportFormat.excelMultiSheet
+                        ? Icons.save_alt_outlined
+                        : Icons.folder_outlined,
+                  ),
+                  label: Text(
+                    _format == MonthlyBatchExportFormat.excelMultiSheet
+                        ? l10n.monthlyBatchSaveSingleExcelAction
+                        : l10n.monthlyBatchSaveFolderAction,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -315,8 +370,16 @@ class _MonthlyBatchOutputScreenState
                   onPressed: _exporting || _loading || readyDays == 0
                       ? null
                       : () => _runExport(asZip: true),
-                  icon: const Icon(Icons.folder_zip_outlined),
-                  label: Text(l10n.monthlyBatchShareZipAction),
+                  icon: Icon(
+                    _format == MonthlyBatchExportFormat.excelMultiSheet
+                        ? Icons.share_outlined
+                        : Icons.folder_zip_outlined,
+                  ),
+                  label: Text(
+                    _format == MonthlyBatchExportFormat.excelMultiSheet
+                        ? l10n.monthlyBatchShareSingleExcelAction
+                        : l10n.monthlyBatchShareZipAction,
+                  ),
                 ),
               ),
             ],

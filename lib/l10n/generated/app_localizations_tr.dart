@@ -7112,10 +7112,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get monthlyBatchCarryoverReset => 'Varsayılana Sıfırla';
 
   @override
+  String get monthlyBatchFormatMultiSheetExcel => 'Tek Excel (01, 02...)';
+
+  @override
   String get monthlyBatchFormatPdf => 'PDF (Gün Gün)';
 
   @override
   String get monthlyBatchFormatExcel => 'Excel (Gün Gün)';
+
+  @override
+  String get monthlyBatchSaveSingleExcelAction => 'Excel Kaydet';
+
+  @override
+  String get monthlyBatchShareSingleExcelAction => 'Excel Paylaş';
+
+  @override
+  String monthlyBatchSingleFileSavedSuccess(String path) {
+    return 'Excel dosyası kaydedildi: $path';
+  }
 
   @override
   String get monthlyBatchApplyXRuleLabel => '20 Gün X Sınırı Uygula';

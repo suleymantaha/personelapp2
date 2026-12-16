@@ -47,6 +47,31 @@ class MonthlyBatchFileWriter {
     return targetDir.path;
   }
 
+  /// Saves a single combined workbook file directly to device Downloads/folder.
+  static Future<String?> saveSingleFileToDevice({
+    required String fileName,
+    required List<int> bytes,
+  }) async {
+    if (bytes.isEmpty) return null;
+    final saved = await saveRosterToDevice(fileName, bytes);
+    return saved.path;
+  }
+
+  /// Shares a single combined workbook file via OS share sheet.
+  static Future<void> shareSingleFile({
+    required String fileName,
+    required List<int> bytes,
+    required String shareText,
+  }) async {
+    final shareFile = await createRosterShareFile(fileName, bytes);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [shareFile],
+        text: shareText,
+      ),
+    );
+  }
+
   /// Packages all daily files into one ZIP archive and opens OS share sheet.
   static Future<String> shareAsZip({
     required String yearMonth,

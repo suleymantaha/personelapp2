@@ -14,6 +14,7 @@ import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Helper module for generating native binary .xlsx spreadsheets with OpenXML page setup
 part 'excel_xlsx_military_generator.dart';
+part 'excel_xlsx_multi_sheet_generator.dart';
 part 'excel_xlsx_master_generator.dart';
 part 'excel_xlsx_support.dart';
 part 'excel_xlsx_layout.dart';
@@ -47,4 +48,19 @@ class ExcelXlsxGenerator {
     required List<MasterActivityData> activities,
   }) =>
       _generateMasterDailyExcelBytes(title: title, activities: activities);
+
+  static List<int> generateMultiSheetMilitaryExcelBytes({
+    required List<MultiSheetRosterDay> days,
+    bool mergeCells = false,
+    bool includeSignatures = true,
+    List<RosterSigner> signers = heybetRosterSigners,
+    bool paginateForPrint = true,
+  }) =>
+      _generateMultiSheetMilitaryExcelBytes(
+        days: days,
+        mergeCells: mergeCells,
+        includeSignatures: includeSignatures,
+        signers: signers,
+        paginateForPrint: paginateForPrint,
+      );
 }

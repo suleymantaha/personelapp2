@@ -1,13 +1,14 @@
 import 'package:archive/archive.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/utils/export_file_name_helper.dart';
+import 'package:personelapp2/features/activity/services/exporter/excel_xlsx_generator.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/monthly_batch_roster_service.dart';
 import 'package:personelapp2/features/activity/services/pdf_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/roster_signature.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 
-enum MonthlyBatchExportFormat { pdf, excel }
+enum MonthlyBatchExportFormat { excelMultiSheet, pdf, excel }
 
 class MonthlyBatchGeneratedFile {
   const MonthlyBatchGeneratedFile({
@@ -140,6 +141,77 @@ class MonthlyBatchRosterExporter {
       files: List.unmodifiable(files),
       skippedDays: skipped,
       totalExcludedByXRule: totalExcluded,
+    );
+  }
+
+  /// Generates a single .xlsx workbook where each active day is its own sheet
+  /// named by zero-padded day number ('01', '02', ..., '31').
+  Future<MonthlyBatchGeneratedFile?> generateMultiSheetExcel({
+    required String yearMonth,
+    required List<MonthlyBatchDayPlan> plans,
+    required String documentTitle,
+    required List<RosterSigner> signers,
+    Map<int, Map<int, MatrixDayCell>>? matrixData,
+    bool applyXRule = false,
+    bool rankOrdered = false,
+    int? authorizedTeamId,
+    int? selectedSquadId,
+    void Function(int completed, int total, String currentDate)? onProgress,
+  }) async {
+    final activePlans = plans.where((p) => p.hasSelection).toList();
+    if (activePlans.isEmpty) return null;
+
+    final people = await db.select(db.personelTable).get();
+    final squads = await db.select(db.timTable).get();
+    final personnelById = {for (final p in people) p.id: p};
+    final squadNames = {for (final s in squads) s.id: s.timAdi};
+    final service = MonthlyBatchRosterService(db);
+
+    final sheetDays = <MultiSheetRosterDay>[];
+    var totalRows = 0;
+    var totalExcluded = 0;
+
+    for (var i = 0; i < activePlans.length; i++) {
+      final plan = activePlans[i];
+      onProgress?.call(i, activePlans.length, plan.date);
+      final built = await service.buildDayRows(
+        plan: plan,
+        personnelById: personnelById,
+        squadNames: squadNames,
+        matrixData: matrixData,
+        applyXRule: applyXRule,
+        rankOrdered: rankOrdered,
+        authorizedTeamId: authorizedTeamId,
+        selectedSquadId: selectedSquadId,
+      );
+      totalExcluded += built.excludedByXRule;
+      if (built.rows.isEmpty) continue;
+      totalRows += built.rows.length;
+      sheetDays.add(
+        MultiSheetRosterDay(
+          sheetName: plan.dayNumber.toString().padLeft(2, '0'),
+          faaliyetAdi: documentTitle,
+          tarih: plan.date,
+          rows: built.rows,
+        ),
+      );
+    }
+
+    onProgress?.call(activePlans.length, activePlans.length, '');
+    if (sheetDays.isEmpty) return null;
+
+    final bytes = ExcelXlsxGenerator.generateMultiSheetMilitaryExcelBytes(
+      days: sheetDays,
+      mergeCells: false,
+      includeSignatures: true,
+      signers: signers,
+    );
+    return MonthlyBatchGeneratedFile(
+      date: yearMonth,
+      fileName: '${yearMonth}_Birlesik_Listeler.xlsx',
+      bytes: bytes,
+      rowCount: totalRows,
+      excludedByXRule: totalExcluded,
     );
   }
 

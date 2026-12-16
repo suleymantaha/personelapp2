@@ -9,6 +9,25 @@ List<int>? _encodeRosterLayout(
   int summaryStartRow,
   List<int> pageBreakRows,
 ) {
+  final output = Excel.createExcel();
+  final sheet = output[source.sheetName];
+  output.setDefaultSheet(source.sheetName);
+  if (source.sheetName != 'Sheet1') output.delete('Sheet1');
+  _copyRosterLayoutToSheet(
+    source: source,
+    target: sheet,
+    summaryStartRow: summaryStartRow,
+    pageBreakRows: pageBreakRows,
+  );
+  return output.encode();
+}
+
+void _copyRosterLayoutToSheet({
+  required Sheet source,
+  required Sheet target,
+  required int summaryStartRow,
+  required List<int> pageBreakRows,
+}) {
   source.setDefaultRowHeight(source.defaultRowHeight ?? 15);
   const fieldStarts = [0, 1, 2, 4, 6];
   const fieldEnds = [0, 1, 3, 5, 6];
@@ -25,10 +44,7 @@ List<int>? _encodeRosterLayout(
     580.0,
     tableWidth
   ];
-  final output = Excel.createExcel();
-  final sheet = output[source.sheetName];
-  output.setDefaultSheet(source.sheetName);
-  if (source.sheetName != 'Sheet1') output.delete('Sheet1');
+  final sheet = target;
   for (var c = 0; c < edges.length - 1; c++) {
     sheet.setColumnWidth(c, (edges[c + 1] - edges[c] - 5) / 7);
   }
@@ -97,5 +113,4 @@ List<int>? _encodeRosterLayout(
       }
     }
   }
-  return output.encode();
 }

@@ -1,5 +1,6 @@
 import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
+import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/activity/services/carryover_duty_preferences.dart';
@@ -166,6 +167,18 @@ void main() {
     final decoded = ZipDecoder().decodeBytes(zipBytes);
     expect(decoded.length, 2);
     expect(decoded.map((f) => f.name), result.files.map((f) => f.fileName));
+
+    // Verify multi-sheet Excel puts each active day in '01', '02' sheets.
+    final multiSheet = await exporter.generateMultiSheetExcel(
+      yearMonth: '2027-01',
+      plans: plans,
+      documentTitle: 'Seçili Kartlar',
+      signers: heybetRosterSigners,
+    );
+    expect(multiSheet, isNotNull);
+    expect(multiSheet!.fileName, '2027-01_Birlesik_Listeler.xlsx');
+    final workbook = Excel.decodeBytes(multiSheet.bytes);
+    expect(workbook.tables.keys.toList(), ['01', '02']);
 
     // Verify cumulative X>20 rule filters personnel exceeding 20 X days.
     final matrixData = <int, Map<int, MatrixDayCell>>{
