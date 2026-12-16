@@ -115,7 +115,11 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
               matrixData: matrixData,
             );
     final body = _selectedTab == 1
-        ? _buildXTrackingTab(context)
+        ? _buildXTrackingTab(
+            context,
+            personnel: personnelAsync.valueOrNull ?? const [],
+            squads: squads,
+          )
         : personnelAsync.when(
       data: (rawPersonnelList) {
         final filteredPersonnel = _personnelAvailableToSession(
@@ -259,7 +263,11 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
     );
   }
 
-  Widget _buildXTrackingTab(BuildContext context) {
+  Widget _buildXTrackingTab(
+    BuildContext context, {
+    required List<PersonelTableData> personnel,
+    required List<TimTableData> squads,
+  }) {
     final start = DateTime(_selectedMonth.year, _selectedMonth.month, 1);
     final end = DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
     final fmt = DateFormat('yyyy-MM-dd');
@@ -285,7 +293,12 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
               children: [
-                PersonnelXView(summary: summary, showMatrixButton: false),
+                PersonnelXView(
+                  summary: summary,
+                  personnel: personnel,
+                  squads: squads,
+                  showMatrixButton: false,
+                ),
               ],
             ),
           ),

@@ -2,12 +2,14 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/core/utils/duty_abbreviation_mapper.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/team_duty_calendar_modal.dart';
+import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
 import 'personnel_calendar_sheet.dart';
@@ -16,10 +18,14 @@ class PersonnelXView extends StatelessWidget {
   const PersonnelXView({
     super.key,
     required this.summary,
+    this.personnel = const [],
+    this.squads = const [],
     this.showMatrixButton = true,
   });
 
   final AnalyticsExecutiveSummary summary;
+  final Iterable<PersonelTableData> personnel;
+  final Iterable<TimTableData> squads;
   final bool showMatrixButton;
 
   Future<void> _openTeamCalendar(
@@ -128,16 +134,21 @@ class PersonnelXView extends StatelessWidget {
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final personnelById = {for (final p in personnel) p.id: p};
     final byTeam = <int?, List<PersonnelXRow>>{};
     for (final p in people) {
       byTeam.putIfAbsent(p.teamId, () => []).add(p);
     }
 
+    final seenTeams = <int?>{};
     final orderedTeamIds = <int?>[
+      for (final squad in orderDisplaySquads(squads))
+        if (byTeam.containsKey(squad.id) && seenTeams.add(squad.id)) squad.id,
       for (final t in summary.teams)
-        if (byTeam.containsKey(t.teamId)) t.teamId,
+        if (byTeam.containsKey(t.teamId) && seenTeams.add(t.teamId)) t.teamId,
       for (final key in byTeam.keys)
-        if (!summary.teams.any((t) => t.teamId == key)) key,
+        if (key != null && seenTeams.add(key)) key,
+      if (byTeam.containsKey(null) && seenTeams.add(null)) null,
     ];
 
     return [
@@ -145,8 +156,15 @@ class PersonnelXView extends StatelessWidget {
         Builder(builder: (context) {
           final members = List<PersonnelXRow>.from(byTeam[tid]!)
             ..sort((a, b) {
-              final c = b.xDays.compareTo(a.xDays);
-              return c != 0 ? c : a.personnelName.compareTo(b.personnelName);
+              final personA = personnelById[a.personnelId];
+              final personB = personnelById[b.personnelId];
+              if (personA != null && personB != null) {
+                return comparePersonnelWithinTeam(personA, personB);
+              }
+              if (personA != null) return -1;
+              if (personB != null) return 1;
+              final byName = a.personnelName.compareTo(b.personnelName);
+              return byName != 0 ? byName : a.personnelId.compareTo(b.personnelId);
             });
           final teamInfo = tid == null ? null : summary.teamById(tid);
           final teamName = teamInfo?.teamName ?? members.first.teamName;

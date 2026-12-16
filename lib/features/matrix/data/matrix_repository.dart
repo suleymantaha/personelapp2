@@ -7,6 +7,7 @@ import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/domain/duty_coverage.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/team_duty_analytics_dto.dart';
+import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class MatrixRepository {
@@ -342,13 +343,13 @@ class MatrixRepository {
         }
       }
       for (final entry in (groupedByDay[day] ?? {}).entries) {
-        final ids =
-            entry.value.toList()..sort((a, b) {
-              final byName = personnelById[a]!.adSoyad.compareTo(
-                personnelById[b]!.adSoyad,
-              );
-              return byName == 0 ? a.compareTo(b) : byName;
-            });
+        final ids = entry.value.toList()
+          ..sort(
+            (a, b) => comparePersonnelWithinTeam(
+              personnelById[a]!,
+              personnelById[b]!,
+            ),
+          );
         allIds.addAll(ids);
         if (DutyOrLeaveType.isApprovedOperationalDuty(
           entry.key.duty,
@@ -395,8 +396,15 @@ class MatrixRepository {
                   : groups.length == 1
                   ? groups.single.gorev
                   : l10n.matrixDutyStatusGroupCount(groups.length),
-          gorevliPersonelAdlari:
-              allIds.map((id) => personnelById[id]!.adSoyad).toList(),
+          gorevliPersonelAdlari: (allIds.toList()
+                ..sort(
+                  (a, b) => comparePersonnelWithinTeam(
+                    personnelById[a]!,
+                    personnelById[b]!,
+                  ),
+                ))
+              .map((id) => personnelById[id]!.adSoyad)
+              .toList(),
           gorevGruplari: groups,
           isYogunGorev:
               availableIds.isNotEmpty &&
