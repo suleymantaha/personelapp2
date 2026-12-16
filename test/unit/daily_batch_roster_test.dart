@@ -169,10 +169,10 @@ void main() {
     expect(plans[0].selectedPreviousIds, isEmpty);
     expect(plans[0].uniqueSelectedPeople, {p1});
 
-    // Group 2: Nöbet + Heybet Akşam + previous day Hazır Kıta carryover
+    // Group 2: Today's Nöbet + Heybet Akşam (daily archive default has no carryover)
     expect(plans[1].selectedCurrentIds, [todayHeybetAksam, todayNobet]);
-    expect(plans[1].selectedPreviousIds, [prevCarry]);
-    expect(plans[1].uniqueSelectedPeople, {p2, p3});
+    expect(plans[1].selectedPreviousIds, isEmpty);
+    expect(plans[1].uniqueSelectedPeople, {p2});
 
     // Multi-sheet Excel
     final workbook = await service.generateMultiSheetExcel(
@@ -181,12 +181,12 @@ void main() {
       signers: heybetRosterSigners,
     );
     expect(workbook, isNotNull);
-    expect(workbook!.fileName, '2026-12-16_Gunluk_Toplu_Cikti.xlsx');
+    expect(workbook!.fileName, '2026-12-16_Gunluk_Faaliyet_Ciktilari.xlsx');
     final decoded = Excel.decodeBytes(workbook.bytes);
     expect(decoded.tables.keys.length, 2);
     expect(decoded.tables.keys.first, 'Heybet');
 
-    // Separate Excel files
+    // Separate Excel files (archive format keeps each approved assignment row)
     final sepExcel = await service.generateSeparateFiles(
       date: '2026-12-16',
       plans: plans,

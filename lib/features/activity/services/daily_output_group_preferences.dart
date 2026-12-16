@@ -100,7 +100,7 @@ class DailyOutputGroupPreferences {
         'KULE',
       ],
       excludeKeywords: [],
-      includePreviousDayCarryover: true,
+      includePreviousDayCarryover: false,
       enabled: true,
     ),
   ]);

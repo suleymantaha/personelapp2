@@ -16,7 +16,6 @@ import 'package:personelapp2/features/activity/services/monthly_batch_roster_exp
 import 'package:personelapp2/features/activity/services/monthly_batch_roster_service.dart';
 import 'package:personelapp2/features/activity/services/roster_signature.dart';
 import 'package:personelapp2/features/activity/services/roster_signature_store.dart';
-import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 
 typedef DailyGroupApplyCallback = void Function(
   String groupName,
@@ -67,7 +66,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
   List<DailyBatchGroupPlan> _plans = const [];
   List<RosterSigner> _signers = List.of(heybetRosterSigners);
   MonthlyBatchExportFormat _format = MonthlyBatchExportFormat.excelMultiSheet;
-  bool _applyXRule = false;
   bool _rankOrdered = false;
   bool _loading = true;
   bool _exporting = false;
@@ -157,19 +155,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
     });
   }
 
-  Future<Map<int, Map<int, MatrixDayCell>>?> _loadMatrixIfNeeded() async {
-    if (!_applyXRule) return null;
-    final ids = <int>{
-      for (final p in _plans)
-        if (p.group.enabled) ...p.uniqueSelectedPeople,
-    };
-    if (ids.isEmpty) return const {};
-    return ref
-        .read(matrixRepositoryProvider)
-        .watchMonthlyMatrix(widget.date.substring(0, 7), personnelIds: ids)
-        .first;
-  }
-
   Future<void> _runExport({required bool share}) async {
     if (_exporting || _loading) return;
     final l10n = context.l10n;
@@ -183,7 +168,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
     setState(() => _exporting = true);
     try {
       final team = await _authorizedTeam();
-      final matrix = await _loadMatrixIfNeeded();
       final service = DailyBatchRosterService(ref.read(databaseProvider));
 
       if (_format == MonthlyBatchExportFormat.excelMultiSheet) {
@@ -191,8 +175,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
           date: widget.date,
           plans: _plans,
           signers: _signers,
-          matrixData: matrix,
-          applyXRule: _applyXRule,
           rankOrdered: _rankOrdered,
           authorizedTeamId: team,
           selectedSquadId: widget.selectedSquadId,
@@ -228,8 +210,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
         plans: _plans,
         format: _format,
         signers: _signers,
-        matrixData: matrix,
-        applyXRule: _applyXRule,
         rankOrdered: _rankOrdered,
         authorizedTeamId: team,
         selectedSquadId: widget.selectedSquadId,
@@ -339,14 +319,6 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                   : (s) => setState(() => _format = s.first),
             ),
             const SizedBox(height: 8),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.monthlyBatchApplyXRuleLabel),
-              value: _applyXRule,
-              onChanged:
-                  _exporting ? null : (v) => setState(() => _applyXRule = v),
-            ),
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,

@@ -14,6 +14,7 @@ import 'package:personelapp2/features/activity/domain/activity_assignment_order.
 import 'package:personelapp2/features/activity/presentation/widgets/activity_summary_card.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_export_sheet.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_date_navigator.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_output_sheet.dart';
 import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/services/activity_order_preferences.dart';
@@ -576,6 +577,40 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                               _selectionMode = false;
                               _selectedActivityIds.clear();
                             }),
+                          ),
+                        if (!_selectionMode && !_reorderMode)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
+                            child: FilledButton.tonalIcon(
+                              key: const Key('archive-daily-batch'),
+                              onPressed: () => showDailyBatchOutputSheet(
+                                context: context,
+                                date: dateFilterStr,
+                                selectedSquadId: _selectedSquadFilter,
+                                onApplyGroup:
+                                    (groupName, currentIds, previousIds) {
+                                  final visibleIds =
+                                      ordered.map((a) => a.id).toSet();
+                                  final matched = currentIds
+                                      .where(visibleIds.contains)
+                                      .toSet();
+                                  setState(() {
+                                    _reorderMode = false;
+                                    _selectionMode = matched.isNotEmpty;
+                                    _selectedActivityIds
+                                      ..clear()
+                                      ..addAll(matched);
+                                  });
+                                  AppNotifications.success(
+                                    context.l10n.dailyBatchGroupAppliedMessage(
+                                        groupName),
+                                  );
+                                },
+                              ),
+                              icon:
+                                  const Icon(Icons.layers_outlined, size: 18),
+                              label: Text(context.l10n.dailyBatchTitle),
+                            ),
                           ),
                         if (_reorderMode)
                           Padding(

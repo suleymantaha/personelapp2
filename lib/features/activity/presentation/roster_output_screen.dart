@@ -5,10 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
-import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_output_sheet.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/roster_selected_cards.dart';
 import 'package:personelapp2/features/activity/services/combined_heybet_excel_service.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -261,34 +259,6 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
         ids.insert(newIndex, ids.removeAt(oldIndex));
       });
 
-  void _applyDailyGroup(
-    String groupName,
-    List<int> currentIds,
-    List<int> previousIds,
-  ) {
-    setState(() {
-      _currentIds
-        ..clear()
-        ..addAll(
-          currentIds.where((id) => _current.any((card) => card.id == id)),
-        );
-      _previousIds
-        ..clear()
-        ..addAll(
-          previousIds.where((id) => _previous.any((card) => card.id == id)),
-        );
-      _error = null;
-    });
-    AppNotifications.success(context.l10n.dailyBatchGroupAppliedMessage(groupName));
-  }
-
-  Future<void> _openDailyBatchSheet() => showDailyBatchOutputSheet(
-        context: context,
-        date: _date,
-        selectedSquadId: widget.selectedSquadId,
-        onApplyGroup: _applyDailyGroup,
-      );
-
   String _shortDate(DateTime day) => DateFormat('d MMM', 'tr').format(day);
 
   Widget _metric(String label, int count, bool ready) => Expanded(
@@ -512,16 +482,6 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                       ]),
                       const SizedBox(height: 12),
                       _summary(_selectedCountsReady),
-                      const SizedBox(height: 10),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.tonalIcon(
-                          key: const Key('roster-daily-batch'),
-                          onPressed: _working ? null : _openDailyBatchSheet,
-                          icon: const Icon(Icons.layers_outlined, size: 18),
-                          label: Text(context.l10n.dailyBatchTitle),
-                        ),
-                      ),
                       if (_error != null)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),

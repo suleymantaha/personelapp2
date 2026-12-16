@@ -2,18 +2,17 @@ import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/utils/export_file_name_helper.dart';
+import 'package:personelapp2/core/utils/military_structure_helper.dart';
+import 'package:personelapp2/features/activity/domain/activity_assignment_order.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/services/carryover_duty_preferences.dart';
-import 'package:personelapp2/features/activity/services/combined_heybet_excel_service.dart';
 import 'package:personelapp2/features/activity/services/daily_output_group_preferences.dart';
 import 'package:personelapp2/features/activity/services/exporter/excel_xlsx_generator.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/monthly_batch_roster_exporter.dart';
 import 'package:personelapp2/features/activity/services/pdf_roster_exporter.dart';
-import 'package:personelapp2/features/activity/services/roster_matrix_x_rule.dart';
 import 'package:personelapp2/features/activity/services/roster_rank_order.dart';
 import 'package:personelapp2/features/activity/services/roster_signature.dart';
-import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 
 class DailyBatchGroupPlan {
   const DailyBatchGroupPlan({
@@ -36,7 +35,6 @@ class DailyBatchGroupPlan {
   final Map<int, Set<int>> cardPeople;
   final bool isCustomized;
 
-  int get dayNumber => DateTime.parse(date).day;
   bool get hasSelection =>
       selectedCurrentIds.isNotEmpty || selectedPreviousIds.isNotEmpty;
 
@@ -74,6 +72,9 @@ class DailyBatchGroupPlan {
       );
 }
 
+/// Builds and exports daily grouped rosters using the exact same master archive
+/// row format used in `ActivityArchiveScreen` (`orderAssignmentsForExport` +
+/// `MilitaryStructureHelper`).
 class DailyBatchRosterService {
   const DailyBatchRosterService(this.db);
   final AppDatabase db;
@@ -176,47 +177,85 @@ class DailyBatchRosterService {
     });
   }
 
-  Future<({List<MilitaryRosterRow> rows, int excluded})> _buildRowsForPlan({
+  Future<List<MilitaryRosterRow>> _buildArchiveRowsForPlan({
     required DailyBatchGroupPlan plan,
     required Map<int, PersonelTableData> personnelById,
     required Map<int, String> squadNames,
-    Map<int, Map<int, MatrixDayCell>>? matrixData,
-    bool applyXRule = false,
+    required Map<int, int?> squadOrders,
     bool rankOrdered = false,
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
-    final sources = plan.selectedSources;
-    if (sources.isEmpty) return (rows: const <MilitaryRosterRow>[], excluded: 0);
-    final rawRows = await CombinedHeybetExcelService(db).buildSelected(
-      date: plan.date,
-      sources: sources,
-      personnelById: personnelById,
-      squadNames: squadNames,
-      authorizedTeamId: authorizedTeamId,
-      selectedSquadId: selectedSquadId,
+    final sourceIds = plan.selectedSources.map((s) => s.id).toList();
+    if (sourceIds.isEmpty) return const <MilitaryRosterRow>[];
+
+    final allAssignments = await (db.select(db.faaliyetPersonelAtamaTable)
+          ..where((a) => a.faaliyetId.isIn(sourceIds)))
+        .get();
+
+    final filtered = [
+      for (final a in allAssignments)
+        if (DutyOrLeaveType.isApprovedOperationalDuty(
+                a.gorevVeyaIzin, a.durum) &&
+            (authorizedTeamId == null || a.gorevTimId == authorizedTeamId) &&
+            (selectedSquadId == null || a.gorevTimId == selectedSquadId))
+          a,
+    ];
+    if (filtered.isEmpty) return const <MilitaryRosterRow>[];
+
+    final orderedAssignments = orderAssignmentsForExport(
+      filtered,
+      personnelById,
+      squadNames,
+      squadOrders: squadOrders,
     );
-    if (applyXRule && matrixData != null) {
-      final result = applyRosterMatrixXRule(
-        rawRows,
-        matrixData,
-        throughDay: plan.dayNumber,
+
+    final rows = <MilitaryRosterRow>[];
+    for (var i = 0; i < orderedAssignments.length; i++) {
+      final atama = orderedAssignments[i];
+      final p = personnelById[atama.personelId];
+      final timName = atama.gorevTimAdi ??
+          squadNames[atama.gorevTimId] ??
+          p?.birlik ??
+          '';
+      rows.add(
+        MilitaryRosterRow(
+          sNu: i + 1,
+          birligi: MilitaryStructureHelper.getRosterBirlikName(
+            timName: timName,
+            birlik: p?.birlik ?? '',
+            duty: atama.gorevVeyaIzin,
+          ),
+          rutbe: p?.rutbe ?? '',
+          adSoyad: p?.adSoyad ?? '#${atama.personelId}',
+          diger: MilitaryStructureHelper.getDigerCellText(
+            atama.gorevVeyaIzin,
+            aciklama: atama.aciklama,
+          ),
+          groupCode: MilitaryStructureHelper.getRosterGroupCode(
+            atama.gorevVeyaIzin,
+          ),
+          personelId: atama.personelId,
+        ),
       );
-      return (rows: result.rows, excluded: result.excludedCount);
     }
-    final ordered = rankOrdered ? rankOrderedRosterRows(rawRows) : rawRows;
-    return (rows: ordered, excluded: 0);
+
+    return rankOrdered ? rankOrderedRosterRows(rows) : rows;
+  }
+
+  String _displayDate(String isoDate) {
+    final parsed = DateTime.tryParse(isoDate);
+    return parsed == null ? isoDate : DateFormat('dd.MM.yyyy').format(parsed);
   }
 
   /// Generates one multi-sheet `.xlsx` workbook where each enabled group is a
-  /// separate A4 print-ready sheet.
+  /// separate A4 print-ready sheet in the daily archive format.
   Future<MonthlyBatchGeneratedFile?> generateMultiSheetExcel({
     required String date,
     required List<DailyBatchGroupPlan> plans,
     required List<RosterSigner> signers,
-    Map<int, Map<int, MatrixDayCell>>? matrixData,
-    bool applyXRule = false,
     bool rankOrdered = false,
+    String? timeRange,
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
@@ -227,30 +266,30 @@ class DailyBatchRosterService {
     final squads = await db.select(db.timTable).get();
     final personnelById = {for (final p in people) p.id: p};
     final squadNames = {for (final s in squads) s.id: s.timAdi};
+    final squadOrders = {for (final s in squads) s.id: s.sortOrder};
+    final dateTitle = _displayDate(date);
 
     final sheetDays = <MultiSheetRosterDay>[];
     var totalRows = 0;
-    var totalExcluded = 0;
     for (final plan in active) {
-      final built = await _buildRowsForPlan(
+      final rows = await _buildArchiveRowsForPlan(
         plan: plan,
         personnelById: personnelById,
         squadNames: squadNames,
-        matrixData: matrixData,
-        applyXRule: applyXRule,
+        squadOrders: squadOrders,
         rankOrdered: rankOrdered,
         authorizedTeamId: authorizedTeamId,
         selectedSquadId: selectedSquadId,
       );
-      totalExcluded += built.excluded;
-      if (built.rows.isEmpty) continue;
-      totalRows += built.rows.length;
+      if (rows.isEmpty) continue;
+      totalRows += rows.length;
       sheetDays.add(
         MultiSheetRosterDay(
           sheetName: DailyOutputGroupPreferences.sheetNameFor(plan.group.name),
           faaliyetAdi: plan.group.name,
-          tarih: date,
-          rows: built.rows,
+          tarih: dateTitle,
+          rows: rows,
+          timeRange: timeRange,
         ),
       );
     }
@@ -264,23 +303,23 @@ class DailyBatchRosterService {
     );
     return MonthlyBatchGeneratedFile(
       date: date,
-      fileName: '${date}_Gunluk_Toplu_Cikti.xlsx',
+      fileName: '${date}_Gunluk_Faaliyet_Ciktilari.xlsx',
       bytes: bytes,
       rowCount: totalRows,
-      excludedByXRule: totalExcluded,
+      excludedByXRule: 0,
     );
   }
 
-  /// Generates one separate PDF or `.xlsx` file per enabled group.
+  /// Generates one separate PDF or `.xlsx` file per enabled group in the daily
+  /// archive format.
   Future<MonthlyBatchExportResult> generateSeparateFiles({
     required String date,
     required List<DailyBatchGroupPlan> plans,
     required MonthlyBatchExportFormat format,
     required List<RosterSigner> signers,
     PdfRosterStyle pdfStyle = PdfRosterStyle.verticalBlock,
-    Map<int, Map<int, MatrixDayCell>>? matrixData,
-    bool applyXRule = false,
     bool rankOrdered = false,
+    String? timeRange,
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
@@ -297,24 +336,23 @@ class DailyBatchRosterService {
     final squads = await db.select(db.timTable).get();
     final personnelById = {for (final p in people) p.id: p};
     final squadNames = {for (final s in squads) s.id: s.timAdi};
+    final squadOrders = {for (final s in squads) s.id: s.sortOrder};
+    final dateTitle = _displayDate(date);
 
     final files = <MonthlyBatchGeneratedFile>[];
     var skipped = plans.length - active.length;
-    var totalExcluded = 0;
 
     for (final plan in active) {
-      final built = await _buildRowsForPlan(
+      final rows = await _buildArchiveRowsForPlan(
         plan: plan,
         personnelById: personnelById,
         squadNames: squadNames,
-        matrixData: matrixData,
-        applyXRule: applyXRule,
+        squadOrders: squadOrders,
         rankOrdered: rankOrdered,
         authorizedTeamId: authorizedTeamId,
         selectedSquadId: selectedSquadId,
       );
-      totalExcluded += built.excluded;
-      if (built.rows.isEmpty) {
+      if (rows.isEmpty) {
         skipped++;
         continue;
       }
@@ -329,21 +367,23 @@ class DailyBatchRosterService {
       if (format == MonthlyBatchExportFormat.pdf) {
         final doc = await PdfRosterExporter.generateRosterPdf(
           faaliyetAdi: plan.group.name,
-          tarih: date,
-          rows: built.rows,
+          tarih: dateTitle,
+          rows: rows,
           style: pdfStyle,
           includeSignatures: true,
           signers: signers,
+          timeRange: timeRange,
         );
         bytes = await doc.save();
       } else {
         bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
           faaliyetAdi: plan.group.name,
-          tarih: date,
-          rows: built.rows,
+          tarih: dateTitle,
+          rows: rows,
           mergeCells: false,
           includeSignatures: true,
           signers: signers,
+          timeRange: timeRange,
         );
       }
 
@@ -352,8 +392,8 @@ class DailyBatchRosterService {
           date: date,
           fileName: fileName,
           bytes: bytes,
-          rowCount: built.rows.length,
-          excludedByXRule: built.excluded,
+          rowCount: rows.length,
+          excludedByXRule: 0,
         ),
       );
     }
@@ -361,7 +401,7 @@ class DailyBatchRosterService {
     return MonthlyBatchExportResult(
       files: List.unmodifiable(files),
       skippedDays: skipped,
-      totalExcludedByXRule: totalExcluded,
+      totalExcludedByXRule: 0,
     );
   }
 }
