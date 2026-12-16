@@ -12133,6 +12133,54 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{groupName} kartları seçime uygulandı.'**
   String dailyBatchGroupAppliedMessage(String groupName);
+
+  /// No description provided for @dailyBatchPickRangeTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih aralığı seç'**
+  String get dailyBatchPickRangeTooltip;
+
+  /// No description provided for @dailyBatchQuickSelectedDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili Gün'**
+  String get dailyBatchQuickSelectedDay;
+
+  /// No description provided for @dailyBatchQuickThisWeek.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Hafta'**
+  String get dailyBatchQuickThisWeek;
+
+  /// No description provided for @dailyBatchQuickThisMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Ay'**
+  String get dailyBatchQuickThisMonth;
+
+  /// No description provided for @dailyBatchRangeGroupStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{days} gün · {cards} kart'**
+  String dailyBatchRangeGroupStats(int days, int cards);
+
+  /// No description provided for @dailyBatchRangeEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu tarih aralığında eşleşen kart yok'**
+  String get dailyBatchRangeEmpty;
+
+  /// No description provided for @dailyBatchRangeShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{range} Faaliyet Çıktıları ({count} dosya)'**
+  String dailyBatchRangeShareText(String range, int count);
+
+  /// No description provided for @dailyBatchFilesSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} dosya kaydedildi: {path}'**
+  String dailyBatchFilesSavedSuccess(int count, String path);
 }
 
 class _AppLocalizationsDelegate

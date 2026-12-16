@@ -196,5 +196,33 @@ void main() {
     expect(sepExcel.files.length, 2);
     expect(sepExcel.files[0].rowCount, 1);
     expect(sepExcel.files[1].rowCount, 2);
+
+    // Multi-day date range (2026-12-15 .. 2026-12-16)
+    final rangePlans = await service.buildRangeGroupPlans(
+      startDate: '2026-12-15',
+      endDate: '2026-12-16',
+      groups: DailyOutputGroupPreferences.defaultGroups,
+      carryoverRules: CarryoverDutyPreferences.defaultRules,
+    );
+    expect(rangePlans.length, 2);
+    expect(rangePlans[0].activeDayCount, 1); // Heybet only on Dec 16
+    expect(rangePlans[1].activeDayCount, 2); // Hazır Kıta (Dec 15) + Nöbet/Heybet Akşam (Dec 16)
+
+    final rangeWorkbooks = await service.generateRangeMultiSheetWorkbooks(
+      rangePlans: rangePlans,
+      signers: heybetRosterSigners,
+    );
+    expect(rangeWorkbooks.length, 2);
+    final heybetBook = Excel.decodeBytes(rangeWorkbooks[0].bytes);
+    expect(heybetBook.tables.keys.toList(), ['16']);
+    final otherBook = Excel.decodeBytes(rangeWorkbooks[1].bytes);
+    expect(otherBook.tables.keys.toList(), ['15', '16']);
+
+    final rangeSeparate = await service.generateRangeSeparateFiles(
+      rangePlans: rangePlans,
+      format: MonthlyBatchExportFormat.excel,
+      signers: heybetRosterSigners,
+    );
+    expect(rangeSeparate.files.length, 3);
   });
 }

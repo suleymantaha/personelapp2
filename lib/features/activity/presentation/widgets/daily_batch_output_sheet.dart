@@ -62,14 +62,18 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
   final _carryoverPrefs = const CarryoverDutyPreferences();
   final _signatureStore = RosterSignatureStore();
 
+  late String _startDate = widget.date;
+  late String _endDate = widget.date;
   List<DailyOutputGroup> _groups = const [];
-  List<DailyBatchGroupPlan> _plans = const [];
+  List<ArchiveRangeGroupPlan> _rangePlans = const [];
   List<RosterSigner> _signers = List.of(heybetRosterSigners);
   MonthlyBatchExportFormat _format = MonthlyBatchExportFormat.excelMultiSheet;
   bool _rankOrdered = false;
   bool _loading = true;
   bool _exporting = false;
   String? _error;
+
+  bool get _isSingleDay => _startDate == _endDate;
 
   @override
   void initState() {
@@ -94,8 +98,9 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
       final signers = await _signatureStore.load();
       final team = await _authorizedTeam();
       final plans = await DailyBatchRosterService(ref.read(databaseProvider))
-          .buildGroupPlans(
-        date: widget.date,
+          .buildRangeGroupPlans(
+        startDate: _startDate,
+        endDate: _endDate,
         groups: groups,
         carryoverRules: carryover,
         authorizedTeamId: team,
@@ -105,7 +110,7 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
       setState(() {
         _groups = groups;
         _signers = signers;
-        _plans = plans;
+        _rangePlans = plans;
         _loading = false;
       });
     } catch (e) {
@@ -115,6 +120,47 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
         _loading = false;
       });
     }
+  }
+
+  Future<void> _pickRange() async {
+    final fmt = DateFormat('yyyy-MM-dd');
+    final initial = DateTimeRange(
+      start: fmt.parseStrict(_startDate),
+      end: fmt.parseStrict(_endDate),
+    );
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+      initialDateRange: initial,
+    );
+    if (!mounted || picked == null) return;
+    _setRange(fmt.format(picked.start), fmt.format(picked.end));
+  }
+
+  void _setRange(String start, String end) {
+    if (start == _startDate && end == _endDate) return;
+    setState(() {
+      _startDate = start;
+      _endDate = end;
+    });
+    _load();
+  }
+
+  void _selectThisWeek() {
+    final fmt = DateFormat('yyyy-MM-dd');
+    final base = fmt.parseStrict(widget.date);
+    final monday = base.subtract(Duration(days: base.weekday - 1));
+    final sunday = monday.add(const Duration(days: 6));
+    _setRange(fmt.format(monday), fmt.format(sunday));
+  }
+
+  void _selectThisMonth() {
+    final fmt = DateFormat('yyyy-MM-dd');
+    final base = fmt.parseStrict(widget.date);
+    final first = DateTime(base.year, base.month, 1);
+    final last = DateTime(base.year, base.month + 1, 0);
+    _setRange(fmt.format(first), fmt.format(last));
   }
 
   Future<void> _manageGroups() async {
@@ -127,16 +173,18 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
     await _load();
   }
 
-  Future<void> _editPlanCards(int index) async {
-    final plan = _plans[index];
+  Future<void> _editSingleDayCards(int index) async {
+    final groupPlan = _rangePlans[index];
+    if (!groupPlan.isSingleDay || groupPlan.dayPlans.isEmpty) return;
+    final dayPlan = groupPlan.dayPlans.single;
     final asDayPlan = MonthlyBatchDayPlan(
-      date: plan.date,
-      currentCards: plan.currentCards,
-      previousCards: plan.previousCards,
-      selectedCurrentIds: plan.selectedCurrentIds,
-      selectedPreviousIds: plan.selectedPreviousIds,
-      cardPeople: plan.cardPeople,
-      isCustomized: plan.isCustomized,
+      date: dayPlan.date,
+      currentCards: dayPlan.currentCards,
+      previousCards: dayPlan.previousCards,
+      selectedCurrentIds: dayPlan.selectedCurrentIds,
+      selectedPreviousIds: dayPlan.selectedPreviousIds,
+      cardPeople: dayPlan.cardPeople,
+      isCustomized: dayPlan.isCustomized,
     );
     final updated = await showModalBottomSheet<MonthlyBatchDayPlan>(
       context: context,
@@ -145,22 +193,83 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
     );
     if (!mounted || updated == null) return;
     setState(() {
-      final next = List<DailyBatchGroupPlan>.of(_plans);
-      next[index] = plan.copyWith(
-        selectedCurrentIds: updated.selectedCurrentIds,
-        selectedPreviousIds: updated.selectedPreviousIds,
-        isCustomized: true,
+      final next = List<ArchiveRangeGroupPlan>.of(_rangePlans);
+      next[index] = groupPlan.copyWith(
+        dayPlans: [
+          dayPlan.copyWith(
+            selectedCurrentIds: updated.selectedCurrentIds,
+            selectedPreviousIds: updated.selectedPreviousIds,
+            isCustomized: true,
+          ),
+        ],
       );
-      _plans = next;
+      _rangePlans = next;
     });
+  }
+
+  Future<void> _deliverFiles(
+    List<MonthlyBatchGeneratedFile> files, {
+    required bool share,
+  }) async {
+    final l10n = context.l10n;
+    final rangeTag = _isSingleDay ? _startDate : '${_startDate}_$_endDate';
+    final rangeDisplay = _isSingleDay ? _startDate : '$_startDate - $_endDate';
+    if (files.isEmpty) {
+      AppNotifications.warning(l10n.dailyBatchNoExportableGroups);
+      return;
+    }
+
+    if (share) {
+      if (files.length == 1) {
+        await MonthlyBatchFileWriter.shareSingleFile(
+          fileName: files.single.fileName,
+          bytes: files.single.bytes,
+          shareText: l10n.dailyBatchRangeShareText(rangeDisplay, 1),
+        );
+      } else if (files.length <= 8) {
+        await MonthlyBatchFileWriter.shareMultipleFiles(
+          files: files,
+          shareText: l10n.dailyBatchRangeShareText(rangeDisplay, files.length),
+        );
+      } else {
+        await MonthlyBatchFileWriter.shareAsZip(
+          yearMonth: rangeTag,
+          files: files,
+          shareText: l10n.dailyBatchRangeShareText(rangeDisplay, files.length),
+        );
+      }
+      return;
+    }
+
+    if (files.length == 1) {
+      final path = await MonthlyBatchFileWriter.saveSingleFileToDevice(
+        fileName: files.single.fileName,
+        bytes: files.single.bytes,
+      );
+      if (mounted && path != null) {
+        AppNotifications.success(l10n.monthlyBatchSingleFileSavedSuccess(path));
+      }
+    } else {
+      final dirPath = await MonthlyBatchFileWriter.saveIndividualFilesToFolder(
+        yearMonth: rangeTag,
+        folderName: 'Faaliyet_Ciktilari_$rangeTag',
+        files: files,
+        pickerConfirmLabel: l10n.monthlyBatchPickFolderButton,
+      );
+      if (mounted && dirPath != null) {
+        AppNotifications.success(
+          l10n.dailyBatchFilesSavedSuccess(files.length, dirPath),
+        );
+      }
+    }
   }
 
   Future<void> _runExport({required bool share}) async {
     if (_exporting || _loading) return;
     final l10n = context.l10n;
-    final activePlans =
-        _plans.where((p) => p.group.enabled && p.hasSelection).toList();
-    if (activePlans.isEmpty) {
+    final activeGroups =
+        _rangePlans.where((p) => p.group.enabled && p.hasSelection).toList();
+    if (activeGroups.isEmpty) {
       AppNotifications.warning(l10n.dailyBatchNoExportableGroups);
       return;
     }
@@ -170,76 +279,28 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
       final team = await _authorizedTeam();
       final service = DailyBatchRosterService(ref.read(databaseProvider));
 
+      final List<MonthlyBatchGeneratedFile> files;
       if (_format == MonthlyBatchExportFormat.excelMultiSheet) {
-        final workbook = await service.generateMultiSheetExcel(
-          date: widget.date,
-          plans: _plans,
+        files = await service.generateRangeMultiSheetWorkbooks(
+          rangePlans: _rangePlans,
           signers: _signers,
           rankOrdered: _rankOrdered,
           authorizedTeamId: team,
           selectedSquadId: widget.selectedSquadId,
         );
-        if (!mounted) return;
-        if (workbook == null) {
-          AppNotifications.warning(l10n.dailyBatchNoExportableGroups);
-          return;
-        }
-        if (share) {
-          await MonthlyBatchFileWriter.shareSingleFile(
-            fileName: workbook.fileName,
-            bytes: workbook.bytes,
-            shareText: l10n.dailyBatchMultiSheetShareText(
-              widget.date,
-              activePlans.length,
-            ),
-          );
-        } else {
-          final path = await MonthlyBatchFileWriter.saveSingleFileToDevice(
-            fileName: workbook.fileName,
-            bytes: workbook.bytes,
-          );
-          if (mounted && path != null) {
-            AppNotifications.success(l10n.monthlyBatchSingleFileSavedSuccess(path));
-          }
-        }
-        return;
-      }
-
-      final result = await service.generateSeparateFiles(
-        date: widget.date,
-        plans: _plans,
-        format: _format,
-        signers: _signers,
-        rankOrdered: _rankOrdered,
-        authorizedTeamId: team,
-        selectedSquadId: widget.selectedSquadId,
-      );
-      if (!mounted) return;
-      if (result.files.isEmpty) {
-        AppNotifications.warning(l10n.dailyBatchNoExportableGroups);
-        return;
-      }
-      if (share) {
-        await MonthlyBatchFileWriter.shareMultipleFiles(
-          files: result.files,
-          shareText: l10n.dailyBatchMultiSheetShareText(
-            widget.date,
-            result.files.length,
-          ),
-        );
       } else {
-        final dirPath = await MonthlyBatchFileWriter.saveIndividualFilesToFolder(
-          yearMonth: widget.date,
-          folderName: 'Gunluk_Cikti_${widget.date}',
-          files: result.files,
-          pickerConfirmLabel: l10n.monthlyBatchPickFolderButton,
+        final result = await service.generateRangeSeparateFiles(
+          rangePlans: _rangePlans,
+          format: _format,
+          signers: _signers,
+          rankOrdered: _rankOrdered,
+          authorizedTeamId: team,
+          selectedSquadId: widget.selectedSquadId,
         );
-        if (mounted && dirPath != null) {
-          AppNotifications.success(
-            l10n.dailyBatchFolderSavedSuccess(result.files.length, dirPath),
-          );
-        }
+        files = result.files;
       }
+      if (!mounted) return;
+      await _deliverFiles(files, share: share);
     } catch (e) {
       if (mounted) AppNotifications.error('$e');
     } finally {
@@ -247,20 +308,28 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
     }
   }
 
+  String _rangeLabel() {
+    final fmt = DateFormat('yyyy-MM-dd');
+    final start = fmt.parseStrict(_startDate);
+    final end = fmt.parseStrict(_endDate);
+    if (_isSingleDay) return DateFormat('d MMMM yyyy', 'tr').format(start);
+    return '${DateFormat('d MMM', 'tr').format(start)} - '
+        '${DateFormat('d MMM yyyy', 'tr').format(end)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final dateLabel = DateFormat('d MMMM yyyy', 'tr')
-        .format(DateFormat('yyyy-MM-dd').parseStrict(widget.date));
     final activeCount =
-        _plans.where((p) => p.group.enabled && p.hasSelection).length;
-    final isMultiSheet = _format == MonthlyBatchExportFormat.excelMultiSheet;
+        _rangePlans.where((p) => p.group.enabled && p.hasSelection).length;
+    final isSingleWorkbook =
+        _format == MonthlyBatchExportFormat.excelMultiSheet && _isSingleDay;
 
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.85,
-      minChildSize: 0.5,
-      maxChildSize: 0.95,
+      initialChildSize: 0.88,
+      minChildSize: 0.55,
+      maxChildSize: 0.96,
       builder: (context, scrollController) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
         child: Column(
@@ -273,7 +342,7 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${l10n.dailyBatchTitle} · $dateLabel',
+                        l10n.dailyBatchTitle,
                         style: Theme.of(context)
                             .textTheme
                             .titleMedium
@@ -294,7 +363,41 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('daily-batch-range-picker'),
+                    onPressed: _exporting ? null : _pickRange,
+                    icon: const Icon(Icons.date_range_outlined, size: 18),
+                    label: Text(_rangeLabel()),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  label: Text(l10n.dailyBatchQuickSelectedDay),
+                  selected: _startDate == widget.date && _endDate == widget.date,
+                  onSelected: _exporting
+                      ? null
+                      : (_) => _setRange(widget.date, widget.date),
+                ),
+                ActionChip(
+                  label: Text(l10n.dailyBatchQuickThisWeek),
+                  onPressed: _exporting ? null : _selectThisWeek,
+                ),
+                ActionChip(
+                  label: Text(l10n.dailyBatchQuickThisMonth),
+                  onPressed: _exporting ? null : _selectThisMonth,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
             SegmentedButton<MonthlyBatchExportFormat>(
               segments: [
                 ButtonSegment(
@@ -318,7 +421,7 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                   ? null
                   : (s) => setState(() => _format = s.first),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             SwitchListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
@@ -327,7 +430,7 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
               onChanged:
                   _exporting ? null : (v) => setState(() => _rankOrdered = v),
             ),
-            const Divider(height: 16),
+            const Divider(height: 12),
             Expanded(
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
@@ -335,33 +438,39 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                       ? Center(child: Text(_error!))
                       : ListView.builder(
                           controller: scrollController,
-                          itemCount: _plans.length,
+                          itemCount: _rangePlans.length,
                           itemBuilder: (_, i) {
-                            final plan = _plans[i];
-                            final cardNames = plan.selectedSources
-                                .map((c) => c.faaliyetAdi)
-                                .join(', ');
+                            final groupPlan = _rangePlans[i];
+                            final singlePlan = groupPlan.isSingleDay &&
+                                    groupPlan.dayPlans.isNotEmpty
+                                ? groupPlan.dayPlans.single
+                                : null;
+                            final cardNames = singlePlan == null
+                                ? ''
+                                : singlePlan.selectedSources
+                                    .map((c) => c.faaliyetAdi)
+                                    .join(', ');
                             return Card(
                               margin: const EdgeInsets.only(bottom: 8),
                               child: ListTile(
                                 leading: Checkbox(
-                                  value: plan.group.enabled,
+                                  value: groupPlan.group.enabled,
                                   onChanged: _exporting
                                       ? null
                                       : (v) {
                                           final next =
-                                              List<DailyBatchGroupPlan>.of(
-                                                  _plans);
-                                          next[i] = plan.copyWith(
-                                            group: plan.group.copyWith(
+                                              List<ArchiveRangeGroupPlan>.of(
+                                                  _rangePlans);
+                                          next[i] = groupPlan.copyWith(
+                                            group: groupPlan.group.copyWith(
                                               enabled: v ?? true,
                                             ),
                                           );
-                                          setState(() => _plans = next);
+                                          setState(() => _rangePlans = next);
                                         },
                                 ),
                                 title: Text(
-                                  plan.group.name,
+                                  groupPlan.group.name,
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w700),
                                 ),
@@ -369,13 +478,25 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      plan.hasSelection
-                                          ? l10n.dailyBatchGroupStats(
-                                              plan.selectedCurrentIds.length,
-                                              plan.selectedPreviousIds.length,
-                                              plan.uniqueSelectedPeople.length,
-                                            )
-                                          : l10n.dailyBatchGroupEmpty,
+                                      singlePlan != null
+                                          ? (singlePlan.hasSelection
+                                              ? l10n.dailyBatchGroupStats(
+                                                  singlePlan
+                                                      .selectedCurrentIds.length,
+                                                  singlePlan
+                                                      .selectedPreviousIds
+                                                      .length,
+                                                  singlePlan
+                                                      .uniqueSelectedPeople
+                                                      .length,
+                                                )
+                                              : l10n.dailyBatchGroupEmpty)
+                                          : (groupPlan.hasSelection
+                                              ? l10n.dailyBatchRangeGroupStats(
+                                                  groupPlan.activeDayCount,
+                                                  groupPlan.totalCardCount,
+                                                )
+                                              : l10n.dailyBatchRangeEmpty),
                                     ),
                                     if (cardNames.isNotEmpty)
                                       Text(
@@ -388,38 +509,43 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                                       ),
                                   ],
                                 ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      tooltip: l10n.dailyBatchEditCardsTooltip,
-                                      onPressed: _exporting
-                                          ? null
-                                          : () => _editPlanCards(i),
-                                      icon: const Icon(Icons.edit_outlined,
-                                          size: 20),
-                                    ),
-                                    IconButton(
-                                      tooltip:
-                                          l10n.dailyBatchApplyToSelectionTooltip,
-                                      onPressed: _exporting || !plan.hasSelection
-                                          ? null
-                                          : () {
-                                              widget.onApplyGroup(
-                                                plan.group.name,
-                                                List.of(
-                                                    plan.selectedCurrentIds),
-                                                List.of(
-                                                    plan.selectedPreviousIds),
-                                              );
-                                              Navigator.of(context).pop();
-                                            },
-                                      icon: const Icon(
-                                          Icons.checklist_rtl_outlined,
-                                          size: 20),
-                                    ),
-                                  ],
-                                ),
+                                trailing: singlePlan == null
+                                    ? null
+                                    : Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          IconButton(
+                                            tooltip:
+                                                l10n.dailyBatchEditCardsTooltip,
+                                            onPressed: _exporting
+                                                ? null
+                                                : () => _editSingleDayCards(i),
+                                            icon: const Icon(
+                                                Icons.edit_outlined,
+                                                size: 20),
+                                          ),
+                                          IconButton(
+                                            tooltip: l10n
+                                                .dailyBatchApplyToSelectionTooltip,
+                                            onPressed: _exporting ||
+                                                    !singlePlan.hasSelection
+                                                ? null
+                                                : () {
+                                                    widget.onApplyGroup(
+                                                      groupPlan.group.name,
+                                                      List.of(singlePlan
+                                                          .selectedCurrentIds),
+                                                      List.of(singlePlan
+                                                          .selectedPreviousIds),
+                                                    );
+                                                    Navigator.of(context).pop();
+                                                  },
+                                            icon: const Icon(
+                                                Icons.checklist_rtl_outlined,
+                                                size: 20),
+                                          ),
+                                        ],
+                                      ),
                               ),
                             );
                           },
@@ -437,10 +563,10 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                       onPressed: _exporting || _loading || activeCount == 0
                           ? null
                           : () => _runExport(share: false),
-                      icon: Icon(isMultiSheet
+                      icon: Icon(isSingleWorkbook
                           ? Icons.download_outlined
                           : Icons.folder_outlined),
-                      label: Text(isMultiSheet
+                      label: Text(isSingleWorkbook
                           ? l10n.monthlyBatchSaveSingleExcelAction
                           : l10n.monthlyBatchSaveFolderAction),
                     ),
@@ -454,7 +580,7 @@ class _DailyBatchOutputSheetState extends ConsumerState<DailyBatchOutputSheet> {
                         ? null
                         : () => _runExport(share: true),
                     icon: const Icon(Icons.share_outlined),
-                    label: Text(isMultiSheet
+                    label: Text(isSingleWorkbook
                         ? l10n.monthlyBatchShareSingleExcelAction
                         : l10n.dailyBatchShareFilesAction),
                   ),

@@ -72,9 +72,47 @@ class DailyBatchGroupPlan {
       );
 }
 
-/// Builds and exports daily grouped rosters using the exact same master archive
-/// row format used in `ActivityArchiveScreen` (`orderAssignmentsForExport` +
-/// `MilitaryStructureHelper`).
+/// Holds all day plans for one output group across a date range
+/// (`[startDate .. endDate]`, inclusive).
+class ArchiveRangeGroupPlan {
+  const ArchiveRangeGroupPlan({
+    required this.group,
+    required this.startDate,
+    required this.endDate,
+    required this.dayPlans,
+  });
+
+  final DailyOutputGroup group;
+  final String startDate;
+  final String endDate;
+  final List<DailyBatchGroupPlan> dayPlans;
+
+  bool get isSingleDay => startDate == endDate;
+  List<DailyBatchGroupPlan> get activeDayPlans =>
+      dayPlans.where((d) => d.hasSelection).toList();
+  bool get hasSelection => dayPlans.any((d) => d.hasSelection);
+  int get activeDayCount => dayPlans.where((d) => d.hasSelection).length;
+  int get totalCardCount => dayPlans.fold<int>(
+        0,
+        (sum, d) =>
+            sum + d.selectedCurrentIds.length + d.selectedPreviousIds.length,
+      );
+
+  ArchiveRangeGroupPlan copyWith({
+    DailyOutputGroup? group,
+    List<DailyBatchGroupPlan>? dayPlans,
+  }) =>
+      ArchiveRangeGroupPlan(
+        group: group ?? this.group,
+        startDate: startDate,
+        endDate: endDate,
+        dayPlans: dayPlans ?? this.dayPlans,
+      );
+}
+
+/// Builds and exports single-day or date-range grouped rosters using the exact
+/// same master archive row format used in `ActivityArchiveScreen`
+/// (`orderAssignmentsForExport` + `MilitaryStructureHelper`).
 class DailyBatchRosterService {
   const DailyBatchRosterService(this.db);
   final AppDatabase db;
@@ -86,13 +124,45 @@ class DailyBatchRosterService {
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
-    final day = DateFormat('yyyy-MM-dd').parseStrict(date);
-    final prevDate = DateFormat('yyyy-MM-dd')
-        .format(DateTime(day.year, day.month, day.day - 1));
+    final rangePlans = await buildRangeGroupPlans(
+      startDate: date,
+      endDate: date,
+      groups: groups,
+      carryoverRules: carryoverRules,
+      authorizedTeamId: authorizedTeamId,
+      selectedSquadId: selectedSquadId,
+    );
+    return [for (final rp in rangePlans) rp.dayPlans.single];
+  }
+
+  Future<List<ArchiveRangeGroupPlan>> buildRangeGroupPlans({
+    required String startDate,
+    required String endDate,
+    required List<DailyOutputGroup> groups,
+    required Set<String> carryoverRules,
+    int? authorizedTeamId,
+    int? selectedSquadId,
+  }) async {
+    final fmt = DateFormat('yyyy-MM-dd');
+    var start = fmt.parseStrict(startDate);
+    var end = fmt.parseStrict(endDate);
+    if (end.isBefore(start)) {
+      final tmp = start;
+      start = end;
+      end = tmp;
+    }
+    final normalizedStart = fmt.format(start);
+    final normalizedEnd = fmt.format(end);
+    final queryStart =
+        fmt.format(DateTime(start.year, start.month, start.day - 1));
 
     return db.transaction(() async {
       final activities = await (db.select(db.gunlukFaaliyetTable)
-            ..where((t) => t.tarih.isIn([date, prevDate]))
+            ..where(
+              (t) =>
+                  t.tarih.isBiggerOrEqualValue(queryStart) &
+                  t.tarih.isSmallerOrEqualValue(normalizedEnd),
+            )
             ..orderBy([(t) => OrderingTerm.asc(t.id)]))
           .get();
 
@@ -122,59 +192,89 @@ class DailyBatchRosterService {
             .add(a.gorevVeyaIzin);
       }
 
-      bool hasAccess(GunlukFaaliyetTableData card) =>
-          authorizedTeamId == null && selectedSquadId == null
-              ? true
-              : (peopleByCard[card.id]?.isNotEmpty ?? false);
+      final byDate = <String, List<GunlukFaaliyetTableData>>{};
+      for (final card in activities) {
+        final hasAccess = authorizedTeamId == null && selectedSquadId == null
+            ? true
+            : (peopleByCard[card.id]?.isNotEmpty ?? false);
+        if (!hasAccess) continue;
+        byDate.putIfAbsent(card.tarih, () => []).add(card);
+      }
 
-      final currentCards = [
-        for (final c in activities)
-          if (c.tarih == date && hasAccess(c)) c,
-      ];
-      final previousCards = [
-        for (final c in activities)
-          if (c.tarih == prevDate && hasAccess(c)) c,
-      ];
-
-      final cardPeople = <int, Set<int>>{
-        for (final c in [...currentCards, ...previousCards])
-          c.id: Set<int>.unmodifiable(peopleByCard[c.id] ?? const <int>{}),
-      };
+      final dates = <DateTime>[];
+      for (var d = start;
+          !d.isAfter(end);
+          d = DateTime(d.year, d.month, d.day + 1)) {
+        dates.add(d);
+      }
 
       return [
         for (final group in groups)
-          DailyBatchGroupPlan(
+          ArchiveRangeGroupPlan(
             group: group,
-            date: date,
-            currentCards: List.unmodifiable(currentCards),
-            previousCards: List.unmodifiable(previousCards),
-            selectedCurrentIds: [
-              for (final c in currentCards)
-                if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
-                    DailyOutputGroupPreferences.matchesCard(
-                      cardName: c.faaliyetAdi,
-                      assignmentDuties: dutiesByCard[c.id] ?? const <String>{},
-                      group: group,
-                    ))
-                  c.id,
-            ],
-            selectedPreviousIds: group.includePreviousDayCarryover
-                ? [
-                    for (final c in previousCards)
-                      if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
-                          CarryoverDutyPreferences.matchesCard(
-                            cardName: c.faaliyetAdi,
-                            assignmentDuties:
-                                dutiesByCard[c.id] ?? const <String>{},
-                            rules: carryoverRules,
-                          ))
-                        c.id,
-                  ]
-                : const <int>[],
-            cardPeople: Map.unmodifiable(cardPeople),
+            startDate: normalizedStart,
+            endDate: normalizedEnd,
+            dayPlans: List.unmodifiable([
+              for (final d in dates)
+                _buildSingleDayPlan(
+                  dateStr: fmt.format(d),
+                  prevStr: fmt.format(DateTime(d.year, d.month, d.day - 1)),
+                  group: group,
+                  byDate: byDate,
+                  peopleByCard: peopleByCard,
+                  dutiesByCard: dutiesByCard,
+                  carryoverRules: carryoverRules,
+                ),
+            ]),
           ),
       ];
     });
+  }
+
+  DailyBatchGroupPlan _buildSingleDayPlan({
+    required String dateStr,
+    required String prevStr,
+    required DailyOutputGroup group,
+    required Map<String, List<GunlukFaaliyetTableData>> byDate,
+    required Map<int, Set<int>> peopleByCard,
+    required Map<int, Set<String>> dutiesByCard,
+    required Set<String> carryoverRules,
+  }) {
+    final currentCards = byDate[dateStr] ?? const <GunlukFaaliyetTableData>[];
+    final previousCards = byDate[prevStr] ?? const <GunlukFaaliyetTableData>[];
+    final cardPeople = <int, Set<int>>{
+      for (final c in [...currentCards, ...previousCards])
+        c.id: Set<int>.unmodifiable(peopleByCard[c.id] ?? const <int>{}),
+    };
+    return DailyBatchGroupPlan(
+      group: group,
+      date: dateStr,
+      currentCards: List.unmodifiable(currentCards),
+      previousCards: List.unmodifiable(previousCards),
+      selectedCurrentIds: [
+        for (final c in currentCards)
+          if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
+              DailyOutputGroupPreferences.matchesCard(
+                cardName: c.faaliyetAdi,
+                assignmentDuties: dutiesByCard[c.id] ?? const <String>{},
+                group: group,
+              ))
+            c.id,
+      ],
+      selectedPreviousIds: group.includePreviousDayCarryover
+          ? [
+              for (final c in previousCards)
+                if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
+                    CarryoverDutyPreferences.matchesCard(
+                      cardName: c.faaliyetAdi,
+                      assignmentDuties: dutiesByCard[c.id] ?? const <String>{},
+                      rules: carryoverRules,
+                    ))
+                  c.id,
+            ]
+          : const <int>[],
+      cardPeople: Map.unmodifiable(cardPeople),
+    );
   }
 
   Future<List<MilitaryRosterRow>> _buildArchiveRowsForPlan({
@@ -248,8 +348,116 @@ class DailyBatchRosterService {
     return parsed == null ? isoDate : DateFormat('dd.MM.yyyy').format(parsed);
   }
 
-  /// Generates one multi-sheet `.xlsx` workbook where each enabled group is a
-  /// separate A4 print-ready sheet in the daily archive format.
+  String _sheetNameForRangeDay(String isoDate, {required bool spansMonths}) {
+    final parsed = DateTime.tryParse(isoDate);
+    if (parsed == null) return isoDate;
+    final dd = parsed.day.toString().padLeft(2, '0');
+    if (!spansMonths) return dd;
+    final mm = parsed.month.toString().padLeft(2, '0');
+    return '$dd.$mm';
+  }
+
+  /// Generates multi-sheet `.xlsx` workbook(s) for a date range.
+  /// - Single day (`startDate == endDate`): 1 workbook where each active group
+  ///   is a separate sheet (`Heybet`, `Nöbet-...`).
+  /// - Multi-day range: 1 workbook per active group where each active day is
+  ///   its own sheet (`01`, `02`, ... or `01.12`, `02.12`, ... across months).
+  Future<List<MonthlyBatchGeneratedFile>> generateRangeMultiSheetWorkbooks({
+    required List<ArchiveRangeGroupPlan> rangePlans,
+    required List<RosterSigner> signers,
+    bool rankOrdered = false,
+    String? timeRange,
+    int? authorizedTeamId,
+    int? selectedSquadId,
+  }) async {
+    final activeGroups =
+        rangePlans.where((p) => p.group.enabled && p.hasSelection).toList();
+    if (activeGroups.isEmpty) return const [];
+
+    if (activeGroups.first.isSingleDay) {
+      final single = await generateMultiSheetExcel(
+        date: activeGroups.first.startDate,
+        plans: [for (final g in activeGroups) g.dayPlans.single],
+        signers: signers,
+        rankOrdered: rankOrdered,
+        timeRange: timeRange,
+        authorizedTeamId: authorizedTeamId,
+        selectedSquadId: selectedSquadId,
+      );
+      return single == null ? const [] : [single];
+    }
+
+    final people = await db.select(db.personelTable).get();
+    final squads = await db.select(db.timTable).get();
+    final personnelById = {for (final p in people) p.id: p};
+    final squadNames = {for (final s in squads) s.id: s.timAdi};
+    final squadOrders = {for (final s in squads) s.id: s.sortOrder};
+
+    final workbooks = <MonthlyBatchGeneratedFile>[];
+    for (final groupPlan in activeGroups) {
+      final activeDays = groupPlan.activeDayPlans;
+      if (activeDays.isEmpty) continue;
+      final spansMonths =
+          groupPlan.startDate.substring(0, 7) != groupPlan.endDate.substring(0, 7);
+
+      final sheetDays = <MultiSheetRosterDay>[];
+      var totalRows = 0;
+      for (final dayPlan in activeDays) {
+        final rows = await _buildArchiveRowsForPlan(
+          plan: dayPlan,
+          personnelById: personnelById,
+          squadNames: squadNames,
+          squadOrders: squadOrders,
+          rankOrdered: rankOrdered,
+          authorizedTeamId: authorizedTeamId,
+          selectedSquadId: selectedSquadId,
+        );
+        if (rows.isEmpty) continue;
+        totalRows += rows.length;
+        final title = dayPlan.selectedSources.length == 1
+            ? dayPlan.selectedSources.single.faaliyetAdi
+            : groupPlan.group.name;
+        sheetDays.add(
+          MultiSheetRosterDay(
+            sheetName: _sheetNameForRangeDay(
+              dayPlan.date,
+              spansMonths: spansMonths,
+            ),
+            faaliyetAdi: title,
+            tarih: _displayDate(dayPlan.date),
+            rows: rows,
+            timeRange: timeRange,
+          ),
+        );
+      }
+      if (sheetDays.isEmpty) continue;
+
+      final bytes = ExcelXlsxGenerator.generateMultiSheetMilitaryExcelBytes(
+        days: sheetDays,
+        mergeCells: false,
+        includeSignatures: true,
+        signers: signers,
+      );
+      final fileName = formatExportFileName(
+        title: groupPlan.group.name,
+        date: '${groupPlan.startDate}_${groupPlan.endDate}',
+        extension: 'xlsx',
+      );
+      workbooks.add(
+        MonthlyBatchGeneratedFile(
+          date: '${groupPlan.startDate}_${groupPlan.endDate}',
+          fileName: fileName,
+          bytes: bytes,
+          rowCount: totalRows,
+          excludedByXRule: 0,
+        ),
+      );
+    }
+    return workbooks;
+  }
+
+  /// Generates one multi-sheet `.xlsx` workbook for a single day where each
+  /// enabled group is a separate A4 print-ready sheet.
   Future<MonthlyBatchGeneratedFile?> generateMultiSheetExcel({
     required String date,
     required List<DailyBatchGroupPlan> plans,
@@ -283,10 +491,13 @@ class DailyBatchRosterService {
       );
       if (rows.isEmpty) continue;
       totalRows += rows.length;
+      final title = plan.selectedSources.length == 1
+          ? plan.selectedSources.single.faaliyetAdi
+          : plan.group.name;
       sheetDays.add(
         MultiSheetRosterDay(
           sheetName: DailyOutputGroupPreferences.sheetNameFor(plan.group.name),
-          faaliyetAdi: plan.group.name,
+          faaliyetAdi: title,
           tarih: dateTitle,
           rows: rows,
           timeRange: timeRange,
@@ -310,11 +521,10 @@ class DailyBatchRosterService {
     );
   }
 
-  /// Generates one separate PDF or `.xlsx` file per enabled group in the daily
-  /// archive format.
-  Future<MonthlyBatchExportResult> generateSeparateFiles({
-    required String date,
-    required List<DailyBatchGroupPlan> plans,
+  /// Generates separate PDF or `.xlsx` files across a date range for each
+  /// active group × active day.
+  Future<MonthlyBatchExportResult> generateRangeSeparateFiles({
+    required List<ArchiveRangeGroupPlan> rangePlans,
     required MonthlyBatchExportFormat format,
     required List<RosterSigner> signers,
     PdfRosterStyle pdfStyle = PdfRosterStyle.verticalBlock,
@@ -323,11 +533,14 @@ class DailyBatchRosterService {
     int? authorizedTeamId,
     int? selectedSquadId,
   }) async {
-    final active = plans.where((p) => p.group.enabled && p.hasSelection).toList();
-    if (active.isEmpty) {
+    final dayPlans = <DailyBatchGroupPlan>[
+      for (final gp in rangePlans)
+        if (gp.group.enabled) ...gp.activeDayPlans,
+    ];
+    if (dayPlans.isEmpty) {
       return MonthlyBatchExportResult(
         files: const [],
-        skippedDays: plans.length,
+        skippedDays: rangePlans.length,
         totalExcludedByXRule: 0,
       );
     }
@@ -337,12 +550,11 @@ class DailyBatchRosterService {
     final personnelById = {for (final p in people) p.id: p};
     final squadNames = {for (final s in squads) s.id: s.timAdi};
     final squadOrders = {for (final s in squads) s.id: s.sortOrder};
-    final dateTitle = _displayDate(date);
 
     final files = <MonthlyBatchGeneratedFile>[];
-    var skipped = plans.length - active.length;
+    var skipped = 0;
 
-    for (final plan in active) {
+    for (final plan in dayPlans) {
       final rows = await _buildArchiveRowsForPlan(
         plan: plan,
         personnelById: personnelById,
@@ -357,16 +569,20 @@ class DailyBatchRosterService {
         continue;
       }
 
+      final title = plan.selectedSources.length == 1
+          ? plan.selectedSources.single.faaliyetAdi
+          : plan.group.name;
+      final dateTitle = _displayDate(plan.date);
       final ext = format == MonthlyBatchExportFormat.pdf ? 'pdf' : 'xlsx';
       final fileName = formatExportFileName(
         title: plan.group.name,
-        date: date,
+        date: plan.date,
         extension: ext,
       );
       final List<int> bytes;
       if (format == MonthlyBatchExportFormat.pdf) {
         final doc = await PdfRosterExporter.generateRosterPdf(
-          faaliyetAdi: plan.group.name,
+          faaliyetAdi: title,
           tarih: dateTitle,
           rows: rows,
           style: pdfStyle,
@@ -377,7 +593,7 @@ class DailyBatchRosterService {
         bytes = await doc.save();
       } else {
         bytes = MilitaryRosterExporter.generateMilitaryExcelBytes(
-          faaliyetAdi: plan.group.name,
+          faaliyetAdi: title,
           tarih: dateTitle,
           rows: rows,
           mergeCells: false,
@@ -389,7 +605,7 @@ class DailyBatchRosterService {
 
       files.add(
         MonthlyBatchGeneratedFile(
-          date: date,
+          date: plan.date,
           fileName: fileName,
           bytes: bytes,
           rowCount: rows.length,
@@ -404,4 +620,34 @@ class DailyBatchRosterService {
       totalExcludedByXRule: 0,
     );
   }
+
+  Future<MonthlyBatchExportResult> generateSeparateFiles({
+    required String date,
+    required List<DailyBatchGroupPlan> plans,
+    required MonthlyBatchExportFormat format,
+    required List<RosterSigner> signers,
+    PdfRosterStyle pdfStyle = PdfRosterStyle.verticalBlock,
+    bool rankOrdered = false,
+    String? timeRange,
+    int? authorizedTeamId,
+    int? selectedSquadId,
+  }) =>
+      generateRangeSeparateFiles(
+        rangePlans: [
+          for (final p in plans)
+            ArchiveRangeGroupPlan(
+              group: p.group,
+              startDate: date,
+              endDate: date,
+              dayPlans: [p],
+            ),
+        ],
+        format: format,
+        signers: signers,
+        pdfStyle: pdfStyle,
+        rankOrdered: rankOrdered,
+        timeRange: timeRange,
+        authorizedTeamId: authorizedTeamId,
+        selectedSquadId: selectedSquadId,
+      );
 }

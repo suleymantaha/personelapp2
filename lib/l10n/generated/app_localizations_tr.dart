@@ -7293,4 +7293,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String dailyBatchGroupAppliedMessage(String groupName) {
     return '$groupName kartları seçime uygulandı.';
   }
+
+  @override
+  String get dailyBatchPickRangeTooltip => 'Tarih aralığı seç';
+
+  @override
+  String get dailyBatchQuickSelectedDay => 'Seçili Gün';
+
+  @override
+  String get dailyBatchQuickThisWeek => 'Bu Hafta';
+
+  @override
+  String get dailyBatchQuickThisMonth => 'Bu Ay';
+
+  @override
+  String dailyBatchRangeGroupStats(int days, int cards) {
+    return '$days gün · $cards kart';
+  }
+
+  @override
+  String get dailyBatchRangeEmpty => 'Bu tarih aralığında eşleşen kart yok';
+
+  @override
+  String dailyBatchRangeShareText(String range, int count) {
+    return '$range Faaliyet Çıktıları ($count dosya)';
+  }
+
+  @override
+  String dailyBatchFilesSavedSuccess(int count, String path) {
+    return '$count dosya kaydedildi: $path';
+  }
 }

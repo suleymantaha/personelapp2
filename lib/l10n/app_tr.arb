@@ -5713,5 +5713,43 @@
         "type": "String"
       }
     }
+  },
+  "dailyBatchPickRangeTooltip": "Tarih aralığı seç",
+  "dailyBatchQuickSelectedDay": "Seçili Gün",
+  "dailyBatchQuickThisWeek": "Bu Hafta",
+  "dailyBatchQuickThisMonth": "Bu Ay",
+  "dailyBatchRangeGroupStats": "{days} gün · {cards} kart",
+  "@dailyBatchRangeGroupStats": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "cards": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBatchRangeEmpty": "Bu tarih aralığında eşleşen kart yok",
+  "dailyBatchRangeShareText": "{range} Faaliyet Çıktıları ({count} dosya)",
+  "@dailyBatchRangeShareText": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBatchFilesSavedSuccess": "{count} dosya kaydedildi: {path}",
+  "@dailyBatchFilesSavedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
   }
 }
