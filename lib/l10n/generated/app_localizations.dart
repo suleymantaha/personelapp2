@@ -12181,6 +12181,42 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{count} dosya kaydedildi: {path}'**
   String dailyBatchFilesSavedSuccess(int count, String path);
+
+  /// No description provided for @dailyBatchModeSingleDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek Gün'**
+  String get dailyBatchModeSingleDay;
+
+  /// No description provided for @dailyBatchModeMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay'**
+  String get dailyBatchModeMonth;
+
+  /// No description provided for @dailyBatchModeRange.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aralık'**
+  String get dailyBatchModeRange;
+
+  /// No description provided for @dailyBatchActiveGroupsSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{active} / {total} grup aktif'**
+  String dailyBatchActiveGroupsSummary(int active, int total);
+
+  /// No description provided for @dailyBatchAddGroupShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grup Ekle'**
+  String get dailyBatchAddGroupShort;
+
+  /// No description provided for @dailyBatchGroupDaysCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{active}/{total}'**
+  String dailyBatchGroupDaysCount(int active, int total);
 }
 
 class _AppLocalizationsDelegate

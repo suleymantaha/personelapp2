@@ -5751,5 +5751,31 @@
         "type": "String"
       }
     }
+  },
+  "dailyBatchModeSingleDay": "Tek Gün",
+  "dailyBatchModeMonth": "Ay",
+  "dailyBatchModeRange": "Aralık",
+  "dailyBatchActiveGroupsSummary": "{active} / {total} grup aktif",
+  "@dailyBatchActiveGroupsSummary": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBatchAddGroupShort": "Grup Ekle",
+  "dailyBatchGroupDaysCount": "{active}/{total}",
+  "@dailyBatchGroupDaysCount": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -14,7 +14,7 @@ import 'package:personelapp2/features/activity/domain/activity_assignment_order.
 import 'package:personelapp2/features/activity/presentation/widgets/activity_summary_card.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_export_sheet.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_date_navigator.dart';
-import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_output_sheet.dart';
+import 'package:personelapp2/features/activity/presentation/daily_batch_output_screen.dart';
 import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/services/activity_order_preferences.dart';
@@ -536,13 +536,30 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                       final formattedDate =
                           DateFormat('dd.MM.yyyy').format(_selectedDateFilter);
                       return Center(
-                        child: Text(
-                          context.l10n
-                              .activityArchiveNoRecordsFound(formattedDate),
-                          style: TextStyle(
-                            color: context.textSecondary,
-                            fontSize: 14,
-                          ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              context.l10n
+                                  .activityArchiveNoRecordsFound(formattedDate),
+                              style: TextStyle(
+                                color: context.textSecondary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            FilledButton.tonalIcon(
+                              key: const Key('archive-daily-batch'),
+                              onPressed: () => openDailyBatchOutputScreen(
+                                context: context,
+                                date: dateFilterStr,
+                                selectedSquadId: _selectedSquadFilter,
+                                onApplyGroup: (_, __, ___) {},
+                              ),
+                              icon: const Icon(Icons.layers_outlined, size: 18),
+                              label: Text(context.l10n.dailyBatchTitle),
+                            ),
+                          ],
                         ),
                       );
                     }
@@ -583,7 +600,7 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                             padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
                             child: FilledButton.tonalIcon(
                               key: const Key('archive-daily-batch'),
-                              onPressed: () => showDailyBatchOutputSheet(
+                              onPressed: () => openDailyBatchOutputScreen(
                                 context: context,
                                 date: dateFilterStr,
                                 selectedSquadId: _selectedSquadFilter,

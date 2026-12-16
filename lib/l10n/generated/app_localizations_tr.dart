@@ -7323,4 +7323,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String dailyBatchFilesSavedSuccess(int count, String path) {
     return '$count dosya kaydedildi: $path';
   }
+
+  @override
+  String get dailyBatchModeSingleDay => 'Tek Gün';
+
+  @override
+  String get dailyBatchModeMonth => 'Ay';
+
+  @override
+  String get dailyBatchModeRange => 'Aralık';
+
+  @override
+  String dailyBatchActiveGroupsSummary(int active, int total) {
+    return '$active / $total grup aktif';
+  }
+
+  @override
+  String get dailyBatchAddGroupShort => 'Grup Ekle';
+
+  @override
+  String dailyBatchGroupDaysCount(int active, int total) {
+    return '$active/$total';
+  }
 }
