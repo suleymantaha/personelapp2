@@ -1,0 +1,200 @@
+import 'package:drift/native.dart';
+import 'package:excel/excel.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/features/activity/services/carryover_duty_preferences.dart';
+import 'package:personelapp2/features/activity/services/daily_batch_roster_service.dart';
+import 'package:personelapp2/features/activity/services/daily_output_group_preferences.dart';
+import 'package:personelapp2/features/activity/services/monthly_batch_roster_exporter.dart';
+import 'package:personelapp2/features/activity/services/roster_signature.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    db = AppDatabase(NativeDatabase.memory());
+  });
+
+  tearDown(() => db.close());
+
+  test(
+      'DailyOutputGroupPreferences separates Heybet from Heybet Akşam and persists edits',
+      () async {
+    const prefs = DailyOutputGroupPreferences();
+    final defaults = await prefs.loadGroups();
+    expect(defaults.length, 2);
+
+    final heybetGroup = defaults[0];
+    final otherGroup = defaults[1];
+
+    expect(
+      DailyOutputGroupPreferences.matchesCard(
+        cardName: 'Heybet',
+        assignmentDuties: const {'HEYBET'},
+        group: heybetGroup,
+      ),
+      isTrue,
+    );
+    expect(
+      DailyOutputGroupPreferences.matchesCard(
+        cardName: 'Heybet Akşam',
+        assignmentDuties: const {'HEYBET AKŞAM'},
+        group: heybetGroup,
+      ),
+      isFalse,
+    );
+    expect(
+      DailyOutputGroupPreferences.matchesCard(
+        cardName: 'Heybet Akşam',
+        assignmentDuties: const {'HEYBET AKŞAM'},
+        group: otherGroup,
+      ),
+      isTrue,
+    );
+    expect(
+      DailyOutputGroupPreferences.matchesCard(
+        cardName: 'Gülüşkür',
+        assignmentDuties: const {'GÜLÜŞKÜR'},
+        group: otherGroup,
+      ),
+      isTrue,
+    );
+
+    final custom = [
+      ...defaults,
+      const DailyOutputGroup(
+        id: 'kule',
+        name: 'Hafta Sonu Kule',
+        todayKeywords: ['KULE'],
+        includePreviousDayCarryover: false,
+      ),
+    ];
+    await prefs.saveGroups(custom);
+    final loaded = await prefs.loadGroups();
+    expect(loaded.length, 3);
+    expect(loaded.last.name, 'Hafta Sonu Kule');
+
+    final reset = await prefs.resetToDefaults();
+    expect(reset.length, 2);
+  });
+
+  test(
+      'DailyBatchRosterService splits Heybet and combined duties into multi-sheet Excel and separate files',
+      () async {
+    final p1 = await db.into(db.personelTable).insert(
+          PersonelTableCompanion.insert(
+            adSoyad: 'Ali Yılmaz',
+            rutbe: 'J.Asb.Çvş.',
+            birlik: '1. Tim',
+            kayitTarihi: '2026-01-01',
+          ),
+        );
+    final p2 = await db.into(db.personelTable).insert(
+          PersonelTableCompanion.insert(
+            adSoyad: 'Veli Kaya',
+            rutbe: 'J.Uzm.Çvş.',
+            birlik: '1. Tim',
+            kayitTarihi: '2026-01-01',
+          ),
+        );
+    final p3 = await db.into(db.personelTable).insert(
+          PersonelTableCompanion.insert(
+            adSoyad: 'Mehmet Demir',
+            rutbe: 'J.Uzm.Çvş.',
+            birlik: '1. Tim',
+            kayitTarihi: '2026-01-01',
+          ),
+        );
+
+    final prevCarry = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Hazır Kıta',
+            tarih: '2026-12-15',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-15',
+          ),
+        );
+    final todayHeybet = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Heybet',
+            tarih: '2026-12-16',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-16',
+          ),
+        );
+    final todayHeybetAksam = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Heybet Akşam',
+            tarih: '2026-12-16',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-16',
+          ),
+        );
+    final todayNobet = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Nöbet',
+            tarih: '2026-12-16',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-16',
+          ),
+        );
+
+    Future<void> assign(int faaliyetId, int personelId, String duty) =>
+        db.into(db.faaliyetPersonelAtamaTable).insert(
+              FaaliyetPersonelAtamaTableCompanion.insert(
+                faaliyetId: faaliyetId,
+                personelId: personelId,
+                gorevVeyaIzin: duty,
+                durum: 'onaylandi',
+              ),
+            );
+
+    await assign(prevCarry, p3, 'HAZIR KITA');
+    await assign(todayHeybet, p1, 'HEYBET');
+    await assign(todayHeybetAksam, p2, 'HEYBET AKŞAM');
+    await assign(todayNobet, p2, 'NÖBET');
+
+    final service = DailyBatchRosterService(db);
+    final plans = await service.buildGroupPlans(
+      date: '2026-12-16',
+      groups: DailyOutputGroupPreferences.defaultGroups,
+      carryoverRules: CarryoverDutyPreferences.defaultRules,
+    );
+
+    expect(plans.length, 2);
+    // Group 1: Heybet only (no Heybet Akşam, no previous day carryover)
+    expect(plans[0].selectedCurrentIds, [todayHeybet]);
+    expect(plans[0].selectedPreviousIds, isEmpty);
+    expect(plans[0].uniqueSelectedPeople, {p1});
+
+    // Group 2: Nöbet + Heybet Akşam + previous day Hazır Kıta carryover
+    expect(plans[1].selectedCurrentIds, [todayHeybetAksam, todayNobet]);
+    expect(plans[1].selectedPreviousIds, [prevCarry]);
+    expect(plans[1].uniqueSelectedPeople, {p2, p3});
+
+    // Multi-sheet Excel
+    final workbook = await service.generateMultiSheetExcel(
+      date: '2026-12-16',
+      plans: plans,
+      signers: heybetRosterSigners,
+    );
+    expect(workbook, isNotNull);
+    expect(workbook!.fileName, '2026-12-16_Gunluk_Toplu_Cikti.xlsx');
+    final decoded = Excel.decodeBytes(workbook.bytes);
+    expect(decoded.tables.keys.length, 2);
+    expect(decoded.tables.keys.first, 'Heybet');
+
+    // Separate Excel files
+    final sepExcel = await service.generateSeparateFiles(
+      date: '2026-12-16',
+      plans: plans,
+      format: MonthlyBatchExportFormat.excel,
+      signers: heybetRosterSigners,
+    );
+    expect(sepExcel.files.length, 2);
+    expect(sepExcel.files[0].rowCount, 1);
+    expect(sepExcel.files[1].rowCount, 2);
+  });
+}

@@ -22,8 +22,10 @@ class MonthlyBatchFileWriter {
     required String yearMonth,
     required List<MonthlyBatchGeneratedFile> files,
     String? pickerConfirmLabel,
+    String? folderName,
   }) async {
     if (files.isEmpty || kIsWeb) return null;
+    final subFolder = folderName ?? 'Birlesik_Cikti_$yearMonth';
 
     Directory targetDir;
     if (supportsDirectoryPicker) {
@@ -31,10 +33,10 @@ class MonthlyBatchFileWriter {
         confirmButtonText: pickerConfirmLabel,
       );
       if (selected == null || selected.trim().isEmpty) return null;
-      targetDir = Directory(p.join(selected, 'Birlesik_Cikti_$yearMonth'));
+      targetDir = Directory(p.join(selected, subFolder));
     } else {
       final base = await _defaultMobileDirectory();
-      targetDir = Directory(p.join(base.path, 'Birlesik_Cikti_$yearMonth'));
+      targetDir = Directory(p.join(base.path, subFolder));
     }
 
     if (!targetDir.existsSync()) {
@@ -45,6 +47,24 @@ class MonthlyBatchFileWriter {
       await outFile.writeAsBytes(file.bytes, flush: true);
     }
     return targetDir.path;
+  }
+
+  /// Shares multiple generated files directly in a single OS share sheet.
+  static Future<void> shareMultipleFiles({
+    required List<MonthlyBatchGeneratedFile> files,
+    required String shareText,
+  }) async {
+    if (files.isEmpty) return;
+    final shareFiles = [
+      for (final file in files)
+        await createRosterShareFile(file.fileName, file.bytes),
+    ];
+    await SharePlus.instance.share(
+      ShareParams(
+        files: shareFiles,
+        text: shareText,
+      ),
+    );
   }
 
   /// Saves a single combined workbook file directly to device Downloads/folder.

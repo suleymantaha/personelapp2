@@ -11971,6 +11971,168 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Bu Klasöre Kaydet'**
   String get monthlyBatchPickFolderButton;
+
+  /// No description provided for @dailyBatchButtonLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Toplu'**
+  String get dailyBatchButtonLabel;
+
+  /// No description provided for @dailyBatchTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Günlük Toplu Çıktı'**
+  String get dailyBatchTitle;
+
+  /// No description provided for @dailyBatchSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili gün için tanımlı grupları tek seferde ayrı çıktı olarak oluşturur.'**
+  String get dailyBatchSubtitle;
+
+  /// No description provided for @dailyBatchManageGroups.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grupları Düzenle'**
+  String get dailyBatchManageGroups;
+
+  /// No description provided for @dailyBatchAddGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni Grup Ekle'**
+  String get dailyBatchAddGroup;
+
+  /// No description provided for @dailyBatchEditGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu Düzenle'**
+  String get dailyBatchEditGroup;
+
+  /// No description provided for @dailyBatchDeleteGroup.
+  ///
+  /// In tr, this message translates to:
+  /// **'Grubu Sil'**
+  String get dailyBatchDeleteGroup;
+
+  /// No description provided for @dailyBatchResetGroups.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılana Sıfırla'**
+  String get dailyBatchResetGroups;
+
+  /// No description provided for @dailyBatchGroupNameLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Grup Adı'**
+  String get dailyBatchGroupNameLabel;
+
+  /// No description provided for @dailyBatchGroupNameHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: Heybet veya Nöbet & Diğerleri'**
+  String get dailyBatchGroupNameHint;
+
+  /// No description provided for @dailyBatchTodayKeywordsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dahil Edilecek Görev Kelimeleri (virgülle)'**
+  String get dailyBatchTodayKeywordsLabel;
+
+  /// No description provided for @dailyBatchTodayKeywordsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: NÖBET, HAZIR KITA, GÜLÜŞKÜR, HEYBET AKŞAM'**
+  String get dailyBatchTodayKeywordsHint;
+
+  /// No description provided for @dailyBatchExcludeKeywordsLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hariç Tutulacak Kelimeler (virgülle)'**
+  String get dailyBatchExcludeKeywordsLabel;
+
+  /// No description provided for @dailyBatchExcludeKeywordsHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: AKŞAM, GECE'**
+  String get dailyBatchExcludeKeywordsHint;
+
+  /// No description provided for @dailyBatchIncludeCarryoverLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki günden devredenleri otomatik ekle'**
+  String get dailyBatchIncludeCarryoverLabel;
+
+  /// No description provided for @dailyBatchGroupStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün: {today} · Devreden: {carryover} · {people} kişi'**
+  String dailyBatchGroupStats(int today, int carryover, int people);
+
+  /// No description provided for @dailyBatchGroupEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün eşleşen kart yok'**
+  String get dailyBatchGroupEmpty;
+
+  /// No description provided for @dailyBatchApplyToSelectionTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu grubu seçime uygula'**
+  String get dailyBatchApplyToSelectionTooltip;
+
+  /// No description provided for @dailyBatchEditCardsTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün için kartları düzenle'**
+  String get dailyBatchEditCardsTooltip;
+
+  /// No description provided for @dailyBatchFormatMultiSheet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek Excel (Sekmeli)'**
+  String get dailyBatchFormatMultiSheet;
+
+  /// No description provided for @dailyBatchFormatPdf.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı PDF'**
+  String get dailyBatchFormatPdf;
+
+  /// No description provided for @dailyBatchFormatExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı Excel'**
+  String get dailyBatchFormatExcel;
+
+  /// No description provided for @dailyBatchNoExportableGroups.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarılacak aktif grup veya onaylı kart bulunamadı.'**
+  String get dailyBatchNoExportableGroups;
+
+  /// No description provided for @dailyBatchShareFilesAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosyaları Paylaş'**
+  String get dailyBatchShareFilesAction;
+
+  /// No description provided for @dailyBatchMultiSheetShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} Günlük Toplu Çıktı ({count} grup)'**
+  String dailyBatchMultiSheetShareText(String date, int count);
+
+  /// No description provided for @dailyBatchFolderSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} grup ayrı dosya olarak kaydedildi: {path}'**
+  String dailyBatchFolderSavedSuccess(int count, String path);
+
+  /// No description provided for @dailyBatchGroupAppliedMessage.
+  ///
+  /// In tr, this message translates to:
+  /// **'{groupName} kartları seçime uygulandı.'**
+  String dailyBatchGroupAppliedMessage(String groupName);
 }
 
 class _AppLocalizationsDelegate

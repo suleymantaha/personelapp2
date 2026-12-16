@@ -5646,5 +5646,72 @@
       }
     }
   },
-  "monthlyBatchPickFolderButton": "Bu Klasöre Kaydet"
+  "monthlyBatchPickFolderButton": "Bu Klasöre Kaydet",
+  "dailyBatchButtonLabel": "Günlük Toplu",
+  "dailyBatchTitle": "Günlük Toplu Çıktı",
+  "dailyBatchSubtitle": "Seçili gün için tanımlı grupları tek seferde ayrı çıktı olarak oluşturur.",
+  "dailyBatchManageGroups": "Grupları Düzenle",
+  "dailyBatchAddGroup": "Yeni Grup Ekle",
+  "dailyBatchEditGroup": "Grubu Düzenle",
+  "dailyBatchDeleteGroup": "Grubu Sil",
+  "dailyBatchResetGroups": "Varsayılana Sıfırla",
+  "dailyBatchGroupNameLabel": "Çıktı Grup Adı",
+  "dailyBatchGroupNameHint": "Örn: Heybet veya Nöbet & Diğerleri",
+  "dailyBatchTodayKeywordsLabel": "Dahil Edilecek Görev Kelimeleri (virgülle)",
+  "dailyBatchTodayKeywordsHint": "Örn: NÖBET, HAZIR KITA, GÜLÜŞKÜR, HEYBET AKŞAM",
+  "dailyBatchExcludeKeywordsLabel": "Hariç Tutulacak Kelimeler (virgülle)",
+  "dailyBatchExcludeKeywordsHint": "Örn: AKŞAM, GECE",
+  "dailyBatchIncludeCarryoverLabel": "Önceki günden devredenleri otomatik ekle",
+  "dailyBatchGroupStats": "Bugün: {today} · Devreden: {carryover} · {people} kişi",
+  "@dailyBatchGroupStats": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "carryover": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBatchGroupEmpty": "Bu gün eşleşen kart yok",
+  "dailyBatchApplyToSelectionTooltip": "Bu grubu seçime uygula",
+  "dailyBatchEditCardsTooltip": "Bu gün için kartları düzenle",
+  "dailyBatchFormatMultiSheet": "Tek Excel (Sekmeli)",
+  "dailyBatchFormatPdf": "Ayrı PDF",
+  "dailyBatchFormatExcel": "Ayrı Excel",
+  "dailyBatchNoExportableGroups": "Dışa aktarılacak aktif grup veya onaylı kart bulunamadı.",
+  "dailyBatchShareFilesAction": "Dosyaları Paylaş",
+  "dailyBatchMultiSheetShareText": "{date} Günlük Toplu Çıktı ({count} grup)",
+  "@dailyBatchMultiSheetShareText": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyBatchFolderSavedSuccess": "{count} grup ayrı dosya olarak kaydedildi: {path}",
+  "@dailyBatchFolderSavedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyBatchGroupAppliedMessage": "{groupName} kartları seçime uygulandı.",
+  "@dailyBatchGroupAppliedMessage": {
+    "placeholders": {
+      "groupName": {
+        "type": "String"
+      }
+    }
+  }
 }

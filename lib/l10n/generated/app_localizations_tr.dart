@@ -7198,4 +7198,99 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get monthlyBatchPickFolderButton => 'Bu Klasöre Kaydet';
+
+  @override
+  String get dailyBatchButtonLabel => 'Günlük Toplu';
+
+  @override
+  String get dailyBatchTitle => 'Günlük Toplu Çıktı';
+
+  @override
+  String get dailyBatchSubtitle =>
+      'Seçili gün için tanımlı grupları tek seferde ayrı çıktı olarak oluşturur.';
+
+  @override
+  String get dailyBatchManageGroups => 'Grupları Düzenle';
+
+  @override
+  String get dailyBatchAddGroup => 'Yeni Grup Ekle';
+
+  @override
+  String get dailyBatchEditGroup => 'Grubu Düzenle';
+
+  @override
+  String get dailyBatchDeleteGroup => 'Grubu Sil';
+
+  @override
+  String get dailyBatchResetGroups => 'Varsayılana Sıfırla';
+
+  @override
+  String get dailyBatchGroupNameLabel => 'Çıktı Grup Adı';
+
+  @override
+  String get dailyBatchGroupNameHint => 'Örn: Heybet veya Nöbet & Diğerleri';
+
+  @override
+  String get dailyBatchTodayKeywordsLabel =>
+      'Dahil Edilecek Görev Kelimeleri (virgülle)';
+
+  @override
+  String get dailyBatchTodayKeywordsHint =>
+      'Örn: NÖBET, HAZIR KITA, GÜLÜŞKÜR, HEYBET AKŞAM';
+
+  @override
+  String get dailyBatchExcludeKeywordsLabel =>
+      'Hariç Tutulacak Kelimeler (virgülle)';
+
+  @override
+  String get dailyBatchExcludeKeywordsHint => 'Örn: AKŞAM, GECE';
+
+  @override
+  String get dailyBatchIncludeCarryoverLabel =>
+      'Önceki günden devredenleri otomatik ekle';
+
+  @override
+  String dailyBatchGroupStats(int today, int carryover, int people) {
+    return 'Bugün: $today · Devreden: $carryover · $people kişi';
+  }
+
+  @override
+  String get dailyBatchGroupEmpty => 'Bu gün eşleşen kart yok';
+
+  @override
+  String get dailyBatchApplyToSelectionTooltip => 'Bu grubu seçime uygula';
+
+  @override
+  String get dailyBatchEditCardsTooltip => 'Bu gün için kartları düzenle';
+
+  @override
+  String get dailyBatchFormatMultiSheet => 'Tek Excel (Sekmeli)';
+
+  @override
+  String get dailyBatchFormatPdf => 'Ayrı PDF';
+
+  @override
+  String get dailyBatchFormatExcel => 'Ayrı Excel';
+
+  @override
+  String get dailyBatchNoExportableGroups =>
+      'Dışa aktarılacak aktif grup veya onaylı kart bulunamadı.';
+
+  @override
+  String get dailyBatchShareFilesAction => 'Dosyaları Paylaş';
+
+  @override
+  String dailyBatchMultiSheetShareText(String date, int count) {
+    return '$date Günlük Toplu Çıktı ($count grup)';
+  }
+
+  @override
+  String dailyBatchFolderSavedSuccess(int count, String path) {
+    return '$count grup ayrı dosya olarak kaydedildi: $path';
+  }
+
+  @override
+  String dailyBatchGroupAppliedMessage(String groupName) {
+    return '$groupName kartları seçime uygulandı.';
+  }
 }
