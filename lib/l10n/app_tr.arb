@@ -5777,5 +5777,16 @@
         "type": "int"
       }
     }
+  },
+  "dailyBatchDayCardsPeopleStats": "Kart: {cards} · {people} kişi",
+  "@dailyBatchDayCardsPeopleStats": {
+    "placeholders": {
+      "cards": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
   }
 }

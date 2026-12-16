@@ -7345,4 +7345,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String dailyBatchGroupDaysCount(int active, int total) {
     return '$active/$total';
   }
+
+  @override
+  String dailyBatchDayCardsPeopleStats(int cards, int people) {
+    return 'Kart: $cards · $people kişi';
+  }
 }

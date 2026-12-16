@@ -11,7 +11,6 @@ import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_
 import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_group_views.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/daily_output_group_editor_dialog.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/monthly_batch_day_edit_sheet.dart';
-import 'package:personelapp2/features/activity/services/carryover_duty_preferences.dart';
 import 'package:personelapp2/features/activity/services/daily_batch_roster_service.dart';
 import 'package:personelapp2/features/activity/services/daily_output_group_preferences.dart';
 import 'package:personelapp2/features/activity/services/monthly_batch_roster_exporter.dart';
@@ -62,7 +61,6 @@ class _DailyBatchOutputScreenState
     extends ConsumerState<DailyBatchOutputScreen> {
   static final _iso = DateFormat('yyyy-MM-dd');
   final _groupPrefs = const DailyOutputGroupPreferences();
-  final _carryoverPrefs = const CarryoverDutyPreferences();
   final _signatureStore = RosterSignatureStore();
 
   DailyBatchScopeMode _mode = DailyBatchScopeMode.singleDay;
@@ -102,7 +100,6 @@ class _DailyBatchOutputScreenState
     });
     try {
       final groups = await _groupPrefs.loadGroups();
-      final carryover = await _carryoverPrefs.loadRules();
       final signers = await _signatureStore.load();
       final team = await _authorizedTeam();
       final plans = await DailyBatchRosterService(ref.read(databaseProvider))
@@ -110,7 +107,7 @@ class _DailyBatchOutputScreenState
         startDate: _startDate,
         endDate: _endDate,
         groups: groups,
-        carryoverRules: carryover,
+        carryoverRules: const {},
         authorizedTeamId: team,
         selectedSquadId: widget.selectedSquadId,
       );
@@ -225,12 +222,13 @@ class _DailyBatchOutputScreenState
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => MonthlyBatchDayEditSheet(
+        showPreviousSection: false,
         plan: MonthlyBatchDayPlan(
           date: dayPlan.date,
           currentCards: dayPlan.currentCards,
-          previousCards: dayPlan.previousCards,
+          previousCards: const [],
           selectedCurrentIds: dayPlan.selectedCurrentIds,
-          selectedPreviousIds: dayPlan.selectedPreviousIds,
+          selectedPreviousIds: const [],
           cardPeople: dayPlan.cardPeople,
           isCustomized: dayPlan.isCustomized,
         ),
@@ -240,7 +238,7 @@ class _DailyBatchOutputScreenState
     final nextDays = List<DailyBatchGroupPlan>.of(groupPlan.dayPlans)
       ..[dayIndex] = dayPlan.copyWith(
         selectedCurrentIds: updated.selectedCurrentIds,
-        selectedPreviousIds: updated.selectedPreviousIds,
+        selectedPreviousIds: const [],
         isCustomized: true,
       );
     setState(() {

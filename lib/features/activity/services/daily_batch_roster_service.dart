@@ -5,7 +5,6 @@ import 'package:personelapp2/core/utils/export_file_name_helper.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/features/activity/domain/activity_assignment_order.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
-import 'package:personelapp2/features/activity/services/carryover_duty_preferences.dart';
 import 'package:personelapp2/features/activity/services/daily_output_group_preferences.dart';
 import 'package:personelapp2/features/activity/services/exporter/excel_xlsx_generator.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -153,14 +152,12 @@ class DailyBatchRosterService {
     }
     final normalizedStart = fmt.format(start);
     final normalizedEnd = fmt.format(end);
-    final queryStart =
-        fmt.format(DateTime(start.year, start.month, start.day - 1));
 
     return db.transaction(() async {
       final activities = await (db.select(db.gunlukFaaliyetTable)
             ..where(
               (t) =>
-                  t.tarih.isBiggerOrEqualValue(queryStart) &
+                  t.tarih.isBiggerOrEqualValue(normalizedStart) &
                   t.tarih.isSmallerOrEqualValue(normalizedEnd),
             )
             ..orderBy([(t) => OrderingTerm.asc(t.id)]))
@@ -218,12 +215,10 @@ class DailyBatchRosterService {
               for (final d in dates)
                 _buildSingleDayPlan(
                   dateStr: fmt.format(d),
-                  prevStr: fmt.format(DateTime(d.year, d.month, d.day - 1)),
                   group: group,
                   byDate: byDate,
                   peopleByCard: peopleByCard,
                   dutiesByCard: dutiesByCard,
-                  carryoverRules: carryoverRules,
                 ),
             ]),
           ),
@@ -233,24 +228,21 @@ class DailyBatchRosterService {
 
   DailyBatchGroupPlan _buildSingleDayPlan({
     required String dateStr,
-    required String prevStr,
     required DailyOutputGroup group,
     required Map<String, List<GunlukFaaliyetTableData>> byDate,
     required Map<int, Set<int>> peopleByCard,
     required Map<int, Set<String>> dutiesByCard,
-    required Set<String> carryoverRules,
   }) {
     final currentCards = byDate[dateStr] ?? const <GunlukFaaliyetTableData>[];
-    final previousCards = byDate[prevStr] ?? const <GunlukFaaliyetTableData>[];
     final cardPeople = <int, Set<int>>{
-      for (final c in [...currentCards, ...previousCards])
+      for (final c in currentCards)
         c.id: Set<int>.unmodifiable(peopleByCard[c.id] ?? const <int>{}),
     };
     return DailyBatchGroupPlan(
       group: group,
       date: dateStr,
       currentCards: List.unmodifiable(currentCards),
-      previousCards: List.unmodifiable(previousCards),
+      previousCards: const <GunlukFaaliyetTableData>[],
       selectedCurrentIds: [
         for (final c in currentCards)
           if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
@@ -261,18 +253,7 @@ class DailyBatchRosterService {
               ))
             c.id,
       ],
-      selectedPreviousIds: group.includePreviousDayCarryover
-          ? [
-              for (final c in previousCards)
-                if ((peopleByCard[c.id]?.isNotEmpty ?? false) &&
-                    CarryoverDutyPreferences.matchesCard(
-                      cardName: c.faaliyetAdi,
-                      assignmentDuties: dutiesByCard[c.id] ?? const <String>{},
-                      rules: carryoverRules,
-                    ))
-                  c.id,
-            ]
-          : const <int>[],
+      selectedPreviousIds: const <int>[],
       cardPeople: Map.unmodifiable(cardPeople),
     );
   }

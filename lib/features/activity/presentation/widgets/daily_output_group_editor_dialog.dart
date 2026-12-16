@@ -22,7 +22,6 @@ class _DailyOutputGroupEditorDialogState
   late final TextEditingController _nameCtrl;
   late final TextEditingController _includeCtrl;
   late final TextEditingController _excludeCtrl;
-  late bool _includeCarryover;
 
   @override
   void initState() {
@@ -35,7 +34,6 @@ class _DailyOutputGroupEditorDialogState
     _excludeCtrl = TextEditingController(
       text: g?.excludeKeywords.join(', ') ?? '',
     );
-    _includeCarryover = g?.includePreviousDayCarryover ?? false;
   }
 
   @override
@@ -63,7 +61,7 @@ class _DailyOutputGroupEditorDialogState
         name: name,
         todayKeywords: _splitKeywords(_includeCtrl.text),
         excludeKeywords: _splitKeywords(_excludeCtrl.text),
-        includePreviousDayCarryover: _includeCarryover,
+        includePreviousDayCarryover: false,
         enabled: widget.initialGroup?.enabled ?? true,
       ),
     );
@@ -109,14 +107,6 @@ class _DailyOutputGroupEditorDialogState
                   hintText: l10n.dailyBatchExcludeKeywordsHint,
                   border: const OutlineInputBorder(),
                 ),
-              ),
-              const SizedBox(height: 8),
-              SwitchListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.dailyBatchIncludeCarryoverLabel),
-                value: _includeCarryover,
-                onChanged: (v) => setState(() => _includeCarryover = v),
               ),
             ],
           ),

@@ -143,9 +143,8 @@ class DailyBatchSingleDayGroupCard extends StatelessWidget {
           children: [
             Text(
               dayPlan.hasSelection
-                  ? l10n.dailyBatchGroupStats(
+                  ? l10n.dailyBatchDayCardsPeopleStats(
                       dayPlan.selectedCurrentIds.length,
-                      dayPlan.selectedPreviousIds.length,
                       dayPlan.uniqueSelectedPeople.length,
                     )
                   : l10n.dailyBatchGroupEmpty,
@@ -197,8 +196,7 @@ class DailyBatchRangeDayTile extends StatelessWidget {
     final l10n = context.l10n;
     final dayLabel =
         DateFormat('d MMM E', 'tr').format(DateTime.parse(plan.date));
-    final hasAnyCards =
-        plan.currentCards.isNotEmpty || plan.previousCards.isNotEmpty;
+    final hasAnyCards = plan.currentCards.isNotEmpty;
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
@@ -221,9 +219,8 @@ class DailyBatchRangeDayTile extends StatelessWidget {
         ),
         subtitle: Text(
           plan.hasSelection
-              ? l10n.dailyBatchGroupStats(
+              ? l10n.dailyBatchDayCardsPeopleStats(
                   plan.selectedCurrentIds.length,
-                  plan.selectedPreviousIds.length,
                   plan.uniqueSelectedPeople.length,
                 )
               : l10n.dailyBatchGroupEmpty,

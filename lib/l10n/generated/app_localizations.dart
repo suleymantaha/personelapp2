@@ -12217,6 +12217,12 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{active}/{total}'**
   String dailyBatchGroupDaysCount(int active, int total);
+
+  /// No description provided for @dailyBatchDayCardsPeopleStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart: {cards} · {people} kişi'**
+  String dailyBatchDayCardsPeopleStats(int cards, int people);
 }
 
 class _AppLocalizationsDelegate

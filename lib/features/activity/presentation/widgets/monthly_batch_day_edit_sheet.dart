@@ -8,9 +8,11 @@ class MonthlyBatchDayEditSheet extends StatefulWidget {
   const MonthlyBatchDayEditSheet({
     super.key,
     required this.plan,
+    this.showPreviousSection = true,
   });
 
   final MonthlyBatchDayPlan plan;
+  final bool showPreviousSection;
 
   @override
   State<MonthlyBatchDayEditSheet> createState() =>
@@ -121,12 +123,14 @@ class _MonthlyBatchDayEditSheetState extends State<MonthlyBatchDayEditSheet> {
                       widget.plan.currentCards,
                       _currentIds,
                     ),
-                    const Divider(),
-                    _section(
-                      l10n.monthlyBatchEditPreviousSection,
-                      widget.plan.previousCards,
-                      _previousIds,
-                    ),
+                    if (widget.showPreviousSection) ...[
+                      const Divider(),
+                      _section(
+                        l10n.monthlyBatchEditPreviousSection,
+                        widget.plan.previousCards,
+                        _previousIds,
+                      ),
+                    ],
                   ],
                 ),
               ),
