@@ -7,7 +7,6 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
-import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/activity_detail_sheet.dart';
@@ -100,29 +99,34 @@ class _ActivityDetailScreenState extends ConsumerState<ActivityDetailScreen> {
                     ]),
                     bottomNavigationBar: _toolbar,
                     body: SafeArea(
-                        child: ResponsiveCenter(
-                      maxWidth: AppSpacing.readableContentWidth,
-                      padding: EdgeInsets.zero,
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _ActivityDetailHeroCard(
-                              activity: activity,
-                              assignments: snapshot.data ?? const [],
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppSpacing.readableContentWidth,
                             ),
-                            const SizedBox(height: 12),
-                            ActivityAssignmentDetails(
-                                activity: activity,
-                                assignments: snapshot.data ?? [],
-                                selectedSquadId: widget.selectedSquadId,
-                                usePersistentToolbar: true,
-                                selectionActive: _toolbar != null),
-                          ],
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _ActivityDetailHeroCard(
+                                  activity: activity,
+                                  assignments: snapshot.data ?? const [],
+                                ),
+                                const SizedBox(height: 12),
+                                ActivityAssignmentDetails(
+                                    activity: activity,
+                                    assignments: snapshot.data ?? [],
+                                    selectedSquadId: widget.selectedSquadId,
+                                    usePersistentToolbar: true,
+                                    selectionActive: _toolbar != null),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    )),
+                    ),
                   )),
         );
       },
