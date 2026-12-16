@@ -5839,5 +5839,59 @@
         "type": "int"
       }
     }
-  }
+  },
+  "monthlyBatchRulesAction": "Kurallar",
+  "monthlyBatchFormatSingleExcelShort": "Tek Excel",
+  "monthlyBatchFormatSeparatePdfShort": "Ayrı PDF",
+  "monthlyBatchFormatSeparateExcelShort": "Ayrı Excel",
+  "monthlyBatchDailyPlanHeader": "GÜNLÜK PLAN ({count} GÜN)",
+  "@monthlyBatchDailyPlanHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchTotalPeoplePill": "{count} toplam kişi",
+  "@monthlyBatchTotalPeoplePill": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBatchTodayCountPill": "Bugün: {count}",
+  "@monthlyBatchTodayCountPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchCarryoverCountPill": "Devreden: {count}",
+  "@monthlyBatchCarryoverCountPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchPeopleCountPill": "{count} kişi",
+  "@monthlyBatchPeopleCountPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchActiveRulesHeader": "AKTİF KURALLAR ({count})",
+  "@monthlyBatchActiveRulesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchCarryoverInfoHint": "Kurallar büyük/küçük harf duyarsız eşleşir. Kaydedildiğinde ay planı yeniden hesaplanır.",
+  "monthlyBatchCarryoverSubtitle": "Önceki günden otomatik devredecek görev adları"
 }

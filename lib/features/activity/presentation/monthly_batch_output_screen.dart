@@ -5,7 +5,10 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
+import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/carryover_rules_dialog.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/monthly_batch_controls_card.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/monthly_batch_day_edit_sheet.dart';
@@ -107,8 +110,11 @@ class _MonthlyBatchOutputScreenState
   }
 
   Future<void> _openCarryoverRules() async {
-    final changed = await showDialog<bool>(
+    final changed = await showModalBottomSheet<bool>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
       builder: (_) => CarryoverRulesDialog(
         initialRules: _rules,
         onSave: _carryoverPrefs.saveRules,
@@ -122,6 +128,7 @@ class _MonthlyBatchOutputScreenState
     final updated = await showModalBottomSheet<MonthlyBatchDayPlan>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (_) => MonthlyBatchDayEditSheet(plan: _plans[index]),
     );
@@ -259,95 +266,151 @@ class _MonthlyBatchOutputScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     final readyDays = _plans.where((p) => p.hasSelection).length;
+    final totalPeople = _plans.fold<int>(
+      0,
+      (sum, plan) => sum + plan.uniqueSelectedPeople.length,
+    );
     final monthLabel = DateFormat('MMMM yyyy', 'tr').format(_month);
+    final formattedPeople = NumberFormat.decimalPattern('tr').format(
+      totalPeople,
+    );
 
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
         title: Text(l10n.monthlyBatchOutputTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.monthlyBatchCarryoverRulesTooltip,
-            onPressed: _exporting ? null : _openCarryoverRules,
-            icon: const Icon(Icons.tune_outlined),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Tooltip(
+              message: l10n.monthlyBatchCarryoverRulesTooltip,
+              child: OutlinedButton.icon(
+                key: const Key('monthly-batch-rules-btn'),
+                onPressed: _exporting ? null : _openCarryoverRules,
+                icon: const Icon(Icons.tune_outlined, size: 17),
+                label: Text(l10n.monthlyBatchRulesAction),
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                ),
+              ),
+            ),
           ),
         ],
       ),
-      body: Center(
+      body: Align(
+        alignment: Alignment.topCenter,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 740),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: Row(
-                  children: [
-                    IconButton(
-                      tooltip: l10n.monthlyBatchPrevMonthTooltip,
-                      onPressed: _exporting ? null : () => _shiftMonth(-1),
-                      icon: const Icon(Icons.chevron_left),
-                    ),
-                    Expanded(
-                      child: Text(
-                        monthLabel,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.readableContentWidth,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _MonthNavigatorBar(
+                        monthLabel: monthLabel,
+                        readySummary: l10n.monthlyBatchSummaryDays(
+                          readyDays,
+                          _plans.length,
+                        ),
+                        hasReadyDays: readyDays > 0,
+                        enabled: !_exporting,
+                        onPrev: () => _shiftMonth(-1),
+                        onNext: () => _shiftMonth(1),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.monthlyBatchNextMonthTooltip,
-                      onPressed: _exporting ? null : () => _shiftMonth(1),
-                      icon: const Icon(Icons.chevron_right),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: MonthlyBatchControlsCard(
-                  readyDays: readyDays,
-                  totalDays: _plans.length,
-                  format: _format,
-                  applyXRule: _applyXRule,
-                  rankOrdered: _rankOrdered,
-                  exporting: _exporting,
-                  progressText: _progressText,
-                  onFormatChanged: (f) => setState(() => _format = f),
-                  onApplyXRuleChanged: (v) => setState(() => _applyXRule = v),
-                  onRankOrderChanged: (v) => setState(() => _rankOrdered = v),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: _loading
-                    ? const Center(child: CircularProgressIndicator())
-                    : _error != null
-                        ? Center(child: Text(_error!))
-                        : ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                            itemCount: _plans.length,
-                            separatorBuilder: (_, __) =>
-                                const SizedBox(height: 6),
-                            itemBuilder: (_, index) => MonthlyBatchDayTile(
-                              plan: _plans[index],
-                              onTap: () => _editDay(index),
+                      const SizedBox(height: 12),
+                      MonthlyBatchControlsCard(
+                        readyDays: readyDays,
+                        totalDays: _plans.length,
+                        format: _format,
+                        applyXRule: _applyXRule,
+                        rankOrdered: _rankOrdered,
+                        exporting: _exporting,
+                        progressText: _progressText,
+                        onFormatChanged: (f) => setState(() => _format = f),
+                        onApplyXRuleChanged: (v) =>
+                            setState(() => _applyXRule = v),
+                        onRankOrderChanged: (v) =>
+                            setState(() => _rankOrdered = v),
+                      ),
+                      if (!_loading && _error == null && _plans.isNotEmpty) ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.monthlyBatchDailyPlanHeader(_plans.length),
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelSmall
+                                    ?.copyWith(
+                                      color: cs.onSurfaceVariant,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.6,
+                                    ),
+                              ),
                             ),
-                          ),
+                            if (totalPeople > 0)
+                              ArchiveMetricPill(
+                                label: l10n.monthlyBatchTotalPeoplePill(
+                                  formattedPeople,
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  ),
+                ),
               ),
+              if (_loading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_error != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(_error!, textAlign: TextAlign.center),
+                    ),
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                  sliver: SliverList.separated(
+                    itemCount: _plans.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, index) => MonthlyBatchDayTile(
+                      plan: _plans[index],
+                      onTap: () => _editDay(index),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
+      bottomNavigationBar: NizamStickyActionBar(
+        child: Row(
+          children: [
+            Expanded(
+              child: SizedBox(
+                height: 48,
                 child: OutlinedButton.icon(
                   onPressed: _exporting || _loading || readyDays == 0
                       ? null
@@ -356,16 +419,22 @@ class _MonthlyBatchOutputScreenState
                     _format == MonthlyBatchExportFormat.excelMultiSheet
                         ? Icons.save_alt_outlined
                         : Icons.folder_outlined,
+                    size: 19,
                   ),
                   label: Text(
                     _format == MonthlyBatchExportFormat.excelMultiSheet
                         ? l10n.monthlyBatchSaveSingleExcelAction
                         : l10n.monthlyBatchSaveFolderAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: SizedBox(
+                height: 48,
                 child: FilledButton.icon(
                   onPressed: _exporting || _loading || readyDays == 0
                       ? null
@@ -374,15 +443,164 @@ class _MonthlyBatchOutputScreenState
                     _format == MonthlyBatchExportFormat.excelMultiSheet
                         ? Icons.share_outlined
                         : Icons.folder_zip_outlined,
+                    size: 19,
                   ),
                   label: Text(
                     _format == MonthlyBatchExportFormat.excelMultiSheet
                         ? l10n.monthlyBatchShareSingleExcelAction
                         : l10n.monthlyBatchShareZipAction,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ),
-            ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MonthNavigatorBar extends StatelessWidget {
+  const _MonthNavigatorBar({
+    required this.monthLabel,
+    required this.readySummary,
+    required this.hasReadyDays,
+    required this.enabled,
+    required this.onPrev,
+    required this.onNext,
+  });
+
+  final String monthLabel;
+  final String readySummary;
+  final bool hasReadyDays;
+  final bool enabled;
+  final VoidCallback onPrev;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        _NavChevronButton(
+          tooltip: l10n.monthlyBatchPrevMonthTooltip,
+          icon: Icons.chevron_left_rounded,
+          onPressed: enabled ? onPrev : null,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: cs.outlineVariant),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.calendar_month_outlined,
+                      size: 16,
+                      color: cs.primary,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        monthLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: hasReadyDays
+                            ? (Theme.of(context).brightness == Brightness.dark
+                                ? AppColors.approvedDark
+                                : AppColors.approvedGreen)
+                            : cs.onSurfaceVariant.withValues(alpha: 0.4),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      readySummary,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodySmall
+                          ?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        _NavChevronButton(
+          tooltip: l10n.monthlyBatchNextMonthTooltip,
+          icon: Icons.chevron_right_rounded,
+          onPressed: enabled ? onNext : null,
+        ),
+      ],
+    );
+  }
+}
+
+class _NavChevronButton extends StatelessWidget {
+  const _NavChevronButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: cs.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: cs.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Icon(
+              icon,
+              color: onPressed != null
+                  ? cs.onSurface
+                  : cs.onSurface.withValues(alpha: 0.35),
+            ),
           ),
         ),
       ),

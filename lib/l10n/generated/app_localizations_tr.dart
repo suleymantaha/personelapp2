@@ -7410,4 +7410,54 @@ class AppLocalizationsTr extends AppLocalizations {
   String archiveExportSelectedCount(int count) {
     return 'Çıktı Al ($count)';
   }
+
+  @override
+  String get monthlyBatchRulesAction => 'Kurallar';
+
+  @override
+  String get monthlyBatchFormatSingleExcelShort => 'Tek Excel';
+
+  @override
+  String get monthlyBatchFormatSeparatePdfShort => 'Ayrı PDF';
+
+  @override
+  String get monthlyBatchFormatSeparateExcelShort => 'Ayrı Excel';
+
+  @override
+  String monthlyBatchDailyPlanHeader(int count) {
+    return 'GÜNLÜK PLAN ($count GÜN)';
+  }
+
+  @override
+  String monthlyBatchTotalPeoplePill(String count) {
+    return '$count toplam kişi';
+  }
+
+  @override
+  String monthlyBatchTodayCountPill(int count) {
+    return 'Bugün: $count';
+  }
+
+  @override
+  String monthlyBatchCarryoverCountPill(int count) {
+    return 'Devreden: $count';
+  }
+
+  @override
+  String monthlyBatchPeopleCountPill(int count) {
+    return '$count kişi';
+  }
+
+  @override
+  String monthlyBatchActiveRulesHeader(int count) {
+    return 'AKTİF KURALLAR ($count)';
+  }
+
+  @override
+  String get monthlyBatchCarryoverInfoHint =>
+      'Kurallar büyük/küçük harf duyarsız eşleşir. Kaydedildiğinde ay planı yeniden hesaplanır.';
+
+  @override
+  String get monthlyBatchCarryoverSubtitle =>
+      'Önceki günden otomatik devredecek görev adları';
 }

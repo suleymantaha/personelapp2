@@ -12325,6 +12325,78 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Çıktı Al ({count})'**
   String archiveExportSelectedCount(int count);
+
+  /// No description provided for @monthlyBatchRulesAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar'**
+  String get monthlyBatchRulesAction;
+
+  /// No description provided for @monthlyBatchFormatSingleExcelShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tek Excel'**
+  String get monthlyBatchFormatSingleExcelShort;
+
+  /// No description provided for @monthlyBatchFormatSeparatePdfShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı PDF'**
+  String get monthlyBatchFormatSeparatePdfShort;
+
+  /// No description provided for @monthlyBatchFormatSeparateExcelShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrı Excel'**
+  String get monthlyBatchFormatSeparateExcelShort;
+
+  /// No description provided for @monthlyBatchDailyPlanHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÜNLÜK PLAN ({count} GÜN)'**
+  String monthlyBatchDailyPlanHeader(int count);
+
+  /// No description provided for @monthlyBatchTotalPeoplePill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} toplam kişi'**
+  String monthlyBatchTotalPeoplePill(String count);
+
+  /// No description provided for @monthlyBatchTodayCountPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün: {count}'**
+  String monthlyBatchTodayCountPill(int count);
+
+  /// No description provided for @monthlyBatchCarryoverCountPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devreden: {count}'**
+  String monthlyBatchCarryoverCountPill(int count);
+
+  /// No description provided for @monthlyBatchPeopleCountPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} kişi'**
+  String monthlyBatchPeopleCountPill(int count);
+
+  /// No description provided for @monthlyBatchActiveRulesHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'AKTİF KURALLAR ({count})'**
+  String monthlyBatchActiveRulesHeader(int count);
+
+  /// No description provided for @monthlyBatchCarryoverInfoHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kurallar büyük/küçük harf duyarsız eşleşir. Kaydedildiğinde ay planı yeniden hesaplanır.'**
+  String get monthlyBatchCarryoverInfoHint;
+
+  /// No description provided for @monthlyBatchCarryoverSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki günden otomatik devredecek görev adları'**
+  String get monthlyBatchCarryoverSubtitle;
 }
 
 class _AppLocalizationsDelegate
