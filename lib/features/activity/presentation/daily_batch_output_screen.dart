@@ -5,7 +5,10 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
+import 'package:personelapp2/core/theme/responsive_layout.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_controls_card.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_export_runner.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/daily_batch_group_views.dart';
@@ -220,7 +223,11 @@ class _DailyBatchOutputScreenState
     final updated = await showModalBottomSheet<MonthlyBatchDayPlan>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
       builder: (_) => MonthlyBatchDayEditSheet(
         showPreviousSection: false,
         plan: MonthlyBatchDayPlan(
@@ -304,15 +311,23 @@ class _DailyBatchOutputScreenState
         leading: const AppBackButton(),
         title: Text(l10n.dailyBatchTitle),
         actions: [
-          IconButton(
-            key: const Key('daily-batch-manage-groups'),
-            tooltip: l10n.dailyBatchManageGroups,
-            onPressed: _exporting ? null : _manageGroups,
-            icon: const Icon(Icons.tune_outlined),
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: OutlinedButton.icon(
+              key: const Key('daily-batch-manage-groups'),
+              onPressed: _exporting ? null : _manageGroups,
+              style: OutlinedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(Icons.tune_outlined, size: 17),
+              label: Text(l10n.archiveBatchGroupsButton),
+            ),
           ),
         ],
       ),
-      body: Padding(
+      body: ResponsiveCenter(
+        maxWidth: AppSpacing.readableContentWidth,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -410,50 +425,47 @@ class _DailyBatchOutputScreenState
           ],
         ),
       ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Row(
-            children: [
-              if (DailyBatchExportRunner.canSaveToDevice) ...[
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('daily-batch-save'),
-                    onPressed: _exporting || _loading || activeCount == 0
-                        ? null
-                        : () => _runExport(share: false),
-                    icon: const Icon(Icons.download_outlined),
-                    label: Text(
-                      singleFileOutput
-                          ? l10n.monthlyBatchSaveSingleExcelAction
-                          : l10n.monthlyBatchSaveFolderAction,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-              ],
+      bottomNavigationBar: NizamStickyActionBar(
+        child: Row(
+          children: [
+            if (DailyBatchExportRunner.canSaveToDevice) ...[
               Expanded(
-                child: FilledButton.icon(
-                  key: const Key('daily-batch-share'),
+                child: OutlinedButton.icon(
+                  key: const Key('daily-batch-save'),
                   onPressed: _exporting || _loading || activeCount == 0
                       ? null
-                      : () => _runExport(share: true),
-                  icon: _exporting
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.share_outlined),
+                      : () => _runExport(share: false),
+                  icon: const Icon(Icons.download_outlined),
                   label: Text(
                     singleFileOutput
-                        ? l10n.monthlyBatchShareSingleExcelAction
-                        : l10n.dailyBatchShareFilesAction,
+                        ? l10n.monthlyBatchSaveSingleExcelAction
+                        : l10n.monthlyBatchSaveFolderAction,
                   ),
                 ),
               ),
+              const SizedBox(width: 10),
             ],
-          ),
+            Expanded(
+              child: FilledButton.icon(
+                key: const Key('daily-batch-share'),
+                onPressed: _exporting || _loading || activeCount == 0
+                    ? null
+                    : () => _runExport(share: true),
+                icon: _exporting
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.share_outlined),
+                label: Text(
+                  singleFileOutput
+                      ? l10n.monthlyBatchShareSingleExcelAction
+                      : l10n.dailyBatchShareFilesAction,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

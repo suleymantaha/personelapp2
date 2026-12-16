@@ -5788,5 +5788,56 @@
         "type": "int"
       }
     }
+  },
+  "archiveSelectAll": "Tümünü Seç",
+  "archiveClearSelection": "Temizle",
+  "archiveBatchReadyGroups": "{count} grup hazır",
+  "@archiveBatchReadyGroups": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveBatchGroupsButton": "Gruplar",
+  "archiveBatchActiveShort": "{active}/{total} aktif",
+  "@archiveBatchActiveShort": {
+    "placeholders": {
+      "active": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveBatchSelectCardsAction": "Kartları Seç",
+  "archiveBatchApplyArchiveAction": "Arşivde Seç",
+  "archiveBatchResetShort": "Sıfırla",
+  "archiveBatchManageSubtitle": "Otomatik eşleştirme kuralları",
+  "archiveBatchEditorSubtitle": "Eşleştirme ve devreden ayarları",
+  "archiveBatchCarryoverIncludedBadge": "Devreden dahil",
+  "archiveBatchCarryoverHelper": "Devreden nöbet kartları otomatik eklenir",
+  "archiveCardPickerSelectedSummary": "{cards} kart seçili · {people} kişi",
+  "@archiveCardPickerSelectedSummary": {
+    "placeholders": {
+      "cards": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "archiveExportFormatsHeader": "FORMAT SEÇİN",
+  "archiveExportOtherHeader": "DİĞER AKTARIMLAR",
+  "archiveReorderDoneButton": "Bitti",
+  "archiveExportSelectedCount": "Çıktı Al ({count})",
+  "@archiveExportSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

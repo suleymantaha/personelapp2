@@ -26,9 +26,11 @@ import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_acti
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_description_picker.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/core/widgets/app_card.dart';
 import 'package:personelapp2/core/widgets/turkish_flag_watermark_background.dart';
 
 import 'widgets/archive_action_bar.dart';
+import 'widgets/archive_ui_primitives.dart';
 
 part 'activity_archive_actions.dart';
 
@@ -240,49 +242,72 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
           _selectionMode
               ? context.l10n
                   .activityArchiveSelectedCount(_selectedActivityIds.length)
-              : (isAdmin
-                  ? context.l10n.activityArchiveTitle
-                  : context.l10n.activityArchiveTeamTitle),
+              : _reorderMode
+                  ? context.l10n.activityArchiveMoveCards
+                  : (isAdmin
+                      ? context.l10n.activityArchiveTitle
+                      : context.l10n.activityArchiveTeamTitle),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
         ),
         actions: [
-          if (_reorderMode && context.isMobile)
-            IconButton(
-              key: const Key('archive-reorder-close'),
-              icon: const Icon(Icons.close),
-              tooltip: context.l10n.activityArchiveFinishReorder,
-              onPressed: () => setState(() => _reorderMode = false),
-            ),
-          if (_selectionMode) ...[
-            if (context.isMobile)
-              IconButton(
-                key: const Key('activity-selection-temgundrap'),
-                icon: const Icon(Icons.assignment_outlined),
-                tooltip: context.l10n.activityArchiveExportToTemgundrap,
-                onPressed: () {
-                  final selected = (activitiesAsync.value ?? [])
-                      .where((act) => _selectedActivityIds.contains(act.id))
-                      .toList();
-                  _exportToTemgundrap(selected, personnelList);
-                },
-              )
-            else
-              TextButton.icon(
-                key: const Key('activity-selection-temgundrap'),
-                icon: const Icon(Icons.assignment_outlined, size: 18),
-                label: Text(context.l10n.activityArchiveExportToTemgundrap),
-                onPressed: () {
-                  final selected = (activitiesAsync.value ?? [])
-                      .where((act) => _selectedActivityIds.contains(act.id))
-                      .toList();
-                  _exportToTemgundrap(selected, personnelList);
-                },
+          if (_reorderMode && context.isMobile) ...[
+            if (_manualOrder.isNotEmpty)
+              TextButton(
+                onPressed: () => _resetManualOrder(dateFilterStr),
+                child: Text(context.l10n.archiveBatchResetShort),
               ),
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: FilledButton.tonal(
+                key: const Key('archive-reorder-close'),
+                onPressed: () => setState(() => _reorderMode = false),
+                style: FilledButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  visualDensity: VisualDensity.compact,
+                ),
+                child: Text(context.l10n.archiveReorderDoneButton),
+              ),
+            ),
+          ],
+          if (_selectionMode) ...[
+            Builder(
+              builder: (ctx) {
+                final dayIds = (activitiesAsync.value ?? [])
+                    .where((act) => act.tarih == dateFilterStr)
+                    .map((act) => act.id)
+                    .toSet();
+                final allSelected = dayIds.isNotEmpty &&
+                    dayIds.every(_selectedActivityIds.contains);
+                return FilledButton.tonal(
+                  key: const Key('activity-selection-toggle-all'),
+                  onPressed: dayIds.isEmpty
+                      ? null
+                      : () => setState(() {
+                            if (allSelected) {
+                              _selectedActivityIds.clear();
+                            } else {
+                              _selectedActivityIds
+                                ..clear()
+                                ..addAll(dayIds);
+                            }
+                          }),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: Text(
+                    allSelected
+                        ? context.l10n.archiveClearSelection
+                        : context.l10n.archiveSelectAll,
+                  ),
+                );
+              },
+            ),
             IconButton(
               key: const Key('activity-selection-export'),
-              icon: const Icon(Icons.ios_share),
+              icon: const Icon(Icons.ios_share_rounded),
               tooltip: context.l10n.activityArchiveExportSelectedTooltip,
               onPressed: () => _showSelectedExportOptions(
                 activitiesAsync.value ?? [],
@@ -491,27 +516,52 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
         ),
       ),
       bottomNavigationBar: _selectionMode && !_reorderMode
-          ? SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    FilledButton.icon(
+          ? NizamStickyActionBar(
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 4,
+                    child: OutlinedButton.icon(
+                      key: const Key('activity-selection-temgundrap'),
+                      onPressed: _selectedActivityIds.isEmpty
+                          ? null
+                          : () {
+                              final selected = (activitiesAsync.value ?? [])
+                                  .where((act) =>
+                                      _selectedActivityIds.contains(act.id))
+                                  .toList();
+                              _exportToTemgundrap(selected, personnelList);
+                            },
+                      icon: const Icon(Icons.assignment_outlined, size: 18),
+                      label: Text(
+                        context.l10n.activityArchiveExportToTemgundrap,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 5,
+                    child: FilledButton.icon(
                       key: const Key('archive-export-selected'),
                       onPressed: _selectedActivityIds.isEmpty
                           ? null
                           : () => _showSelectedExportOptions(
                               activitiesAsync.value ?? [], personnelList),
-                      icon: const Icon(Icons.ios_share),
+                      icon: const Icon(Icons.ios_share_rounded, size: 18),
                       label: Text(
-                        context.l10n.activityArchiveExportSelectedButton,
+                        _selectedActivityIds.isEmpty
+                            ? context.l10n.activityArchiveExportSelectedButton
+                            : context.l10n.archiveExportSelectedCount(
+                                _selectedActivityIds.length,
+                              ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             )
           : null,
@@ -535,19 +585,23 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                     if (filtered.isEmpty) {
                       final formattedDate =
                           DateFormat('dd.MM.yyyy').format(_selectedDateFilter);
-                      return Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
+                      return AppEmptyState(
+                        icon: Icons.inventory_2_outlined,
+                        title: context.l10n
+                            .activityArchiveNoRecordsFound(formattedDate),
+                        action: Wrap(
+                          spacing: 10,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
                           children: [
-                            Text(
-                              context.l10n
-                                  .activityArchiveNoRecordsFound(formattedDate),
-                              style: TextStyle(
-                                color: context.textSecondary,
-                                fontSize: 14,
+                            if (!isSelectedToday)
+                              OutlinedButton.icon(
+                                onPressed: () =>
+                                    _changeSelectedDate(DateTime.now()),
+                                icon: const Icon(Icons.today_rounded, size: 18),
+                                label: Text(
+                                    context.l10n.activityArchiveReturnToday),
                               ),
-                            ),
-                            const SizedBox(height: 12),
                             FilledButton.tonalIcon(
                               key: const Key('archive-daily-batch'),
                               onPressed: () => openDailyBatchOutputScreen(
@@ -579,28 +633,12 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!_selectionMode && !_reorderMode)
-                          ArchiveActionBar(
-                            onSelect: () => setState(() {
-                              _selectionMode = true;
-                              _reorderMode = false;
-                            }),
-                            onCombine: () => AppNavigator.toRosterOutput(
-                              context,
-                              initialDate: dateFilterStr,
-                              selectedSquadId: _selectedSquadFilter,
-                            ),
-                            onReorder: () => setState(() {
-                              _reorderMode = true;
-                              _selectionMode = false;
-                              _selectedActivityIds.clear();
-                            }),
-                          ),
-                        if (!_selectionMode && !_reorderMode)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
-                            child: FilledButton.tonalIcon(
+                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                            child: _DailyBatchHeroButton(
                               key: const Key('archive-daily-batch'),
-                              onPressed: () => openDailyBatchOutputScreen(
+                              title: context.l10n.dailyBatchTitle,
+                              onTap: () => openDailyBatchOutputScreen(
                                 context: context,
                                 date: dateFilterStr,
                                 selectedSquadId: _selectedSquadFilter,
@@ -624,20 +662,31 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                                   );
                                 },
                               ),
-                              icon:
-                                  const Icon(Icons.layers_outlined, size: 18),
-                              label: Text(context.l10n.dailyBatchTitle),
                             ),
+                          ),
+                        if (!_selectionMode && !_reorderMode)
+                          ArchiveActionBar(
+                            onSelect: () => setState(() {
+                              _selectionMode = true;
+                              _reorderMode = false;
+                            }),
+                            onCombine: () => AppNavigator.toRosterOutput(
+                              context,
+                              initialDate: dateFilterStr,
+                              selectedSquadId: _selectedSquadFilter,
+                            ),
+                            onReorder: () => setState(() {
+                              _reorderMode = true;
+                              _selectionMode = false;
+                              _selectedActivityIds.clear();
+                            }),
                           ),
                         if (_reorderMode)
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: Text(
-                              context.l10n.activityArchiveReorderHint,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: context.textSecondary,
-                              ),
+                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+                            child: AppNoticeBanner(
+                              icon: Icons.swap_vert_rounded,
+                              message: context.l10n.activityArchiveReorderHint,
                             ),
                           ),
                         Expanded(
@@ -715,6 +764,63 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
         }
       },
       child: scaffold,
+    );
+  }
+}
+
+class _DailyBatchHeroButton extends StatelessWidget {
+  const _DailyBatchHeroButton({
+    required this.title,
+    required this.onTap,
+    super.key,
+  });
+
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: cs.primaryContainer.withValues(alpha: dark ? 0.65 : 0.55),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: cs.primary.withValues(alpha: dark ? 0.55 : 0.38),
+          width: 1.2,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+          child: Row(
+            children: [
+              Icon(Icons.layers_rounded, size: 20, color: cs.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: cs.onSurface,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: cs.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

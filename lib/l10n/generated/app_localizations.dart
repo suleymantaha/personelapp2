@@ -12223,6 +12223,108 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Kart: {cards} · {people} kişi'**
   String dailyBatchDayCardsPeopleStats(int cards, int people);
+
+  /// No description provided for @archiveSelectAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümünü Seç'**
+  String get archiveSelectAll;
+
+  /// No description provided for @archiveClearSelection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temizle'**
+  String get archiveClearSelection;
+
+  /// No description provided for @archiveBatchReadyGroups.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} grup hazır'**
+  String archiveBatchReadyGroups(int count);
+
+  /// No description provided for @archiveBatchGroupsButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gruplar'**
+  String get archiveBatchGroupsButton;
+
+  /// No description provided for @archiveBatchActiveShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{active}/{total} aktif'**
+  String archiveBatchActiveShort(int active, int total);
+
+  /// No description provided for @archiveBatchSelectCardsAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kartları Seç'**
+  String get archiveBatchSelectCardsAction;
+
+  /// No description provided for @archiveBatchApplyArchiveAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşivde Seç'**
+  String get archiveBatchApplyArchiveAction;
+
+  /// No description provided for @archiveBatchResetShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sıfırla'**
+  String get archiveBatchResetShort;
+
+  /// No description provided for @archiveBatchManageSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Otomatik eşleştirme kuralları'**
+  String get archiveBatchManageSubtitle;
+
+  /// No description provided for @archiveBatchEditorSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştirme ve devreden ayarları'**
+  String get archiveBatchEditorSubtitle;
+
+  /// No description provided for @archiveBatchCarryoverIncludedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devreden dahil'**
+  String get archiveBatchCarryoverIncludedBadge;
+
+  /// No description provided for @archiveBatchCarryoverHelper.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devreden nöbet kartları otomatik eklenir'**
+  String get archiveBatchCarryoverHelper;
+
+  /// No description provided for @archiveCardPickerSelectedSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{cards} kart seçili · {people} kişi'**
+  String archiveCardPickerSelectedSummary(int cards, int people);
+
+  /// No description provided for @archiveExportFormatsHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'FORMAT SEÇİN'**
+  String get archiveExportFormatsHeader;
+
+  /// No description provided for @archiveExportOtherHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'DİĞER AKTARIMLAR'**
+  String get archiveExportOtherHeader;
+
+  /// No description provided for @archiveReorderDoneButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bitti'**
+  String get archiveReorderDoneButton;
+
+  /// No description provided for @archiveExportSelectedCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Al ({count})'**
+  String archiveExportSelectedCount(int count);
 }
 
 class _AppLocalizationsDelegate

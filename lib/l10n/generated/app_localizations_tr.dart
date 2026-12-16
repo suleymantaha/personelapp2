@@ -7350,4 +7350,64 @@ class AppLocalizationsTr extends AppLocalizations {
   String dailyBatchDayCardsPeopleStats(int cards, int people) {
     return 'Kart: $cards · $people kişi';
   }
+
+  @override
+  String get archiveSelectAll => 'Tümünü Seç';
+
+  @override
+  String get archiveClearSelection => 'Temizle';
+
+  @override
+  String archiveBatchReadyGroups(int count) {
+    return '$count grup hazır';
+  }
+
+  @override
+  String get archiveBatchGroupsButton => 'Gruplar';
+
+  @override
+  String archiveBatchActiveShort(int active, int total) {
+    return '$active/$total aktif';
+  }
+
+  @override
+  String get archiveBatchSelectCardsAction => 'Kartları Seç';
+
+  @override
+  String get archiveBatchApplyArchiveAction => 'Arşivde Seç';
+
+  @override
+  String get archiveBatchResetShort => 'Sıfırla';
+
+  @override
+  String get archiveBatchManageSubtitle => 'Otomatik eşleştirme kuralları';
+
+  @override
+  String get archiveBatchEditorSubtitle => 'Eşleştirme ve devreden ayarları';
+
+  @override
+  String get archiveBatchCarryoverIncludedBadge => 'Devreden dahil';
+
+  @override
+  String get archiveBatchCarryoverHelper =>
+      'Devreden nöbet kartları otomatik eklenir';
+
+  @override
+  String archiveCardPickerSelectedSummary(int cards, int people) {
+    return '$cards kart seçili · $people kişi';
+  }
+
+  @override
+  String get archiveExportFormatsHeader => 'FORMAT SEÇİN';
+
+  @override
+  String get archiveExportOtherHeader => 'DİĞER AKTARIMLAR';
+
+  @override
+  String get archiveReorderDoneButton => 'Bitti';
+
+  @override
+  String archiveExportSelectedCount(int count) {
+    return 'Çıktı Al ($count)';
+  }
 }

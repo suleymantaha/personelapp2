@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/services/monthly_batch_roster_exporter.dart';
 
 enum DailyBatchScopeMode { singleDay, month, range }
@@ -25,11 +26,13 @@ class DailyBatchScopeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SegmentedButton<DailyBatchScopeMode>(
           key: const Key('daily-batch-scope-selector'),
+          showSelectedIcon: false,
           segments: [
             ButtonSegment(
               value: DailyBatchScopeMode.singleDay,
@@ -48,7 +51,7 @@ class DailyBatchScopeHeader extends StatelessWidget {
           onSelectionChanged:
               exporting ? null : (selection) => onModeChanged(selection.first),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         if (mode == DailyBatchScopeMode.range)
           OutlinedButton.icon(
             key: const Key('daily-batch-range-picker'),
@@ -59,29 +62,77 @@ class DailyBatchScopeHeader extends StatelessWidget {
         else
           Row(
             children: [
-              IconButton(
+              _PeriodArrowButton(
                 key: const Key('daily-batch-prev-period'),
+                icon: Icons.chevron_left_rounded,
                 onPressed: exporting ? null : () => onShiftPeriod(-1),
-                icon: const Icon(Icons.chevron_left),
               ),
+              const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  periodLabel,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.calendar_today_outlined,
+                      size: 16,
+                      color: cs.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        periodLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              IconButton(
+              const SizedBox(width: 8),
+              _PeriodArrowButton(
                 key: const Key('daily-batch-next-period'),
+                icon: Icons.chevron_right_rounded,
                 onPressed: exporting ? null : () => onShiftPeriod(1),
-                icon: const Icon(Icons.chevron_right),
               ),
             ],
           ),
       ],
+    );
+  }
+}
+
+class _PeriodArrowButton extends StatelessWidget {
+  const _PeriodArrowButton({
+    required this.icon,
+    required this.onPressed,
+    super.key,
+  });
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: cs.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onPressed,
+        child: SizedBox(
+          width: 40,
+          height: 40,
+          child: Icon(icon, color: cs.onSurfaceVariant, size: 22),
+        ),
+      ),
     );
   }
 }
@@ -111,61 +162,75 @@ class DailyBatchControlsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Text(
-                  l10n.dailyBatchActiveGroupsSummary(activeGroups, totalGroups),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: cs.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SegmentedButton<MonthlyBatchExportFormat>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: MonthlyBatchExportFormat.excelMultiSheet,
+                label: Text(
+                  isSingleDay
+                      ? l10n.dailyBatchFormatMultiSheet
+                      : l10n.monthlyBatchFormatMultiSheetExcel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                SegmentedButton<MonthlyBatchExportFormat>(
-                  segments: [
-                    ButtonSegment(
-                      value: MonthlyBatchExportFormat.excelMultiSheet,
-                      label: Text(
-                        isSingleDay
-                            ? l10n.dailyBatchFormatMultiSheet
-                            : l10n.monthlyBatchFormatMultiSheetExcel,
+              ),
+              ButtonSegment(
+                value: MonthlyBatchExportFormat.pdf,
+                label: Text(
+                  l10n.dailyBatchFormatPdf,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              ButtonSegment(
+                value: MonthlyBatchExportFormat.excel,
+                label: Text(
+                  l10n.dailyBatchFormatExcel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+            selected: {format},
+            onSelectionChanged: exporting
+                ? null
+                : (selection) => onFormatChanged(selection.first),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.monthlyBatchRankOrderLabel,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
                       ),
-                    ),
-                    ButtonSegment(
-                      value: MonthlyBatchExportFormat.pdf,
-                      label: Text(l10n.dailyBatchFormatPdf),
-                    ),
-                    ButtonSegment(
-                      value: MonthlyBatchExportFormat.excel,
-                      label: Text(l10n.dailyBatchFormatExcel),
-                    ),
-                  ],
-                  selected: {format},
-                  onSelectionChanged: exporting
-                      ? null
-                      : (selection) => onFormatChanged(selection.first),
                 ),
-              ],
-            ),
-            SwitchListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              value: rankOrdered,
-              title: Text(l10n.monthlyBatchRankOrderLabel),
-              onChanged: exporting ? null : onRankOrderChanged,
-            ),
-          ],
-        ),
+              ),
+              ArchiveMetricPill(
+                label: l10n.archiveBatchActiveShort(activeGroups, totalGroups),
+                color: cs.primary,
+              ),
+              const SizedBox(width: 6),
+              Switch(
+                value: rankOrdered,
+                onChanged: exporting ? null : onRankOrderChanged,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

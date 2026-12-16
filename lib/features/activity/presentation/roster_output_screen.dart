@@ -7,6 +7,7 @@ import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/roster_selected_cards.dart';
 import 'package:personelapp2/features/activity/services/combined_heybet_excel_service.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -261,51 +262,79 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
 
   String _shortDate(DateTime day) => DateFormat('d MMM', 'tr').format(day);
 
-  Widget _metric(String label, int count, bool ready) => Expanded(
-      child: Text(
-          '$label: ${ready ? context.l10n.collapsibleSquadPersonCount(count) : '—'}',
-          style: Theme.of(context).textTheme.bodySmall));
-
   Widget _summary(bool ready) {
     final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
     final today = _peopleFor(_currentIds);
     final yesterday = _peopleFor(_previousIds);
     final unique = {...today, ...yesterday}.length;
     final common = today.intersection(yesterday).length;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-          padding: const EdgeInsets.all(12),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Text(ready ? '$unique' : '—',
-                  key: const Key('roster-total-people'),
-                  style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(width: 8),
-              Expanded(child: Text(l10n.rosterOutputUniquePeopleLabel)),
-              Text(l10n.rosterOutputCardCount(
-                  _currentIds.length + _previousIds.length)),
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              _metric(l10n.rosterOutputTodayLabel, today.length, ready),
-              _metric(
-                  l10n.rosterOutputPreviousDayLabel, yesterday.length, ready)
-            ]),
-            const SizedBox(height: 6),
-            Text(
-                ready
-                    ? _currentIds.isEmpty && _previousIds.isEmpty
-                        ? l10n.rosterOutputCountUpdatesHint
-                        : common == 0
-                            ? l10n.rosterOutputNoCommonPeople
-                            : l10n.rosterOutputCommonPeopleOnce(common)
-                    : _countsLoading
-                        ? l10n.rosterOutputCalculatingCounts
-                        : l10n.rosterOutputCountsFailed,
-                style: Theme.of(context).textTheme.bodySmall),
-          ])),
+    final cardCount = _currentIds.length + _previousIds.length;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: cs.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: cardCount > 0
+              ? cs.primary.withValues(alpha: 0.45)
+              : cs.outlineVariant,
+        ),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text(
+            ready ? '$unique' : '—',
+            key: const Key('roster-total-people'),
+            style: Theme.of(context)
+                .textTheme
+                .headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              l10n.rosterOutputUniquePeopleLabel,
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
+          ),
+          ArchiveMetricPill(
+            label: l10n.rosterOutputCardCount(cardCount),
+            color: cardCount > 0 ? cs.primary : null,
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            ArchiveMetricPill(
+              label:
+                  '${l10n.rosterOutputTodayLabel}: ${ready ? l10n.collapsibleSquadPersonCount(today.length) : '—'}',
+            ),
+            ArchiveMetricPill(
+              label:
+                  '${l10n.rosterOutputPreviousDayLabel}: ${ready ? l10n.collapsibleSquadPersonCount(yesterday.length) : '—'}',
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(
+          ready
+              ? _currentIds.isEmpty && _previousIds.isEmpty
+                  ? l10n.rosterOutputCountUpdatesHint
+                  : common == 0
+                      ? l10n.rosterOutputNoCommonPeople
+                      : l10n.rosterOutputCommonPeopleOnce(common)
+              : _countsLoading
+                  ? l10n.rosterOutputCalculatingCounts
+                  : l10n.rosterOutputCountsFailed,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: cs.onSurfaceVariant),
+        ),
+      ]),
     );
   }
 
@@ -348,80 +377,69 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
     final selected = ids.contains(card.id);
     final colors = Theme.of(context).colorScheme;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 9),
-      child: Material(
-        color: selected
-            ? colors.primaryContainer.withValues(alpha: 0.30)
-            : colors.surfaceContainerHigh,
-        shape: RoundedRectangleBorder(
-          side: BorderSide(
-              color: selected
-                  ? colors.primary.withValues(alpha: 0.65)
-                  : colors.outlineVariant),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: InkWell(
-          key: ValueKey(selected
-              ? 'selected-card-${card.id}'
-              : '$prefix-activity-${card.id}'),
-          onTap: _working
-              ? null
-              : () => setState(() {
-                    if (selected) {
-                      ids.remove(card.id);
-                    } else {
-                      ids.add(card.id);
-                    }
-                  }),
-          borderRadius: BorderRadius.circular(14),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-            child: Row(children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: selected
-                      ? colors.primary
-                      : colors.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(selected ? Icons.check : Icons.add,
-                    size: 22,
-                    color:
-                        selected ? colors.onPrimary : colors.onSurfaceVariant),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(card.faaliyetAdi,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(
-                        selected
-                            ? context.l10n.rosterOutputAddedToOutput
-                            : context.l10n.rosterOutputTapToAdd,
-                        style: TextStyle(
-                            fontSize: 11, color: colors.onSurfaceVariant)),
-                  ])),
-              const SizedBox(width: 8),
-              Text(
-                  ready
-                      ? context.l10n.collapsibleSquadPersonCount(
-                          _cardPeople[card.id]!.length)
-                      : '—',
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: selected ? colors.primary : colors.onSurface)),
-            ]),
+    return DutyAccentCard(
+      key: ValueKey(
+        selected ? 'selected-card-${card.id}' : '$prefix-activity-${card.id}',
+      ),
+      dutyName: card.faaliyetAdi,
+      selected: selected,
+      margin: const EdgeInsets.only(bottom: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      onTap: _working
+          ? null
+          : () => setState(() {
+                if (selected) {
+                  ids.remove(card.id);
+                } else {
+                  ids.add(card.id);
+                }
+              }),
+      child: Row(children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            selected ? Icons.check_rounded : Icons.add_rounded,
+            size: 20,
+            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
           ),
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                card.faaliyetAdi,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                selected
+                    ? context.l10n.rosterOutputAddedToOutput
+                    : context.l10n.rosterOutputTapToAdd,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: selected ? colors.primary : colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        ArchiveMetricPill(
+          label: ready
+              ? context.l10n
+                  .collapsibleSquadPersonCount(_cardPeople[card.id]!.length)
+              : '—',
+          color: selected ? colors.primary : null,
+        ),
+      ]),
     );
   }
 

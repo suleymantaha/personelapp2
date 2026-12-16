@@ -6,11 +6,12 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
-import 'package:personelapp2/core/widgets/app_card.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/activity_date_change_action.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/activity_copy_action.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 
 class ActivityCard extends ConsumerWidget {
@@ -331,15 +332,24 @@ class ActivityCard extends ConsumerWidget {
             rows.where((r) => r.durum == AssignmentStatus.beklemede).length;
         final rejected =
             rows.where((r) => r.durum == AssignmentStatus.reddedildi).length;
-        final color =
-            pending > 0 ? context.pendingColor : context.accentOrOlive;
-        return AppCard(
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        final dutyColor = DutyColorPalette.colorFor(
+          activity.faaliyetAdi,
+          isDark: dark,
+        );
+        final statusColor =
+            pending > 0 ? context.pendingColor : dutyColor;
+        final summaryText = context.l10n.activityTeamPersonnelCountSummary(
+          rows.map((r) => r.gorevTimId).toSet().length,
+          rows.map((r) => r.personelId).toSet().length,
+        );
+        final cs = Theme.of(context).colorScheme;
+        return DutyAccentCard(
           key: Key('activity-card-${activity.id}'),
-          padding: EdgeInsets.zero,
-          margin: const EdgeInsets.only(bottom: 6),
-          borderRadius: BorderRadius.circular(14),
-          borderColor:
-              isSelected ? context.accentOrOlive : context.cardBorderColor,
+          dutyName: activity.faaliyetAdi,
+          selected: selectionMode && isSelected,
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           onLongPress: onLongPress,
           onTap: selectionMode
               ? onSelectionToggle
@@ -361,55 +371,80 @@ class ActivityCard extends ConsumerWidget {
                                       compact: true),
                             )),
                   ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(children: [
+          child: Row(children: [
+            if (selectionMode)
               Icon(
-                  selectionMode
-                      ? isSelected
-                          ? Icons.check_box
-                          : Icons.check_box_outline_blank
-                      : pending > 0
-                          ? Icons.schedule
-                          : Icons.fact_check_outlined,
-                  color: color,
-                  size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: Column(
+                isSelected
+                    ? Icons.check_box_rounded
+                    : Icons.check_box_outline_blank_rounded,
+                color: isSelected ? cs.primary : cs.onSurfaceVariant,
+                size: 22,
+              )
+            else
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: dark ? 0.18 : 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: statusColor.withValues(alpha: dark ? 0.35 : 0.25),
+                  ),
+                ),
+                child: Icon(
+                  pending > 0
+                      ? Icons.schedule_rounded
+                      : Icons.event_available_rounded,
+                  color: statusColor,
+                  size: 19,
+                ),
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(activity.faaliyetAdi,
-                      style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 3),
-                  Text(context.l10n.activityTeamPersonnelCountSummary(
-                    rows.map((r) => r.gorevTimId).toSet().length,
-                    rows.map((r) => r.personelId).toSet().length,
-                  )),
-                  if (pending > 0 || rejected > 0) ...[
-                    const SizedBox(height: 4),
-                    Wrap(spacing: 8, children: [
+                  Text(
+                    activity.faaliyetAdi,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      ArchiveMetricPill(label: summaryText),
                       if (pending > 0)
                         _buildStatusBadge(
-                            label:
-                                context.l10n.activityCardPendingBadge(pending),
-                            color: context.pendingColor),
+                          label: context.l10n.activityCardPendingBadge(pending),
+                          color: context.pendingColor,
+                        ),
                       if (rejected > 0)
                         _buildStatusBadge(
-                            label: context.l10n
-                                .activityCardRejectedBadge(rejected),
-                            color: context.rejectedColor),
-                    ]),
-                  ],
+                          label:
+                              context.l10n.activityCardRejectedBadge(rejected),
+                          color: context.rejectedColor,
+                        ),
+                    ],
+                  ),
                 ],
-              )),
-              if (!selectionMode && session?.isAdmin == true)
-                _buildAdminActions(context, ref, db, rows,
-                    hasPending: pending > 0, compact: true),
-              if (!selectionMode) const Icon(Icons.chevron_right),
-            ]),
-          ),
+              ),
+            ),
+            if (!selectionMode && session?.isAdmin == true)
+              _buildAdminActions(context, ref, db, rows,
+                  hasPending: pending > 0, compact: true),
+            if (!selectionMode)
+              Icon(
+                Icons.chevron_right_rounded,
+                color: cs.onSurfaceVariant,
+                size: 20,
+              ),
+          ]),
         );
       },
     );

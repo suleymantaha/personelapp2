@@ -2,6 +2,7 @@ import 'archive_export_time_options.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 
 enum ArchiveExportType {
   excel,
@@ -34,7 +35,7 @@ Future<ArchiveExportResult?> showArchiveExportSheet(
     isScrollControlled: true,
     useSafeArea: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
     ),
     builder: (sheetContext) => ArchiveExportSheet(
       subtitle: subtitle,
@@ -88,67 +89,217 @@ class _ArchiveExportSheetState extends State<ArchiveExportSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-              16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          0,
+          16,
+          16 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            NizamSheetHeader(
+              title: l10n.archiveExportTakeOutputTitle,
+              summaryPill: widget.subtitle,
+              onClose: () => Navigator.pop(context),
+            ),
+            const SizedBox(height: 10),
+            ArchiveExportTimeOptions(controller: _timeController),
+            const SizedBox(height: 12),
+            Text(
+              l10n.archiveExportFormatsHeader,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: cs.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Row(
               children: [
-                Text(context.l10n.archiveExportTakeOutputTitle,
-                    style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Card(
-                    child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Text(widget.subtitle))),
-                ArchiveExportTimeOptions(controller: _timeController),
-                const SizedBox(height: 8),
-                _option(ArchiveExportType.excel, Icons.table_chart_outlined,
-                    context.l10n.archiveExportExcelTitle, '.xlsx'),
-                _option(
-                    ArchiveExportType.image,
-                    Icons.image_outlined,
-                    context.l10n.rosterImageAction,
-                    context.l10n.archiveExportSinglePngDesc),
-                _option(
+                Expanded(
+                  child: _gridOption(
+                    ArchiveExportType.excel,
+                    Icons.table_chart_outlined,
+                    l10n.archiveExportExcelTitle,
+                    '.xlsx',
+                    dark ? AppColors.approvedDark : AppColors.approvedGreen,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _gridOption(
                     ArchiveExportType.pdf,
                     Icons.picture_as_pdf_outlined,
-                    context.l10n.archiveExportPdfTitle,
-                    context.l10n.archiveExportChooseLayoutShareDesc),
-                _option(
+                    l10n.archiveExportPdfTitle,
+                    l10n.archiveExportChooseLayoutShareDesc,
+                    context.rejectedColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: _gridOption(
+                    ArchiveExportType.image,
+                    Icons.image_outlined,
+                    l10n.rosterImageAction,
+                    l10n.archiveExportSinglePngDesc,
+                    dark ? AppColors.tealDark : AppColors.cardTeal,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _gridOption(
                     ArchiveExportType.print,
                     Icons.print_outlined,
-                    context.l10n.archiveExportPrintTitle,
-                    context.l10n.archiveExportChooseLayoutPrintDesc),
-                _option(
-                    ArchiveExportType.text,
-                    Icons.share_outlined,
-                    context.l10n.archiveExportTextTitle,
-                    context.l10n.archiveExportForMessagingDesc),
-                if (widget.showTemgundrap) ...[
-                  const Divider(),
-                  _option(
-                      ArchiveExportType.temgundrap,
-                      Icons.assignment_outlined,
-                      context.l10n.activityArchiveExportToTemgundrap,
-                      context.l10n.archiveExportTemgundrapDraftDesc),
-                ],
-              ]),
+                    l10n.archiveExportPrintTitle,
+                    l10n.archiveExportChooseLayoutPrintDesc,
+                    cs.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              l10n.archiveExportOtherHeader,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: cs.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            _rowOption(
+              ArchiveExportType.text,
+              Icons.share_outlined,
+              l10n.archiveExportTextTitle,
+              l10n.archiveExportForMessagingDesc,
+              cs.primary,
+            ),
+            if (widget.showTemgundrap)
+              _rowOption(
+                ArchiveExportType.temgundrap,
+                Icons.assignment_outlined,
+                l10n.activityArchiveExportToTemgundrap,
+                l10n.archiveExportTemgundrapDraftDesc,
+                context.pendingColor,
+              ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 
-  Widget _option(ArchiveExportType type, IconData icon, String title,
-          String subtitle) =>
-      Card(
-          margin: const EdgeInsets.only(bottom: 6),
-          child: ListTile(
-            key: Key('export-option-${type.name}'),
-            leading: Icon(icon, color: context.accentOrOlive),
-            title: Text(title),
-            subtitle: Text(subtitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _select(type),
-          ));
+  Widget _gridOption(
+    ArchiveExportType type,
+    IconData icon,
+    String title,
+    String subtitle,
+    Color tint,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: cs.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: cs.outlineVariant),
+      ),
+      child: InkWell(
+        key: Key('export-option-${type.name}'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _select(type),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: dark ? 0.20 : 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: tint, size: 19),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: cs.onSurfaceVariant,
+                      fontSize: 11.5,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rowOption(
+    ArchiveExportType type,
+    IconData icon,
+    String title,
+    String subtitle,
+    Color tint,
+  ) {
+    final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: cs.surfaceContainerHigh,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: cs.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          key: Key('export-option-${type.name}'),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          leading: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: tint.withValues(alpha: dark ? 0.20 : 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: tint, size: 19),
+          ),
+          title:
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          subtitle: Text(subtitle),
+          trailing:
+              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
+          onTap: () => _select(type),
+        ),
+      ),
+    );
+  }
 }
