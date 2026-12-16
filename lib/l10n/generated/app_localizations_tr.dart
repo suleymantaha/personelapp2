@@ -7082,4 +7082,106 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get temgundrapDescriptionCancelImport => 'Aktarımı iptal et';
+
+  @override
+  String get monthlyBatchOutputTitle => 'Ay Sonu Toplu Çıktı';
+
+  @override
+  String get monthlyBatchOutputButtonLabel => 'Ay Sonu Toplu';
+
+  @override
+  String get monthlyBatchPrevMonthTooltip => 'Önceki ay';
+
+  @override
+  String get monthlyBatchNextMonthTooltip => 'Sonraki ay';
+
+  @override
+  String get monthlyBatchCarryoverRulesTooltip => 'Devreden görev kuralları';
+
+  @override
+  String get monthlyBatchCarryoverRulesTitle => 'Devreden Görev Kuralları';
+
+  @override
+  String get monthlyBatchCarryoverRulesDesc =>
+      'Bir önceki günden otomatik devredecek görev/kart anahtarları. Yıl içinde değişen görevleri buradan ekleyip çıkarabilirsiniz.';
+
+  @override
+  String get monthlyBatchCarryoverAddHint => 'Yeni görev adı (örn: KULE NÖB.)';
+
+  @override
+  String get monthlyBatchCarryoverReset => 'Varsayılana Sıfırla';
+
+  @override
+  String get monthlyBatchFormatPdf => 'PDF (Gün Gün)';
+
+  @override
+  String get monthlyBatchFormatExcel => 'Excel (Gün Gün)';
+
+  @override
+  String get monthlyBatchApplyXRuleLabel => '20 Gün X Sınırı Uygula';
+
+  @override
+  String get monthlyBatchApplyXRuleSub =>
+      'Her gün kendi tarihine kadar olan X sayısına göre filtrelenir.';
+
+  @override
+  String get monthlyBatchRankOrderLabel => 'Rütbe Sırasına Göre';
+
+  @override
+  String monthlyBatchSummaryDays(int ready, int total) {
+    return '$ready / $total gün hazır';
+  }
+
+  @override
+  String monthlyBatchDayRowStats(int today, int carryover, int people) {
+    return 'Bugün: $today · Devreden: $carryover · $people kişi';
+  }
+
+  @override
+  String get monthlyBatchDayNoCards => 'Bu gün için kart yok';
+
+  @override
+  String get monthlyBatchDayCustomizedBadge => 'Elle düzenlendi';
+
+  @override
+  String monthlyBatchEditDayTitle(String date) {
+    return '$date Kart Seçimi';
+  }
+
+  @override
+  String get monthlyBatchEditTodaySection => 'Bugünün Kartları';
+
+  @override
+  String get monthlyBatchEditPreviousSection => 'Önceki Günden Devredenler';
+
+  @override
+  String get monthlyBatchEditNoCardsInSection => 'Kart bulunamadı.';
+
+  @override
+  String get monthlyBatchSaveFolderAction => 'Klasöre Kaydet';
+
+  @override
+  String get monthlyBatchShareZipAction => 'ZIP Paylaş';
+
+  @override
+  String monthlyBatchProgressText(int completed, int total, String date) {
+    return '$completed / $total gün hazırlanıyor ($date)';
+  }
+
+  @override
+  String get monthlyBatchNoExportableDays =>
+      'Dışa aktarılacak onaylı görev kaydı bulunamadı.';
+
+  @override
+  String monthlyBatchFolderSavedSuccess(int count, String path) {
+    return '$count gün ayrı dosya olarak kaydedildi: $path';
+  }
+
+  @override
+  String monthlyBatchZipShareText(String month, int count) {
+    return '$month Ay Sonu Birleşik Listeler ($count gün)';
+  }
+
+  @override
+  String get monthlyBatchPickFolderButton => 'Bu Klasöre Kaydet';
 }

@@ -11773,6 +11773,180 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Aktarımı iptal et'**
   String get temgundrapDescriptionCancelImport;
+
+  /// No description provided for @monthlyBatchOutputTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay Sonu Toplu Çıktı'**
+  String get monthlyBatchOutputTitle;
+
+  /// No description provided for @monthlyBatchOutputButtonLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ay Sonu Toplu'**
+  String get monthlyBatchOutputButtonLabel;
+
+  /// No description provided for @monthlyBatchPrevMonthTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki ay'**
+  String get monthlyBatchPrevMonthTooltip;
+
+  /// No description provided for @monthlyBatchNextMonthTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sonraki ay'**
+  String get monthlyBatchNextMonthTooltip;
+
+  /// No description provided for @monthlyBatchCarryoverRulesTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devreden görev kuralları'**
+  String get monthlyBatchCarryoverRulesTooltip;
+
+  /// No description provided for @monthlyBatchCarryoverRulesTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Devreden Görev Kuralları'**
+  String get monthlyBatchCarryoverRulesTitle;
+
+  /// No description provided for @monthlyBatchCarryoverRulesDesc.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir önceki günden otomatik devredecek görev/kart anahtarları. Yıl içinde değişen görevleri buradan ekleyip çıkarabilirsiniz.'**
+  String get monthlyBatchCarryoverRulesDesc;
+
+  /// No description provided for @monthlyBatchCarryoverAddHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni görev adı (örn: KULE NÖB.)'**
+  String get monthlyBatchCarryoverAddHint;
+
+  /// No description provided for @monthlyBatchCarryoverReset.
+  ///
+  /// In tr, this message translates to:
+  /// **'Varsayılana Sıfırla'**
+  String get monthlyBatchCarryoverReset;
+
+  /// No description provided for @monthlyBatchFormatPdf.
+  ///
+  /// In tr, this message translates to:
+  /// **'PDF (Gün Gün)'**
+  String get monthlyBatchFormatPdf;
+
+  /// No description provided for @monthlyBatchFormatExcel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel (Gün Gün)'**
+  String get monthlyBatchFormatExcel;
+
+  /// No description provided for @monthlyBatchApplyXRuleLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'20 Gün X Sınırı Uygula'**
+  String get monthlyBatchApplyXRuleLabel;
+
+  /// No description provided for @monthlyBatchApplyXRuleSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Her gün kendi tarihine kadar olan X sayısına göre filtrelenir.'**
+  String get monthlyBatchApplyXRuleSub;
+
+  /// No description provided for @monthlyBatchRankOrderLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rütbe Sırasına Göre'**
+  String get monthlyBatchRankOrderLabel;
+
+  /// No description provided for @monthlyBatchSummaryDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ready} / {total} gün hazır'**
+  String monthlyBatchSummaryDays(int ready, int total);
+
+  /// No description provided for @monthlyBatchDayRowStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün: {today} · Devreden: {carryover} · {people} kişi'**
+  String monthlyBatchDayRowStats(int today, int carryover, int people);
+
+  /// No description provided for @monthlyBatchDayNoCards.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu gün için kart yok'**
+  String get monthlyBatchDayNoCards;
+
+  /// No description provided for @monthlyBatchDayCustomizedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Elle düzenlendi'**
+  String get monthlyBatchDayCustomizedBadge;
+
+  /// No description provided for @monthlyBatchEditDayTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} Kart Seçimi'**
+  String monthlyBatchEditDayTitle(String date);
+
+  /// No description provided for @monthlyBatchEditTodaySection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünün Kartları'**
+  String get monthlyBatchEditTodaySection;
+
+  /// No description provided for @monthlyBatchEditPreviousSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki Günden Devredenler'**
+  String get monthlyBatchEditPreviousSection;
+
+  /// No description provided for @monthlyBatchEditNoCardsInSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kart bulunamadı.'**
+  String get monthlyBatchEditNoCardsInSection;
+
+  /// No description provided for @monthlyBatchSaveFolderAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Klasöre Kaydet'**
+  String get monthlyBatchSaveFolderAction;
+
+  /// No description provided for @monthlyBatchShareZipAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'ZIP Paylaş'**
+  String get monthlyBatchShareZipAction;
+
+  /// No description provided for @monthlyBatchProgressText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{completed} / {total} gün hazırlanıyor ({date})'**
+  String monthlyBatchProgressText(int completed, int total, String date);
+
+  /// No description provided for @monthlyBatchNoExportableDays.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktarılacak onaylı görev kaydı bulunamadı.'**
+  String get monthlyBatchNoExportableDays;
+
+  /// No description provided for @monthlyBatchFolderSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} gün ayrı dosya olarak kaydedildi: {path}'**
+  String monthlyBatchFolderSavedSuccess(int count, String path);
+
+  /// No description provided for @monthlyBatchZipShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'{month} Ay Sonu Birleşik Listeler ({count} gün)'**
+  String monthlyBatchZipShareText(String month, int count);
+
+  /// No description provided for @monthlyBatchPickFolderButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Klasöre Kaydet'**
+  String get monthlyBatchPickFolderButton;
 }
 
 class _AppLocalizationsDelegate

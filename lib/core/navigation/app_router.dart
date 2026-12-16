@@ -12,6 +12,7 @@ import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/presentation/activity_archive_screen.dart';
 import 'package:personelapp2/features/activity/presentation/activity_assignment_preview_screen.dart';
 import 'package:personelapp2/features/activity/presentation/activity_form_screen.dart';
+import 'package:personelapp2/features/activity/presentation/monthly_batch_output_screen.dart';
 import 'package:personelapp2/features/activity/presentation/pending_approvals_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_preview_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_screen.dart';
@@ -128,6 +129,19 @@ GoRouter createAppRouter({UserSessionState? session}) {
                   squadIdStr != null ? int.tryParse(squadIdStr) : null;
               return RosterOutputScreen(
                 initialDate: initialDate,
+                selectedSquadId: selectedSquadId,
+              );
+            },
+          ),
+          GoRoute(
+            path: AppRoutes.monthlyBatchOutput,
+            builder: (context, state) {
+              final month = state.uri.queryParameters['month'];
+              final squadIdStr = state.uri.queryParameters['squadId'];
+              final selectedSquadId =
+                  squadIdStr != null ? int.tryParse(squadIdStr) : null;
+              return MonthlyBatchOutputScreen(
+                initialYearMonth: month,
                 selectedSquadId: selectedSquadId,
               );
             },

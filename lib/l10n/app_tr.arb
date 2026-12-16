@@ -5543,5 +5543,97 @@
     }
   },
   "temgundrapDescriptionUseCardTitle": "Kart başlığını kullan",
-  "temgundrapDescriptionCancelImport": "Aktarımı iptal et"
+  "temgundrapDescriptionCancelImport": "Aktarımı iptal et",
+  "monthlyBatchOutputTitle": "Ay Sonu Toplu Çıktı",
+  "monthlyBatchOutputButtonLabel": "Ay Sonu Toplu",
+  "monthlyBatchPrevMonthTooltip": "Önceki ay",
+  "monthlyBatchNextMonthTooltip": "Sonraki ay",
+  "monthlyBatchCarryoverRulesTooltip": "Devreden görev kuralları",
+  "monthlyBatchCarryoverRulesTitle": "Devreden Görev Kuralları",
+  "monthlyBatchCarryoverRulesDesc": "Bir önceki günden otomatik devredecek görev/kart anahtarları. Yıl içinde değişen görevleri buradan ekleyip çıkarabilirsiniz.",
+  "monthlyBatchCarryoverAddHint": "Yeni görev adı (örn: KULE NÖB.)",
+  "monthlyBatchCarryoverReset": "Varsayılana Sıfırla",
+  "monthlyBatchFormatPdf": "PDF (Gün Gün)",
+  "monthlyBatchFormatExcel": "Excel (Gün Gün)",
+  "monthlyBatchApplyXRuleLabel": "20 Gün X Sınırı Uygula",
+  "monthlyBatchApplyXRuleSub": "Her gün kendi tarihine kadar olan X sayısına göre filtrelenir.",
+  "monthlyBatchRankOrderLabel": "Rütbe Sırasına Göre",
+  "monthlyBatchSummaryDays": "{ready} / {total} gün hazır",
+  "@monthlyBatchSummaryDays": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchDayRowStats": "Bugün: {today} · Devreden: {carryover} · {people} kişi",
+  "@monthlyBatchDayRowStats": {
+    "placeholders": {
+      "today": {
+        "type": "int"
+      },
+      "carryover": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchDayNoCards": "Bu gün için kart yok",
+  "monthlyBatchDayCustomizedBadge": "Elle düzenlendi",
+  "monthlyBatchEditDayTitle": "{date} Kart Seçimi",
+  "@monthlyBatchEditDayTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBatchEditTodaySection": "Bugünün Kartları",
+  "monthlyBatchEditPreviousSection": "Önceki Günden Devredenler",
+  "monthlyBatchEditNoCardsInSection": "Kart bulunamadı.",
+  "monthlyBatchSaveFolderAction": "Klasöre Kaydet",
+  "monthlyBatchShareZipAction": "ZIP Paylaş",
+  "monthlyBatchProgressText": "{completed} / {total} gün hazırlanıyor ({date})",
+  "@monthlyBatchProgressText": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBatchNoExportableDays": "Dışa aktarılacak onaylı görev kaydı bulunamadı.",
+  "monthlyBatchFolderSavedSuccess": "{count} gün ayrı dosya olarak kaydedildi: {path}",
+  "@monthlyBatchFolderSavedSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "monthlyBatchZipShareText": "{month} Ay Sonu Birleşik Listeler ({count} gün)",
+  "@monthlyBatchZipShareText": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyBatchPickFolderButton": "Bu Klasöre Kaydet"
 }

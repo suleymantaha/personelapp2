@@ -10,6 +10,7 @@ abstract final class AppRoutes {
   static const activityArchive = '/activity-archive';
   static const rosterOutput = '/roster-output';
   static const rosterOutputPreview = '/roster-output/preview';
+  static const monthlyBatchOutput = '/roster-output/monthly-batch';
   static const temgundrap = '/temgundrap';
   static const temgundrapForm = '/temgundrap/form';
   static const temgundrapPreview = '/temgundrap/preview';

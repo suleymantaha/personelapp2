@@ -430,6 +430,20 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
         appBar: AppBar(
           leading: const AppBackButton(),
           title: Text(context.l10n.rosterOutputTitle),
+          actions: [
+            TextButton.icon(
+              key: const Key('roster-monthly-batch'),
+              onPressed: _working
+                  ? null
+                  : () => AppNavigator.toMonthlyBatchOutput(
+                        context,
+                        initialYearMonth: _date.substring(0, 7),
+                        selectedSquadId: widget.selectedSquadId,
+                      ),
+              icon: const Icon(Icons.calendar_month_outlined, size: 18),
+              label: Text(context.l10n.monthlyBatchOutputButtonLabel),
+            ),
+          ],
         ),
         body: Center(
           child: ConstrainedBox(

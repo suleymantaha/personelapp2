@@ -7,6 +7,7 @@ import 'package:personelapp2/features/watch_roster/presentation/watch_roster_scr
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/presentation/activity_assignment_preview_screen.dart';
 import 'package:personelapp2/features/activity/presentation/activity_form_screen.dart';
+import 'package:personelapp2/features/activity/presentation/monthly_batch_output_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_preview_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_screen.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
@@ -115,6 +116,33 @@ abstract final class AppNavigator {
         builder: (_) => RosterOutputScreen(
           initialDate:
               initialDate ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
+          selectedSquadId: selectedSquadId,
+        ),
+      ),
+    );
+  }
+
+  static Future<void> toMonthlyBatchOutput(
+    BuildContext context, {
+    String? initialYearMonth,
+    int? selectedSquadId,
+  }) {
+    if (GoRouter.maybeOf(context) != null) {
+      final params = <String, String>{};
+      if (initialYearMonth != null) params['month'] = initialYearMonth;
+      if (selectedSquadId != null) {
+        params['squadId'] = selectedSquadId.toString();
+      }
+      final uri = Uri(
+        path: AppRoutes.monthlyBatchOutput,
+        queryParameters: params.isEmpty ? null : params,
+      );
+      return context.push(uri.toString());
+    }
+    return Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MonthlyBatchOutputScreen(
+          initialYearMonth: initialYearMonth,
           selectedSquadId: selectedSquadId,
         ),
       ),
