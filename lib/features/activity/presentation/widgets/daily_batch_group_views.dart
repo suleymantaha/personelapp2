@@ -1,6 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/services/daily_batch_roster_service.dart';
 
@@ -272,46 +274,162 @@ class DailyBatchRangeDayTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final cs = Theme.of(context).colorScheme;
-    final dayLabel =
-        DateFormat('d MMM E', 'tr').format(DateTime.parse(plan.date));
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final date = DateTime.parse(plan.date);
+    final isWeekend =
+        date.weekday == DateTime.saturday || date.weekday == DateTime.sunday;
+    final dayNumber = DateFormat('dd', 'tr').format(date);
+    final weekdayShort = DateFormat('EEE', 'tr').format(date).toUpperCase();
+    final fullDateLabel = DateFormat('d MMMM EEEE', 'tr').format(date);
     final hasAnyCards =
         plan.currentCards.isNotEmpty || plan.previousCards.isNotEmpty;
+
+    final weekendColor =
+        dark ? AppColors.pendingDark : AppColors.statusPendingTextLight;
+    final badgeBg = isWeekend
+        ? weekendColor.withValues(alpha: dark ? 0.16 : 0.12)
+        : cs.surfaceContainerHigh;
+    final badgeBorder = isWeekend
+        ? weekendColor.withValues(alpha: dark ? 0.45 : 0.35)
+        : cs.outlineVariant;
+    final badgeFg = isWeekend ? weekendColor : cs.onSurface;
+    final badgeSubFg = isWeekend
+        ? weekendColor.withValues(alpha: 0.9)
+        : cs.onSurfaceVariant;
+
     return Material(
       color: cs.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: cs.outlineVariant),
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+        side: BorderSide(
+          color: plan.isCustomized
+              ? cs.primary.withValues(alpha: 0.45)
+              : cs.outlineVariant,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        dense: true,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      child: InkWell(
         onTap: hasAnyCards ? onEdit : null,
-        title: Row(
-          children: [
-            Text(dayLabel, style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (plan.isCustomized) ...[
-              const SizedBox(width: 8),
-              ArchiveMetricPill(
-                label: l10n.monthlyBatchDayCustomizedBadge,
-                color: cs.primary,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 46,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: badgeBg,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: badgeBorder),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      dayNumber,
+                      style: TextStyle(
+                        color: badgeFg,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      weekdayShort,
+                      style: TextStyle(
+                        color: badgeSubFg,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            fullDateLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        if (plan.isCustomized) ...[
+                          const SizedBox(width: 8),
+                          ArchiveMetricPill(
+                            label: l10n.monthlyBatchDayCustomizedBadge,
+                            color: cs.primary,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    if (plan.hasSelection)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        children: [
+                          ArchiveMetricPill(
+                            label: l10n.monthlyBatchTodayCountPill(
+                              plan.selectedCurrentIds.length,
+                            ),
+                          ),
+                          if (plan.selectedPreviousIds.isNotEmpty)
+                            ArchiveMetricPill(
+                              label: l10n.monthlyBatchCarryoverCountPill(
+                                plan.selectedPreviousIds.length,
+                              ),
+                            ),
+                          ArchiveMetricPill(
+                            label: l10n.monthlyBatchPeopleCountPill(
+                              plan.uniqueSelectedPeople.length,
+                            ),
+                            icon: Icons.groups_2_outlined,
+                            color: cs.primary,
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        l10n.dailyBatchGroupEmpty,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: cs.onSurfaceVariant),
+                      ),
+                  ],
+                ),
+              ),
+              if (hasAnyCards) ...[
+                const SizedBox(width: 8),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: cs.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 17,
+                    color: cs.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-        subtitle: Text(
-          plan.hasSelection
-              ? l10n.dailyBatchGroupStats(
-                  plan.selectedCurrentIds.length,
-                  plan.selectedPreviousIds.length,
-                  plan.uniqueSelectedPeople.length,
-                )
-              : l10n.dailyBatchGroupEmpty,
-          style: TextStyle(color: cs.onSurfaceVariant),
-        ),
-        trailing: hasAnyCards
-            ? Icon(Icons.edit_outlined, size: 18, color: cs.onSurfaceVariant)
-            : null,
       ),
     );
   }

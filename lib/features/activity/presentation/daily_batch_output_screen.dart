@@ -5,7 +5,6 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
-import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
@@ -326,103 +325,127 @@ class _DailyBatchOutputScreenState
           ),
         ],
       ),
-      body: ResponsiveCenter(
-        maxWidth: AppSpacing.readableContentWidth,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DailyBatchScopeHeader(
-              mode: _mode,
-              periodLabel: _periodLabel(),
-              exporting: _exporting,
-              onModeChanged: _onModeChanged,
-              onShiftPeriod: _shiftPeriod,
-              onPickRange: _pickRange,
-            ),
-            const SizedBox(height: 8),
-            DailyBatchControlsCard(
-              activeGroups: activeCount,
-              totalGroups: _rangePlans.length,
-              isSingleDay: _isSingleDay,
-              format: _format,
-              rankOrdered: _rankOrdered,
-              exporting: _exporting,
-              onFormatChanged: (f) => setState(() => _format = f),
-              onRankOrderChanged: (v) => setState(() => _rankOrdered = v),
-            ),
-            if (!_isSingleDay && _rangePlans.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              DailyBatchGroupTabs(
-                rangePlans: _rangePlans,
-                selectedIndex: _selectedGroupIndex,
-                exporting: _exporting,
-                onSelectGroup: (i) => setState(() => _selectedGroupIndex = i),
-                onToggleEnabled: _toggleGroupEnabled,
-                onAddGroup: _addGroupQuick,
+      body: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: AppSpacing.readableContentWidth,
+          ),
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      DailyBatchScopeHeader(
+                        mode: _mode,
+                        periodLabel: _periodLabel(),
+                        exporting: _exporting,
+                        onModeChanged: _onModeChanged,
+                        onShiftPeriod: _shiftPeriod,
+                        onPickRange: _pickRange,
+                      ),
+                      const SizedBox(height: 8),
+                      DailyBatchControlsCard(
+                        activeGroups: activeCount,
+                        totalGroups: _rangePlans.length,
+                        isSingleDay: _isSingleDay,
+                        format: _format,
+                        rankOrdered: _rankOrdered,
+                        exporting: _exporting,
+                        onFormatChanged: (f) => setState(() => _format = f),
+                        onRankOrderChanged: (v) =>
+                            setState(() => _rankOrdered = v),
+                      ),
+                      if (!_isSingleDay && _rangePlans.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        DailyBatchGroupTabs(
+                          rangePlans: _rangePlans,
+                          selectedIndex: _selectedGroupIndex,
+                          exporting: _exporting,
+                          onSelectGroup: (i) =>
+                              setState(() => _selectedGroupIndex = i),
+                          onToggleEnabled: _toggleGroupEnabled,
+                          onAddGroup: _addGroupQuick,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
               ),
-            ],
-            const SizedBox(height: 8),
-            Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
-                      ? Center(child: Text(_error!))
-                      : _isSingleDay
-                          ? ListView.separated(
-                              itemCount: _rangePlans.length + 1,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 8),
-                              itemBuilder: (_, i) {
-                                if (i == _rangePlans.length) {
-                                  return OutlinedButton.icon(
-                                    key: const Key('daily-batch-add-group-btn'),
-                                    onPressed:
-                                        _exporting ? null : _addGroupQuick,
-                                    icon: const Icon(Icons.add, size: 18),
-                                    label: Text(l10n.dailyBatchAddGroup),
-                                  );
-                                }
-                                final gp = _rangePlans[i];
-                                final day = gp.dayPlans.single;
-                                return DailyBatchSingleDayGroupCard(
-                                  index: i,
-                                  groupPlan: gp,
-                                  exporting: _exporting,
-                                  onToggleEnabled: (v) =>
-                                      _toggleGroupEnabled(i, v),
-                                  onEditCards: () => _editDayCards(i, 0),
-                                  onApplySelection:
-                                      _startDate == widget.initialDate
-                                          ? () {
-                                              Navigator.of(context).pop();
-                                              widget.onApplyGroup(
-                                                gp.group.name,
-                                                day.selectedCurrentIds,
-                                                day.selectedPreviousIds,
-                                              );
-                                            }
-                                          : null,
+              if (_loading)
+                const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_error != null)
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(_error!, textAlign: TextAlign.center),
+                    ),
+                  ),
+                )
+              else if (_isSingleDay)
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                  sliver: SliverList.separated(
+                    itemCount: _rangePlans.length + 1,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) {
+                      if (i == _rangePlans.length) {
+                        return OutlinedButton.icon(
+                          key: const Key('daily-batch-add-group-btn'),
+                          onPressed: _exporting ? null : _addGroupQuick,
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text(l10n.dailyBatchAddGroup),
+                        );
+                      }
+                      final gp = _rangePlans[i];
+                      final day = gp.dayPlans.single;
+                      return DailyBatchSingleDayGroupCard(
+                        index: i,
+                        groupPlan: gp,
+                        exporting: _exporting,
+                        onToggleEnabled: (v) => _toggleGroupEnabled(i, v),
+                        onEditCards: () => _editDayCards(i, 0),
+                        onApplySelection: _startDate == widget.initialDate
+                            ? () {
+                                Navigator.of(context).pop();
+                                widget.onApplyGroup(
+                                  gp.group.name,
+                                  day.selectedCurrentIds,
+                                  day.selectedPreviousIds,
                                 );
-                              },
-                            )
-                          : ListView.separated(
-                              itemCount: selectedGroup?.dayPlans.length ?? 0,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 8),
-                              itemBuilder: (_, dayIdx) =>
-                                  DailyBatchRangeDayTile(
-                                plan: selectedGroup!.dayPlans[dayIdx],
-                                onEdit: _exporting
-                                    ? null
-                                    : () => _editDayCards(
-                                          _selectedGroupIndex,
-                                          dayIdx,
-                                        ),
+                              }
+                            : null,
+                      );
+                    },
+                  ),
+                )
+              else
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+                  sliver: SliverList.separated(
+                    itemCount: selectedGroup?.dayPlans.length ?? 0,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, dayIdx) => DailyBatchRangeDayTile(
+                      plan: selectedGroup!.dayPlans[dayIdx],
+                      onEdit: _exporting
+                          ? null
+                          : () => _editDayCards(
+                                _selectedGroupIndex,
+                                dayIdx,
                               ),
-                            ),
-            ),
-          ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: NizamStickyActionBar(

@@ -121,11 +121,11 @@ void main() {
     expect(find.text('Kasım 2026'), findsOneWidget);
     expect(find.byKey(const Key('daily-batch-group-tab-1')), findsOneWidget);
     expect(find.byKey(const Key('daily-batch-add-group-chip')), findsOneWidget);
-    expect(find.text('1 Kas Paz'), findsOneWidget);
-    expect(find.text('2 Kas Pzt'), findsOneWidget);
+    expect(find.text('1 Kasım Pazar'), findsOneWidget);
+    expect(find.text('2 Kasım Pazartesi'), findsOneWidget);
 
     // 3. Tap a day tile in month mode to open card editor sheet.
-    await tester.tap(find.text('1 Kas Paz'));
+    await tester.tap(find.text('1 Kasım Pazar'));
     await tester.pumpAndSettle();
     expect(find.byType(CheckboxListTile), findsWidgets);
     // Close editor sheet.
@@ -143,7 +143,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const Key('daily-batch-group-tab-2')),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byType(Scrollable).at(1),
     );
     expect(find.byKey(const Key('daily-batch-group-tab-2')), findsOneWidget);
   });

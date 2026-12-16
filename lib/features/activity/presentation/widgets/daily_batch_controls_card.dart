@@ -179,9 +179,7 @@ class DailyBatchControlsCard extends StatelessWidget {
               ButtonSegment(
                 value: MonthlyBatchExportFormat.excelMultiSheet,
                 label: Text(
-                  isSingleDay
-                      ? l10n.dailyBatchFormatMultiSheet
-                      : l10n.monthlyBatchFormatMultiSheetExcel,
+                  l10n.monthlyBatchFormatSingleExcelShort,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
