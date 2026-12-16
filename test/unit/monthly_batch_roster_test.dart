@@ -27,6 +27,33 @@ void main() {
     expect(defaults, contains('HAZIR KITA'));
     expect(defaults, contains('GÜLÜŞKÜR'));
 
+    // Weekend Kule Nöb. / Kule Nöbet must NOT carry over under default rules
+    // even though 'NÖBET' is in defaultRules.
+    expect(
+      CarryoverDutyPreferences.matchesCard(
+        cardName: 'Kule Nöbet',
+        assignmentDuties: const {'KULE NÖBET'},
+        rules: defaults,
+      ),
+      isFalse,
+    );
+    expect(
+      CarryoverDutyPreferences.matchesCard(
+        cardName: 'Hafta Sonu Kule Nöb.',
+        assignmentDuties: const {'NÖBET'},
+        rules: defaults,
+      ),
+      isFalse,
+    );
+    expect(
+      CarryoverDutyPreferences.matchesCard(
+        cardName: 'Nöbet',
+        assignmentDuties: const {'NÖBET'},
+        rules: defaults,
+      ),
+      isTrue,
+    );
+
     await prefs.saveRules({...defaults, 'KULE NÖB.'});
     final loaded = await prefs.loadRules();
     expect(loaded, contains('KULE NÖB.'));

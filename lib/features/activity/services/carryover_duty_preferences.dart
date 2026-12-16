@@ -14,6 +14,12 @@ class CarryoverDutyPreferences {
     'NÖBETÇİ',
   });
 
+  /// Duties that contain a generic carryover word (like "NÖBET") but do NOT
+  /// actually carry over to the next day unless explicitly added by the user.
+  static const Set<String> defaultExcludedKeywords = {
+    'KULE',
+  };
+
   static String normalize(String value) => value
       .trim()
       .toUpperCase()
@@ -56,16 +62,26 @@ class CarryoverDutyPreferences {
     required Set<String> rules,
   }) {
     if (rules.isEmpty) return false;
-    final normalizedRules = rules.map(normalize).where((r) => r.isNotEmpty).toSet();
+    final normalizedRules =
+        rules.map(normalize).where((r) => r.isNotEmpty).toSet();
     if (normalizedRules.isEmpty) return false;
 
+    bool isImplicitlyExcluded(String text) => defaultExcludedKeywords.any(
+          (ex) =>
+              text.contains(ex) &&
+              !normalizedRules.any((rule) => rule.contains(ex)),
+        );
+
     final normalizedCard = normalize(cardName);
+    if (isImplicitlyExcluded(normalizedCard)) return false;
+
     if (normalizedRules.any((rule) =>
         normalizedCard == rule || normalizedCard.contains(rule))) {
       return true;
     }
     for (final duty in assignmentDuties) {
       final normDuty = normalize(duty);
+      if (isImplicitlyExcluded(normDuty)) continue;
       if (normalizedRules.any(
         (rule) => normDuty == rule || normDuty.contains(rule),
       )) {
