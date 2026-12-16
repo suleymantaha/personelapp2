@@ -23,15 +23,15 @@ Future<void> main() async {
   }
 
   final savedThemeMode = await SessionStorage.loadThemeMode();
-  final initialSession = await SessionStorage.loadValidatedSession(database);
+  final initialSession = await SessionStorage.loadValidatedSession(database) ??
+      UserSessionState.defaultAdmin;
 
   runApp(
     ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(database),
         themeModeProvider.overrideWith((ref) => savedThemeMode),
-        if (initialSession != null)
-          userSessionProvider.overrideWith((ref) => initialSession),
+        userSessionProvider.overrideWith((ref) => initialSession),
       ],
       child: const PersonelApp(),
     ),

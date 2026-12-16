@@ -1,5 +1,4 @@
 abstract final class AppRoutes {
-  static const login = '/login';
   static const dashboard = '/dashboard';
   static const activityForm = '/activity-form';
   static const activityAssignmentPreview = '/activity-assignment-preview';

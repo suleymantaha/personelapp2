@@ -1,10 +1,8 @@
-import 'package:personelapp2/core/utils/password_policy.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/services/session_storage.dart';
@@ -16,118 +14,6 @@ import 'package:personelapp2/features/personnel/presentation/dialogs/task_team_r
 
 class DashboardSettings {
   const DashboardSettings._();
-
-  static Future<void> _showChangePasswordDialog(
-    BuildContext context,
-    WidgetRef ref,
-    String username,
-  ) async {
-    final passCtrl = TextEditingController();
-    bool saving = false;
-    String? errorText;
-    try {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) {
-          return StatefulBuilder(
-            builder: (ctx, updateDialog) => PopScope(
-              canPop: !saving,
-              child: AlertDialog(
-                title: Text(context.l10n.settingsChangePassword),
-                content: SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          context.l10n.settingsUserAccount(username),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          controller: passCtrl,
-                          obscureText: true,
-                          decoration: InputDecoration(
-                            errorText: errorText,
-                            labelText: context.l10n.settingsNewPassword,
-                            prefixIcon: const Icon(Icons.lock),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: saving ? null : () => Navigator.of(ctx).pop(),
-                    child: Text(context.l10n.commonCancel.toUpperCase()),
-                  ),
-                  ElevatedButton(
-                    onPressed: saving
-                        ? null
-                        : () async {
-                            final newPass = passCtrl.text.trim();
-                            if (!PasswordPolicy.isValid(newPass)) {
-                              updateDialog(
-                                () => errorText =
-                                    context.l10n.authPasswordPolicyMinLength(
-                                  PasswordPolicy.minimumLength,
-                                ),
-                              );
-                              return;
-                            }
-                            updateDialog(() {
-                              saving = true;
-                              errorText = null;
-                            });
-                            final l10n = context.l10n;
-                            try {
-                              final changed = await ref
-                                  .read(personnelRepositoryProvider)
-                                  .updateUserPassword(
-                                    kullaniciAdi: username,
-                                    newPassword: newPass,
-                                  );
-                              if (changed != 1) {
-                                throw StateError(l10n.settingsUserNotFound);
-                              }
-                              if (ctx.mounted) {
-                                updateDialog(() => saving = false);
-                                await WidgetsBinding.instance.endOfFrame;
-                                if (!ctx.mounted) return;
-                                Navigator.of(ctx).pop();
-                                AppNotifications.success(
-                                  l10n.settingsPasswordUpdated,
-                                );
-                              }
-                            } catch (error) {
-                              if (ctx.mounted) {
-                                updateDialog(
-                                  () => errorText = context.l10n
-                                      .settingsPasswordUpdateFailed('$error'),
-                                );
-                              }
-                            } finally {
-                              if (ctx.mounted) {
-                                updateDialog(() => saving = false);
-                              }
-                            }
-                          },
-                    child: Text(context.l10n.settingsUpdate),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    } finally {
-      passCtrl.dispose();
-    }
-  }
 
   static void showSettingsBottomSheet(
     BuildContext context,
@@ -263,19 +149,6 @@ class DashboardSettings {
                               ),
                             ],
                           ),
-                        ),
-                        ListTile(
-                          leading: Icon(
-                            Icons.key,
-                            color: context.accentOrOlive,
-                          ),
-                          title: Text(context.l10n.settingsChangePassword),
-                          onTap: () {
-                            Navigator.pop(ctx);
-                            unawaited(
-                              _showChangePasswordDialog(context, ref, username),
-                            );
-                          },
                         ),
                         if (ref.watch(userSessionProvider)?.isAdmin ??
                             false) ...[
@@ -413,24 +286,6 @@ class DashboardSettings {
                               },
                             ),
                         ],
-                        ListTile(
-                          leading: Icon(
-                            Icons.logout,
-                            color: context.rejectedColor,
-                          ),
-                          title: Text(
-                            context.l10n.authLogoutButton,
-                            style: TextStyle(color: context.rejectedColor),
-                          ),
-                          onTap: () async {
-                            Navigator.pop(ctx);
-                            await SessionStorage.clearSession();
-                            ref.read(userSessionProvider.notifier).state = null;
-                            if (context.mounted) {
-                              AppNavigator.toLogin(context);
-                            }
-                          },
-                        ),
                       ],
                     ),
                   ),

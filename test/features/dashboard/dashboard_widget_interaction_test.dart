@@ -35,6 +35,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DashboardScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(milliseconds: 100));
     });
   });
 }

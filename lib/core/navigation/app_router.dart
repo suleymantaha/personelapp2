@@ -15,7 +15,6 @@ import 'package:personelapp2/features/activity/presentation/activity_form_screen
 import 'package:personelapp2/features/activity/presentation/pending_approvals_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_preview_screen.dart';
 import 'package:personelapp2/features/activity/presentation/roster_output_screen.dart';
-import 'package:personelapp2/features/auth/presentation/login_screen.dart';
 import 'package:personelapp2/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:personelapp2/features/matrix/presentation/monthly_matrix_screen.dart';
 import 'package:personelapp2/features/personnel/presentation/personnel_management_screen.dart';
@@ -37,13 +36,10 @@ GoRouter createAppRouter({UserSessionState? session}) {
 
   return GoRouter(
     extraCodec: SessionExtraCodec(),
-    initialLocation: session != null ? AppRoutes.dashboard : AppRoutes.login,
+    initialLocation: AppRoutes.dashboard,
     redirect: (context, state) {
       final location = state.matchedLocation;
-      final hasSession = session != null;
 
-      if (!hasSession && location != AppRoutes.login) return AppRoutes.login;
-      if (hasSession && location == AppRoutes.login) return AppRoutes.dashboard;
       if (adminOnlyRoutes.contains(location) && session?.isAdmin != true) {
         return AppRoutes.dashboard;
       }
@@ -53,10 +49,6 @@ GoRouter createAppRouter({UserSessionState? session}) {
       ShellRoute(
         builder: (context, state, child) => AppNotificationHost(child: child),
         routes: [
-          GoRoute(
-            path: AppRoutes.login,
-            builder: (context, state) => const LoginScreen(),
-          ),
           GoRoute(
             path: AppRoutes.dashboard,
             builder: (context, state) => const DashboardScreen(),

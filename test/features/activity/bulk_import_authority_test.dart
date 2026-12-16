@@ -50,7 +50,11 @@ void main() {
   testWidgets(
       'actorless preview cannot match stored people or quick-add writes',
       (tester) async {
-    await open(tester);
+    final container = ProviderContainer(overrides: [
+      userSessionProvider.overrideWith((ref) => null),
+    ]);
+    addTearDown(container.dispose);
+    await open(tester, container: container);
     final preview = tester.widget<BulkImportPreviewSection>(
         find.byType(BulkImportPreviewSection));
     expect(

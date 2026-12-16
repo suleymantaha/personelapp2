@@ -170,7 +170,8 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       final result = await _service.restoreBackupJson(input);
       final updatedSession = await SessionStorage.loadValidatedSession(
         widget.database,
-      );
+      ) ??
+          UserSessionState.defaultAdmin;
       if (mounted) {
         ref.read(userSessionProvider.notifier).state = updatedSession;
         ref.invalidate(allPersonnelProvider);

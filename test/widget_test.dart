@@ -1,28 +1,56 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/providers/providers.dart';
+import 'package:personelapp2/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:personelapp2/main.dart';
 
 void main() {
-  testWidgets('App smoke test', (tester) async {
+  late AppDatabase database;
+
+  setUp(() {
+    database = AppDatabase(NativeDatabase.memory());
+  });
+
+  tearDown(() async {
+    await database.close();
+  });
+
+  Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
-      const ProviderScope(
-        child: PersonelApp(),
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: const PersonelApp(),
       ),
     );
+  }
+
+  Future<void> unmountApp(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+
+  testWidgets('App opens directly on DashboardScreen without login',
+      (tester) async {
+    await pumpApp(tester);
     expect(find.byType(PersonelApp), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    await unmountApp(tester);
   });
 
   testWidgets('PersonelApp installs the global notification host',
       (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: PersonelApp()));
+    await pumpApp(tester);
 
     expect(find.byKey(const Key('app-notification-host')), findsOneWidget);
+    await unmountApp(tester);
   });
 
   testWidgets('PersonelApp takvimleri Türkçe ve pazartesi başlangıçlı kurar',
       (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: PersonelApp()));
+    await pumpApp(tester);
 
     final context =
         tester.element(find.byKey(const Key('app-notification-host')));
@@ -34,5 +62,6 @@ void main() {
     expect(material.cancelButtonLabel, 'İptal');
     expect(material.okButtonLabel, 'Tamam');
     expect(material.firstDayOfWeekIndex, 1);
+    await unmountApp(tester);
   });
 }

@@ -25,7 +25,8 @@ final activityRepositoryProvider = Provider<ActivityRepository>((ref) {
   return ActivityRepository(ref.watch(databaseProvider));
 });
 
-final userSessionProvider = StateProvider<UserSessionState?>((ref) => null);
+final userSessionProvider =
+    StateProvider<UserSessionState?>((ref) => UserSessionState.defaultAdmin);
 
 /// Dynamic Theme Mode Provider (System / Light / Dark)
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.light);

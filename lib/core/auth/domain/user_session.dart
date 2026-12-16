@@ -21,6 +21,11 @@ class UserSessionState {
     this.timId,
   });
 
+  static const defaultAdmin = UserSessionState(
+    username: 'admin',
+    role: UserRole.admin,
+  );
+
   final String username;
   final UserRole role;
   final int? timId;

@@ -37,5 +37,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(AppNotifications.controller.current, isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(milliseconds: 100));
   });
 }

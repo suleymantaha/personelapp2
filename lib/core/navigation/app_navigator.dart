@@ -51,10 +51,6 @@ abstract final class AppNavigator {
     context.go(AppRoutes.dashboard);
   }
 
-  static void toLogin(BuildContext context) {
-    context.go(AppRoutes.login);
-  }
-
   static Future<void> toActivityForm(BuildContext context) {
     if (GoRouter.maybeOf(context) != null) {
       return context.push(AppRoutes.activityForm);

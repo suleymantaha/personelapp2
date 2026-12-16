@@ -7,7 +7,6 @@ import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/dashboard/presentation/dashboard_screen.dart';
 import 'package:personelapp2/features/personnel/presentation/personnel_management_screen.dart';
 import 'package:personelapp2/features/temgundrap/presentation/temgundrap_screen.dart';
-import 'package:personelapp2/features/auth/presentation/login_screen.dart';
 import 'package:personelapp2/features/activity/presentation/activity_archive_screen.dart';
 import 'package:personelapp2/features/personnel/presentation/widgets/personnel_form_dialog.dart';
 
@@ -110,20 +109,6 @@ void main() {
           expect(find.byType(ActivityArchiveScreen), findsOneWidget);
           expect(find.byKey(const Key('archive-previous-day')), findsOneWidget);
           expect(find.byKey(const Key('archive-next-day')), findsOneWidget);
-          await tester.pumpWidget(Container());
-          await tester.pump(const Duration(milliseconds: 200));
-        },
-      );
-
-      testWidgets(
-        'LoginScreen has zero layout overflow on viewport ${size.width}x${size.height}',
-        (WidgetTester tester) async {
-          await setSurfaceSize(tester, size);
-          await tester.pumpWidget(buildTestableWidget(const LoginScreen()));
-          await tester.pump(const Duration(milliseconds: 200));
-
-          expect(tester.takeException(), isNull);
-          expect(find.byType(LoginScreen), findsOneWidget);
           await tester.pumpWidget(Container());
           await tester.pump(const Duration(milliseconds: 200));
         },
