@@ -311,6 +311,19 @@ void main() {
           .bottom;
       expect(dockBottom, lessThanOrEqualTo(viewportBottom));
       expect(dockBottom, greaterThanOrEqualTo(viewportBottom - 20));
+
+      // Verify exact 50/50 vertical column alignment across all Bento rows.
+      final heroRight = tester
+          .getRect(find.byKey(const ValueKey('dashboard-action-activity-form')))
+          .right;
+      final matrixRight = tester
+          .getRect(find.byKey(const ValueKey('dashboard-module-matrix')))
+          .right;
+      final dockRight = tester
+          .getRect(find.byKey(const ValueKey('dashboard-action-personnel')))
+          .right;
+      expect((heroRight - matrixRight).abs(), lessThan(0.5));
+      expect((dockRight - matrixRight).abs(), lessThan(0.5));
       expect(tester.takeException(), isNull);
     },
   );

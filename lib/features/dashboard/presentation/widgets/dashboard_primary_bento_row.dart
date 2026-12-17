@@ -11,6 +11,7 @@ class DashboardPrimaryBentoRow extends StatelessWidget {
     required this.onActivityFormTap,
     required this.onTextImportTap,
     required this.onImageImportTap,
+    this.gap = 8,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class DashboardPrimaryBentoRow extends StatelessWidget {
   final VoidCallback onActivityFormTap;
   final VoidCallback onTextImportTap;
   final VoidCallback onImageImportTap;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -78,13 +80,12 @@ class DashboardPrimaryBentoRow extends StatelessWidget {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(flex: 7, child: primaryHero),
-            const SizedBox(width: 10),
+            Expanded(child: primaryHero),
+            SizedBox(width: gap),
             Expanded(
-              flex: 5,
               child: Column(children: [
                 Expanded(child: textTile),
-                const SizedBox(height: 6),
+                SizedBox(height: gap - 1),
                 Expanded(child: ocrTile),
               ]),
             ),
