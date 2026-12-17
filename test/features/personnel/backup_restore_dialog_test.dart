@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/navigation/app_router.dart';
+import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/services/app_backup_service.dart';
 import 'package:personelapp2/core/services/backup_file_gateway.dart';
 import 'package:personelapp2/features/personnel/presentation/dialogs/backup_restore_dialog.dart';
@@ -156,6 +158,35 @@ void main() {
     await tester.tap(find.byKey(const Key('backup-confirm-restore')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Geri yükleme tamamlandı:'), findsOneWidget);
+  });
+
+  testWidgets(
+      'restore tab does not mount a hidden TextField for large backup payloads',
+      (tester) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await _pumpDialog(tester, database, _FakeBackupFileGateway());
+
+    await tester.tap(find.text('Geri yükle').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  test('appRouterProvider keeps the same GoRouter instance on session change',
+      () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final initialRouter = container.read(appRouterProvider);
+    container.read(userSessionProvider.notifier).state = const UserSessionState(
+      username: 'tim1',
+      role: UserRole.teamCommander,
+      timId: 1,
+    );
+    final updatedRouter = container.read(appRouterProvider);
+
+    expect(identical(initialRouter, updatedRouter), isTrue);
   });
 }
 

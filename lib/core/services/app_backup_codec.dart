@@ -83,17 +83,18 @@ class AppBackupCodec {
     }
   }
 
-  ParsedAppBackup parseAndValidate(String input) {
-    final decoded = decode(input);
+  ParsedAppBackup parseAndValidate(String input) =>
+      parseAndValidateDecoded(decode(input));
+
+  ParsedAppBackup parseAndValidateDecoded(Map<String, Object?> decoded) {
     if (decoded['format'] != format || decoded['version'] != backupVersion) {
       throw FormatException(_l10n.backupUnsupportedFormatError);
     }
     final payload = expectObject(decoded['payload'], 'payload');
     final expectedChecksum = _string(decoded['checksum'], 'checksum');
     final canonicalChecksum = computeCanonicalChecksum(payload);
-    final legacyChecksum = computeLegacyChecksum(payload);
     if (expectedChecksum != canonicalChecksum &&
-        expectedChecksum != legacyChecksum) {
+        expectedChecksum != computeLegacyChecksum(payload)) {
       throw FormatException(_l10n.backupChecksumMismatchError);
     }
 
