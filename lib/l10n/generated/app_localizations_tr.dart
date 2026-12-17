@@ -7460,4 +7460,171 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get monthlyBatchCarryoverSubtitle =>
       'Önceki günden otomatik devredecek görev adları';
+
+  @override
+  String get analyticsExportMenuTooltip => 'Dışa aktar (PDF / Excel)';
+
+  @override
+  String get analyticsExportPdfMenuItem => '16:9 Brifing PDF Özeti';
+
+  @override
+  String get analyticsExportExcelMenuItem => 'Detaylı Excel Raporu (.xlsx)';
+
+  @override
+  String get analyticsScaleAll => 'Tüm Görevler';
+
+  @override
+  String get analyticsScaleTeamOnly => 'Tim Görevleri';
+
+  @override
+  String get analyticsScaleIndividualOnly => 'Ferdi Görevler';
+
+  @override
+  String get analyticsResetToThisMonth => 'Bu Ay';
+
+  @override
+  String get analyticsClearFiltersAction => 'Filtreyi Temizle';
+
+  @override
+  String get analyticsKpiUnitAvgTitle => 'Birlik Kişi Başı Ort.';
+
+  @override
+  String analyticsKpiUnitAvgSub(String totalX, String sefer) {
+    return 'Toplam $totalX X · $sefer sefer';
+  }
+
+  @override
+  String get analyticsKpiEffectiveLoadTitle => 'Müsait Güne Yük';
+
+  @override
+  String analyticsKpiBalanceSub(int score, String label) {
+    return 'Denge: $score/100 ($label)';
+  }
+
+  @override
+  String get analyticsKpiTeamSpreadTitle => 'Timler Arası Makas';
+
+  @override
+  String analyticsKpiTeamSpreadValue(String minAvg, String maxAvg) {
+    return '$minAvg – $maxAvg X';
+  }
+
+  @override
+  String analyticsKpiTeamSpreadSub(int teamCount) {
+    return '$teamCount yetkili tim';
+  }
+
+  @override
+  String get analyticsKpiRosterTitle => 'Dönem Kadrosu';
+
+  @override
+  String analyticsKpiRosterValue(String active, String roster) {
+    return '$active / $roster kişi';
+  }
+
+  @override
+  String analyticsKpiRosterSub(int zeroCount, int leaveDays) {
+    return '$zeroCount kişi 0 X · $leaveDays İZ/RAP günü';
+  }
+
+  @override
+  String analyticsInsightZeroDutyPersonnel(int count) {
+    return '$count aktif personelde henüz görev (0 X) yok';
+  }
+
+  @override
+  String get analyticsV3TabTeamComparison => 'Tim Kıyaslama';
+
+  @override
+  String get analyticsV3TabCrossMatrix => 'Tim × Görev Matrisi';
+
+  @override
+  String get analyticsV3TabPersonnelWorkload => 'Personel Yük';
+
+  @override
+  String analyticsTeamCardAvgBadge(String avg) {
+    return 'Ort. $avg X';
+  }
+
+  @override
+  String analyticsTeamCardRosterLine(
+      int roster, int active, int zero, int leaves) {
+    return 'Kadro: $roster · Görev alan: $active · 0 X: $zero · İZ/RAP: $leaves gün';
+  }
+
+  @override
+  String analyticsTeamCardScaleSplit(
+      String teamX, int teamOcc, String indivX, int indivOcc) {
+    return 'Tim Görevi: $teamX X ($teamOcc sefer) · Ferdi: $indivX X ($indivOcc sefer)';
+  }
+
+  @override
+  String analyticsTeamCardRangeCaption(int minX, int maxX, String unitAvg) {
+    return 'Min $minX X — Mak. $maxX X (Birlik ort. $unitAvg X)';
+  }
+
+  @override
+  String get analyticsTeamCardNoDutyYet =>
+      'Bu dönemde seçili kapsamda görev kaydı yok.';
+
+  @override
+  String get analyticsTeamComparisonEmpty =>
+      'Seçili kapsamda görüntülenecek yetkili tim bulunamadı.';
+
+  @override
+  String get analyticsMatrixHeaderHint =>
+      'Hücrelerde toplam Adam-Gün (X) ve sefer sayısı yer alır. Detay için hücreye dokunun.';
+
+  @override
+  String get analyticsMatrixEmptyDuties =>
+      'Seçili dönem ve filtrede görev kaydı bulunmuyor.';
+
+  @override
+  String analyticsMatrixCellSub(int sefer, int people) {
+    return '$sefer sefer · $people kişi';
+  }
+
+  @override
+  String analyticsMatrixRowTotalSub(int sefer, String avg) {
+    return '$sefer sefer · Ort. $avg X';
+  }
+
+  @override
+  String analyticsCellSheetStats(String xDays, int sefer, int people) {
+    return '$xDays X · $sefer sefer · $people farklı personel';
+  }
+
+  @override
+  String get analyticsScaleBadgeTeam => 'Tim Görevi';
+
+  @override
+  String get analyticsScaleBadgeIndividual => 'Ferdi Görev';
+
+  @override
+  String analyticsOccurrenceMeta(String date, int people, int xDays) {
+    return '$date · $people kişi · $xDays X';
+  }
+
+  @override
+  String get analyticsPersonFilterHigh => 'En Çok Yük';
+
+  @override
+  String get analyticsPersonFilterLow => 'En Az / 0 X';
+
+  @override
+  String get analyticsPersonFilterStreak => 'Ardışık (4+ Gün)';
+
+  @override
+  String get analyticsPersonFilterByTeam => 'Tim Gruplu';
+
+  @override
+  String get analyticsPersonStreakFilterEmpty =>
+      '4 veya daha fazla ardışık görev günü olan personel bulunmuyor.';
+
+  @override
+  String get analyticsPersonSearchHint => 'Personel veya tim ara…';
+
+  @override
+  String get analyticsV3MethodologyBody =>
+      '• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris\'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40\'ı ve min. 2 kişi) katıldığında \'Tim Görevi\', tekil/ikili görevlendirmeler \'Ferdi Görev\' sayılır.';
 }

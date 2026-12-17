@@ -18,6 +18,7 @@ final teamAnalyticsProvider = StreamProvider.autoDispose
         db.raporKayitTable,
         db.personelTable,
         db.timTable,
+        db.timUyelikGecmisiTable,
         db.kullaniciTable,
       })
       .watch()

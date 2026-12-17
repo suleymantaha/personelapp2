@@ -12397,6 +12397,266 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Önceki günden otomatik devredecek görev adları'**
   String get monthlyBatchCarryoverSubtitle;
+
+  /// No description provided for @analyticsExportMenuTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dışa aktar (PDF / Excel)'**
+  String get analyticsExportMenuTooltip;
+
+  /// No description provided for @analyticsExportPdfMenuItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'16:9 Brifing PDF Özeti'**
+  String get analyticsExportPdfMenuItem;
+
+  /// No description provided for @analyticsExportExcelMenuItem.
+  ///
+  /// In tr, this message translates to:
+  /// **'Detaylı Excel Raporu (.xlsx)'**
+  String get analyticsExportExcelMenuItem;
+
+  /// No description provided for @analyticsScaleAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Görevler'**
+  String get analyticsScaleAll;
+
+  /// No description provided for @analyticsScaleTeamOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Görevleri'**
+  String get analyticsScaleTeamOnly;
+
+  /// No description provided for @analyticsScaleIndividualOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ferdi Görevler'**
+  String get analyticsScaleIndividualOnly;
+
+  /// No description provided for @analyticsResetToThisMonth.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Ay'**
+  String get analyticsResetToThisMonth;
+
+  /// No description provided for @analyticsClearFiltersAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Filtreyi Temizle'**
+  String get analyticsClearFiltersAction;
+
+  /// No description provided for @analyticsKpiUnitAvgTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birlik Kişi Başı Ort.'**
+  String get analyticsKpiUnitAvgTitle;
+
+  /// No description provided for @analyticsKpiUnitAvgSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam {totalX} X · {sefer} sefer'**
+  String analyticsKpiUnitAvgSub(String totalX, String sefer);
+
+  /// No description provided for @analyticsKpiEffectiveLoadTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Müsait Güne Yük'**
+  String get analyticsKpiEffectiveLoadTitle;
+
+  /// No description provided for @analyticsKpiBalanceSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Denge: {score}/100 ({label})'**
+  String analyticsKpiBalanceSub(int score, String label);
+
+  /// No description provided for @analyticsKpiTeamSpreadTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Timler Arası Makas'**
+  String get analyticsKpiTeamSpreadTitle;
+
+  /// No description provided for @analyticsKpiTeamSpreadValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{minAvg} – {maxAvg} X'**
+  String analyticsKpiTeamSpreadValue(String minAvg, String maxAvg);
+
+  /// No description provided for @analyticsKpiTeamSpreadSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'{teamCount} yetkili tim'**
+  String analyticsKpiTeamSpreadSub(int teamCount);
+
+  /// No description provided for @analyticsKpiRosterTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönem Kadrosu'**
+  String get analyticsKpiRosterTitle;
+
+  /// No description provided for @analyticsKpiRosterValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{active} / {roster} kişi'**
+  String analyticsKpiRosterValue(String active, String roster);
+
+  /// No description provided for @analyticsKpiRosterSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'{zeroCount} kişi 0 X · {leaveDays} İZ/RAP günü'**
+  String analyticsKpiRosterSub(int zeroCount, int leaveDays);
+
+  /// No description provided for @analyticsInsightZeroDutyPersonnel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} aktif personelde henüz görev (0 X) yok'**
+  String analyticsInsightZeroDutyPersonnel(int count);
+
+  /// No description provided for @analyticsV3TabTeamComparison.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Kıyaslama'**
+  String get analyticsV3TabTeamComparison;
+
+  /// No description provided for @analyticsV3TabCrossMatrix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim × Görev Matrisi'**
+  String get analyticsV3TabCrossMatrix;
+
+  /// No description provided for @analyticsV3TabPersonnelWorkload.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel Yük'**
+  String get analyticsV3TabPersonnelWorkload;
+
+  /// No description provided for @analyticsTeamCardAvgBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ort. {avg} X'**
+  String analyticsTeamCardAvgBadge(String avg);
+
+  /// No description provided for @analyticsTeamCardRosterLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadro: {roster} · Görev alan: {active} · 0 X: {zero} · İZ/RAP: {leaves} gün'**
+  String analyticsTeamCardRosterLine(
+      int roster, int active, int zero, int leaves);
+
+  /// No description provided for @analyticsTeamCardScaleSplit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Görevi: {teamX} X ({teamOcc} sefer) · Ferdi: {indivX} X ({indivOcc} sefer)'**
+  String analyticsTeamCardScaleSplit(
+      String teamX, int teamOcc, String indivX, int indivOcc);
+
+  /// No description provided for @analyticsTeamCardRangeCaption.
+  ///
+  /// In tr, this message translates to:
+  /// **'Min {minX} X — Mak. {maxX} X (Birlik ort. {unitAvg} X)'**
+  String analyticsTeamCardRangeCaption(int minX, int maxX, String unitAvg);
+
+  /// No description provided for @analyticsTeamCardNoDutyYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu dönemde seçili kapsamda görev kaydı yok.'**
+  String get analyticsTeamCardNoDutyYet;
+
+  /// No description provided for @analyticsTeamComparisonEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili kapsamda görüntülenecek yetkili tim bulunamadı.'**
+  String get analyticsTeamComparisonEmpty;
+
+  /// No description provided for @analyticsMatrixHeaderHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hücrelerde toplam Adam-Gün (X) ve sefer sayısı yer alır. Detay için hücreye dokunun.'**
+  String get analyticsMatrixHeaderHint;
+
+  /// No description provided for @analyticsMatrixEmptyDuties.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçili dönem ve filtrede görev kaydı bulunmuyor.'**
+  String get analyticsMatrixEmptyDuties;
+
+  /// No description provided for @analyticsMatrixCellSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'{sefer} sefer · {people} kişi'**
+  String analyticsMatrixCellSub(int sefer, int people);
+
+  /// No description provided for @analyticsMatrixRowTotalSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'{sefer} sefer · Ort. {avg} X'**
+  String analyticsMatrixRowTotalSub(int sefer, String avg);
+
+  /// No description provided for @analyticsCellSheetStats.
+  ///
+  /// In tr, this message translates to:
+  /// **'{xDays} X · {sefer} sefer · {people} farklı personel'**
+  String analyticsCellSheetStats(String xDays, int sefer, int people);
+
+  /// No description provided for @analyticsScaleBadgeTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Görevi'**
+  String get analyticsScaleBadgeTeam;
+
+  /// No description provided for @analyticsScaleBadgeIndividual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ferdi Görev'**
+  String get analyticsScaleBadgeIndividual;
+
+  /// No description provided for @analyticsOccurrenceMeta.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} · {people} kişi · {xDays} X'**
+  String analyticsOccurrenceMeta(String date, int people, int xDays);
+
+  /// No description provided for @analyticsPersonFilterHigh.
+  ///
+  /// In tr, this message translates to:
+  /// **'En Çok Yük'**
+  String get analyticsPersonFilterHigh;
+
+  /// No description provided for @analyticsPersonFilterLow.
+  ///
+  /// In tr, this message translates to:
+  /// **'En Az / 0 X'**
+  String get analyticsPersonFilterLow;
+
+  /// No description provided for @analyticsPersonFilterStreak.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ardışık (4+ Gün)'**
+  String get analyticsPersonFilterStreak;
+
+  /// No description provided for @analyticsPersonFilterByTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Gruplu'**
+  String get analyticsPersonFilterByTeam;
+
+  /// No description provided for @analyticsPersonStreakFilterEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'4 veya daha fazla ardışık görev günü olan personel bulunmuyor.'**
+  String get analyticsPersonStreakFilterEmpty;
+
+  /// No description provided for @analyticsPersonSearchHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel veya tim ara…'**
+  String get analyticsPersonSearchHint;
+
+  /// No description provided for @analyticsV3MethodologyBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris\'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40\'ı ve min. 2 kişi) katıldığında \'Tim Görevi\', tekil/ikili görevlendirmeler \'Ferdi Görev\' sayılır.'**
+  String get analyticsV3MethodologyBody;
 }
 
 class _AppLocalizationsDelegate

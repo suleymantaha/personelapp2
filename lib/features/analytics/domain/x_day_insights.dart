@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Locale;
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
+import 'period_duty_ledger_models.dart';
 import 'team_analytics.dart';
 import 'x_day_summary.dart';
 
@@ -26,11 +27,15 @@ int computeMaxConsecutiveDays(Set<String> dates) {
   return best;
 }
 
-/// Computes a 0-100 workload fairness score across personnel/teams.
-/// 100 means completely even distribution; lower means wider dispersion.
-int computeBalanceScore(List<PersonnelXRow> personnel) {
-  if (personnel.length <= 1) return 100;
-  final values = personnel.map((p) => p.xDays.toDouble()).toList();
+/// Computes a 0-100 workload fairness score across personnel.
+int computeBalanceScore(List<PersonnelXRow> personnel) =>
+    _fairnessFromValues(personnel.map((p) => p.xDays.toDouble()).toList());
+
+int computeLedgerBalanceScore(List<LedgerPersonRow> personnel) =>
+    _fairnessFromValues(personnel.map((p) => p.xDays.toDouble()).toList());
+
+int _fairnessFromValues(List<double> values) {
+  if (values.length <= 1) return 100;
   final mean = values.reduce((a, b) => a + b) / values.length;
   if (mean <= 0) return 100;
   final variance =
@@ -47,25 +52,23 @@ String balanceScoreLabel(int score) {
   return l10n.analyticsBalanceUnbalanced;
 }
 
-/// Builds concise, rule-based offline end-of-month insights.
-List<String> buildExecutiveInsights({
-  required List<TeamXRow> teams,
-  required List<PersonnelXRow> personnel,
+List<String> buildLedgerAnomalies({
+  required List<LedgerTeamRow> teams,
+  required List<LedgerPersonRow> personnel,
   required double unitAverageX,
 }) {
   final l10n = lookupAppLocalizations(const Locale('tr'));
   final result = <String>[];
-  if (teams.length >= 2 && unitAverageX > 0) {
-    final sortedTeams = List<TeamXRow>.from(teams)
+  final populatedTeams = teams.where((t) => t.rosterCount > 0).toList();
+  if (populatedTeams.length >= 2 && unitAverageX > 0) {
+    final sortedTeams = List<LedgerTeamRow>.from(populatedTeams)
       ..sort((a, b) => b.averageXPerPerson.compareTo(a.averageXPerPerson));
     final busiest = sortedTeams.first;
     final diffPct =
         (((busiest.averageXPerPerson - unitAverageX) / unitAverageX) * 100)
             .round();
     if (diffPct >= 10) {
-      result.add(
-        l10n.analyticsInsightTeamAboveAvg(busiest.teamName, diffPct),
-      );
+      result.add(l10n.analyticsInsightTeamAboveAvg(busiest.teamName, diffPct));
     }
   }
   if (personnel.isNotEmpty) {
@@ -81,7 +84,11 @@ List<String> buildExecutiveInsights({
       );
     }
   }
-  final highLeaveTeams = teams.where((t) => t.leaveDays >= 5).toList()
+  final zeroCount = personnel.where((p) => p.isZeroDuty).length;
+  if (zeroCount > 0 && unitAverageX >= 3.0) {
+    result.add(l10n.analyticsInsightZeroDutyPersonnel(zeroCount));
+  }
+  final highLeaveTeams = populatedTeams.where((t) => t.leaveDays >= 5).toList()
     ..sort((a, b) => b.leaveDays.compareTo(a.leaveDays));
   if (highLeaveTeams.isNotEmpty) {
     final t = highLeaveTeams.first;

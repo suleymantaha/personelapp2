@@ -16,6 +16,7 @@ class PersonnelXPersonCard extends StatelessWidget {
     required this.countFmt,
     required this.isDark,
     required this.onTap,
+    this.showTeamSubtitle = false,
   });
 
   final int rank;
@@ -24,6 +25,7 @@ class PersonnelXPersonCard extends StatelessWidget {
   final NumberFormat countFmt;
   final bool isDark;
   final VoidCallback onTap;
+  final bool showTeamSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +83,8 @@ class PersonnelXPersonCard extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           [
+                            if (showTeamSubtitle && person.teamName.isNotEmpty)
+                              person.teamName,
                             l10n.analyticsTasksFormattedCount(
                               countFmt.format(person.taskCount),
                             ),
@@ -107,13 +111,17 @@ class PersonnelXPersonCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
+                      color: person.xDays == 0
+                          ? scheme.surfaceContainerHighest
+                          : scheme.primaryContainer,
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Text(
                       l10n.analyticsXCountValue(countFmt.format(person.xDays)),
                       style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
+                        color: person.xDays == 0
+                            ? scheme.onSurfaceVariant
+                            : scheme.onPrimaryContainer,
                         fontWeight: FontWeight.w800,
                       ),
                     ),

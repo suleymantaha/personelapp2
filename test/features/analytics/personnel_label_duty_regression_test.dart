@@ -9,8 +9,9 @@ import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/features/analytics/data/team_analytics_repository.dart';
 import 'package:personelapp2/features/analytics/domain/monthly_analytics_report.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
+import 'package:personelapp2/features/analytics/domain/period_duty_ledger.dart';
 import 'package:personelapp2/features/analytics/services/monthly_analytics_excel_exporter.dart';
-import 'package:personelapp2/features/analytics/presentation/monthly_analytics_view.dart';
+import 'package:personelapp2/features/analytics/presentation/team_duty_matrix_tab.dart';
 
 void main() {
   late AppDatabase db;
@@ -135,11 +136,11 @@ void main() {
       (tester) async {
     await assign();
     final data = await TeamAnalyticsRepository(db).load(filter, actor);
+    final ledger = PeriodDutyLedger.fromAnalytics(data);
     await tester.pumpWidget(MaterialApp(
         home: Scaffold(
             body: SingleChildScrollView(
-                child: MonthlyAnalyticsView(
-                    data: data, asOf: DateTime(2026, 10, 29))))));
+                child: TeamDutyMatrixTab(ledger: ledger)))));
     expect(find.textContaining('HEYBET'), findsWidgets);
     expect(find.text('6-B Timi'), findsWidgets);
     expect(find.textContaining('ADI GEÇEN'), findsNothing);
