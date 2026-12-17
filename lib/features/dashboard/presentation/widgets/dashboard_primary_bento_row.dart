@@ -84,7 +84,7 @@ class DashboardPrimaryBentoRow extends StatelessWidget {
               flex: 5,
               child: Column(children: [
                 Expanded(child: textTile),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Expanded(child: ocrTile),
               ]),
             ),
@@ -122,7 +122,7 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
       label: '$title, $subtitle',
       child: Container(
         key: const ValueKey('dashboard-action-activity-form'),
-        constraints: const BoxConstraints(minHeight: 116),
+        constraints: const BoxConstraints(minHeight: 96),
         decoration: BoxDecoration(
           gradient: gradient,
           borderRadius: BorderRadius.circular(16),
@@ -136,7 +136,7 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(11),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -145,19 +145,19 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(6.5),
                         decoration: BoxDecoration(
                           color: AppColors.white.withValues(alpha: 0.16),
-                          borderRadius: BorderRadius.circular(11),
+                          borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Icon(
                           Icons.edit_calendar_rounded,
-                          size: 20,
+                          size: 18,
                           color: AppColors.white,
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
                         decoration: BoxDecoration(
                           color: AppColors.white.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(99),
@@ -165,7 +165,7 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
                         child: Text(
                           badge,
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             color: AppColors.white,
                           ),
@@ -173,28 +173,29 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
+                      const SizedBox(height: 4),
                       Text(
                         title,
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: 14.5,
                           fontWeight: FontWeight.w800,
                           color: AppColors.white,
                           height: 1.15,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 1),
                       Text(
                         subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: 11,
                           color: AppColors.white.withValues(alpha: 0.82),
                         ),
                       ),

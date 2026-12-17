@@ -171,19 +171,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 760;
-                  final hPad = constraints.maxWidth < 360 ? 10.0 : 14.0;
+                  final hPad = constraints.maxWidth < 360 ? 10.0 : 12.0;
+                  final gap = constraints.maxHeight < 740 ? 7.0 : 9.0;
                   final scale =
                       MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
                   final stackedPrimary =
                       isAdmin && (constraints.maxWidth < 330 || scale >= 1.35);
                   final hasClipboard = isAdmin && clipboardHint != null;
                   final baseMin = wide
-                      ? 550.0
-                      : (stackedPrimary ? 750.0 : 685.0);
+                      ? 470.0
+                      : (stackedPrimary ? 655.0 : 565.0);
                   final minHeight =
-                      baseMin * scale + (hasClipboard ? 60.0 : 0.0);
+                      baseMin + (scale - 1.0) * 300.0 + (hasClipboard ? 56.0 : 0.0);
                   final effectiveHeight = wide
-                      ? math.max(minHeight, math.min(constraints.maxHeight, 760.0))
+                      ? math.max(minHeight, math.min(constraints.maxHeight, 740.0))
                       : math.max(constraints.maxHeight, minHeight);
 
                   return SingleChildScrollView(
@@ -191,7 +192,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                     child: SizedBox(
                       height: effectiveHeight,
                       child: Padding(
-                        padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 12),
+                        padding: EdgeInsets.fromLTRB(hPad, 2, hPad, 8),
                         child: ResponsiveCenter(
                           maxWidth: 960,
                           padding: EdgeInsets.zero,
@@ -228,7 +229,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 ),
                               ),
                               if (hasClipboard) ...[
-                                const SizedBox(height: 10),
+                                SizedBox(height: gap),
                                 DashboardClipboardBanner(
                                   onTap: () => DashboardActions.openTextImport(
                                     context,
@@ -243,9 +244,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                       .state = clipboardHint.fingerprint,
                                 ),
                               ],
-                              const SizedBox(height: 10),
+                              SizedBox(height: gap),
                               Expanded(
-                                flex: stackedPrimary ? 13 : 10,
+                                flex: stackedPrimary ? 13 : 9,
                                 child: DashboardPrimaryBentoRow(
                                   isAdmin: isAdmin,
                                   activeCardCount: activePlan.activeCardCount,
@@ -257,12 +258,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                   onImageImportTap: () => DashboardActions.openImageImport(context, ref),
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              SizedBox(height: gap),
                               Expanded(
-                                flex: wide ? 10 : 19,
-                                child: _BentoModuleGrid(cards: moduleCards, columns: wide ? 4 : 2),
+                                flex: wide ? 10 : 20,
+                                child: _BentoModuleGrid(
+                                  cards: moduleCards,
+                                  columns: wide ? 4 : 2,
+                                  gap: gap,
+                                ),
                               ),
-                              const SizedBox(height: 10),
+                              SizedBox(height: gap),
                               DashboardBottomDock(
                                 personnelSubtitle: personnelSubtitle,
                                 onPersonnelTap: () => AppNavigator.toPersonnelManagement(context),
@@ -288,22 +293,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 }
 
 class _BentoModuleGrid extends StatelessWidget {
-  const _BentoModuleGrid({required this.cards, required this.columns});
+  const _BentoModuleGrid({
+    required this.cards,
+    required this.columns,
+    required this.gap,
+  });
   final List<Widget> cards;
   final int columns;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
     final rows = <Widget>[];
     for (var i = 0; i < cards.length; i += columns) {
       final slice = cards.skip(i).take(columns).toList();
-      if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
+      if (rows.isNotEmpty) rows.add(SizedBox(height: gap));
+      final rowFlex = (columns == 2 && i == 0) ? 12 : 9;
       rows.add(Expanded(
+        flex: rowFlex,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var j = 0; j < slice.length; j++) ...[
-              if (j > 0) const SizedBox(width: 10),
+              if (j > 0) SizedBox(width: gap),
               Expanded(child: slice[j]),
             ],
           ],

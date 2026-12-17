@@ -133,10 +133,15 @@ void main() {
     ThemeMode mode = ThemeMode.dark,
     Size size = const Size(390, 844),
     double textScale = 1.0,
+    FakeViewPadding? padding,
   }) async {
     final navigated = <String>[];
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
+    if (padding != null) {
+      tester.view.padding = padding;
+      addTearDown(tester.view.resetPadding);
+    }
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -282,6 +287,33 @@ void main() {
     expect(dockBottom, greaterThanOrEqualTo(viewportBottom - 20));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'fits completely on a single screen with zero scroll on ELI-NX9 (369.2x819.7 @ 1.15x)',
+    (tester) async {
+      await seedTodayAndTomorrow(completeTomorrow: false);
+      await pumpBento(
+        tester,
+        size: const Size(369.2, 819.7),
+        textScale: 1.15,
+        padding: const FakeViewPadding(top: 40, bottom: 24),
+      );
+
+      final scrollFinder = find.byKey(const ValueKey('dashboard-bento-scroll'));
+      final scrollable = tester.state<ScrollableState>(
+        find.descendant(of: scrollFinder, matching: find.byType(Scrollable)).first,
+      );
+      expect(scrollable.position.maxScrollExtent, equals(0));
+
+      final viewportBottom = tester.getRect(scrollFinder).bottom;
+      final dockBottom = tester
+          .getRect(find.byKey(const ValueKey('dashboard-action-personnel')))
+          .bottom;
+      expect(dockBottom, lessThanOrEqualTo(viewportBottom));
+      expect(dockBottom, greaterThanOrEqualTo(viewportBottom - 20));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('zero overflow across viewports, textScale 1.3, light and dark', (
     tester,

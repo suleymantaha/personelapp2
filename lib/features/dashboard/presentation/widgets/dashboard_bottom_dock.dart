@@ -20,7 +20,7 @@ class DashboardBottomDock extends StatelessWidget {
     final l10n = context.l10n;
     final dark = context.isDarkMode;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 62),
+      constraints: const BoxConstraints(minHeight: 54),
       child: Row(
         children: [
           Expanded(

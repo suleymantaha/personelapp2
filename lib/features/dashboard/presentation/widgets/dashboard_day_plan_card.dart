@@ -43,7 +43,7 @@ class DashboardDayPlanCard extends StatelessWidget {
 
     return Container(
       key: const ValueKey('dashboard-day-plan-card'),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
       decoration: BoxDecoration(
         color: dark ? AppColors.surfaceDark : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
@@ -57,7 +57,7 @@ class DashboardDayPlanCard extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
-            runSpacing: 6,
+            runSpacing: 4,
             children: [
               DashboardDaySegmentSwitcher(
                 showingTomorrow: showingTomorrow,
@@ -83,14 +83,14 @@ class DashboardDayPlanCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           if (plan.cards.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               child: Text(
                 l10n.dashboardNoCardsYet,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12.5, color: context.textSecondary),
+                style: TextStyle(fontSize: 12, color: context.textSecondary),
               ),
             )
           else
@@ -99,7 +99,7 @@ class DashboardDayPlanCard extends StatelessWidget {
               child: Row(
                 children: [
                   for (var i = 0; i < plan.cards.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
+                    if (i > 0) const SizedBox(width: 7),
                     DashboardDayDutyTile(
                       item: plan.cards[i],
                       onTap: () => onCardTap(plan, plan.cards[i]),
@@ -108,9 +108,9 @@ class DashboardDayPlanCard extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           DashboardProportionalDutyBar(plan: plan),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: [
               Expanded(

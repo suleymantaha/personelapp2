@@ -151,8 +151,8 @@ class DashboardDayDutyTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minWidth: 78, maxWidth: 112),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          constraints: const BoxConstraints(minWidth: 74, maxWidth: 108),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
@@ -170,9 +170,9 @@ class DashboardDayDutyTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: item.isMissing ? 14 : 18,
+                  fontSize: item.isMissing ? 13 : 16,
                   fontWeight: FontWeight.w800,
-                  height: 1.15,
+                  height: 1.1,
                   color: color,
                 ),
               ),
@@ -182,7 +182,7 @@ class DashboardDayDutyTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w700,
                   color: item.isMissing ? context.textSecondary : context.textPrimary,
                 ),
