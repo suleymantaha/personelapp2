@@ -113,6 +113,7 @@ class TeamAnalyticsRepository {
           personnelId: person.id,
           personnelName: person.adSoyad,
           rank: person.rutbe,
+          sortOrder: person.sortOrder,
           teamId: teamId,
           teamName: teamName ??
               (teamId == null
@@ -261,6 +262,8 @@ class TeamAnalyticsRepository {
         sourceDate: f.tarih,
         personnelId: p.id,
         personnelName: p.adSoyad,
+        rank: p.rutbe,
+        sortOrder: p.sortOrder,
         teamId: a.gorevTimId,
         teamName:
             names[a.gorevTimId] ?? a.gorevTimAdi ?? l10n.commonUnknownTeam,

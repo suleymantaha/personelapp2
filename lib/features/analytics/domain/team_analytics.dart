@@ -1,7 +1,34 @@
 import 'dart:ui' show Locale;
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
+import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
+
+int compareAnalyticsPersonnelOrder({
+  required int idA,
+  required String nameA,
+  required String rankA,
+  required int? sortOrderA,
+  required int idB,
+  required String nameB,
+  required String rankB,
+  required int? sortOrderB,
+}) {
+  if (sortOrderA != sortOrderB) {
+    if (sortOrderA == null) return 1;
+    if (sortOrderB == null) return -1;
+    return sortOrderA.compareTo(sortOrderB);
+  }
+  final hasRankA = rankA.trim().isNotEmpty;
+  final hasRankB = rankB.trim().isNotEmpty;
+  if (hasRankA != hasRankB) return hasRankA ? -1 : 1;
+  if (hasRankA && hasRankB) {
+    final byRank = getRankWeight(rankA).compareTo(getRankWeight(rankB));
+    if (byRank != 0) return byRank;
+  }
+  final byName = nameA.compareTo(nameB);
+  return byName != 0 ? byName : idA.compareTo(idB);
+}
 
 DateTime analyticsDate(String value) {
   final date = DateTime.tryParse(value);
@@ -66,11 +93,13 @@ class AnalyticsRosterPerson {
     required this.teamId,
     required this.teamName,
     this.rank = '',
+    this.sortOrder,
   });
 
   final int personnelId;
   final String personnelName;
   final String rank;
+  final int? sortOrder;
   final int? teamId;
   final String teamName;
 }
@@ -87,6 +116,8 @@ class AnalyticsEntry {
     required this.duty,
     required this.status,
     required List<String> coveredDates,
+    this.rank = '',
+    this.sortOrder,
   }) : coveredDates = List.unmodifiable(coveredDates);
 
   final int activityId;
@@ -94,6 +125,8 @@ class AnalyticsEntry {
   final String sourceDate;
   final int personnelId;
   final String personnelName;
+  final String rank;
+  final int? sortOrder;
   final int? teamId;
   final String teamName;
   final String duty;

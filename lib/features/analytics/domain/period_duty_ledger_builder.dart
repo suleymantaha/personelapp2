@@ -27,6 +27,8 @@ class PeriodDutyLedgerBuilder {
         () => AnalyticsRosterPerson(
           personnelId: entry.personnelId,
           personnelName: entry.personnelName,
+          rank: entry.rank,
+          sortOrder: entry.sortOrder,
           teamId: entry.teamId,
           teamName: entry.teamId == null
               ? entry.teamName
@@ -117,6 +119,7 @@ class PeriodDutyLedgerBuilder {
           personnelId: pid,
           personnelName: rosterById[pid]!.personnelName,
           rank: rosterById[pid]!.rank,
+          sortOrder: rosterById[pid]!.sortOrder,
           teamId: rosterById[pid]!.teamId,
           teamName: rosterById[pid]!.teamName,
           xDays: personDates[pid]?.length ?? 0,

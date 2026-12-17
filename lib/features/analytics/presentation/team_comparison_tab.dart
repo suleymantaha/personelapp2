@@ -19,6 +19,13 @@ class TeamComparisonTab extends StatelessWidget {
       );
     }
 
+    final membersByTeam = <int, List<LedgerPersonRow>>{};
+    for (final person in ledger.personnel) {
+      if (person.teamId != null) {
+        membersByTeam.putIfAbsent(person.teamId!, () => []).add(person);
+      }
+    }
+
     final globalMaxX = ledger.teams.fold<int>(
       1,
       (m, t) => math.max(m, math.max(t.maxX, ledger.unitAverageX.ceil())),
@@ -37,6 +44,7 @@ class TeamComparisonTab extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: TeamComparisonCard(
                     team: team,
+                    members: membersByTeam[team.teamId] ?? const [],
                     globalMaxX: globalMaxX,
                     unitAverageX: ledger.unitAverageX,
                     periodStart: ledger.start,
@@ -56,6 +64,7 @@ class TeamComparisonTab extends StatelessWidget {
                 width: colWidth,
                 child: TeamComparisonCard(
                   team: team,
+                  members: membersByTeam[team.teamId] ?? const [],
                   globalMaxX: globalMaxX,
                   unitAverageX: ledger.unitAverageX,
                   periodStart: ledger.start,

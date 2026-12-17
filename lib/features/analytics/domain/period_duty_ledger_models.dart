@@ -126,11 +126,13 @@ class LedgerPersonRow {
     required this.maxConsecutiveXDays,
     required this.occurrenceCount,
     required Map<String, int> dutyXDays,
+    this.sortOrder,
   }) : dutyXDays = Map.unmodifiable(dutyXDays);
 
   final int personnelId;
   final String personnelName;
   final String rank;
+  final int? sortOrder;
   final int? teamId;
   final String teamName;
   final int xDays;

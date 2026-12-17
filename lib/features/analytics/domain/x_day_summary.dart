@@ -16,6 +16,7 @@ class PersonnelXRow {
     required this.taskCount,
     required Map<String, int> dutyDays,
     this.rank = '',
+    this.sortOrder,
     this.teamDutyXDays = 0,
     this.individualDutyXDays = 0,
   }) : dutyDays = Map.unmodifiable(dutyDays);
@@ -24,6 +25,7 @@ class PersonnelXRow {
         personnelId: row.personnelId,
         personnelName: row.personnelName,
         rank: row.rank,
+        sortOrder: row.sortOrder,
         teamId: row.teamId,
         teamName: row.teamName,
         xDays: row.xDays,
@@ -39,6 +41,7 @@ class PersonnelXRow {
   final int personnelId;
   final String personnelName;
   final String rank;
+  final int? sortOrder;
   final int? teamId;
   final String teamName;
   final int xDays;

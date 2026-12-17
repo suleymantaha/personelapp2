@@ -12657,6 +12657,24 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris\'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40\'ı ve min. 2 kişi) katıldığında \'Tim Görevi\', tekil/ikili görevlendirmeler \'Ferdi Görev\' sayılır.'**
   String get analyticsV3MethodologyBody;
+
+  /// No description provided for @analyticsTeamSheetRosterHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'TİM KADROSU VE GÖREV YÜKÜ ({count})'**
+  String analyticsTeamSheetRosterHeader(int count);
+
+  /// No description provided for @analyticsTeamSheetOccurrencesHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÖREV SEFERLERİ ({count})'**
+  String analyticsTeamSheetOccurrencesHeader(int count);
+
+  /// No description provided for @analyticsTeamSheetTapHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personelin aylık takvimini açmak için satıra dokunun'**
+  String get analyticsTeamSheetTapHint;
 }
 
 class _AppLocalizationsDelegate

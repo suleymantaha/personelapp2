@@ -57,13 +57,21 @@ class PersonnelXPersonCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  CircleAvatar(
-                    radius: 13,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    child: Text(
-                      '$rank',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
+                  SizedBox(
+                    width: 28,
+                    height: 26,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$rank',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -83,6 +91,8 @@ class PersonnelXPersonCard extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           [
+                            if (person.rank.trim().isNotEmpty)
+                              person.rank.trim(),
                             if (showTeamSubtitle && person.teamName.isNotEmpty)
                               person.teamName,
                             l10n.analyticsTasksFormattedCount(
@@ -105,24 +115,30 @@ class PersonnelXPersonCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: person.xDays == 0
-                          ? scheme.surfaceContainerHighest
-                          : scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      l10n.analyticsXCountValue(countFmt.format(person.xDays)),
-                      style: theme.textTheme.labelMedium?.copyWith(
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(minWidth: 54),
+                    child: Container(
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
                         color: person.xDays == 0
-                            ? scheme.onSurfaceVariant
-                            : scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
+                            ? scheme.surfaceContainerHighest
+                            : scheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        l10n.analyticsXCountValue(
+                          countFmt.format(person.xDays),
+                        ),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: person.xDays == 0
+                              ? scheme.onSurfaceVariant
+                              : scheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),

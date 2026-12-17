@@ -6098,5 +6098,22 @@
   "analyticsPersonFilterByTeam": "Tim Gruplu",
   "analyticsPersonStreakFilterEmpty": "4 veya daha fazla ardışık görev günü olan personel bulunmuyor.",
   "analyticsPersonSearchHint": "Personel veya tim ara…",
-  "analyticsV3MethodologyBody": "• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40'ı ve min. 2 kişi) katıldığında 'Tim Görevi', tekil/ikili görevlendirmeler 'Ferdi Görev' sayılır."
+  "analyticsV3MethodologyBody": "• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40'ı ve min. 2 kişi) katıldığında 'Tim Görevi', tekil/ikili görevlendirmeler 'Ferdi Görev' sayılır.",
+  "analyticsTeamSheetRosterHeader": "TİM KADROSU VE GÖREV YÜKÜ ({count})",
+  "@analyticsTeamSheetRosterHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamSheetOccurrencesHeader": "GÖREV SEFERLERİ ({count})",
+  "@analyticsTeamSheetOccurrencesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamSheetTapHint": "Personelin aylık takvimini açmak için satıra dokunun"
 }
