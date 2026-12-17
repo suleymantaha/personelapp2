@@ -52,13 +52,27 @@ abstract final class AppNavigator {
     context.go(AppRoutes.dashboard);
   }
 
-  static Future<void> toActivityForm(BuildContext context) {
+  static Future<void> toActivityForm(
+    BuildContext context, {
+    DateTime? initialDate,
+    String? initialTemplate,
+  }) {
     if (GoRouter.maybeOf(context) != null) {
-      return context.push(AppRoutes.activityForm);
+      final params = <String, String>{
+        if (initialDate != null) 'date': DateFormat('yyyy-MM-dd').format(initialDate),
+        if (initialTemplate != null && initialTemplate.trim().isNotEmpty)
+          'template': initialTemplate.trim(),
+      };
+      return context.push(
+        Uri(path: AppRoutes.activityForm, queryParameters: params.isEmpty ? null : params).toString(),
+      );
     }
-    return Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const ActivityFormScreen()),
-    );
+    return Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => ActivityFormScreen(
+        initialDate: initialDate,
+        initialActivityName: initialTemplate,
+      ),
+    ));
   }
 
   static Future<void> toTeamAnalytics(BuildContext context) {
@@ -79,9 +93,14 @@ abstract final class AppNavigator {
         builder: (_) => WatchRosterScreen(initialMonth: initialMonth)));
   }
 
-  static Future<void> toMonthlyMatrix(BuildContext context) {
-    return context.push(AppRoutes.monthlyMatrix);
-  }
+  static Future<void> toMonthlyMatrix(
+    BuildContext context, {
+    bool openXTab = false,
+  }) =>
+      context.push(Uri(
+        path: AppRoutes.monthlyMatrix,
+        queryParameters: openXTab ? const {'tab': 'x'} : null,
+      ).toString());
 
   static Future<void> toPersonnelManagement(BuildContext context) {
     return context.push(AppRoutes.personnelManagement);
@@ -255,28 +274,17 @@ extension AppNavigationContextExtension on BuildContext {
 }
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({
-    super.key,
-    this.color,
-    this.onPressed,
-  });
-
+  const AppBackButton({super.key, this.color, this.onPressed});
   final Color? color;
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) {
-    return BackButton(
-      color: color,
-      onPressed: onPressed ??
-          () {
-            final navigator = Navigator.of(context);
-            if (navigator.canPop()) {
-              navigator.maybePop();
-            } else {
-              AppNavigator.toDashboard(context);
-            }
-          },
-    );
-  }
+  Widget build(BuildContext context) => BackButton(
+        color: color,
+        onPressed: onPressed ??
+            () {
+              final nav = Navigator.of(context);
+              nav.canPop() ? nav.maybePop() : AppNavigator.toDashboard(context);
+            },
+      );
 }

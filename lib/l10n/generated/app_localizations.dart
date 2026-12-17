@@ -12675,6 +12675,282 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Personelin aylık takvimini açmak için satıra dokunun'**
   String get analyticsTeamSheetTapHint;
+
+  /// No description provided for @dashboardBackupCurrent.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek'**
+  String get dashboardBackupCurrent;
+
+  /// No description provided for @dashboardBackupNeeded.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek Al'**
+  String get dashboardBackupNeeded;
+
+  /// No description provided for @dashboardRoleAdminShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yönetici'**
+  String get dashboardRoleAdminShort;
+
+  /// No description provided for @dashboardRoleCommanderShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Komutanı'**
+  String get dashboardRoleCommanderShort;
+
+  /// No description provided for @dashboardTabToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün · {day}'**
+  String dashboardTabToday(String day);
+
+  /// No description provided for @dashboardTabTomorrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın · {day}'**
+  String dashboardTabTomorrow(String day);
+
+  /// No description provided for @dashboardMissingCardsBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Eksik'**
+  String dashboardMissingCardsBadge(int count);
+
+  /// No description provided for @dashboardExportReadyAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Al →'**
+  String get dashboardExportReadyAction;
+
+  /// No description provided for @dashboardAddCardShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'+ Gir'**
+  String get dashboardAddCardShort;
+
+  /// No description provided for @dashboardTomorrowCardSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{title} · Yarın ({date})'**
+  String dashboardTomorrowCardSheetTitle(String title, String date);
+
+  /// No description provided for @dashboardTomorrowCardSheetSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu faaliyet kartını yarına nasıl eklemek istersiniz?'**
+  String get dashboardTomorrowCardSheetSubtitle;
+
+  /// No description provided for @dashboardCopyFromTodayAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü Karttan Yarına Kopyala'**
+  String get dashboardCopyFromTodayAction;
+
+  /// No description provided for @dashboardCopyFromTodaySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İzin/rapor çakışmaları süzülerek yarına aktarılır'**
+  String get dashboardCopyFromTodaySubtitle;
+
+  /// No description provided for @dashboardCreateNewForTomorrowAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yarın İçin Sıfırdan Oluştur'**
+  String get dashboardCreateNewForTomorrowAction;
+
+  /// No description provided for @dashboardCreateNewForTomorrowSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tarih ve faaliyet adı hazır seçili açılır'**
+  String get dashboardCreateNewForTomorrowSubtitle;
+
+  /// No description provided for @dashboardLeaveAndTotalSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{leave} İzin/Rapor · {total} Mevcut'**
+  String dashboardLeaveAndTotalSummary(int leave, int total);
+
+  /// No description provided for @dashboardUnassignedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Atanmamış →'**
+  String dashboardUnassignedBadge(int count);
+
+  /// No description provided for @dashboardAllAssignedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü Atandı ✓'**
+  String get dashboardAllAssignedBadge;
+
+  /// No description provided for @dashboardNoCardsYet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz faaliyet kartı girilmedi'**
+  String get dashboardNoCardsYet;
+
+  /// No description provided for @dashboardUnassignedSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Atanmamış Personel ({count})'**
+  String dashboardUnassignedSheetTitle(int count);
+
+  /// No description provided for @dashboardUnassignedSheetSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{date} tarihinde görev, nöbet veya izin/rapor kaydı bulunmayan personel'**
+  String dashboardUnassignedSheetSubtitle(String date);
+
+  /// No description provided for @dashboardAssignDutyForDateAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu Tarihe Görev Gir'**
+  String get dashboardAssignDutyForDateAction;
+
+  /// No description provided for @dashboardUnassignedTeamFallback.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Dışı'**
+  String get dashboardUnassignedTeamFallback;
+
+  /// No description provided for @dashboardClipboardDetected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Panoda görev listesi algılandı · Eşleştir'**
+  String get dashboardClipboardDetected;
+
+  /// No description provided for @dashboardClipboardDismissTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kapat'**
+  String get dashboardClipboardDismissTooltip;
+
+  /// No description provided for @dashboardQuickTextTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metinden'**
+  String get dashboardQuickTextTitle;
+
+  /// No description provided for @dashboardQuickTextSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'WhatsApp'**
+  String get dashboardQuickTextSubtitle;
+
+  /// No description provided for @dashboardQuickOcrTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görselden'**
+  String get dashboardQuickOcrTitle;
+
+  /// No description provided for @dashboardQuickOcrSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'OCR Tara'**
+  String get dashboardQuickOcrSubtitle;
+
+  /// No description provided for @dashboardMatrixChipGrid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matris'**
+  String get dashboardMatrixChipGrid;
+
+  /// No description provided for @dashboardMatrixChip20X.
+  ///
+  /// In tr, this message translates to:
+  /// **'20-X'**
+  String get dashboardMatrixChip20X;
+
+  /// No description provided for @dashboardWatchRosterChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet Çizelgesi →'**
+  String get dashboardWatchRosterChip;
+
+  /// No description provided for @dashboardOutputCenterTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çıktı Merkezi'**
+  String get dashboardOutputCenterTitle;
+
+  /// No description provided for @dashboardOutputCenterSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'A4 PDF · XLS · PNG'**
+  String get dashboardOutputCenterSubtitle;
+
+  /// No description provided for @dashboardPersonnelCountSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'{people} Kişi · {squads} Tim'**
+  String dashboardPersonnelCountSubtitle(int people, int squads);
+
+  /// No description provided for @dashboardTemgundrapDraftBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taslak'**
+  String get dashboardTemgundrapDraftBadge;
+
+  /// No description provided for @dashboardTemgundrapArchivedBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arşiv'**
+  String get dashboardTemgundrapArchivedBadge;
+
+  /// No description provided for @dashboardTemgundrapOpsSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {count} faaliyet'**
+  String dashboardTemgundrapOpsSubtitle(int count);
+
+  /// No description provided for @dashboardBalanceBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{score}/100'**
+  String dashboardBalanceBadge(int score);
+
+  /// No description provided for @dashboardBalanceSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Denge: {label}'**
+  String dashboardBalanceSubtitle(String label);
+
+  /// No description provided for @dashboardCardsCountBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Kart'**
+  String dashboardCardsCountBadge(int count);
+
+  /// No description provided for @dashboardFillRateBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{rate}'**
+  String dashboardFillRateBadge(int rate);
+
+  /// No description provided for @dashboardDefaultCardNobet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet'**
+  String get dashboardDefaultCardNobet;
+
+  /// No description provided for @dashboardDefaultCardHeybet.
+  ///
+  /// In tr, this message translates to:
+  /// **'Heybet'**
+  String get dashboardDefaultCardHeybet;
+
+  /// No description provided for @dashboardDefaultCardHazirKita.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır Kıta'**
+  String get dashboardDefaultCardHazirKita;
+
+  /// No description provided for @dashboardDefaultCardMeti.
+  ///
+  /// In tr, this message translates to:
+  /// **'METİ'**
+  String get dashboardDefaultCardMeti;
 }
 
 class _AppLocalizationsDelegate

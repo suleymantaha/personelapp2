@@ -77,7 +77,18 @@ GoRouter createAppRouter({
           ),
           GoRoute(
             path: AppRoutes.activityForm,
-            builder: (context, state) => const ActivityFormScreen(),
+            builder: (context, state) {
+              final dateStr = state.uri.queryParameters['date'];
+              final parsedDate = dateStr != null &&
+                      RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(dateStr)
+                  ? DateTime.tryParse(dateStr)
+                  : null;
+              final template = state.uri.queryParameters['template'];
+              return ActivityFormScreen(
+                initialDate: parsedDate,
+                initialActivityName: template,
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.activityAssignmentPreview,
@@ -134,7 +145,10 @@ GoRouter createAppRouter({
           ),
           GoRoute(
             path: AppRoutes.monthlyMatrix,
-            builder: (context, state) => const MonthlyMatrixScreen(),
+            builder: (context, state) {
+              final tab = state.uri.queryParameters['tab'] == 'x' ? 1 : 0;
+              return MonthlyMatrixScreen(initialTab: tab);
+            },
           ),
           GoRoute(
             path: AppRoutes.activityArchive,

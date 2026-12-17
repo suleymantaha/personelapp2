@@ -29,7 +29,9 @@ part 'monthly_matrix_mobile_view.dart';
 part 'monthly_matrix_desktop_view.dart';
 
 class MonthlyMatrixScreen extends ConsumerStatefulWidget {
-  const MonthlyMatrixScreen({super.key});
+  const MonthlyMatrixScreen({this.initialTab = 0, super.key});
+
+  final int initialTab;
 
   @override
   ConsumerState<MonthlyMatrixScreen> createState() =>
@@ -41,7 +43,7 @@ class _MonthlyMatrixScreenState extends ConsumerState<MonthlyMatrixScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   bool _isMobileSearchOpen = false;
-  int _selectedTab = 0;
+  late int _selectedTab = widget.initialTab.clamp(0, 1);
 
   // Her bir timin açık/kapalı durumunu takip eden Set (null = timsiz)
   final Set<int?> _expandedTeamIds = {};

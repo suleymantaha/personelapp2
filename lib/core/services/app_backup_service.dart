@@ -25,6 +25,7 @@ class AppBackupService {
   static AppLocalizations get _l10n =>
       lookupAppLocalizations(const Locale('tr'));
 
+  static const String lastBackupIsoPrefKey = 'nizam_last_backup_iso';
   static const String format = AppBackupCodec.format;
   static const int backupVersion = AppBackupCodec.backupVersion;
   static const int maxBackupBytes = AppBackupCodec.maxBackupBytes;
@@ -49,7 +50,9 @@ class AppBackupService {
 
   Future<String> exportBackupJson() async {
     final prefs = await _preferences();
-    return db.transaction(() => _exportSnapshot(prefs));
+    final encoded = await db.transaction(() => _exportSnapshot(prefs));
+    await prefs.setString(lastBackupIsoPrefKey, DateTime.now().toIso8601String());
+    return encoded;
   }
 
   Future<String> _exportSnapshot(SharedPreferences prefs) async {
@@ -174,6 +177,11 @@ class AppBackupService {
       final count = await PersonnelBackupService(
         db,
       ).importBackupJson(jsonString);
+      final legacyPrefs = await _preferences();
+      await legacyPrefs.setString(
+        lastBackupIsoPrefKey,
+        DateTime.now().toIso8601String(),
+      );
       return AppBackupRestoreResult(legacy: true, importedPersonnel: count);
     }
 
@@ -202,6 +210,10 @@ class AppBackupService {
       rethrow;
     }
 
+    await prefs.setString(
+      lastBackupIsoPrefKey,
+      DateTime.now().toIso8601String(),
+    );
     return AppBackupRestoreResult(
       legacy: false,
       importedPersonnel: parsed.personnel.length,

@@ -19,7 +19,7 @@
 - Nizam / PersonelApp2 yerel-öncelikli (`offline-first`) Flutter 3.50+ (`package:material_ui/material_ui.dart`) uygulamasıdır (Drift, Riverpod, GoRouter).
 - Bulut backend kapsam dışıdır; veriler yerel SQLite ve Excel/PDF ihracı ile yönetilir.
 - Tüm kullanıcı arayüzü, dışa aktarım ve kullanıcı hata metinleri `lib/l10n/app_tr.arb` + `flutter gen-l10n` üzerinden yönetilir (`dart run tool/find_hardcoded.dart` UI hedefi: `0` ihlal).
-- Çarpı (X) takibi tim odaklı kartlarla `MonthlyMatrixScreen` sekmesinde (`Matris` / `Çarpı (X) Takibi`), birleşik görev renkleri `DutyColorPalette` üzerinde, Tim Görev Analizi ise 0-X aktif kadro dahil tek kanonik `PeriodDutyLedger` (`Tim Görevi` vs `Ferdi Görev`) + 3 sekmeli V3 ekran (`Tim Kıyaslama`, `Tim × Görev Matrisi`, `Personel Yük`) + `PersonnelCalendarSheet` + 16:9 PDF/Excel yapısında çalışır; TEMGÜNDRAP aktarımında matbu açıklama şablonları desteklenir.
+- Ana ekran (`DashboardScreen`) sekmesiz doğrudan erişimi koruyan Bento Komuta Kokpiti + akıllı `Bugün / Yarın (T+1)` kart hatırlatıcısı (`DEC-007`) yapısında çalışır; Çarpı (X) takibi tim odaklı kartlarla `MonthlyMatrixScreen` sekmesinde (`Matris` / `Çarpı (X) Takibi`), birleşik görev renkleri `DutyColorPalette` üzerinde, Tim Görev Analizi ise 0-X aktif kadro dahil tek kanonik `PeriodDutyLedger` (`Tim Görevi` vs `Ferdi Görev`) + 3 sekmeli V3 ekran (`Tim Kıyaslama`, `Tim × Görev Matrisi`, `Personel Yük`) + rütbe/kıdem hizalı `TeamDetailSheet` + `PersonnelCalendarSheet` + 16:9 PDF/Excel yapısında çalışır; TEMGÜNDRAP aktarımında matbu açıklama şablonları desteklenir.
 - Her konuşmadan öğrenen ve aksiyon alan proje içi hafıza sistemi `.agents/memory/` + `hooks.json` ile yürütülür.
 
 ## Kritik Dersler & Kırmızı Çizgiler (Özet)
