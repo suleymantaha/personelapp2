@@ -250,10 +250,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                                 child: DashboardPrimaryBentoRow(
                                   isAdmin: isAdmin,
                                   activeCardCount: activePlan.activeCardCount,
-                                  onActivityFormTap: () => AppNavigator.toActivityForm(
-                                    context,
-                                    initialDate: activePlan.date,
-                                  ),
+                                  gap: gap,
+                                  onActivityFormTap: () => AppNavigator.toActivityForm(context, initialDate: activePlan.date),
                                   onTextImportTap: () => DashboardActions.openTextImport(context, ref),
                                   onImageImportTap: () => DashboardActions.openImageImport(context, ref),
                                 ),
@@ -261,20 +259,14 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                               SizedBox(height: gap),
                               Expanded(
                                 flex: wide ? 10 : 20,
-                                child: _BentoModuleGrid(
-                                  cards: moduleCards,
-                                  columns: wide ? 4 : 2,
-                                  gap: gap,
-                                ),
+                                child: _BentoModuleGrid(cards: moduleCards, columns: wide ? 4 : 2, gap: gap),
                               ),
                               SizedBox(height: gap),
                               DashboardBottomDock(
                                 personnelSubtitle: personnelSubtitle,
+                                gap: gap,
                                 onPersonnelTap: () => AppNavigator.toPersonnelManagement(context),
-                                onOutputCenterTap: () => AppNavigator.toRosterOutput(
-                                  context,
-                                  initialDate: activePlan.dateIso,
-                                ),
+                                onOutputCenterTap: () => AppNavigator.toRosterOutput(context, initialDate: activePlan.dateIso),
                               ),
                             ],
                           ),

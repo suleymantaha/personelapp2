@@ -8,12 +8,14 @@ class DashboardBottomDock extends StatelessWidget {
     required this.personnelSubtitle,
     required this.onPersonnelTap,
     required this.onOutputCenterTap,
+    this.gap = 8,
     super.key,
   });
 
   final String personnelSubtitle;
   final VoidCallback onPersonnelTap;
   final VoidCallback onOutputCenterTap;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,7 @@ class DashboardBottomDock extends StatelessWidget {
               onTap: onPersonnelTap,
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: gap),
           Expanded(
             child: _DockTile(
               key: const ValueKey('dashboard-action-output-center'),
@@ -84,18 +86,18 @@ class _DockTile extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 9),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(7),
+                    padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: dark ? 0.18 : 0.11),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Icon(icon, size: 18, color: color),
+                    child: Icon(icon, size: 16, color: color),
                   ),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 7),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +108,7 @@ class _DockTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: context.textPrimary,
                           ),
@@ -116,7 +118,7 @@ class _DockTile extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 10,
                             color: context.textSecondary,
                           ),
                         ),
