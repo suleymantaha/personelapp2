@@ -252,6 +252,32 @@ void main() {
       expect(sanitizedRecord.timId, null);
     },
   );
+
+  test(
+    'large backups above isolate threshold inspect and restore via background isolate',
+    () async {
+      await _seedAllData(db);
+      final envelope =
+          jsonDecode(await service.exportBackupJson()) as Map<String, dynamic>;
+      final payload = envelope['payload'] as Map<String, dynamic>;
+      final tables = payload['tables'] as Map<String, dynamic>;
+      final history = tables['bulkImportHistory'] as List<dynamic>;
+      (history.single as Map<String, dynamic>)['hamMetin'] = 'A' * 40000;
+      envelope['checksum'] = AppBackupService.computeCanonicalChecksum(payload);
+      final largeJson = jsonEncode(envelope);
+      expect(largeJson.length, greaterThan(AppBackupService.isolateThresholdChars));
+
+      final preview = await service.inspectBackupJson(largeJson);
+      expect(preview.personnelCount, 1);
+
+      final result = await service.restoreBackupJson(largeJson);
+      expect(result.legacy, isFalse);
+      expect(result.importedPersonnel, 1);
+      final restoredHistory =
+          await db.select(db.topluAktarimGecmisiTable).get();
+      expect(restoredHistory.single.hamMetin?.length, 40000);
+    },
+  );
 }
 
 Future<void> _seedAllData(AppDatabase db) async {

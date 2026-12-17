@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show ComputeCallback, compute;
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/services/app_backup_codec.dart';
 import 'package:personelapp2/core/services/app_backup_models.dart';
@@ -28,6 +29,17 @@ class AppBackupService {
   static const int backupVersion = AppBackupCodec.backupVersion;
   static const int maxBackupBytes = AppBackupCodec.maxBackupBytes;
   static const int maxRecordsPerTable = AppBackupCodec.maxRecordsPerTable;
+  static const int isolateThresholdChars = 32 * 1024;
+
+  static Future<R> _runPayloadTask<R>(
+    ComputeCallback<String, R> callback,
+    String payload,
+  ) async {
+    if (payload.length < isolateThresholdChars) {
+      return callback(payload);
+    }
+    return compute(callback, payload);
+  }
 
   static String computeCanonicalChecksum(Map<String, Object?> payload) =>
       AppBackupCodec.computeCanonicalChecksum(payload);
@@ -150,39 +162,24 @@ class AppBackupService {
     }
   }
 
-  Future<AppBackupPreview> inspectBackupJson(String jsonString) async {
-    final decoded = _codec.decode(jsonString);
-    if (decoded['format'] != format && decoded['version'] == 1) {
-      final personnel = decoded['personnel'];
-      final exportedAt = DateTime.tryParse(
-        decoded['exportedAt']?.toString() ?? '',
-      );
-      return AppBackupPreview(
-        exportedAt: exportedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
-        personnelCount: personnel is List<Object?> ? personnel.length : 0,
-        activityCount: 0,
-        assignmentCount: 0,
-        temgundrapDocumentCount: 0,
-        legacy: true,
-      );
-    }
-    return _codec.parseAndValidate(jsonString).preview;
-  }
+  Future<AppBackupPreview> inspectBackupJson(String jsonString) =>
+      _runPayloadTask(_inspectBackupInIsolate, jsonString);
 
   Future<AppBackupRestoreResult> restoreBackupJson(String jsonString) async {
-    final decoded = _codec.decode(jsonString);
-    if (decoded['format'] != format && decoded['version'] == 1) {
+    final prepared = await _runPayloadTask(
+      _prepareRestoreInIsolate,
+      jsonString,
+    );
+    if (prepared.legacy) {
       final count = await PersonnelBackupService(
         db,
       ).importBackupJson(jsonString);
       return AppBackupRestoreResult(legacy: true, importedPersonnel: count);
     }
 
-    final parsed = _codec.parseAndValidate(jsonString);
-    final payload = _codec.expectObject(decoded['payload'], 'payload');
-    final audit = TaskTeamRepairAudit.parse(payload['taskTeamRepairAudit']);
-    final sequences =
-        TaskTeamRepairSequences.parse(payload['sqliteSequences'], payload);
+    final parsed = prepared.parsed!;
+    final audit = prepared.audit!;
+    final sequences = prepared.sequences!;
     final prefs = await _preferences();
     final oldPreferences = <String, Object?>{
       for (final key in AppBackupCodec.savedPreferenceKeys(prefs))
@@ -290,4 +287,57 @@ class AppBackupService {
       }
     }
   }
+}
+
+AppBackupPreview _inspectBackupInIsolate(String jsonString) {
+  const codec = AppBackupCodec();
+  final decoded = codec.decode(jsonString);
+  if (decoded['format'] != AppBackupCodec.format && decoded['version'] == 1) {
+    final personnel = decoded['personnel'];
+    final exportedAt = DateTime.tryParse(
+      decoded['exportedAt']?.toString() ?? '',
+    );
+    return AppBackupPreview(
+      exportedAt: exportedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+      personnelCount: personnel is List<Object?> ? personnel.length : 0,
+      activityCount: 0,
+      assignmentCount: 0,
+      temgundrapDocumentCount: 0,
+      legacy: true,
+    );
+  }
+  return codec.parseAndValidateDecoded(decoded).preview;
+}
+
+class _PreparedRestore {
+  const _PreparedRestore({
+    required this.legacy,
+    this.parsed,
+    this.audit,
+    this.sequences,
+  });
+
+  final bool legacy;
+  final ParsedAppBackup? parsed;
+  final List<Map<String, Object?>>? audit;
+  final Map<String, int>? sequences;
+}
+
+_PreparedRestore _prepareRestoreInIsolate(String jsonString) {
+  const codec = AppBackupCodec();
+  final decoded = codec.decode(jsonString);
+  if (decoded['format'] != AppBackupCodec.format && decoded['version'] == 1) {
+    return const _PreparedRestore(legacy: true);
+  }
+  final parsed = codec.parseAndValidateDecoded(decoded);
+  final payload = codec.expectObject(decoded['payload'], 'payload');
+  return _PreparedRestore(
+    legacy: false,
+    parsed: parsed,
+    audit: TaskTeamRepairAudit.parse(payload['taskTeamRepairAudit']),
+    sequences: TaskTeamRepairSequences.parse(
+      payload['sqliteSequences'],
+      payload,
+    ),
+  );
 }

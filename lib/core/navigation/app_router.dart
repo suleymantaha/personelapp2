@@ -1,5 +1,6 @@
 import 'package:personelapp2/features/analytics/presentation/team_analytics_screen.dart';
 import 'package:personelapp2/features/watch_roster/presentation/watch_roster_screen.dart';
+import 'package:flutter/foundation.dart' show Listenable, ValueNotifier;
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,22 +29,40 @@ export 'app_navigator.dart';
 export 'app_routes.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final session = ref.watch(userSessionProvider);
-  final router = createAppRouter(session: session);
-  ref.onDispose(router.dispose);
+  final refreshListenable = ValueNotifier<UserSessionState?>(
+    ref.read(userSessionProvider),
+  );
+  ref.listen<UserSessionState?>(userSessionProvider, (_, next) {
+    refreshListenable.value = next;
+  });
+  final router = createAppRouter(
+    sessionReader: () => ref.read(userSessionProvider),
+    refreshListenable: refreshListenable,
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refreshListenable.dispose();
+  });
   return router;
 });
 
-GoRouter createAppRouter({UserSessionState? session}) {
+GoRouter createAppRouter({
+  UserSessionState? session,
+  UserSessionState? Function()? sessionReader,
+  Listenable? refreshListenable,
+}) {
   const adminOnlyRoutes = <String>{AppRoutes.pendingApprovals};
 
   return GoRouter(
     extraCodec: SessionExtraCodec(),
     initialLocation: AppRoutes.dashboard,
+    refreshListenable: refreshListenable,
     redirect: (context, state) {
+      final currentSession = sessionReader != null ? sessionReader() : session;
       final location = state.matchedLocation;
 
-      if (adminOnlyRoutes.contains(location) && session?.isAdmin != true) {
+      if (adminOnlyRoutes.contains(location) &&
+          currentSession?.isAdmin != true) {
         return AppRoutes.dashboard;
       }
       return null;

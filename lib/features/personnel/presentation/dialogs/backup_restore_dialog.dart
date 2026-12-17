@@ -59,18 +59,13 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       widget.backupService ?? AppBackupService(widget.database);
   late final BackupFileGateway _fileGateway =
       widget.fileGateway ?? DeviceBackupFileGateway();
-  final TextEditingController _textController = TextEditingController();
+  String _exportedJson = '';
+  String _pendingImportJson = '';
   _BackupMode _mode = _BackupMode.export;
   _BackupNotice? _notice;
   AppBackupPreview? _preview;
   bool _isLoading = false;
   bool _didImport = false;
-
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
 
   void _close() {
     if (!_isLoading) Navigator.pop(context, _didImport);
@@ -84,7 +79,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     });
     try {
       final json = await _service.exportBackupJson();
-      _textController.text = json;
+      _exportedJson = json;
       if (!mounted) return;
       final box = context.findRenderObject() as RenderBox?;
       final saved = await _fileGateway.saveBackup(
@@ -142,7 +137,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     final preview = await _service.inspectBackupJson(contents);
     if (!mounted) return;
     setState(() {
-      _textController.text = contents;
+      _pendingImportJson = contents;
       _preview = preview;
       _notice = _BackupNotice(
         type: _BackupNoticeType.success,
@@ -153,7 +148,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
 
   Future<void> _importBackup() async {
     final l10n = context.l10n;
-    final input = _textController.text.trim();
+    final input = _pendingImportJson.trim();
     if (input.isEmpty) {
       _showError(l10n.backupPickFilePrompt);
       return;
@@ -236,8 +231,8 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   }
 
   Future<void> _copyBackup() async {
-    if (_textController.text.isEmpty) return;
-    await Clipboard.setData(ClipboardData(text: _textController.text));
+    if (_exportedJson.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: _exportedJson));
     if (!mounted) return;
     setState(() {
       _notice = _BackupNotice(
@@ -449,7 +444,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
           icon: const Icon(Icons.save_alt_rounded),
           label: Text(context.l10n.backupSaveToDeviceButton),
         ),
-        if (_textController.text.isNotEmpty) ...[
+        if (_exportedJson.isNotEmpty) ...[
           const SizedBox(height: 8),
           TextButton.icon(
             key: const Key('backup-copy'),
@@ -477,16 +472,6 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
           onPressed: _isLoading ? null : _pasteBackup,
           icon: const Icon(Icons.content_paste_rounded),
           label: Text(context.l10n.backupPasteFromClipboardButton),
-        ),
-        SizedBox(
-          height: 1,
-          child: Opacity(
-            opacity: 0,
-            child: TextField(
-              key: const Key('backup-text-field'),
-              controller: _textController,
-            ),
-          ),
         ),
         if (_preview != null) ...[
           const SizedBox(height: 12),
