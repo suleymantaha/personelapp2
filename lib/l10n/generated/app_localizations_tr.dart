@@ -7641,4 +7641,175 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get analyticsTeamSheetTapHint =>
       'Personelin aylık takvimini açmak için satıra dokunun';
+
+  @override
+  String get dashboardBackupCurrent => 'Yedek';
+
+  @override
+  String get dashboardBackupNeeded => 'Yedek Al';
+
+  @override
+  String get dashboardRoleAdminShort => 'Yönetici';
+
+  @override
+  String get dashboardRoleCommanderShort => 'Tim Komutanı';
+
+  @override
+  String dashboardTabToday(String day) {
+    return 'Bugün · $day';
+  }
+
+  @override
+  String dashboardTabTomorrow(String day) {
+    return 'Yarın · $day';
+  }
+
+  @override
+  String dashboardMissingCardsBadge(int count) {
+    return '$count Eksik';
+  }
+
+  @override
+  String get dashboardExportReadyAction => 'Çıktı Al →';
+
+  @override
+  String get dashboardAddCardShort => '+ Gir';
+
+  @override
+  String dashboardTomorrowCardSheetTitle(String title, String date) {
+    return '$title · Yarın ($date)';
+  }
+
+  @override
+  String get dashboardTomorrowCardSheetSubtitle =>
+      'Bu faaliyet kartını yarına nasıl eklemek istersiniz?';
+
+  @override
+  String get dashboardCopyFromTodayAction => 'Bugünkü Karttan Yarına Kopyala';
+
+  @override
+  String get dashboardCopyFromTodaySubtitle =>
+      'İzin/rapor çakışmaları süzülerek yarına aktarılır';
+
+  @override
+  String get dashboardCreateNewForTomorrowAction =>
+      'Yarın İçin Sıfırdan Oluştur';
+
+  @override
+  String get dashboardCreateNewForTomorrowSubtitle =>
+      'Tarih ve faaliyet adı hazır seçili açılır';
+
+  @override
+  String dashboardLeaveAndTotalSummary(int leave, int total) {
+    return '$leave İzin/Rapor · $total Mevcut';
+  }
+
+  @override
+  String dashboardUnassignedBadge(int count) {
+    return '$count Atanmamış →';
+  }
+
+  @override
+  String get dashboardAllAssignedBadge => 'Tümü Atandı ✓';
+
+  @override
+  String get dashboardNoCardsYet => 'Henüz faaliyet kartı girilmedi';
+
+  @override
+  String dashboardUnassignedSheetTitle(int count) {
+    return 'Atanmamış Personel ($count)';
+  }
+
+  @override
+  String dashboardUnassignedSheetSubtitle(String date) {
+    return '$date tarihinde görev, nöbet veya izin/rapor kaydı bulunmayan personel';
+  }
+
+  @override
+  String get dashboardAssignDutyForDateAction => 'Bu Tarihe Görev Gir';
+
+  @override
+  String get dashboardUnassignedTeamFallback => 'Tim Dışı';
+
+  @override
+  String get dashboardClipboardDetected =>
+      'Panoda görev listesi algılandı · Eşleştir';
+
+  @override
+  String get dashboardClipboardDismissTooltip => 'Kapat';
+
+  @override
+  String get dashboardQuickTextTitle => 'Metinden';
+
+  @override
+  String get dashboardQuickTextSubtitle => 'WhatsApp';
+
+  @override
+  String get dashboardQuickOcrTitle => 'Görselden';
+
+  @override
+  String get dashboardQuickOcrSubtitle => 'OCR Tara';
+
+  @override
+  String get dashboardMatrixChipGrid => 'Matris';
+
+  @override
+  String get dashboardMatrixChip20X => '20-X';
+
+  @override
+  String get dashboardWatchRosterChip => 'Nöbet Çizelgesi →';
+
+  @override
+  String get dashboardOutputCenterTitle => 'Çıktı Merkezi';
+
+  @override
+  String get dashboardOutputCenterSubtitle => 'A4 PDF · XLS · PNG';
+
+  @override
+  String dashboardPersonnelCountSubtitle(int people, int squads) {
+    return '$people Kişi · $squads Tim';
+  }
+
+  @override
+  String get dashboardTemgundrapDraftBadge => 'Taslak';
+
+  @override
+  String get dashboardTemgundrapArchivedBadge => 'Arşiv';
+
+  @override
+  String dashboardTemgundrapOpsSubtitle(int count) {
+    return 'Bugün $count faaliyet';
+  }
+
+  @override
+  String dashboardBalanceBadge(int score) {
+    return '$score/100';
+  }
+
+  @override
+  String dashboardBalanceSubtitle(String label) {
+    return 'Denge: $label';
+  }
+
+  @override
+  String dashboardCardsCountBadge(int count) {
+    return '$count Kart';
+  }
+
+  @override
+  String dashboardFillRateBadge(int rate) {
+    return '%$rate';
+  }
+
+  @override
+  String get dashboardDefaultCardNobet => 'Nöbet';
+
+  @override
+  String get dashboardDefaultCardHeybet => 'Heybet';
+
+  @override
+  String get dashboardDefaultCardHazirKita => 'Hazır Kıta';
+
+  @override
+  String get dashboardDefaultCardMeti => 'METİ';
 }

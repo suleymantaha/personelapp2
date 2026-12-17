@@ -6115,5 +6115,158 @@
       }
     }
   },
-  "analyticsTeamSheetTapHint": "Personelin aylık takvimini açmak için satıra dokunun"
+  "analyticsTeamSheetTapHint": "Personelin aylık takvimini açmak için satıra dokunun",
+  "dashboardBackupCurrent": "Yedek",
+  "dashboardBackupNeeded": "Yedek Al",
+  "dashboardRoleAdminShort": "Yönetici",
+  "dashboardRoleCommanderShort": "Tim Komutanı",
+  "dashboardTabToday": "Bugün · {day}",
+  "@dashboardTabToday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTabTomorrow": "Yarın · {day}",
+  "@dashboardTabTomorrow": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardMissingCardsBadge": "{count} Eksik",
+  "@dashboardMissingCardsBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardExportReadyAction": "Çıktı Al →",
+  "dashboardAddCardShort": "+ Gir",
+  "dashboardTomorrowCardSheetTitle": "{title} · Yarın ({date})",
+  "@dashboardTomorrowCardSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardTomorrowCardSheetSubtitle": "Bu faaliyet kartını yarına nasıl eklemek istersiniz?",
+  "dashboardCopyFromTodayAction": "Bugünkü Karttan Yarına Kopyala",
+  "dashboardCopyFromTodaySubtitle": "İzin/rapor çakışmaları süzülerek yarına aktarılır",
+  "dashboardCreateNewForTomorrowAction": "Yarın İçin Sıfırdan Oluştur",
+  "dashboardCreateNewForTomorrowSubtitle": "Tarih ve faaliyet adı hazır seçili açılır",
+  "dashboardLeaveAndTotalSummary": "{leave} İzin/Rapor · {total} Mevcut",
+  "@dashboardLeaveAndTotalSummary": {
+    "placeholders": {
+      "leave": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUnassignedBadge": "{count} Atanmamış →",
+  "@dashboardUnassignedBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardAllAssignedBadge": "Tümü Atandı ✓",
+  "dashboardNoCardsYet": "Henüz faaliyet kartı girilmedi",
+  "dashboardUnassignedSheetTitle": "Atanmamış Personel ({count})",
+  "@dashboardUnassignedSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardUnassignedSheetSubtitle": "{date} tarihinde görev, nöbet veya izin/rapor kaydı bulunmayan personel",
+  "@dashboardUnassignedSheetSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardAssignDutyForDateAction": "Bu Tarihe Görev Gir",
+  "dashboardUnassignedTeamFallback": "Tim Dışı",
+  "dashboardClipboardDetected": "Panoda görev listesi algılandı · Eşleştir",
+  "dashboardClipboardDismissTooltip": "Kapat",
+  "dashboardQuickTextTitle": "Metinden",
+  "dashboardQuickTextSubtitle": "WhatsApp",
+  "dashboardQuickOcrTitle": "Görselden",
+  "dashboardQuickOcrSubtitle": "OCR Tara",
+  "dashboardMatrixChipGrid": "Matris",
+  "dashboardMatrixChip20X": "20-X",
+  "dashboardWatchRosterChip": "Nöbet Çizelgesi →",
+  "dashboardOutputCenterTitle": "Çıktı Merkezi",
+  "dashboardOutputCenterSubtitle": "A4 PDF · XLS · PNG",
+  "dashboardPersonnelCountSubtitle": "{people} Kişi · {squads} Tim",
+  "@dashboardPersonnelCountSubtitle": {
+    "placeholders": {
+      "people": {
+        "type": "int"
+      },
+      "squads": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTemgundrapDraftBadge": "Taslak",
+  "dashboardTemgundrapArchivedBadge": "Arşiv",
+  "dashboardTemgundrapOpsSubtitle": "Bugün {count} faaliyet",
+  "@dashboardTemgundrapOpsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardBalanceBadge": "{score}/100",
+  "@dashboardBalanceBadge": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardBalanceSubtitle": "Denge: {label}",
+  "@dashboardBalanceSubtitle": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardCardsCountBadge": "{count} Kart",
+  "@dashboardCardsCountBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardFillRateBadge": "%{rate}",
+  "@dashboardFillRateBadge": {
+    "placeholders": {
+      "rate": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardDefaultCardNobet": "Nöbet",
+  "dashboardDefaultCardHeybet": "Heybet",
+  "dashboardDefaultCardHazirKita": "Hazır Kıta",
+  "dashboardDefaultCardMeti": "METİ"
 }

@@ -23,7 +23,9 @@ import 'package:personelapp2/core/widgets/turkish_flag_watermark_background.dart
 part 'activity_form_actions.dart';
 
 class ActivityFormScreen extends ConsumerStatefulWidget {
-  const ActivityFormScreen({super.key});
+  const ActivityFormScreen({this.initialDate, this.initialActivityName, super.key});
+  final DateTime? initialDate;
+  final String? initialActivityName;
 
   @override
   ConsumerState<ActivityFormScreen> createState() => _ActivityFormScreenState();
@@ -39,19 +41,21 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
   bool _preparingTaskTeams = false;
 
   List<String> _activityTemplates(BuildContext context) => [
-        context.l10n.activityTemplateHeybet,
-        context.l10n.activityTemplateHazirKita,
-        context.l10n.activityTemplateGuluskur,
-        context.l10n.activityTemplateNobet,
-        context.l10n.activityTemplateDevriye,
-        context.l10n.activityTemplateGorev,
+        context.l10n.activityTemplateHeybet, context.l10n.activityTemplateHazirKita,
+        context.l10n.activityTemplateGuluskur, context.l10n.activityTemplateNobet,
+        context.l10n.activityTemplateDevriye, context.l10n.activityTemplateGorev,
         context.l10n.commonOther,
       ];
 
   @override
   void initState() {
     super.initState();
-    _draft = ActivityFormDraft(initialDate: DateTime.now());
+    _draft = ActivityFormDraft(initialDate: widget.initialDate ?? DateTime.now());
+    final initialName = widget.initialActivityName?.trim();
+    if (initialName != null && initialName.isNotEmpty) {
+      _activityNameController.text = initialName;
+      _draft.setActivityName(initialName);
+    }
   }
 
   @override
@@ -335,35 +339,30 @@ class _ActivityFormScreenState extends ConsumerState<ActivityFormScreen> {
     );
   }
 
-  Future<bool> _confirmDiscardChanges() async {
-    return await showDialog<bool>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(dialogContext.l10n.activityFormDiscardChangesTitle),
-            content: Text(
-              dialogContext.l10n.activityFormDiscardChangesMessage,
+  Future<bool> _confirmDiscardChanges() async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(dialogContext.l10n.activityFormDiscardChangesTitle),
+          content: Text(dialogContext.l10n.activityFormDiscardChangesMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(dialogContext.l10n.commonContinueRunning),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext, false),
-                child: Text(dialogContext.l10n.commonContinueRunning),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.pop(dialogContext, true),
-                child: Text(dialogContext.l10n.commonExit),
-              ),
-            ],
-          ),
-        ) ??
-        false;
-  }
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(dialogContext.l10n.commonExit),
+            ),
+          ],
+        ),
+      ) ??
+      false;
 }
 
 class _SelectionSummary extends StatelessWidget {
   const _SelectionSummary({
-    required this.count,
-    required this.isPersonnelStep,
-    required this.personnel,
+    required this.count, required this.isPersonnelStep, required this.personnel,
   });
 
   final int count;
@@ -444,16 +443,13 @@ class _SelectionSummary extends StatelessWidget {
 
 class _ErrorState extends StatelessWidget {
   const _ErrorState({required this.message});
-
   final String message;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Text(message, textAlign: TextAlign.center),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
+        ),
+      );
 }

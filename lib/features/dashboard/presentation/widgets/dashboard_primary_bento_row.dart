@@ -1,0 +1,207 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/duty_color_palette.dart';
+import 'package:personelapp2/features/dashboard/presentation/widgets/dashboard_quick_import_tile.dart';
+
+class DashboardPrimaryBentoRow extends StatelessWidget {
+  const DashboardPrimaryBentoRow({
+    required this.isAdmin,
+    required this.activeCardCount,
+    required this.onActivityFormTap,
+    required this.onTextImportTap,
+    required this.onImageImportTap,
+    super.key,
+  });
+
+  final bool isAdmin;
+  final int activeCardCount;
+  final VoidCallback onActivityFormTap;
+  final VoidCallback onTextImportTap;
+  final VoidCallback onImageImportTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final dark = context.isDarkMode;
+    final primaryHero = _PrimaryActivityHeroCard(
+      title: l10n.dashboardActivitySchedule,
+      subtitle: l10n.dashboardDailyDutyEntry,
+      badge: l10n.dashboardCardsCountBadge(activeCardCount),
+      onTap: onActivityFormTap,
+    );
+    if (!isAdmin) return primaryHero;
+
+    final textTile = DashboardQuickImportTile(
+      key: const ValueKey('dashboard-action-bulk-text'),
+      icon: Icons.paste_rounded,
+      title: l10n.dashboardQuickTextTitle,
+      subtitle: l10n.dashboardQuickTextSubtitle,
+      semanticTitle: l10n.dashboardBulkImportText,
+      color: DutyColorPalette.colorFor('GOREVLI', isDark: dark),
+      onTap: onTextImportTap,
+    );
+    final ocrTile = DashboardQuickImportTile(
+      key: const ValueKey('dashboard-action-bulk-ocr'),
+      icon: Icons.image_search_rounded,
+      title: l10n.dashboardQuickOcrTitle,
+      subtitle: l10n.dashboardQuickOcrSubtitle,
+      semanticTitle: l10n.dashboardBulkImportImage,
+      color: DutyColorPalette.colorFor('GULUSKUR', isDark: dark),
+      onTap: onImageImportTap,
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stack = constraints.maxWidth < 330 ||
+            MediaQuery.textScalerOf(context).scale(1) >= 1.35;
+        if (stack) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              primaryHero,
+              const SizedBox(height: 8),
+              Row(children: [
+                Expanded(child: textTile),
+                const SizedBox(width: 8),
+                Expanded(child: ocrTile),
+              ]),
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(flex: 7, child: primaryHero),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 5,
+                child: Column(children: [
+                  Expanded(child: textTile),
+                  const SizedBox(height: 8),
+                  Expanded(child: ocrTile),
+                ]),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PrimaryActivityHeroCard extends StatelessWidget {
+  const _PrimaryActivityHeroCard({
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.onTap,
+  });
+
+  final String title, subtitle, badge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = context.isDarkMode;
+    final gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: dark
+          ? const [Color(0xFF312E81), Color(0xFF1E2448)]
+          : const [Color(0xFF4F46E5), Color(0xFF3730A3)],
+    );
+
+    return Semantics(
+      button: true,
+      label: '$title, $subtitle',
+      child: Container(
+        key: const ValueKey('dashboard-action-activity-form'),
+        constraints: const BoxConstraints(minHeight: 116),
+        decoration: BoxDecoration(
+          gradient: gradient,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.primaryDark.withValues(alpha: dark ? 0.45 : 0.25),
+          ),
+        ),
+        child: Material(
+          color: AppColors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: const Icon(
+                          Icons.edit_calendar_rounded,
+                          size: 20,
+                          color: AppColors.white,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          badge,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.white,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.white.withValues(alpha: 0.82),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

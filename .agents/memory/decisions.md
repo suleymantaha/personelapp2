@@ -38,3 +38,9 @@
 - **Durum:** ACTIVE
 - **Karar:** Tim Görev Analizi modülü, dönem sonu aktif kadrosunu (`PersonelTable` + `TimUyelikGecmisiTable`, `0 X` görev almayan personel dahil) temel alan tek kanonik `PeriodDutyLedger` (`Adam-Gün [X]` + `Sefer`, `Tim Görevi` vs `Ferdi Görev` sınıflandırması) üzerine yeniden inşa edildi. Eski V1+V2 melez görünümler kaldırılarak `Tim Kıyaslama`, `Tim × Görev Matrisi` ve `Personel Yük` sekmeleri + tek dokunuşlu `LedgerCellDetailSheet` yapısına geçildi; Matris X sekmesi, 16:9 PDF ve Excel ihracı aynı `PeriodDutyLedger` kaynağını paylaşır.
 - **Neden:** Ekranlar arası birim/sayı uyuşmazlığını, 0-X personelin paydadan düşmesi hatasını, tek kişilik nöbetlerin tam tim görevi sayılmasını ve iç içe `ExpansionTile` tekrarlarını kalıcı olarak ortadan kaldırmak.
+
+## DEC-007 — Bento Komuta Kokpiti ve Akıllı `Bugün / Yarın (T+1)` Planlama Kartı
+- **Tarih:** 2026-12-18
+- **Durum:** ACTIVE
+- **Karar:** Ana ekran (`DashboardScreen`), `PREF-005` gereği tek ekranda sekmesiz doğrudan erişimi koruyarak 8x tekrarlanan ay-yıldız filigranı/32 köşebent yerine asimetrik Bento Komuta Kokpiti (koyu modda grafit-obsidyen, açık modda kurumsal kağıt-mürekkep + 3px üst bayrak şeridi) yapısına geçirildi. Üst özet kartı doğrudan o günün açılmış `GunlukFaaliyetTable` kart sayılarını (`DutyColorPalette` renkleriyle) gösterir ve bugün doluysa otomatik `Yarın (T+1)` odağında açılarak eksik standart kartları `+ Gir` (tarih/şablon ön-seçili `ActivityFormScreen` veya `copyActivityToDate` ile bugünden kopyalama) olarak hatırlatır; `Atanmamış` personel çekmecesi, `20-X` (`?tab=x`), `Nöbet Çizelgesi`, `Çıktı Merkezi`, `PeriodDutyLedger` denge rozeti ve `nizam_last_backup_iso` yedek kapsülü doğrudan yüzeye taşındı.
+- **Neden:** Saha kullanımında bir sonraki günün kartları önceden girildiği için yarın planını otomatik hatırlatmak, tarih seçme yükünü kaldırmak ve gizli kalmış modüllere tek dokunuşla erişmek.
