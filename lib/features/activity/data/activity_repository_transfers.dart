@@ -34,8 +34,10 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
                 ..where((tbl) => tbl.faaliyetId.equals(sourceActivityId)))
               .get();
 
-      final toTransfer =
-          allSourceAssignments.where((a) => a.gorevTimId == squadId).toList();
+      final toTransfer = allSourceAssignments
+          .where((a) =>
+              a.gorevTimId == squadId && a.durum != AssignmentStatus.reddedildi)
+          .toList();
 
       if (toTransfer.isEmpty) {
         return const SquadTransferResult(
@@ -213,16 +215,16 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
       }
 
       // 4. Çakışma kontrolü (kaynak atama ID'si dışlanır → kendini bloklamamak için)
-      final reports = await _loadDomainReports();
-      final existingAssignments = await _loadExistingAssignments();
-      final status = ConflictChecker.evaluateAssignmentStatus(
-        personelId: assignment.personelId,
-        targetDate: target.tarih,
-        targetDuty: assignment.gorevVeyaIzin,
-        reports: reports,
-        existingAssignments: existingAssignments,
-        excludeAssignmentId: assignment.id,
-      );
+      final status = assignment.durum == AssignmentStatus.reddedildi
+          ? AssignmentStatus.reddedildi
+          : ConflictChecker.evaluateAssignmentStatus(
+              personelId: assignment.personelId,
+              targetDate: target.tarih,
+              targetDuty: assignment.gorevVeyaIzin,
+              reports: await _loadDomainReports(),
+              existingAssignments: await _loadExistingAssignments(),
+              excludeAssignmentId: assignment.id,
+            );
 
       // 5. Sil & ekle
       await (db.delete(db.faaliyetPersonelAtamaTable)
@@ -303,6 +305,9 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
     required String raporBitis,
     String? aciklama,
   }) {
+    if (!_isValidIsoDate(raporBaslangic) || !_isValidIsoDate(raporBitis) || raporBaslangic.compareTo(raporBitis) > 0) {
+      throw ArgumentError('Invalid report date range: $raporBaslangic..$raporBitis');
+    }
     return db.transaction(() async {
       final reports = await _loadDomainReports();
       final assignments = await _loadExistingAssignments();
@@ -352,6 +357,8 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
     int? existingActivityId,
     String? newActivityName,
     String? note,
+    int? taskTeamId,
+    bool isOutsideTeam = false,
     bool preferExistingSingleCard = false,
     int? moveFromAssignmentId,
   }) {
@@ -378,36 +385,29 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
         }
       }
 
-      int? resolvedTeamId;
-      var resolvedOutsideTeam = false;
-      try {
-        final resolved = await resolveAssignmentTeam(
-          assignment: PersonnelAssignmentInput(
-            personnelId: personelId,
-            duty: normalizedDuty,
-            note: note,
-          ),
-          date: targetDate,
-          actor: actor,
-        );
-        resolvedTeamId = resolved.teamId;
-        resolvedOutsideTeam = resolved.teamId == null;
-      } on TaskTeamRequiredException {
-        if (!actor.isAdmin) rethrow;
-        final dbPerson = await (db.select(db.personelTable)
-              ..where((p) => p.id.equals(personelId)))
-            .getSingle();
-        await _requirePersonnelScope(actor, [
-          PersonnelAssignmentInput(
-            personnelId: personelId,
-            duty: normalizedDuty,
-            teamId: dbPerson.timId,
-            isOutsideTeam: dbPerson.timId == null,
-            note: note,
-          ),
-        ]);
-        resolvedTeamId = dbPerson.timId;
-        resolvedOutsideTeam = dbPerson.timId == null;
+      int? resolvedTeamId = taskTeamId;
+      var resolvedOutsideTeam = isOutsideTeam;
+      if (taskTeamId == null && !isOutsideTeam) {
+        try {
+          final resolved = await resolveAssignmentTeam(
+            assignment: PersonnelAssignmentInput(personnelId: personelId, duty: normalizedDuty, note: note),
+            date: targetDate,
+            actor: actor,
+          );
+          resolvedTeamId = resolved.teamId;
+          resolvedOutsideTeam = resolved.teamId == null;
+        } on TaskTeamRequiredException {
+          if (!actor.isAdmin) rethrow;
+          final dbPerson = await (db.select(db.personelTable)..where((p) => p.id.equals(personelId))).getSingle();
+          await _requirePersonnelScope(actor, [
+            PersonnelAssignmentInput(
+              personnelId: personelId, duty: normalizedDuty,
+              teamId: dbPerson.timId, isOutsideTeam: dbPerson.timId == null, note: note,
+            ),
+          ]);
+          resolvedTeamId = dbPerson.timId;
+          resolvedOutsideTeam = dbPerson.timId == null;
+        }
       }
 
       final reports = await _loadDomainReports();

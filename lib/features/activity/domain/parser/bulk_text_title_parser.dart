@@ -210,7 +210,7 @@ bool _isCommentOrNoteLine(String line) {
       !_rankPattern.hasMatch(trimmed)) {
     return true;
   }
-  final folded = _fold(trimmed);
+  final folded = _foldAscii(trimmed);
   if (folded.contains('sabit kalinacak') ||
       folded.contains('kalinacaktir') ||
       folded.contains('saat kalacak') ||

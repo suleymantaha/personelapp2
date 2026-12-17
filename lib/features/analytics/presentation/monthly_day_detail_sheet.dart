@@ -126,7 +126,9 @@ class _MonthlyDayDetailSheetState extends State<MonthlyDayDetailSheet> {
   }
 
   int get _unknown =>
-      day.assignments - day.teams.fold<int>(0, (sum, team) => sum + team.total);
+      day.unknownTeamAssignments ??
+      (day.assignments -
+          day.teams.fold<int>(0, (sum, team) => sum + team.total));
 
   Widget _header(BuildContext context) {
     final l10n = context.l10n;

@@ -122,18 +122,23 @@ class _TaskTeamConfirmationState extends State<_TaskTeamConfirmation> {
               for (final entry in widget.names.entries)
                 Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: DropdownButtonFormField<int>(
+                    child: KeyedSubtree(
                       key: ValueKey('task-team-choice-${entry.key}'),
+                      child: DropdownButtonFormField<int>(
+                        key: ValueKey(
+                          'task-team-choice-field-${entry.key}-${_choices[entry.key]}',
+                        ),
                       initialValue: _choices[entry.key],
                       isExpanded: true,
                       decoration: InputDecoration(labelText: entry.value),
                       hint: Text(l10n.taskTeamSelectHint),
                       items: items,
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _choices[entry.key] = value);
-                        }
-                      },
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => _choices[entry.key] = value);
+                          }
+                        },
+                      ),
                     )),
             ],
           ))),

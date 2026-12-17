@@ -262,10 +262,10 @@ String? _extractTeam(String line) {
   }
 
   final suffix = rawSuffix.toUpperCase();
-  if (suffix == 'TIM' ||
-      suffix == 'TIMI' ||
-      suffix == 'BÖLÜK' ||
-      suffix == 'BOLUK') {
+  if (foldedSuffix == 'tim' ||
+      foldedSuffix == 'timi' ||
+      foldedSuffix == 'boluk' ||
+      foldedSuffix == 'bölük') {
     return number;
   }
   final cleanSuffix = suffix.replaceAll(RegExp(r'[^A-ZÇĞİÖŞÜ]'), '');
@@ -320,8 +320,8 @@ String _extractUnknownActivity(String line) => line
     )
     .trim();
 
-String _fold(String value) =>
-    value.toLowerCase().replaceAll('ı', 'i').replaceAll('İ', 'i');
+String _fold(String value) => value.replaceAll('İ', 'i').replaceAll('\u0307', '').toLowerCase().replaceAll('ı', 'i');
+String _foldAscii(String value) => _fold(value).replaceAll('ğ', 'g').replaceAll('ş', 's').replaceAll('ç', 'c').replaceAll('ö', 'o').replaceAll('ü', 'u');
 
 String? _parseDateMatch(RegExpMatch? match) {
   if (match == null) return null;

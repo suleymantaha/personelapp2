@@ -38,7 +38,7 @@ class MonthlyPeriodSelector extends StatelessWidget {
                       firstDate: DateTime(1900),
                       lastDate: DateTime(2200),
                       helpText: l10n.monthlyPeriodPickerHelpText);
-                  if (chosen != null) _select(chosen);
+                  if (chosen != null && context.mounted) _select(chosen);
                 },
           child: Text(sameMonth
               ? DateFormat('MM.yyyy').format(start)

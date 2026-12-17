@@ -160,7 +160,10 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
                   tbl.personelId.equals(personelId),
             ))
           .getSingleOrNull();
-      if (duplicate != null) return duplicate.id;
+      if (duplicate != null &&
+          duplicate.durum != AssignmentStatus.reddedildi) {
+        return duplicate.id;
+      }
 
       final reports = await _loadDomainReports();
       final existingAssignments = await _loadExistingAssignments();
@@ -170,6 +173,7 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
         targetDuty: gorevVeyaIzin,
         reports: reports,
         existingAssignments: existingAssignments,
+        excludeAssignmentId: duplicate?.id,
       );
       if (status == AssignmentStatus.beklemede) {
         throw AssignmentConflictException(
@@ -181,18 +185,23 @@ extension ActivityRepositoryAssignmentOperations on ActivityRepository {
       }
       if (!actor.isAdmin) status = AssignmentStatus.beklemede;
 
-      return db.into(db.faaliyetPersonelAtamaTable).insert(
-            await _newAssignment(
-              actor: actor,
-              faaliyetId: faaliyetId,
-              personelId: personelId,
-              gorevVeyaIzin: gorevVeyaIzin,
-              taskTeamId: taskTeamId,
-              isOutsideTeam: isOutsideTeam,
-              durum: status,
-              aciklama: Value(aciklama),
-            ),
-          );
+      final companion = await _newAssignment(
+        actor: actor,
+        faaliyetId: faaliyetId,
+        personelId: personelId,
+        gorevVeyaIzin: gorevVeyaIzin,
+        taskTeamId: taskTeamId,
+        isOutsideTeam: isOutsideTeam,
+        durum: status,
+        aciklama: Value(aciklama),
+      );
+      if (duplicate != null) {
+        await (db.update(db.faaliyetPersonelAtamaTable)
+              ..where((tbl) => tbl.id.equals(duplicate.id)))
+            .write(companion);
+        return duplicate.id;
+      }
+      return db.into(db.faaliyetPersonelAtamaTable).insert(companion);
     });
   }
 

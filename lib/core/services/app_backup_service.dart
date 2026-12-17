@@ -197,7 +197,11 @@ class AppBackupService {
         await TaskTeamRepairSequences.restore(db, sequences, audit);
       });
     } on Object {
-      await _replacePreferences(prefs, oldPreferences);
+      try {
+        await _replacePreferences(prefs, oldPreferences);
+      } on Object {
+        // Preserve the original restore failure instead of masking it.
+      }
       rethrow;
     }
 

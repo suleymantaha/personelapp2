@@ -32,6 +32,7 @@ RosterMatrixXResult applyRosterMatrixXRule(
   List<MilitaryRosterRow> rows,
   Map<int, Map<int, MatrixDayCell>> matrixData, {
   required int throughDay,
+  bool rankOrdered = true,
 }) {
   if (throughDay < 1 || throughDay > 31) {
     throw RangeError.range(throughDay, 1, 31, 'throughDay');
@@ -56,8 +57,22 @@ RosterMatrixXResult applyRosterMatrixXRule(
       included.add(row);
     }
   }
+  final ordered = rankOrdered
+      ? rankOrderedRosterRows(included)
+      : [
+          for (var i = 0; i < included.length; i++)
+            MilitaryRosterRow(
+              sNu: i + 1,
+              personelId: included[i].personelId,
+              birligi: included[i].birligi,
+              rutbe: included[i].rutbe,
+              adSoyad: included[i].adSoyad,
+              diger: included[i].diger,
+              groupCode: included[i].groupCode,
+            ),
+        ];
   return RosterMatrixXResult(
-    rows: List.unmodifiable(rankOrderedRosterRows(included)),
+    rows: List.unmodifiable(ordered),
     excludedPeople: List.unmodifiable(excluded),
   );
 }

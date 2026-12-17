@@ -6,6 +6,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_management_sheet.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_interactive_calendar.dart';
@@ -128,7 +129,12 @@ class _PersonnelCalendarSheetState
     final monthDuties = <String>{
       for (final cell in statusByDay.values)
         if (cell.displayCode == 'X')
-          for (final e in cell.entries) e.duty,
+          for (final e in cell.entries)
+            if (DutyOrLeaveType.isApprovedOperationalDuty(
+              e.duty,
+              e.assignmentStatus,
+            ))
+              e.duty,
     }.toList();
 
     return DraggableScrollableSheet(

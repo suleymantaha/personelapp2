@@ -182,9 +182,11 @@ class PersonnelBackupService {
       final personnelByKey = existingByKey.map(
         (key, matches) => MapEntry(key, matches.last.id),
       );
+      final restoredIdsBySourceId = <int, int>{};
       final restoredHistory = <TimUyelikGecmisiTableCompanion>[];
 
       for (final p in personnel) {
+        final sourceId = _readNullableInt(p, 'id');
         final adSoyad = _readString(p, 'adSoyad');
         final rutbe = _readString(p, 'rutbe', fallback: kFallbackSpecialistRank);
         final birlik = _readString(
@@ -195,35 +197,31 @@ class PersonnelBackupService {
         final key = _personnelKey(rutbe, adSoyad);
         if (adSoyad.isEmpty) continue;
 
+        final aktifValue = _readBool(p, 'aktif', fallback: true);
+        final isDemoValue = _readBool(p, 'isDemo', fallback: false);
         final timId = targetSquadIds[_readNullableInt(p, 'timId')];
         final registeredAt = _readString(p, 'kayitTarihi');
         final registeredDay = TaskTeamHistory.validDay(registeredAt);
         final hasSnapshotTeam =
             p.containsKey('timId') && (p['timId'] == null || timId != null);
-        final events = historyByPerson[_readNullableInt(p, 'id')];
+        final events = historyByPerson[sourceId];
         final baselineDay = snapshotDay != null &&
                 registeredDay != null &&
                 registeredDay.compareTo(snapshotDay) <= 0 &&
-                p['aktif'] != false &&
+                aktifValue &&
                 hasSnapshotTeam
             ? snapshotDay
             : null;
 
         final existing = existingByKey[key];
-        if (personnelByKey.containsKey(key)) {
-          if (existing != null &&
-              existing.length == 1 &&
-              sourcePersonnelCounts[key] == 1 &&
-              registeredDay != null &&
-              registeredDay ==
-                  TaskTeamHistory.validDay(existing.single.kayitTarihi) &&
-              existing.single.isDemo == (p['isDemo'] as bool? ?? false) &&
-              (events != null || baselineDay != null)) {
+        if (existing != null) {
+          if (sourceId != null) restoredIdsBySourceId[sourceId] = existing.last.id;
+          if (existing.length == 1 && sourcePersonnelCounts[key] == 1 &&
+              registeredDay != null && registeredDay == TaskTeamHistory.validDay(existing.single.kayitTarihi) &&
+              existing.single.isDemo == isDemoValue && (events != null || baselineDay != null)) {
             final person = existing.single;
             restoredHistory.addAll(await _historyBeforeLocalRecords(
-              person,
-              _backupHistory(
-                  person.id, events, baselineDay, timId, targetSquadIds),
+              person, _backupHistory(person.id, events, baselineDay, timId, targetSquadIds),
               matchesCurrentTeam: hasSnapshotTeam && timId == person.timId,
             ));
           }
@@ -231,26 +229,17 @@ class PersonnelBackupService {
         }
 
         final newPersonnelId = await db.into(db.personelTable).insert(
-              PersonelTableCompanion.insert(
-                adSoyad: adSoyad,
-                sortOrder: Value(_readSortOrder(p)),
-                aktif: Value(p['aktif'] as bool? ?? true),
-                isDemo: Value(p['isDemo'] as bool? ?? false),
-                rutbe: rutbe,
-                birlik: birlik,
-                telefon: Value(
-                  _readString(p, 'telefon').trim().isEmpty
-                      ? null
-                      : _readString(p, 'telefon').trim(),
-                ),
-                timId: Value(timId),
-                kayitTarihi: p['kayitTarihi'] == null
-                    ? DateTime.now().toIso8601String()
-                    : registeredAt,
-              ),
-            );
-        restoredHistory.addAll(_backupHistory(
-            newPersonnelId, events, baselineDay, timId, targetSquadIds));
+          PersonelTableCompanion.insert(
+            adSoyad: adSoyad, sortOrder: Value(_readSortOrder(p)),
+            aktif: Value(aktifValue), isDemo: Value(isDemoValue),
+            rutbe: rutbe, birlik: birlik,
+            telefon: Value(_readString(p, 'telefon').trim().isEmpty ? null : _readString(p, 'telefon').trim()),
+            timId: Value(timId),
+            kayitTarihi: p['kayitTarihi'] == null ? DateTime.now().toIso8601String() : registeredAt,
+          ),
+        );
+        restoredHistory.addAll(_backupHistory(newPersonnelId, events, baselineDay, timId, targetSquadIds));
+        if (sourceId != null) restoredIdsBySourceId[sourceId] = newPersonnelId;
         personnelByKey[key] = newPersonnelId;
         importedCount++;
       }
@@ -263,16 +252,15 @@ class PersonnelBackupService {
       for (final alias in aliases) {
         final sourcePersonnelId = _readNullableInt(alias, 'personelId');
         if (sourcePersonnelId == null) continue;
-        final sourcePersonnel = personnel
-            .where(
-              (item) => _readNullableInt(item, 'id') == sourcePersonnelId,
-            )
-            .firstOrNull;
-        if (sourcePersonnel == null) continue;
-        final key = '${_readString(sourcePersonnel, 'rutbe')}_'
-                '${_readString(sourcePersonnel, 'adSoyad')}'
-            .toLowerCase();
-        final targetPersonnelId = personnelByKey[key];
+        var targetPersonnelId = restoredIdsBySourceId[sourcePersonnelId];
+        if (targetPersonnelId == null) {
+          final sp = personnel.where((i) => _readNullableInt(i, 'id') == sourcePersonnelId).firstOrNull;
+          if (sp != null) {
+            targetPersonnelId = personnelByKey[_personnelKey(
+              _readString(sp, 'rutbe', fallback: kFallbackSpecialistRank), _readString(sp, 'adSoyad'),
+            )];
+          }
+        }
         final normalized = _readString(alias, 'normalizeTakmaAd');
         final display = _readString(alias, 'gorunenTakmaAd');
         if (targetPersonnelId == null ||
@@ -449,5 +437,12 @@ class PersonnelBackupService {
       tarih: date,
       islem: action,
     );
+  }
+
+  bool _readBool(Map<String, Object?> map, String key, {required bool fallback}) {
+    final value = map[key];
+    if (value == null) return fallback;
+    if (value is bool) return value;
+    throw FormatException('Invalid boolean value for "$key"');
   }
 }

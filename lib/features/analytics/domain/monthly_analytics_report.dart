@@ -32,6 +32,10 @@ class MonthlyAnalyticsReport {
           assignments: entries.length,
           uniquePersonnel:
               entries.map((entry) => entry.personnelId).toSet().length,
+          unknownTeamAssignments: entries
+              .where((r) =>
+                  r.teamId == null && r.teamName != l10n.commonOutsideTeam)
+              .length,
           isPlanned: date.isAfter(today),
           duties: _duties(entries),
           teams: _teams(data, entries, l10n)));

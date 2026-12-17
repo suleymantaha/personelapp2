@@ -1,4 +1,5 @@
 import 'package:personelapp2/core/theme/badge_palette.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Görev isimlerinin kısa kodlarını (Badge text) ve görsel renk temasını yöneten utility sınıfı.
@@ -26,14 +27,15 @@ class DutyAbbreviationMapper {
   /// Verilen görev adına göre kısa kodu getirir (Örn: "Gülüşkür" -> "Gş").
   static String getAbbreviation(String fullName) {
     if (fullName.isEmpty) return '';
-    final upper = fullName.toUpperCase().trim();
+    final upper = TurkishStringNormalizer.toUpperTr(fullName.trim());
     final duty = _duties[upper];
     if (duty != null) return duty.code;
     return fullName.length > 3 ? fullName.substring(0, 3) : fullName;
   }
 
   static BadgePalette _palette(String name) =>
-      _duties[name.toUpperCase().trim()]?.palette ?? BadgePalette.neutral;
+      _duties[TurkishStringNormalizer.toUpperTr(name.trim())]?.palette ??
+      BadgePalette.neutral;
 
   static Color getBadgeBgColor(String fullName, {bool isDark = false}) {
     final palette = _palette(fullName);

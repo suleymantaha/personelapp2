@@ -115,20 +115,18 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
       final sessionChangedMsg = context.l10n.bulkImportSessionChangedError;
       final actor = ref.read(userSessionProvider);
       if (actor?.isAdmin != true) return;
-      await widget.database.transaction(() async {
-        await StagedBulkImport.requireActor(widget.database, actor);
-        if (actor != ref.read(userSessionProvider)) {
-          throw StateError(sessionChangedMsg);
+      try {
+        await widget.database.transaction(() async {
+          await StagedBulkImport.requireActor(widget.database, actor);
+          if (actor != ref.read(userSessionProvider)) throw StateError(sessionChangedMsg);
+          await _learningService.deleteAlias(item.id);
+        });
+        if (!mounted) return;
+        await _loadData();
+        if (mounted) {
+          AppNotifications.info(context.l10n.bulkImportAliasDeletedMessage(item.gorunenTakmaAd), duration: const Duration(seconds: 2));
         }
-        await _learningService.deleteAlias(item.id);
-      });
-      await _loadData();
-      if (mounted) {
-        AppNotifications.info(
-          context.l10n.bulkImportAliasDeletedMessage(item.gorunenTakmaAd),
-          duration: const Duration(seconds: 2),
-        );
-      }
+      } catch (e) { if (mounted) AppNotifications.error('$e'); }
     }
   }
 

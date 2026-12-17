@@ -113,16 +113,20 @@ class _TemgundrapOperationEditorDialogState
                           isExpanded: true,
                           decoration: InputDecoration(
                               labelText: context.l10n.temgundrapIssuingUnit),
-                          items: const [
-                            DropdownMenuItem(
-                                value: defaultTemgundrapIssuingUnit,
-                                child: Text(defaultTemgundrapIssuingUnit))
-                          ],
+                          items: {
+                            defaultTemgundrapIssuingUnit,
+                            if (_draft.issuingUnit.trim().isNotEmpty)
+                              _draft.issuingUnit,
+                          }
+                              .map((unit) => DropdownMenuItem(
+                                  value: unit, child: Text(unit)))
+                              .toList(),
                           onChanged: (value) =>
                               _draft.issuingUnit = value ?? '',
                         ),
                         const SizedBox(height: 12),
                         TemgundrapOperationAreaPicker(
+                          initialValue: _draft.operationArea,
                           onChanged: (value) => _draft.operationArea = value,
                         ),
                         const SizedBox(height: 12),
@@ -132,7 +136,11 @@ class _TemgundrapOperationEditorDialogState
                           isExpanded: true,
                           decoration: InputDecoration(
                               labelText: context.l10n.temgundrapOperationPurpose),
-                          items: defaultTemgundrapPurposes
+                          items: {
+                            ...defaultTemgundrapPurposes,
+                            if (_draft.purpose.trim().isNotEmpty)
+                              _draft.purpose,
+                          }
                               .map((item) => DropdownMenuItem(
                                   value: item, child: Text(item)))
                               .toList(),

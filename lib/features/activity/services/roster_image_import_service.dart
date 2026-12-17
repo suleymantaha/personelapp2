@@ -60,7 +60,18 @@ class RosterImageImportService {
     if (file == null) return null;
 
     final localFile = await _copyToReadableCache(file);
-    final rawText = await _recognizePluginText(localFile);
+    final String rawText;
+    try {
+      rawText = await _recognizePluginText(localFile);
+    } finally {
+      try {
+        if (localFile.existsSync()) {
+          await localFile.delete();
+        }
+      } catch (_) {
+        // Best-effort temp cache cleanup.
+      }
+    }
     final extraction = RosterOcrNameExtractor.extract(rawText);
     if (!extraction.hasNames) {
       throw const RosterImageImportNoNamesException();

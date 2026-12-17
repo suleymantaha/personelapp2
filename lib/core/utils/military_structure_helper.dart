@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class MilitaryStructureHelper {
@@ -55,25 +56,16 @@ class MilitaryStructureHelper {
       return "3'üncü Bl.";
     }
 
-    // Extract legacy company/team labels.
-    if (s.contains('1-B') ||
-        s.contains('2-B') ||
-        s.contains('3-B') ||
-        s.contains('4-B') ||
+    // Extract legacy company/team labels with digit boundary checks.
+    if (RegExp(r'(?:^|\D)[1-4]-B').hasMatch(s) ||
         s.contains('1. BÖLÜK') ||
         s.contains("1'INCI")) {
       return "1'inci Bl.";
-    } else if (s.contains('5-B') ||
-        s.contains('6-B') ||
-        s.contains('7-B') ||
-        s.contains('8-B') ||
+    } else if (RegExp(r'(?:^|\D)[5-8]-B').hasMatch(s) ||
         s.contains('2. BÖLÜK') ||
         s.contains("2'NCI")) {
       return "2'nci Bl.";
-    } else if (s.contains('9-B') ||
-        s.contains('10-B') ||
-        s.contains('11-B') ||
-        s.contains('12-B') ||
+    } else if (RegExp(r'(?:^|\D)(?:9|10|11|12)-B').hasMatch(s) ||
         s.contains('3. BÖLÜK') ||
         s.contains("3'ÜNCÜ")) {
       return "3'üncü Bl.";
@@ -187,31 +179,32 @@ class MilitaryStructureHelper {
     final s = timOrBirlik.trim();
     if (s.isEmpty) return 'K.H';
 
-    final upper = s.toUpperCase();
+    final upper = TurkishStringNormalizer.toUpperDotless(s);
+    final lowerTr = TurkishStringNormalizer.toLowerTr(s);
 
     // 0. Check Nöbet Heyeti directly
-    if (upper.contains('NÖBET HEYETİ') || upper.contains('NOBET HEYETI')) {
+    if (upper.contains('NÖBET HEYETI') || upper.contains('NOBET HEYETI')) {
       return 'Nöbet Heyeti';
     }
 
     // 1. Direct exact match check
     for (final official in officialSquadOrder) {
-      if (official.toLowerCase() == s.toLowerCase()) {
+      if (TurkishStringNormalizer.toLowerTr(official) == lowerTr) {
         return official;
       }
     }
 
     // 2. Specific Company Headquarters (Bölük K.H)
-    if (upper.contains("1'İNCİ BL. K.H") ||
-        upper.contains("1'İNCİ BÖLÜK K.H") ||
+    if (upper.contains("1'INCI BL. K.H") ||
+        upper.contains("1'INCI BÖLÜK K.H") ||
         upper.contains('1. BL. K.H') ||
         upper.contains('1. BL K.H') ||
         upper.contains('1. BÖLÜK K.H') ||
         upper.contains('1.BL.K.H')) {
       return "1'inci Bl. K.H";
     }
-    if (upper.contains("2'NCİ BL. K.H") ||
-        upper.contains("2'NCİ BÖLÜK K.H") ||
+    if (upper.contains("2'NCI BL. K.H") ||
+        upper.contains("2'NCI BÖLÜK K.H") ||
         upper.contains('2. BL. K.H') ||
         upper.contains('2. BL K.H') ||
         upper.contains('2. BÖLÜK K.H') ||
@@ -235,7 +228,7 @@ class MilitaryStructureHelper {
     }
 
     // 4. METİ Timi match
-    if (upper.contains('METİ') || upper.contains('METI')) {
+    if (upper.contains('METI')) {
       return 'METİ Timi';
     }
 
@@ -245,7 +238,7 @@ class MilitaryStructureHelper {
 
     // 6. Exact match fallback with officialSquadOrder
     for (final official in officialSquadOrder) {
-      if (official.toLowerCase() == s.toLowerCase()) {
+      if (TurkishStringNormalizer.toLowerTr(official) == lowerTr) {
         return official;
       }
     }

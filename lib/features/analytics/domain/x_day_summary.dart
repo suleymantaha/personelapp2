@@ -132,44 +132,35 @@ class AnalyticsExecutiveSummary {
       if (dates.isEmpty) continue;
       final duty = analyticsDutyLabel(entry.duty);
       final taskKey = (entry.activityId, duty);
+      final inPeriod = entry.sourceDate.compareTo(start) >= 0 && entry.sourceDate.compareTo(end) <= 0;
 
       recordedDaysSet.addAll(dates);
-      allTasks.add(taskKey);
-      for (final d in dates) {
-        allPersonDates.add((entry.personnelId, d));
-      }
+      if (inPeriod) allTasks.add(taskKey);
+      for (final d in dates) { allPersonDates.add((entry.personnelId, d)); }
 
       personNames[entry.personnelId] = entry.personnelName;
       personTeamId.putIfAbsent(entry.personnelId, () => entry.teamId);
       personTeamName.putIfAbsent(
         entry.personnelId,
-        () => entry.teamId == null
-            ? entry.teamName
-            : (data.teams[entry.teamId] ?? entry.teamName),
+        () => entry.teamId == null ? entry.teamName : (data.teams[entry.teamId] ?? entry.teamName),
       );
       personDates.putIfAbsent(entry.personnelId, () => {}).addAll(dates);
-      personTasks.putIfAbsent(entry.personnelId, () => {}).add(taskKey);
-      personDutyDates
-          .putIfAbsent(entry.personnelId, () => {})
-          .putIfAbsent(duty, () => {})
-          .addAll(dates);
+      if (inPeriod) personTasks.putIfAbsent(entry.personnelId, () => {}).add(taskKey);
+      personDutyDates.putIfAbsent(entry.personnelId, () => {}).putIfAbsent(duty, () => {}).addAll(dates);
 
       final tid = entry.teamId;
       if (tid != null) {
         teamDates.putIfAbsent(tid, () => {}).addAll(dates);
-        teamTasks.putIfAbsent(tid, () => {}).add(taskKey);
-        teamDutyTasks
-            .putIfAbsent(tid, () => {})
-            .putIfAbsent(duty, () => {})
-            .add(entry.activityId);
-        teamPersonDates
-            .putIfAbsent(tid, () => {})
-            .putIfAbsent(entry.personnelId, () => {})
-            .addAll(dates);
+        if (inPeriod) {
+          teamTasks.putIfAbsent(tid, () => {}).add(taskKey);
+          teamDutyTasks.putIfAbsent(tid, () => {}).putIfAbsent(duty, () => {}).add(entry.activityId);
+        }
+        teamPersonDates.putIfAbsent(tid, () => {}).putIfAbsent(entry.personnelId, () => {}).addAll(dates);
         dutyTeams.putIfAbsent(duty, () => {}).add(tid);
       }
 
-      dutyTasks.putIfAbsent(duty, () => {}).add(entry.activityId);
+      final dutyTaskSet = dutyTasks.putIfAbsent(duty, () => {});
+      if (inPeriod) dutyTaskSet.add(entry.activityId);
       dutyDates.putIfAbsent(duty, () => {}).addAll(dates);
       dutyPeople.putIfAbsent(duty, () => {}).add(entry.personnelId);
       final dpd = dutyPersonDates.putIfAbsent(duty, () => {});
@@ -210,6 +201,7 @@ class AnalyticsExecutiveSummary {
           tasks: teamTasks[tid] ?? const {},
           dutyTasks: teamDutyTasks[tid] ?? const {},
           leaveDaysByPerson: data.leaveDaysByPersonnel,
+          personPrimaryTeamId: personTeamId,
           totalDays: totalDays,
         ),
     ];
@@ -320,6 +312,7 @@ class AnalyticsExecutiveSummary {
     required Set<(int, String)> tasks,
     required Map<String, Set<int>> dutyTasks,
     required Map<int, int> leaveDaysByPerson,
+    required Map<int, int?> personPrimaryTeamId,
     required int totalDays,
   }) {
     final counts = perPersonDates.values.map((s) => s.length).toList();
@@ -327,6 +320,7 @@ class AnalyticsExecutiveSummary {
     final minX = counts.isEmpty ? 0 : counts.reduce(math.min);
     final maxX = counts.isEmpty ? 0 : counts.reduce(math.max);
     final teamLeaves = perPersonDates.keys
+        .where((pid) => personPrimaryTeamId[pid] == tid)
         .fold<int>(0, (s, pid) => s + (leaveDaysByPerson[pid] ?? 0));
     return TeamXRow(
       teamId: tid,

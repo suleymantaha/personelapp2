@@ -53,6 +53,9 @@ extension ActivityRepositoryCopyOperations on ActivityRepository {
         throw StateError(_l10n.activityRepoAssignmentListChangedError);
       }
     }
+    final activeRows = rows
+        .where((row) => row.durum != AssignmentStatus.reddedildi)
+        .toList();
     final choices = {for (final item in confirmations) item.personnelId: item};
     final personnelIds = rows.map((row) => row.personelId).toSet();
     if (choices.length != confirmations.length ||
@@ -60,7 +63,7 @@ extension ActivityRepositoryCopyOperations on ActivityRepository {
       throw StateError(_l10n.activityRepoAssignmentListChangedError);
     }
     return [
-      for (final row in rows)
+      for (final row in activeRows)
         PersonnelAssignmentInput(
           personnelId: row.personelId,
           duty: row.gorevVeyaIzin,

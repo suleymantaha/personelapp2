@@ -98,6 +98,9 @@ class PersonnelBatchImporter {
           updatedCount++;
           continue;
         }
+        final resolvedUnit = entry.birlik.trim().isEmpty
+            ? MilitaryStructureHelper.defaultUnit
+            : entry.birlik.trim();
         if (!entry.allowDuplicate &&
             !knownKeys.contains(key) &&
             existing.any(
@@ -105,8 +108,7 @@ class PersonnelBatchImporter {
                   BulkImportLearningService.normalizeName(p.adSoyad) ==
                       BulkImportLearningService.normalizeName(name) &&
                   p.timId == entry.timId &&
-                  (entry.timId != null ||
-                      p.birlik.trim() == entry.birlik.trim()),
+                  (entry.timId != null || p.birlik.trim() == resolvedUnit),
             )) {
           throw ArgumentError(_l10n.personnelDuplicateSameNameError);
         }

@@ -19,29 +19,43 @@ Future<XFile> createRosterShareFile(String fileName, List<int> bytes) async {
 }
 
 Future<XFile> saveRosterToDevice(String fileName, List<int> bytes) async {
-  Directory targetDir;
+  final safeName = fileName.split(RegExp(r'[/\\]')).last;
+  Directory? preferredDir;
   try {
     if (Platform.isAndroid) {
-      targetDir = Directory('/storage/emulated/0/Download');
-      if (!targetDir.existsSync()) {
-        targetDir = await getApplicationDocumentsDirectory();
+      final download = Directory('/storage/emulated/0/Download');
+      if (download.existsSync()) {
+        preferredDir = download;
       }
     } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
       final userHome =
           Platform.environment['USERPROFILE'] ?? Platform.environment['HOME'];
-      if (userHome != null) {
-        targetDir = Directory('$userHome/Downloads');
-      } else {
-        targetDir = await getApplicationDocumentsDirectory();
+      if (userHome != null && userHome.isNotEmpty) {
+        preferredDir = Directory('$userHome/Downloads');
       }
-    } else {
-      targetDir = await getApplicationDocumentsDirectory();
     }
   } catch (_) {
-    targetDir = await getApplicationDocumentsDirectory();
+    preferredDir = null;
   }
 
-  final file = File('${targetDir.path}/$fileName');
-  await file.writeAsBytes(bytes);
-  return XFile(file.path, mimeType: rosterMimeType(fileName));
+  if (preferredDir != null) {
+    try {
+      if (!preferredDir.existsSync()) {
+        await preferredDir.create(recursive: true);
+      }
+      final file = File('${preferredDir.path}/$safeName');
+      await file.writeAsBytes(bytes, flush: true);
+      return XFile(file.path, mimeType: rosterMimeType(safeName));
+    } catch (_) {
+      // Fall through to application documents directory (e.g. Android 10+ Scoped Storage).
+    }
+  }
+
+  final fallbackDir = await getApplicationDocumentsDirectory();
+  if (!fallbackDir.existsSync()) {
+    await fallbackDir.create(recursive: true);
+  }
+  final file = File('${fallbackDir.path}/$safeName');
+  await file.writeAsBytes(bytes, flush: true);
+  return XFile(file.path, mimeType: rosterMimeType(safeName));
 }

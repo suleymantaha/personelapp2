@@ -308,7 +308,9 @@ List<int> _generateMasterDailyExcelBytes({
   );
 
   final encoded = _encodeRosterLayout(sheet, summaryStartRow, print.breaks);
-  if (encoded == null) return <int>[];
+  if (encoded == null) {
+    throw StateError('Failed to encode master daily Excel workbook');
+  }
   return _applyPrintSettings(
     encoded,
     sheetName: sheetName,

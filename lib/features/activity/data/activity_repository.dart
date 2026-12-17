@@ -6,6 +6,7 @@ import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/auth/domain/authorization_exception.dart';
 import 'package:personelapp2/core/auth/domain/user_session.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/services/task_team_history.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
@@ -118,7 +119,9 @@ class ActivityRepository {
   }
 
   String _normalizeActivityName(String value) =>
-      value.trim().replaceAll(RegExp(r'\s+'), ' ').toUpperCase();
+      TurkishStringNormalizer.toUpperTr(
+        value.trim().replaceAll(RegExp(r'\s+'), ' '),
+      );
 
   String _normalizeNote(String? value) {
     final note = value?.trim() ?? '';

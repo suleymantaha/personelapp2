@@ -98,8 +98,8 @@ class AppBackupCodec {
     }
 
     TaskTeamRepairAudit.parse(payload['taskTeamRepairAudit']);
-    TaskTeamRepairSequences.parse(payload['sqliteSequences'], payload);
     final tables = expectObject(payload['tables'], 'tables');
+    TaskTeamRepairSequences.parse(payload['sqliteSequences'], payload);
     final rawUsers = _rows(tables, 'users', KullaniciTableData.fromJson);
     final rawSquads = _rows(tables, 'squads', TimTableData.fromJson);
     final rawPersonnel = _rows(

@@ -106,6 +106,7 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
       final existingAssignments = await _loadExistingAssignments();
 
       for (final assignment in assignments) {
+        if (assignment.durum == AssignmentStatus.reddedildi) continue;
         final status = ConflictChecker.evaluateAssignmentStatus(
           personelId: assignment.personelId,
           targetDate: newDate,
@@ -171,7 +172,7 @@ extension ActivityRepositoryDateOperations on ActivityRepository {
     final existingAssignments = await _loadExistingAssignments();
 
     return assignments.where((assignment) {
-      if (assignment.durum != AssignmentStatus.onaylandi) return false;
+      if (assignment.durum == AssignmentStatus.reddedildi) return false;
       final status = ConflictChecker.evaluateAssignmentStatus(
         personelId: assignment.personelId,
         targetDate: newDate,

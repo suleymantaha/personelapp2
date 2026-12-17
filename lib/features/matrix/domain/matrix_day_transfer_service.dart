@@ -117,8 +117,13 @@ class MatrixDayTransferService {
     final trimmedNote = rawNote?.trim();
     final cleanNote =
         (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote;
-    final moveId =
-        (move && canRemoveFor(session)) ? sourceEntry.assignmentId : null;
+    if (move && (!canRemoveFor(session) || sourceEntry.assignmentId == null)) {
+      return const MatrixTransferResult(
+        outcome: MatrixAssignOutcome.failed,
+        errorMessage: 'Move operation requires remove permission and an existing assignment.',
+      );
+    }
+    final moveId = move ? sourceEntry.assignmentId : null;
     try {
       final res = await repo.assignOrMoveOnMatrixDate(
         personelId: person.id,

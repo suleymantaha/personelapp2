@@ -42,7 +42,12 @@ TextPainter _text(String value, double width, {bool bold = false}) =>
 /// Complete calendar day/duty/personnel cells at a fixed readable font size.
 /// Images are bounded to 5.8 megapixels; even a single tall week is continued.
 Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
-  await (_fonts ??= _loadFonts());
+  try {
+    await (_fonts ??= _loadFonts());
+  } catch (_) {
+    _fonts = null;
+    rethrow;
+  }
   final result = <Uint8List>[];
   late ui.PictureRecorder recorder;
   late ui.Canvas canvas;
@@ -79,6 +84,8 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
     y += height;
   }
 
+  var hasContentOnPage = false;
+
   void start() {
     recorder = ui.PictureRecorder();
     canvas = ui.Canvas(recorder);
@@ -88,6 +95,7 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
     label(data.calendarLabel, bold: true);
     label(data.legend);
     weekdayHeader();
+    hasContentOnPage = false;
   }
 
   Future<void> finish() async {
@@ -118,12 +126,15 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
       var offset = 0.0;
       while (offset < height) {
         final room = ((_maxHeight - _margin - y - 24) / _line).floor() * _line;
-        if (room < _line || (offset == 0 && height > room && height < 3000)) {
+        if (hasContentOnPage &&
+            (room < _line || (offset == 0 && height > room && height < 3000))) {
           await finish();
           start();
           continue;
         }
-        final slice = math.min(height - offset, room);
+        final effectiveRoom = math.max(room, _line);
+        final slice = math.min(height - offset, effectiveRoom);
+        hasContentOnPage = true;
         var x = _margin;
         for (var i = 0; i < widths.length; i++) {
           canvas.drawRect(

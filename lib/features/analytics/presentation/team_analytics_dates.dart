@@ -34,7 +34,11 @@ class TeamAnalyticsDates extends StatelessWidget {
         lastDate: DateTime(2100),
         helpText: l10n.analyticsRangePickerHelp);
     if (picked == null || !context.mounted) return;
-    if (picked.duration.inDays > 365) {
+    final startUtc =
+        DateTime.utc(picked.start.year, picked.start.month, picked.start.day);
+    final endUtc =
+        DateTime.utc(picked.end.year, picked.end.month, picked.end.day);
+    if (endUtc.difference(startUtc).inDays > 365) {
       ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.analyticsMax366DaysError)));
     } else {

@@ -95,7 +95,10 @@ class _DailyBatchOutputScreenState
     return ref.read(activityRepositoryProvider).requireOutputAuthority(session);
   }
 
+  int _loadGeneration = 0;
+
   Future<void> _load({int? selectGroupIndex}) async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -113,7 +116,7 @@ class _DailyBatchOutputScreenState
         authorizedTeamId: team,
         selectedSquadId: widget.selectedSquadId,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       final targetIndex = selectGroupIndex ?? _selectedGroupIndex;
       setState(() {
         _groups = groups;
@@ -124,16 +127,14 @@ class _DailyBatchOutputScreenState
         _loading = false;
       });
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() { _error = '$e'; _loading = false; });
     }
   }
 
   void _onModeChanged(DailyBatchScopeMode nextMode) {
     if (nextMode == _mode || _exporting) return;
+    if (nextMode == DailyBatchScopeMode.range) { _pickRange(); return; }
     setState(() {
       _mode = nextMode;
       if (nextMode == DailyBatchScopeMode.singleDay) {
@@ -145,11 +146,7 @@ class _DailyBatchOutputScreenState
         _endDate = _iso.format(DateTime(_month.year, _month.month + 1, 0));
       }
     });
-    if (nextMode == DailyBatchScopeMode.range) {
-      _pickRange();
-    } else {
-      _load();
-    }
+    _load();
   }
 
   void _shiftPeriod(int delta) {

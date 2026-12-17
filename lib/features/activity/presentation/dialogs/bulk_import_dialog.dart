@@ -129,7 +129,7 @@ class _BulkImportDialogState extends ConsumerState<BulkImportDialog> {
     }
     unawaited(_loadPersonnel());
     _authoritySubscription = widget.database.tableUpdates().listen((_) {
-      if (_personnelPickerOpen && mounted) Navigator.pop(context);
+      _closePersonnelPicker();
       if (mounted) unawaited(_loadPersonnel());
     });
     unawaited(_loadPreferences());
@@ -189,7 +189,7 @@ class _BulkImportDialogState extends ConsumerState<BulkImportDialog> {
     if (actor != ref.read(userSessionProvider) || !mounted) return;
     if ((_authorityKey != null && _authorityKey != scope.authorityKey) ||
         scope.hasRevokedMatchedPersonnel(_parsedBlocks)) {
-      if (_personnelPickerOpen) Navigator.pop(context);
+      _closePersonnelPicker();
       _parsedBlocks.clear();
       _staged.people.clear();
       _currentStep = 0;
@@ -242,14 +242,15 @@ class _BulkImportDialogState extends ConsumerState<BulkImportDialog> {
     if (next != null) _updateState(() => _parsedBlocks = next);
   }
 
+  void _closePersonnelPicker() {
+    if (!_personnelPickerOpen || !mounted) return;
+    _personnelPickerOpen = false; Navigator.pop(context);
+  }
   void _resetForSessionChange() {
-    if (_personnelPickerOpen) Navigator.pop(context);
+    _closePersonnelPicker();
     setState(() {
-      _parsedBlocks.clear();
-      _allPersonnel.clear();
-      _allSquads.clear();
-      _staged.people.clear();
-      _currentStep = 0;
+      _parsedBlocks.clear(); _allPersonnel.clear(); _allSquads.clear();
+      _staged.people.clear(); _currentStep = 0;
     });
     unawaited(_loadPersonnel());
   }

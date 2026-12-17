@@ -152,8 +152,8 @@ class PersonnelCommanderStore {
     await db.transaction(() async {
       final person = await (db.select(db.personelTable)
             ..where((p) => p.id.equals(personnelId)))
-          .getSingle();
-      if (!person.aktif || person.isDemo) {
+          .getSingleOrNull();
+      if (person == null || !person.aktif || person.isDemo) {
         throw ArgumentError(_l10n.personnelActiveRealRequiredError);
       }
       await updatePersonnel(person.copyWith(timId: Value(timId)));
@@ -164,6 +164,11 @@ class PersonnelCommanderStore {
 
       int userId;
       if (existingUser != null) {
+        if (existingUser.rol == 'yönetici') {
+          throw StateError(
+            'Cannot demote administrator account to team commander',
+          );
+        }
         userId = existingUser.id;
         await (db.update(db.kullaniciTable)
               ..where((tbl) => tbl.id.equals(userId)))

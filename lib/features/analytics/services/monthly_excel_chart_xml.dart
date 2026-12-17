@@ -19,7 +19,7 @@ String monthlyChartXml(String sheet, List<String> labels, List<int> values,
       int index, String column, List<int> counts, String name, String color) {
     final numbers = _text("'$escapedSheet'!\$$column\$2:\$$column\$$last");
     return '''<c:ser><c:idx val="$index"/><c:order val="$index"/>
-<c:tx><c:v>$name</c:v></c:tx>
+<c:tx><c:v>${_text(name)}</c:v></c:tx>
 <c:spPr><a:solidFill><a:srgbClr val="$color"/></a:solidFill></c:spPr>
 <c:cat><c:strRef><c:f>$category</c:f><c:strCache>
 <c:ptCount val="${labels.length}"/>${points(labels)}</c:strCache></c:strRef></c:cat>
@@ -63,7 +63,7 @@ String monthlyChartDrawing(int index) {
 <xdr:oneCellAnchor><xdr:from><xdr:col>6</xdr:col><xdr:colOff>0</xdr:colOff>
 <xdr:row>1</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>
 <xdr:ext cx="8382000" cy="4572000"/><xdr:graphicFrame macro="">
-<xdr:nvGraphicFramePr><xdr:cNvPr id="$index" name="${_text(l10n.analyticsExcelChartDrawingName(index))}"/>
+<xdr:nvGraphicFramePr><xdr:cNvPr id="$index" name="${_text(l10n.analyticsExcelChartDrawingName(index)).replaceAll('"', '&quot;')}"/>
 <xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr>
 <xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm>
 <a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">

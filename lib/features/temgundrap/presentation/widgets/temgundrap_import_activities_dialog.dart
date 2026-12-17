@@ -29,6 +29,7 @@ class _TemgundrapImportActivitiesDialogState
     extends ConsumerState<TemgundrapImportActivitiesDialog> {
   late DateTime _selectedDate;
   bool _loading = true;
+  Object? _loadError;
   int _loadRevision = 0;
   List<GunlukFaaliyetTableData> _activities = [];
   List<FaaliyetPersonelAtamaTableData> _assignments = [];
@@ -53,6 +54,7 @@ class _TemgundrapImportActivitiesDialogState
     final revision = ++_loadRevision;
     setState(() {
       _loading = true;
+      _loadError = null;
       _activities = [];
       _assignments = [];
       _selectedActivityIds.clear();
@@ -96,9 +98,13 @@ class _TemgundrapImportActivitiesDialogState
         }
         _loading = false;
       });
-    } catch (_) {
+    } catch (e, st) {
+      FlutterError.reportError(FlutterErrorDetails(
+        exception: e, stack: st, library: 'temgundrap',
+        context: ErrorDescription('loading TEMGUNDRAP import activities'),
+      ));
       if (mounted && revision == _loadRevision) {
-        setState(() => _loading = false);
+        setState(() { _loadError = e; _loading = false; });
       }
     }
   }
@@ -196,7 +202,27 @@ class _TemgundrapImportActivitiesDialogState
         height: 400,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _activities.isEmpty
+            : _loadError != null
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline,
+                            size: 48, color: Theme.of(context).colorScheme.error),
+                        const SizedBox(height: 12),
+                        Text('${l10n.commonError}: $_loadError',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        const SizedBox(height: 12),
+                        TextButton.icon(
+                          onPressed: _loadActivities,
+                          icon: const Icon(Icons.refresh),
+                          label: Text(l10n.commonRetry),
+                        ),
+                      ],
+                    ),
+                  )
+                : _activities.isEmpty
                 ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

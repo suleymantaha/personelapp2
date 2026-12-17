@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
@@ -29,8 +30,8 @@ const _guardDuties = {
   DutyOrLeaveType.heybetKomutani,
 };
 
-bool isGuardDuty(String duty) =>
-    _guardDuties.contains(duty.trim().toUpperCase());
+bool isGuardDuty(String duty) => _guardDuties
+    .contains(TurkishStringNormalizer.toUpperTr(duty.trim()));
 
 String importAssignmentName(String duty, String heading) =>
     isEveningHeybet(duty, heading)

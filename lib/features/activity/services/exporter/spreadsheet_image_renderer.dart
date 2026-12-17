@@ -20,7 +20,12 @@ class SpreadsheetImageRenderer {
   }
 
   static Future<Uint8List> render(List<int> workbook) async {
-    await (_fonts ??= _loadFonts());
+    try {
+      await (_fonts ??= _loadFonts());
+    } catch (_) {
+      _fonts = null;
+      rethrow;
+    }
     final sheet = decodeSpreadsheetImageWorkbook(workbook);
     final layout = SpreadsheetImageLayout.fromSheet(sheet);
     // Bound native raster allocation; never silently crop or split the roster.

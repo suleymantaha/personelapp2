@@ -83,18 +83,14 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
     _loadManualOrder(DateFormat('yyyy-MM-dd').format(date));
   }
 
+  int _manualOrderGeneration = 0;
+
   Future<void> _loadManualOrder(String date) async {
+    final gen = ++_manualOrderGeneration;
     List<int> order;
-    try {
-      order = await _orderPreferences.loadOrder(date);
-    } on Object {
-      order = const [];
-    }
-    if (!mounted) return;
-    setState(() {
-      _loadedOrderDate = date;
-      _manualOrder = order;
-    });
+    try { order = await _orderPreferences.loadOrder(date); } on Object { order = const []; }
+    if (!mounted || gen != _manualOrderGeneration) return;
+    setState(() { _loadedOrderDate = date; _manualOrder = order; });
   }
 
   List<GunlukFaaliyetTableData> _applyManualOrder(

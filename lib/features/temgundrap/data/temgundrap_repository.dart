@@ -55,10 +55,16 @@ class TemgundrapRepository {
   Future<Map<String, List<String>>> getDescriptionTemplates() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_descriptionTemplatesKey);
-    if (raw == null) return {};
-    final json = jsonDecode(raw) as Map<String, dynamic>;
-    return json.map((key, texts) =>
-        MapEntry(key, List<String>.from(texts as List<dynamic>)));
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final json = jsonDecode(raw) as Map<String, dynamic>;
+      return json.map((key, texts) =>
+          MapEntry(key, List<String>.from(texts as List<dynamic>)));
+    } catch (_) {
+      throw const FormatException(
+        'Failed to decode TEMGÜNDRAP description templates JSON',
+      );
+    }
   }
 
   Future<void> saveDescriptionTemplates(Map<String, List<String>> entries) =>
@@ -88,7 +94,12 @@ class TemgundrapRepository {
     }
   }
 
-  Future<void> saveApproverDefaults(TemgundrapApproverDefaults defaults) async {
+  Future<void> saveApproverDefaults(TemgundrapApproverDefaults defaults) =>
+      _serialized(() => _writeApproverDefaults(defaults));
+
+  Future<void> _writeApproverDefaults(
+    TemgundrapApproverDefaults defaults,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     if (!await prefs.setString(_defaultsKey, jsonEncode(defaults.toJson()))) {
       throw StateError('Failed to save TEMGÜNDRAP approver defaults');
@@ -140,7 +151,7 @@ class TemgundrapRepository {
     }
     try {
       await _write(documents);
-      await saveApproverDefaults(
+      await _writeApproverDefaults(
         TemgundrapApproverDefaults(
           name: document.approverName,
           rank: document.approverRank,

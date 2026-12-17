@@ -66,7 +66,10 @@ class _MonthlyBatchOutputScreenState
     _loadMonth();
   }
 
+  int _loadGeneration = 0;
+
   Future<void> _loadMonth() async {
+    final generation = ++_loadGeneration;
     setState(() {
       _loading = true;
       _error = null;
@@ -88,18 +91,11 @@ class _MonthlyBatchOutputScreenState
         authorizedTeamId: teamId,
         selectedSquadId: widget.selectedSquadId,
       );
-      if (!mounted) return;
-      setState(() {
-        _rules = rules;
-        _plans = plans;
-        _loading = false;
-      });
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() { _rules = rules; _plans = plans; _loading = false; });
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = '$e';
-        _loading = false;
-      });
+      if (!mounted || generation != _loadGeneration) return;
+      setState(() { _error = '$e'; _loading = false; });
     }
   }
 

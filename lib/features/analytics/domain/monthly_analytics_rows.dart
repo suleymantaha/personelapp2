@@ -38,6 +38,7 @@ class MonthlyAnalyticsDay {
       {required this.date,
       required this.assignments,
       this.uniquePersonnel = 0,
+      this.unknownTeamAssignments,
       required this.isPlanned,
       required List<MonthlyDutyCount> duties,
       required List<MonthlyTeamRow> teams})
@@ -46,6 +47,7 @@ class MonthlyAnalyticsDay {
   final String date;
   final int assignments;
   final int uniquePersonnel;
+  final int? unknownTeamAssignments;
   final bool isPlanned;
   final List<MonthlyDutyCount> duties;
   final List<MonthlyTeamRow> teams;

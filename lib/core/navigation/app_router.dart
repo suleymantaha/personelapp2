@@ -29,7 +29,9 @@ export 'app_routes.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(userSessionProvider);
-  return createAppRouter(session: session);
+  final router = createAppRouter(session: session);
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 GoRouter createAppRouter({UserSessionState? session}) {

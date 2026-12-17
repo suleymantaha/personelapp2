@@ -30,8 +30,8 @@ class DashboardSettings {
         ),
         builder: (ctx) {
           return Consumer(
-            builder: (ctx, ref, _) {
-              final themeMode = ref.watch(themeModeProvider);
+            builder: (ctx, sheetRef, _) {
+              final themeMode = sheetRef.watch(themeModeProvider);
               final compactTheme = MediaQuery.sizeOf(ctx).width < 360;
 
               return SafeArea(
@@ -141,7 +141,7 @@ class DashboardSettings {
                                     Set<ThemeMode> selection,
                                   ) async {
                                     final newMode = selection.first;
-                                    ref.read(themeModeProvider.notifier).state =
+                                    sheetRef.read(themeModeProvider.notifier).state =
                                         newMode;
                                     await SessionStorage.saveThemeMode(newMode);
                                   },
@@ -150,7 +150,7 @@ class DashboardSettings {
                             ],
                           ),
                         ),
-                        if (ref.watch(userSessionProvider)?.isAdmin ??
+                        if (sheetRef.watch(userSessionProvider)?.isAdmin ??
                             false) ...[
                           const Divider(),
                           ListTile(
@@ -189,7 +189,7 @@ class DashboardSettings {
                                 context: context,
                                 database: ref.read(databaseProvider),
                               );
-                              if (restored) {
+                              if (restored && context.mounted) {
                                 ref.invalidate(allPersonnelProvider);
                                 ref.invalidate(allSquadsProvider);
                                 ref.invalidate(allCommandersProvider);
@@ -272,7 +272,7 @@ class DashboardSettings {
                                   ),
                                 );
 
-                                if (confirm == true) {
+                                if (confirm == true && context.mounted) {
                                   final repo = ref.read(
                                     personnelRepositoryProvider,
                                   );

@@ -1,5 +1,6 @@
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
@@ -117,7 +118,7 @@ class TemgundrapActivityConverter {
           );
 
     // 3. Operation Area
-    final titleUpper = activity.faaliyetAdi.toUpperCase();
+    final titleUpper = TurkishStringNormalizer.toUpperTr(activity.faaliyetAdi);
     String operationArea = activity.faaliyetAdi.trim();
     for (final area in defaultTemgundrapOperationAreas) {
       if (area == customTemgundrapOperationArea) continue;
@@ -174,19 +175,23 @@ class TemgundrapActivityConverter {
       final h2 = int.parse(timeMatch.group(3)!);
       final m2 = int.parse(timeMatch.group(4)!);
 
-      startAt = DateTime(baseYear, baseMonth, baseDay, h1, m1);
-      endAt = DateTime(baseYear, baseMonth, baseDay, h2, m2);
-      if (endAt.isBefore(startAt) || endAt.isAtSameMomentAs(startAt)) {
-        endAt = endAt.add(const Duration(days: 1));
+      if (h1 <= 23 && h2 <= 23 && m1 <= 59 && m2 <= 59) {
+        startAt = DateTime(baseYear, baseMonth, baseDay, h1, m1);
+        endAt = DateTime(baseYear, baseMonth, baseDay, h2, m2);
+        if (endAt.isBefore(startAt) || endAt.isAtSameMomentAs(startAt)) {
+          endAt = endAt.add(const Duration(days: 1));
+        }
       }
     }
 
     // 6. Vehicles
     final vehicles = <TemgundrapVehicleAssignment>[];
-    final combinedNotes = [
-      activity.faaliyetAdi,
-      ...assignments.map((a) => a.aciklama ?? ''),
-    ].join(' ').toUpperCase();
+    final combinedNotes = TurkishStringNormalizer.toUpperTr(
+      [
+        activity.faaliyetAdi,
+        ...assignments.map((a) => a.aciklama ?? ''),
+      ].join(' '),
+    );
 
     for (final catalogModel in defaultTemgundrapVehicleCatalog.keys) {
       if (combinedNotes.contains(catalogModel)) {

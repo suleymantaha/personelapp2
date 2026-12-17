@@ -208,11 +208,15 @@ class MonthlyBatchRosterService {
       authorizedTeamId: authorizedTeamId,
       selectedSquadId: selectedSquadId,
     );
-    if (applyXRule && matrixData != null) {
+    if (applyXRule) {
+      if (matrixData == null) {
+        throw StateError('Matrix data is required when applyXRule is enabled');
+      }
       final result = applyRosterMatrixXRule(
         rawRows,
         matrixData,
         throughDay: plan.dayNumber,
+        rankOrdered: rankOrdered,
       );
       return MonthlyBatchDayBuildResult(
         date: plan.date,

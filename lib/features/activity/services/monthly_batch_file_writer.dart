@@ -25,28 +25,29 @@ class MonthlyBatchFileWriter {
     String? folderName,
   }) async {
     if (files.isEmpty || kIsWeb) return null;
-    final subFolder = folderName ?? 'Birlesik_Cikti_$yearMonth';
+    final safeSubFolder = p.basename(folderName ?? 'Birlesik_Cikti_$yearMonth');
 
-    Directory targetDir;
     if (supportsDirectoryPicker) {
       final selected = await getDirectoryPath(
         confirmButtonText: pickerConfirmLabel,
       );
       if (selected == null || selected.trim().isEmpty) return null;
-      targetDir = Directory(p.join(selected, subFolder));
-    } else {
-      final base = await _defaultMobileDirectory();
-      targetDir = Directory(p.join(base.path, subFolder));
+      final targetDir = Directory(p.join(selected, safeSubFolder));
+      await _writeBatchFiles(targetDir, files);
+      return targetDir.path;
     }
 
-    if (!targetDir.existsSync()) {
-      await targetDir.create(recursive: true);
+    final preferredBase = await _defaultMobileDirectory();
+    final preferredDir = Directory(p.join(preferredBase.path, safeSubFolder));
+    try {
+      await _writeBatchFiles(preferredDir, files);
+      return preferredDir.path;
+    } catch (_) {
+      final fallbackBase = await getApplicationDocumentsDirectory();
+      final fallbackDir = Directory(p.join(fallbackBase.path, safeSubFolder));
+      await _writeBatchFiles(fallbackDir, files);
+      return fallbackDir.path;
     }
-    for (final file in files) {
-      final outFile = File(p.join(targetDir.path, file.fileName));
-      await outFile.writeAsBytes(file.bytes, flush: true);
-    }
-    return targetDir.path;
   }
 
   /// Shares multiple generated files directly in a single OS share sheet.
@@ -74,7 +75,7 @@ class MonthlyBatchFileWriter {
   }) async {
     if (bytes.isEmpty) return null;
     final saved = await saveRosterToDevice(fileName, bytes);
-    return saved.path;
+    return saved.path.isNotEmpty ? saved.path : saved.name;
   }
 
   /// Shares a single combined workbook file via OS share sheet.
@@ -120,5 +121,38 @@ class MonthlyBatchFileWriter {
       // Fallback to application documents directory below.
     }
     return getApplicationDocumentsDirectory();
+  }
+
+  static Future<void> _writeBatchFiles(
+    Directory targetDir,
+    List<MonthlyBatchGeneratedFile> files,
+  ) async {
+    if (!targetDir.existsSync()) {
+      await targetDir.create(recursive: true);
+    }
+    final usedLowerNames = <String>{};
+    for (final file in files) {
+      final uniqueName = _deduplicateFileName(
+        p.basename(file.fileName),
+        usedLowerNames,
+      );
+      final outFile = File(p.join(targetDir.path, uniqueName));
+      await outFile.writeAsBytes(file.bytes, flush: true);
+    }
+  }
+
+  static String _deduplicateFileName(String rawName, Set<String> usedLower) {
+    var candidate = rawName;
+    if (usedLower.add(candidate.toLowerCase())) return candidate;
+    final ext = p.extension(rawName);
+    final stem = ext.isEmpty
+        ? rawName
+        : rawName.substring(0, rawName.length - ext.length);
+    var suffix = 2;
+    while (true) {
+      candidate = '${stem}_$suffix$ext';
+      if (usedLower.add(candidate.toLowerCase())) return candidate;
+      suffix++;
+    }
   }
 }

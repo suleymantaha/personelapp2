@@ -342,40 +342,36 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
         final note = _normalizeNote(item.note);
         final current = byPersonnel[personId];
         if (current != null) {
-          final isSame = current.gorevVeyaIzin.trim() == duty &&
+          final isSame = current.durum != AssignmentStatus.reddedildi &&
+              current.gorevVeyaIzin.trim() == duty &&
               _normalizeNote(current.aciklama) == note;
-          if (isSame) {
-            unchangedCount++;
-            continue;
-          }
-          if (!updateDifferentAssignments) {
-            conflictSkippedCount++;
-            skippedPersonnelIds.add(personId);
-            continue;
+          if (isSame) { unchangedCount++; continue; }
+          if (!updateDifferentAssignments && current.durum != AssignmentStatus.reddedildi) {
+            conflictSkippedCount++; skippedPersonnelIds.add(personId); continue;
           }
           var status = ConflictChecker.evaluateAssignmentStatus(
-            personelId: personId,
-            targetDate: activity.tarih,
-            targetDuty: duty,
-            reports: reports,
-            existingAssignments: allAssignments,
-            excludeAssignmentId: current.id,
+            personelId: personId, targetDate: activity.tarih, targetDuty: duty,
+            reports: reports, existingAssignments: allAssignments, excludeAssignmentId: current.id,
           );
           if (status == AssignmentStatus.beklemede) {
-            conflictSkippedCount++;
-            skippedPersonnelIds.add(personId);
-            continue;
+            conflictSkippedCount++; skippedPersonnelIds.add(personId); continue;
           }
           if (!actor.isAdmin) status = AssignmentStatus.beklemede;
+          final companion = (item.teamId != null || item.isOutsideTeam)
+              ? await _newAssignment(
+                  actor: actor, faaliyetId: activityId, personelId: personId,
+                  gorevVeyaIzin: duty, taskTeamId: item.teamId,
+                  isOutsideTeam: item.isOutsideTeam, durum: status,
+                  aciklama: Value(note.isEmpty ? null : note),
+                )
+              : FaaliyetPersonelAtamaTableCompanion(
+                  gorevVeyaIzin: Value(duty),
+                  aciklama: Value(note.isEmpty ? null : note),
+                  durum: Value(status),
+                );
           await (db.update(db.faaliyetPersonelAtamaTable)
                 ..where((table) => table.id.equals(current.id)))
-              .write(
-            FaaliyetPersonelAtamaTableCompanion(
-              gorevVeyaIzin: Value(duty),
-              aciklama: Value(note.isEmpty ? null : note),
-              durum: Value(status),
-            ),
-          );
+              .write(companion);
           updatedCount++;
           continue;
         }

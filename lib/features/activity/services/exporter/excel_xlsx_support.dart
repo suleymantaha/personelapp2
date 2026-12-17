@@ -319,7 +319,7 @@ List<int> _applyPrintSettings(
     ),
     '',
   );
-  final escapedSheetName = sheetName.replaceAll("'", "''");
+  final escapedSheetName = MilitaryRosterExporter.escapeXml(sheetName.replaceAll("'", "''"));
   final printArea = '<definedName name="_xlnm.Print_Area" localSheetId="0">'
       "'$escapedSheetName'!\$A\$1:\$$endColumn\$$endRow"
       '</definedName>';

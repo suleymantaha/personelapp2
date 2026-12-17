@@ -5,10 +5,12 @@ import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart
 class TemgundrapOperationAreaPicker extends StatefulWidget {
   const TemgundrapOperationAreaPicker({
     required this.onChanged,
+    this.initialValue,
     this.areas = defaultTemgundrapOperationAreas,
     super.key,
   });
 
+  final String? initialValue;
   final List<String> areas;
   final ValueChanged<String> onChanged;
 
@@ -23,6 +25,21 @@ class _TemgundrapOperationAreaPickerState
   String? _selectedArea;
 
   bool get _isCustom => _selectedArea == customTemgundrapOperationArea;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialValue?.trim() ?? '';
+    if (initial.isNotEmpty) {
+      if (widget.areas.contains(initial) &&
+          initial != customTemgundrapOperationArea) {
+        _selectedArea = initial;
+      } else {
+        _selectedArea = customTemgundrapOperationArea;
+        _customAreaController.text = initial;
+      }
+    }
+  }
 
   @override
   void dispose() {

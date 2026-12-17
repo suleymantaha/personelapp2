@@ -1,3 +1,5 @@
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
+
 /// Türkçe tarih, ay ve gün işlemlerini, askeri DTG formatlamalarını ve
 /// kullanıcı/OCR metinlerindeki varyasyonları standartlaştıran merkezi yardımcı sınıfı.
 class TurkishDateHelper {
@@ -141,15 +143,7 @@ class TurkishDateHelper {
 
   /// Gelen metni küçük harfe ve Türkçe harf benzerliklerine göre temizler.
   static String fold(String input) {
-    return input
-        .trim()
-        .toLowerCase()
-        .replaceAll('ı', 'i')
-        .replaceAll('ğ', 'g')
-        .replaceAll('ş', 's')
-        .replaceAll('ç', 'c')
-        .replaceAll('ö', 'o')
-        .replaceAll('ü', 'u')
+    return TurkishStringNormalizer.foldAscii(input.trim())
         .replaceAll('.', '')
         .replaceAll('-', '');
   }
@@ -158,7 +152,7 @@ class TurkishDateHelper {
   /// Tanınamazsa null döner.
   static int? parseMonthNumber(String? input) {
     if (input == null || input.trim().isEmpty) return null;
-    final trimmed = input.trim().toLowerCase();
+    final trimmed = TurkishStringNormalizer.toLowerTr(input.trim());
 
     // Doğrudan alias kontrolü
     final direct = monthAliases[trimmed];
@@ -226,7 +220,7 @@ class TurkishDateHelper {
   /// Ham gün metnini (örn: "Carsamba", "cars", "Pzt") gün numarasına (1..7) çevirir.
   static int? parseDayOfWeek(String? input) {
     if (input == null || input.trim().isEmpty) return null;
-    final trimmed = input.trim().toLowerCase();
+    final trimmed = TurkishStringNormalizer.toLowerTr(input.trim());
 
     final direct = dayAliases[trimmed];
     if (direct != null) return direct;

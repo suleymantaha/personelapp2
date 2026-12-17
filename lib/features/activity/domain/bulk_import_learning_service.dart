@@ -1,3 +1,5 @@
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/domain/heybet_shift.dart';
 import 'dart:convert';
 
@@ -191,15 +193,23 @@ class BulkImportLearningService {
         final match = rows.any((row) {
           final activity = row.readTable(database.gunlukFaaliyetTable);
           final assignment = row.readTable(database.faaliyetPersonelAtamaTable);
-          return activity.tarih == block.parsedDate &&
+          return assignment.durum != AssignmentStatus.reddedildi &&
+              activity.tarih == block.parsedDate &&
               (!isEveningHeybet(block.parsedActivityType, block.rawTitle) ||
-                  activity.faaliyetAdi.toUpperCase() ==
-                      importAssignmentName(
-                              block.parsedActivityType, block.rawTitle)
-                          .toUpperCase()) &&
+                  TurkishStringNormalizer.toUpperTr(activity.faaliyetAdi) ==
+                      TurkishStringNormalizer.toUpperTr(
+                        importAssignmentName(
+                          block.parsedActivityType,
+                          block.rawTitle,
+                        ),
+                      )) &&
               assignment.personelId == pId &&
-              assignment.gorevVeyaIzin.trim().toUpperCase() ==
-                  block.parsedActivityType.trim().toUpperCase();
+              TurkishStringNormalizer.toUpperTr(
+                    assignment.gorevVeyaIzin.trim(),
+                  ) ==
+                  TurkishStringNormalizer.toUpperTr(
+                    block.parsedActivityType.trim(),
+                  );
         });
         if (match) activeCount++;
       }

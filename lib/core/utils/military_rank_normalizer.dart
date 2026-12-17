@@ -32,7 +32,7 @@ class MilitaryRankNormalizer {
     r'(?:(?:Uzm|Uz)\s*[.]?\s*(?:Çvş|Cv[sş]?|Onb))|'
     r'(?:Söz\s*[.]?\s*Er)|'
     r'Er'
-    r')\s*[.]?\s*',
+    r')(?:\s*\.\s*|\s+|$)',
     caseSensitive: false,
   );
 

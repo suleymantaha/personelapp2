@@ -183,10 +183,6 @@ class ExcelHtmlGenerator {
     }
 
     final summaryItems = [
-      MilitaryRosterExporter.specialDutyRankSummary(
-          l10n.activityTemplateHazirKita, 'HAZIR_KITA', rows),
-      MilitaryRosterExporter.specialDutyRankSummary(
-          l10n.activityTemplateGuluskur, 'GULUSKUR', rows),
       if (counts.subayCount > 0) l10n.rosterRankCountOfficer(counts.subayCount),
       if (counts.astsubayCount > 0)
         l10n.rosterRankCountNco(counts.astsubayCount),

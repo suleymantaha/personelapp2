@@ -43,7 +43,7 @@ List<int> _generateMilitaryExcelBytes({
     built.summaryStartRow,
     built.pageBreakRows,
   );
-  if (encoded == null) return <int>[];
+  if (encoded == null) throw StateError('Failed to encode military Excel');
   return _applyPrintSettings(
     encoded,
     sheetName: built.sheetName,

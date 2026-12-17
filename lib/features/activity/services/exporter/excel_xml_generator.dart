@@ -198,7 +198,7 @@ class ExcelXmlGenerator {
 
         buffer
           ..writeln(
-            '    <Cell ss:StyleID="DataCellCenter"><Data ss:Type="String">${MilitaryRosterExporter.escapeXml(r.rutbe)}</Data></Cell>',
+            '    <Cell${j > 0 ? ' ss:Index="3"' : ''} ss:StyleID="DataCellCenter"><Data ss:Type="String">${MilitaryRosterExporter.escapeXml(r.rutbe)}</Data></Cell>',
           )
           ..writeln(
             '    <Cell ss:StyleID="DataCellLeft"><Data ss:Type="String">${MilitaryRosterExporter.escapeXml(r.adSoyad)}</Data></Cell>',

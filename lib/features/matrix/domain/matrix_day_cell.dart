@@ -38,6 +38,13 @@ class MatrixDayCell {
   final bool hasConflict;
 
   factory MatrixDayCell.fromEntries(List<MatrixDayEntry> entries) {
+    if (entries.isEmpty) {
+      return const MatrixDayCell(
+        displayCode: '-',
+        entries: <MatrixDayEntry>[],
+        hasConflict: false,
+      );
+    }
     final sorted = List<MatrixDayEntry>.from(entries)
       ..sort((a, b) {
         final statusA = _statusWeight(a.assignmentStatus);

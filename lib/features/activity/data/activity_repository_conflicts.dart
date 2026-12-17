@@ -327,37 +327,31 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
     required FaaliyetPersonelAtamaTableData assignment,
     required GunlukFaaliyetTableData activity,
   }) async {
-    if (!DutyOrLeaveType.isOperationalDuty(assignment.gorevVeyaIzin)) {
-      return const [];
-    }
     final rows = await db.select(db.faaliyetPersonelAtamaTable).join([
-      innerJoin(
-        db.gunlukFaaliyetTable,
-        db.gunlukFaaliyetTable.id.equalsExp(
-          db.faaliyetPersonelAtamaTable.faaliyetId,
-        ),
-      ),
+      innerJoin(db.gunlukFaaliyetTable, db.gunlukFaaliyetTable.id.equalsExp(db.faaliyetPersonelAtamaTable.faaliyetId)),
     ]).get();
     final descriptions = <String>[];
     for (final row in rows) {
       final other = row.readTable(db.faaliyetPersonelAtamaTable);
       final otherActivity = row.readTable(db.gunlukFaaliyetTable);
-      if (other.id == assignment.id ||
-          other.personelId != assignment.personelId ||
-          other.durum != AssignmentStatus.onaylandi ||
-          !DutyOrLeaveType.isOperationalDuty(other.gorevVeyaIzin)) {
-        continue;
-      }
+      if (other.id == assignment.id || other.personelId != assignment.personelId || other.durum == AssignmentStatus.reddedildi) continue;
       if (DutyCoverage.overlaps(
-        firstDate: otherActivity.tarih,
-        firstDuty: other.gorevVeyaIzin,
-        secondDate: activity.tarih,
-        secondDuty: assignment.gorevVeyaIzin,
+        firstDate: otherActivity.tarih, firstDuty: other.gorevVeyaIzin,
+        secondDate: activity.tarih, secondDuty: assignment.gorevVeyaIzin,
       )) {
-        descriptions.add(
-          '${otherActivity.tarih} • ${otherActivity.faaliyetAdi} • '
-          '${other.gorevVeyaIzin}',
-        );
+        descriptions.add('${otherActivity.tarih} • ${otherActivity.faaliyetAdi} • ${other.gorevVeyaIzin}');
+      }
+    }
+    final coveredDates = DutyCoverage.coveredDates(
+        startDate: activity.tarih, duty: assignment.gorevVeyaIzin);
+    final reports = await (db.select(db.raporKayitTable)
+          ..where((r) => r.personelId.equals(assignment.personelId)))
+        .get();
+    for (final report in reports) {
+      if (coveredDates.any((d) =>
+          d.compareTo(report.raporBaslangic) >= 0 &&
+          d.compareTo(report.raporBitis) <= 0)) {
+        descriptions.add('${report.raporBaslangic}..${report.raporBitis} • ${DutyOrLeaveType.raporlu}');
       }
     }
     return descriptions;

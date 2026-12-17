@@ -219,11 +219,31 @@ class MonthlyBatchRosterExporter {
   /// each day as its own standalone file inside the archive.
   static List<int> buildZipBytes(List<MonthlyBatchGeneratedFile> files) {
     final archive = Archive();
+    final usedLower = <String>{};
     for (final file in files) {
+      var name = file.fileName.split(RegExp(r'[/\\]')).last;
+      if (!usedLower.add(name.toLowerCase())) {
+        final dot = name.lastIndexOf('.');
+        final stem = dot < 0 ? name : name.substring(0, dot);
+        final ext = dot < 0 ? '' : name.substring(dot);
+        var suffix = 2;
+        while (true) {
+          final candidate = '${stem}_$suffix$ext';
+          if (usedLower.add(candidate.toLowerCase())) {
+            name = candidate;
+            break;
+          }
+          suffix++;
+        }
+      }
       archive.addFile(
-        ArchiveFile(file.fileName, file.bytes.length, file.bytes),
+        ArchiveFile(name, file.bytes.length, file.bytes),
       );
     }
-    return ZipEncoder().encode(archive) ?? const <int>[];
+    final encoded = ZipEncoder().encode(archive);
+    if (encoded == null) {
+      throw StateError('Failed to encode ZIP archive');
+    }
+    return encoded;
   }
 }

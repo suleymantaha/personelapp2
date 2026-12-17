@@ -50,6 +50,7 @@ class ActivityAssignmentDetails extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(userSessionProvider);
     final isAdmin = session?.isAdmin ?? false;
+    final authority = isAdmin ? null : ref.watch(commanderAuthorityProvider).valueOrNull;
     final allPersonnelAsync = ref.watch(historicalPersonnelProvider);
     final personnelList = allPersonnelAsync.value ?? [];
     final pMap = {for (final p in personnelList) p.id: p};
@@ -59,10 +60,9 @@ class ActivityAssignmentDetails extends ConsumerWidget {
       if (session?.timId == null) {
         filteredAssignments = const <FaaliyetPersonelAtamaTableData>[];
       } else {
-        filteredAssignments = filteredAssignments.where((a) {
-          final authority = ref.watch(commanderAuthorityProvider).valueOrNull;
-          return authority != null && a.gorevTimId == authority;
-        }).toList();
+        filteredAssignments = filteredAssignments
+            .where((a) => authority != null && a.gorevTimId == authority)
+            .toList();
       }
     }
 

@@ -221,14 +221,14 @@ BulkParseResult _parseBulkText(
       // then continue parsing only the meaningful remainder as personnel.
       if (dateMatch != null) {
         final previousDate = currentDate;
+        if (personnel.isNotEmpty &&
+            previousDate != null &&
+            previousDate != dateMatch) {
+          flushBlock();
+        }
         currentDate = dateMatch;
         line = _removeDateAndDayWords(line);
         if (line.isEmpty) {
-          if (personnel.isNotEmpty &&
-              previousDate != null &&
-              previousDate != dateMatch) {
-            flushBlock();
-          }
           continue;
         }
       }

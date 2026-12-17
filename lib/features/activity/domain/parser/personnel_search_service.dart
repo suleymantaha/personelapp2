@@ -21,6 +21,9 @@ class PersonnelSearchService {
     }
 
     final cleanQuery = _sanitizeString(query);
+    if (cleanQuery.isEmpty) {
+      return const [];
+    }
     final queryTokens =
         cleanQuery.split(' ').where((e) => e.isNotEmpty).toSet();
 
@@ -176,7 +179,11 @@ class PersonnelSearchService {
     int prefixLength = 0;
     final minLen = s1.length < s2.length ? s1.length : s2.length;
     for (int i = 0; i < minLen && i < 4; i++) {
-      if (s1[i] == s2[i]) prefixLength++;
+      if (s1[i] == s2[i]) {
+        prefixLength++;
+      } else {
+        break;
+      }
     }
 
     return jaro + (0.1 * prefixLength * (1 - jaro));

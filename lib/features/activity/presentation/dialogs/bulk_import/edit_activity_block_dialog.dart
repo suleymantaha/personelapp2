@@ -313,10 +313,10 @@ class _EditActivityBlockDialogState extends State<EditActivityBlockDialog> {
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             ),
             items: _teamDropdownOptions.map((t) {
-              return DropdownMenuItem(
-                value: t,
-                child: Text(t),
-              );
+              final label = t == _defaultTeamOption
+                  ? context.l10n.bulkImportSelectTeam
+                  : (t == _customTeamOption ? context.l10n.bulkImportCustomTeamName : t);
+              return DropdownMenuItem(value: t, child: Text(label));
             }).toList(),
             onChanged: (val) {
               if (val != null) _selectTeam(val);
@@ -372,7 +372,7 @@ class _EditActivityBlockDialogState extends State<EditActivityBlockDialog> {
                 firstDate: DateTime(2020),
                 lastDate: DateTime(2035),
               );
-              if (picked != null) {
+              if (picked != null && mounted) {
                 setState(() => _selectedDate = picked);
               }
             },

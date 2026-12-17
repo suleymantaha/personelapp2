@@ -27,16 +27,28 @@ List<int> _generateMultiSheetMilitaryExcelBytes({
 
   final output = Excel.createExcel();
   final builtList = <_BuiltRosterSheet>[];
-  final usedNames = <String>{};
+  final usedNamesUpper = <String>{};
 
-  for (final day in days) {
-    var safeName = day.sheetName
+  for (var idx = 0; idx < days.length; idx++) {
+    final day = days[idx];
+    var baseName = day.sheetName
         .replaceAll(RegExp(r'[:\\/?*\[\]]'), '')
+        .replaceAll(RegExp(r"^'+|'+$"), '')
         .trim();
-    if (safeName.isEmpty) safeName = day.tarih.substring(8, 10);
-    if (safeName.length > 31) safeName = safeName.substring(0, 31);
-    while (!usedNames.add(safeName)) {
-      safeName = '${safeName}_';
+    if (baseName.isEmpty) baseName = 'Liste_${idx + 1}';
+    if (baseName.length > 31) baseName = baseName.substring(0, 31).trim();
+    if (baseName.isEmpty) baseName = 'Liste_${idx + 1}';
+
+    var safeName = baseName;
+    var suffix = 2;
+    while (!usedNamesUpper.add(safeName.toUpperCase())) {
+      final tag = '_$suffix';
+      final maxPrefixLen = 31 - tag.length;
+      final prefix = baseName.length > maxPrefixLen
+          ? baseName.substring(0, maxPrefixLen).trim()
+          : baseName;
+      safeName = '$prefix$tag';
+      suffix++;
     }
 
     final built = _buildMilitaryRosterSheet(
@@ -62,12 +74,14 @@ List<int> _generateMultiSheetMilitaryExcelBytes({
 
   output.setDefaultSheet(builtList.first.sheetName);
   if (output.tables.containsKey('Sheet1') &&
-      !usedNames.contains('Sheet1')) {
+      !usedNamesUpper.contains('SHEET1')) {
     output.delete('Sheet1');
   }
 
   final encoded = output.encode();
-  if (encoded == null) return <int>[];
+  if (encoded == null) {
+    throw StateError('Failed to encode multi-sheet Excel workbook');
+  }
   return _applyMultiSheetPrintSettings(encoded, builtList);
 }
 
@@ -91,7 +105,8 @@ List<int> _applyMultiSheetPrintSettings(
   final definedBuffer = StringBuffer();
   for (var i = 0; i < sheets.length; i++) {
     final s = sheets[i];
-    final escaped = s.sheetName.replaceAll("'", "''");
+    final escaped =
+        MilitaryRosterExporter.escapeXml(s.sheetName.replaceAll("'", "''"));
     definedBuffer
       ..write('<definedName name="_xlnm.Print_Area" localSheetId="$i">')
       ..write("'$escaped'!\$A\$1:\$G\$${s.lastPrintRowNumber}")

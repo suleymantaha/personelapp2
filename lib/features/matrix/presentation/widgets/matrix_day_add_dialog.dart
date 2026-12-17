@@ -186,22 +186,16 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
             }
           } else {
             await repo.assignOrMoveOnMatrixDate(
-              personelId: item.personnelId,
-              targetDate: _dateStr,
-              duty: item.duty,
-              actor: widget.session,
-              newActivityName: cardName,
-              note: item.note,
+              personelId: item.personnelId, targetDate: _dateStr,
+              duty: item.duty, actor: widget.session, newActivityName: cardName,
+              note: item.note, taskTeamId: item.teamId, isOutsideTeam: item.isOutsideTeam,
             );
           }
         } else {
           await repo.assignOrMoveOnMatrixDate(
-            personelId: item.personnelId,
-            targetDate: _dateStr,
-            duty: item.duty,
-            actor: widget.session,
-            newActivityName: cardName,
-            note: item.note,
+            personelId: item.personnelId, targetDate: _dateStr,
+            duty: item.duty, actor: widget.session, newActivityName: cardName,
+            note: item.note, taskTeamId: item.teamId, isOutsideTeam: item.isOutsideTeam,
           );
         }
       }

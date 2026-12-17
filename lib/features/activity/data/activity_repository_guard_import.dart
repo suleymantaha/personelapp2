@@ -44,9 +44,12 @@ extension GuardImportRepository on ActivityRepository {
         innerJoin(people, people.id.equalsExp(assignments.personelId)),
       ])
             ..where(activities.tarih.equals(request.tarih) &
+                assignments.durum.equals(AssignmentStatus.reddedildi).not() &
                 assignments.personelId.isIn(guards.map((a) => a.personnelId))))
           .get();
+      final seenGuardIds = <int>{};
       for (final guard in guards) {
+        if (!seenGuardIds.add(guard.personnelId)) continue;
         final matches = rows
             .where(
                 (r) => r.readTable(assignments).personelId == guard.personnelId)
@@ -101,8 +104,10 @@ extension GuardImportRepository on ActivityRepository {
         for (final request in requests) {
           await _requirePersonnelScope(actor, request.personnelAssignments);
           final pending = <PersonnelAssignmentInput>[];
+          final seenInRequest = <int>{};
           int? target;
           for (final a in request.personnelAssignments) {
+            if (!seenInRequest.add(a.personnelId)) continue;
             final match = current
                 .where((r) =>
                     r.date == request.tarih &&

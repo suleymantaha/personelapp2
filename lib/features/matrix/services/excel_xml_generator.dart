@@ -180,7 +180,10 @@ class ExcelXmlGenerator {
     sheet.setColumnWidth(totalXCol, 12);
 
     final encoded = excel.encode();
-    return encoded ?? <int>[];
+    if (encoded == null) {
+      throw StateError('Failed to encode matrix Excel workbook');
+    }
+    return encoded;
   }
 
   /// Cleans up old exported XML/XLSX files and roster_export_* temp folders
@@ -193,31 +196,35 @@ class ExcelXmlGenerator {
       final entities = dir.listSync();
       final now = DateTime.now();
       for (final entity in entities) {
-        if (entity is Directory) {
-          final name = entity.uri.pathSegments
-              .where((segment) => segment.isNotEmpty)
-              .lastOrNull;
-          if (name != null && name.startsWith('roster_export_')) {
-            final files =
-                entity.listSync(recursive: true).whereType<File>().toList();
-            var newestModified = files.isEmpty
-                ? entity.statSync().modified
-                : files.first.statSync().modified;
-            for (final file in files.skip(1)) {
-              final m = file.statSync().modified;
-              if (m.isAfter(newestModified)) newestModified = m;
+        try {
+          if (entity is Directory) {
+            final name = entity.uri.pathSegments
+                .where((segment) => segment.isNotEmpty)
+                .lastOrNull;
+            if (name != null && name.startsWith('roster_export_')) {
+              final files =
+                  entity.listSync(recursive: true).whereType<File>().toList();
+              var newestModified = files.isEmpty
+                  ? entity.statSync().modified
+                  : files.first.statSync().modified;
+              for (final file in files.skip(1)) {
+                final m = file.statSync().modified;
+                if (m.isAfter(newestModified)) newestModified = m;
+              }
+              if (now.difference(newestModified).inDays >= 1) {
+                await entity.delete(recursive: true);
+              }
             }
-            if (now.difference(newestModified).inDays >= 1) {
-              await entity.delete(recursive: true);
+          } else if (entity is File &&
+              (entity.path.endsWith('Faaliyet_Matrisi.xlsx') ||
+                  entity.path.contains('Faaliyet_Matrisi_'))) {
+            final stat = entity.statSync();
+            if (now.difference(stat.modified).inDays >= 1) {
+              await entity.delete();
             }
           }
-        } else if (entity is File &&
-            (entity.path.endsWith('Faaliyet_Matrisi.xlsx') ||
-                entity.path.contains('Faaliyet_Matrisi_'))) {
-          final stat = entity.statSync();
-          if (now.difference(stat.modified).inDays >= 1) {
-            await entity.delete();
-          }
+        } on Exception catch (_) {
+          // Skip individual locked/inaccessible temp files and continue cleanup.
         }
       }
     } on Exception catch (_) {}
