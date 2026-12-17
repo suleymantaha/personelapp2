@@ -1,7 +1,34 @@
 import 'dart:ui' show Locale;
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
+import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
+
+int compareAnalyticsPersonnelOrder({
+  required int idA,
+  required String nameA,
+  required String rankA,
+  required int? sortOrderA,
+  required int idB,
+  required String nameB,
+  required String rankB,
+  required int? sortOrderB,
+}) {
+  if (sortOrderA != sortOrderB) {
+    if (sortOrderA == null) return 1;
+    if (sortOrderB == null) return -1;
+    return sortOrderA.compareTo(sortOrderB);
+  }
+  final hasRankA = rankA.trim().isNotEmpty;
+  final hasRankB = rankB.trim().isNotEmpty;
+  if (hasRankA != hasRankB) return hasRankA ? -1 : 1;
+  if (hasRankA && hasRankB) {
+    final byRank = getRankWeight(rankA).compareTo(getRankWeight(rankB));
+    if (byRank != 0) return byRank;
+  }
+  final byName = nameA.compareTo(nameB);
+  return byName != 0 ? byName : idA.compareTo(idB);
+}
 
 DateTime analyticsDate(String value) {
   final date = DateTime.tryParse(value);
@@ -15,12 +42,13 @@ DateTime analyticsDate(String value) {
 }
 
 class AnalyticsFilter {
-  AnalyticsFilter(
-      {required this.start,
-      required this.end,
-      this.teamId,
-      this.duty,
-      this.status = AssignmentStatus.onaylandi}) {
+  AnalyticsFilter({
+    required this.start,
+    required this.end,
+    this.teamId,
+    this.duty,
+    this.status = AssignmentStatus.onaylandi,
+  }) {
     final startD = analyticsDate(start);
     final endD = analyticsDate(end);
     final days = DateTime.utc(endD.year, endD.month, endD.day)
@@ -33,16 +61,18 @@ class AnalyticsFilter {
     if (![
       AssignmentStatus.onaylandi,
       AssignmentStatus.beklemede,
-      AssignmentStatus.reddedildi
+      AssignmentStatus.reddedildi,
     ].contains(status)) {
       throw ArgumentError.value(status, 'status');
     }
   }
+
   final String start;
   final String end;
   final int? teamId;
   final String? duty;
   final String status;
+
   @override
   bool operator ==(Object other) =>
       other is AnalyticsFilter &&
@@ -51,28 +81,52 @@ class AnalyticsFilter {
       teamId == other.teamId &&
       duty == other.duty &&
       status == other.status;
+
   @override
   int get hashCode => Object.hash(start, end, teamId, duty, status);
 }
 
+class AnalyticsRosterPerson {
+  const AnalyticsRosterPerson({
+    required this.personnelId,
+    required this.personnelName,
+    required this.teamId,
+    required this.teamName,
+    this.rank = '',
+    this.sortOrder,
+  });
+
+  final int personnelId;
+  final String personnelName;
+  final String rank;
+  final int? sortOrder;
+  final int? teamId;
+  final String teamName;
+}
+
 class AnalyticsEntry {
-  AnalyticsEntry(
-      {required this.activityId,
-      required this.activityName,
-      required this.sourceDate,
-      required this.personnelId,
-      required this.personnelName,
-      required this.teamId,
-      required this.teamName,
-      required this.duty,
-      required this.status,
-      required List<String> coveredDates})
-      : coveredDates = List.unmodifiable(coveredDates);
+  AnalyticsEntry({
+    required this.activityId,
+    required this.activityName,
+    required this.sourceDate,
+    required this.personnelId,
+    required this.personnelName,
+    required this.teamId,
+    required this.teamName,
+    required this.duty,
+    required this.status,
+    required List<String> coveredDates,
+    this.rank = '',
+    this.sortOrder,
+  }) : coveredDates = List.unmodifiable(coveredDates);
+
   final int activityId;
   final String activityName;
   final String sourceDate;
   final int personnelId;
   final String personnelName;
+  final String rank;
+  final int? sortOrder;
   final int? teamId;
   final String teamName;
   final String duty;
@@ -99,8 +153,7 @@ class AnalyticsMetrics {
         continue;
       }
       participationsSet.add((entry.teamId, entry.duty, entry.activityId));
-      tasks
-          .add((entry.teamId, entry.duty, entry.activityId, entry.personnelId));
+      tasks.add((entry.teamId, entry.duty, entry.activityId, entry.personnelId));
     }
     participations = participationsSet.length;
     dutyDays = days.length;
@@ -108,6 +161,7 @@ class AnalyticsMetrics {
     personnelTasks = tasks.length;
     personnelDays = personDays.length;
   }
+
   late final int participations;
   late final int dutyDays;
   late final int uniquePersonnel;
@@ -122,46 +176,45 @@ class AnalyticsMonth {
 }
 
 class TeamAnalytics {
-  TeamAnalytics(
-      {required this.filter,
-      required Iterable<AnalyticsEntry> entries,
-      Iterable<AnalyticsEntry> unknownEntries = const [],
-      Map<int, String> teams = const {},
-      Iterable<String>? availableDuties,
-      this.currentHeadcount,
-      this.headcountAsOf,
-      this.duplicateAssignments = 0,
-      this.possibleDuplicateActivities = 0,
-      Map<int, int> leaveDaysByPersonnel = const {}})
-      : entries = List.unmodifiable(entries),
+  TeamAnalytics({
+    required this.filter,
+    required Iterable<AnalyticsEntry> entries,
+    Iterable<AnalyticsEntry> unknownEntries = const [],
+    Iterable<AnalyticsRosterPerson> rosterPersonnel = const [],
+    Map<int, String> teams = const {},
+    Iterable<String>? availableDuties,
+    this.currentHeadcount,
+    this.headcountAsOf,
+    this.duplicateAssignments = 0,
+    this.possibleDuplicateActivities = 0,
+    Map<int, int> leaveDaysByPersonnel = const {},
+  })  : entries = List.unmodifiable(entries),
         unknownEntries = List.unmodifiable(unknownEntries),
+        rosterPersonnel = List.unmodifiable(rosterPersonnel),
         teams = Map.unmodifiable(teams),
         leaveDaysByPersonnel = Map.unmodifiable(leaveDaysByPersonnel),
         availableDuties = List.unmodifiable(
-            (availableDuties ?? entries.map((e) => e.duty)).toSet().toList()
-              ..sort());
+          (availableDuties ?? entries.map((e) => e.duty)).toSet().toList()
+            ..sort(),
+        );
+
   final AnalyticsFilter filter;
   final List<AnalyticsEntry> entries;
   final List<AnalyticsEntry> unknownEntries;
+  final List<AnalyticsRosterPerson> rosterPersonnel;
   final Map<int, String> teams;
   final Map<int, int> leaveDaysByPersonnel;
   final List<String> availableDuties;
-
-  /// Current active roster snapshot, not the headcount of the selected period.
   final int? currentHeadcount;
   final DateTime? headcountAsOf;
   final int duplicateAssignments;
   final int possibleDuplicateActivities;
 
-  /// One ordering for every analytics surface, aligned with personnel and
-  /// activity screens. Unknown/custom names remain after the official squads.
   List<int> sortTeamIds(Iterable<int> ids) {
     final sorted = ids.toSet().toList();
     sorted.sort((a, b) {
       final nameA = teams[a];
       final nameB = teams[b];
-      // Historical records with no surviving team name come after named
-      // squads. Sorting their IDs numerically avoids 'Tim #10' < 'Tim #2'.
       if (nameA == null || nameB == null) {
         if (nameA == null && nameB == null) return a.compareTo(b);
         return nameA == null ? 1 : -1;
@@ -175,11 +228,9 @@ class TeamAnalytics {
     return sorted;
   }
 
-  /// Timlerin görev raporlarındaki sırası (aktif filtre sonuçları).
   List<int> get orderedTeamIds =>
       sortTeamIds(entries.map((e) => e.teamId).whereType<int>());
 
-  /// Filtrede mevcut tüm yetkili timler; görev kaydı olmayanlar da dahil.
   List<int> get orderedAvailableTeamIds => sortTeamIds(teams.keys);
 
   int get unknownTeamAssignments => unknownEntries.length;
@@ -187,6 +238,7 @@ class TeamAnalytics {
       AnalyticsMetrics(entries, filter.start, filter.end);
   List<String> get duties =>
       (entries.map((e) => e.duty).toSet().toList()..sort());
+
   List<AnalyticsMonth> get monthly {
     final result = <AnalyticsMonth>[];
     var month = analyticsDate(filter.start);
@@ -197,14 +249,16 @@ class TeamAnalytics {
       final last = DateTime(month.year, month.month + 1, 0);
       final monthStart = '$label-01';
       final monthEnd = '$label-${last.day.toString().padLeft(2, '0')}';
-      result.add(AnalyticsMonth(
+      result.add(
+        AnalyticsMonth(
           label,
           AnalyticsMetrics(
-              entries,
-              monthStart.compareTo(filter.start) < 0
-                  ? filter.start
-                  : monthStart,
-              monthEnd.compareTo(filter.end) > 0 ? filter.end : monthEnd)));
+            entries,
+            monthStart.compareTo(filter.start) < 0 ? filter.start : monthStart,
+            monthEnd.compareTo(filter.end) > 0 ? filter.end : monthEnd,
+          ),
+        ),
+      );
       month = DateTime(month.year, month.month + 1);
     }
     return List.unmodifiable(result);
@@ -215,13 +269,17 @@ class TeamAnalytics {
     return TeamAnalytics(
       filter: filter,
       entries: entries.where((e) => e.teamId == id),
+      rosterPersonnel: rosterPersonnel.where((p) => p.teamId == id),
       teams: {id: teams[id] ?? l10n.analyticsTeamFallbackName(id)},
       leaveDaysByPersonnel: leaveDaysByPersonnel,
     );
   }
+
   TeamAnalytics forDuty(String duty) => TeamAnalytics(
-      filter: filter,
-      entries: entries.where((e) => e.duty == duty),
-      teams: teams,
-      leaveDaysByPersonnel: leaveDaysByPersonnel);
+        filter: filter,
+        entries: entries.where((e) => e.duty == duty),
+        rosterPersonnel: rosterPersonnel,
+        teams: teams,
+        leaveDaysByPersonnel: leaveDaysByPersonnel,
+      );
 }

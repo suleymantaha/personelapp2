@@ -162,12 +162,16 @@ class PersonnelXView extends StatelessWidget {
               if (personA != null && personB != null) {
                 return comparePersonnelWithinTeam(personA, personB);
               }
-              if (personA != null) return -1;
-              if (personB != null) return 1;
-              final byName = a.personnelName.compareTo(b.personnelName);
-              return byName != 0
-                  ? byName
-                  : a.personnelId.compareTo(b.personnelId);
+              return compareAnalyticsPersonnelOrder(
+                idA: a.personnelId,
+                nameA: a.personnelName,
+                rankA: a.rank,
+                sortOrderA: a.sortOrder,
+                idB: b.personnelId,
+                nameB: b.personnelName,
+                rankB: b.rank,
+                sortOrderB: b.sortOrder,
+              );
             });
           final teamInfo = tid == null ? null : summary.teamById(tid);
           final teamName = teamInfo?.teamName ?? members.first.teamName;

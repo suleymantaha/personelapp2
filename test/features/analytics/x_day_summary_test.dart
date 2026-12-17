@@ -3,11 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
+import 'package:personelapp2/features/analytics/domain/period_duty_ledger.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
 import 'package:personelapp2/features/analytics/domain/x_day_summary.dart';
-import 'package:personelapp2/features/analytics/presentation/analytics_balance_hero.dart';
 import 'package:personelapp2/features/analytics/presentation/personnel_x_view.dart';
-import 'package:personelapp2/features/analytics/presentation/team_load_range_card.dart';
+import 'package:personelapp2/features/analytics/presentation/team_comparison_tab.dart';
+import 'package:personelapp2/features/analytics/presentation/widgets/analytics_kpi_strip.dart';
 import 'package:personelapp2/features/analytics/services/monthly_analytics_pdf_exporter.dart';
 
 void main() {
@@ -45,7 +46,6 @@ void main() {
       currentHeadcount: 10,
       leaveDaysByPersonnel: const {10: 15},
       entries: [
-        // Ali: same day (Oct 2) two different duties => 1 net X day, 2 tasks.
         entry(
           activityId: 1,
           personId: 10,
@@ -66,7 +66,6 @@ void main() {
           sourceDate: '2026-10-02',
           coveredDates: const ['2026-10-02'],
         ),
-        // Ali: 2-day duty spanning Oct 5-6 => +2 net X days (total 3 X).
         entry(
           activityId: 3,
           personId: 10,
@@ -77,7 +76,6 @@ void main() {
           sourceDate: '2026-10-05',
           coveredDates: const ['2026-10-05', '2026-10-06'],
         ),
-        // Veli: 25 consecutive X days (no artificial cap).
         for (var day = 1; day <= 25; day++)
           entry(
             activityId: 100 + day,
@@ -101,12 +99,10 @@ void main() {
     expect(summary.balanceScore, inInclusiveRange(0, 100));
     expect(summary.insights, isNotEmpty);
 
-    // Veli: 25 consecutive days.
     expect(summary.personnel.first.personnelName, 'Veli Kaya');
     expect(summary.personnel.first.xDays, 25);
     expect(summary.personnel.first.maxConsecutiveXDays, 25);
 
-    // Ali: 3 X days, 15 leave days => availableDays = 16, effectiveRate = 3/16.
     final ali = summary.personnel.last;
     expect(ali.personnelName, 'Ali Yılmaz');
     expect(ali.xDays, 3);
@@ -126,7 +122,7 @@ void main() {
   });
 
   testWidgets(
-      'V2 cockpit hero, team range card, and duty-grouped ribbon render and sort',
+      'V3 KPI strip, team comparison cards, and duty-grouped ribbon render and sort',
       (tester) async {
     final data = TeamAnalytics(
       filter: period,
@@ -134,7 +130,6 @@ void main() {
       currentHeadcount: 8,
       leaveDaysByPersonnel: const {10: 25},
       entries: [
-        // Zeynep: 4 X days + 25 leave days => available 6 => 67% effective
         for (var day = 1; day <= 4; day++)
           entry(
             activityId: day,
@@ -146,7 +141,6 @@ void main() {
             sourceDate: '2026-10-0$day',
             coveredDates: ['2026-10-0$day'],
           ),
-        // Ahmet: 6 X days (0 leave) => available 31 => 19% effective
         for (var day = 1; day <= 3; day++)
           entry(
             activityId: 50 + day,
@@ -163,29 +157,31 @@ void main() {
           ),
       ],
     );
-    final summary = AnalyticsExecutiveSummary.fromAnalytics(data);
+    final ledger = PeriodDutyLedger.fromAnalytics(data);
+    final summary = AnalyticsExecutiveSummary.fromLedger(ledger);
 
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: ListView(
           children: [
-            AnalyticsBalanceHero(summary: summary),
-            TeamLoadRangeCard(summary: summary),
+            AnalyticsKpiStrip(ledger: ledger),
+            TeamComparisonTab(ledger: ledger),
             PersonnelXView(summary: summary),
           ],
         ),
       ),
     ));
 
-    expect(find.byKey(const ValueKey('analytics-balance-hero')), findsOneWidget);
-    expect(find.byKey(const ValueKey('team-load-range-card')), findsOneWidget);
-    expect(find.byKey(const ValueKey('x-group-1')), findsOneWidget);
-    expect(find.byKey(const ValueKey('x-group-2')), findsOneWidget);
-    expect(find.byKey(const ValueKey('x-person-10')), findsNothing);
-    expect(find.text('10 X'), findsOneWidget);
+    expect(find.byKey(const ValueKey('analytics-kpi-strip')), findsOneWidget);
+    expect(find.byKey(const ValueKey('team-compare-card-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('team-compare-card-2')), findsOneWidget);
 
-    // Expand 1-B Timi group card to reveal Zeynep and her ribbon.
     final group1 = find.byKey(const ValueKey('x-group-1'));
+    await tester.scrollUntilVisible(
+      group1,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(group1);
     await tester.pumpAndSettle();
     await tester.tap(group1);
@@ -193,8 +189,12 @@ void main() {
     expect(find.byKey(const ValueKey('x-person-10')), findsOneWidget);
     expect(find.byKey(const ValueKey('x-ribbon-10')), findsOneWidget);
 
-    // Expand 2-B Timi group card to reveal Ahmet and his ribbon.
     final group2 = find.byKey(const ValueKey('x-group-2'));
+    await tester.scrollUntilVisible(
+      group2,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(group2);
     await tester.pumpAndSettle();
     await tester.tap(group2);

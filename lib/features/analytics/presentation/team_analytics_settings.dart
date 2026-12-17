@@ -87,7 +87,7 @@ void showAnalyticsMethodology(BuildContext context) => showDialog<void>(
       return AlertDialog(
         title: Text(l10n.analyticsMethodologyDialogTitle),
         content: SingleChildScrollView(
-          child: Text(l10n.analyticsMethodologyDialogBody),
+          child: Text(l10n.analyticsV3MethodologyBody),
         ),
         actions: [
           TextButton(

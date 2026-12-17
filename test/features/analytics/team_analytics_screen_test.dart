@@ -1,164 +1,270 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/features/analytics/domain/team_analytics.dart';
 import 'package:personelapp2/features/analytics/presentation/team_analytics_provider.dart';
 import 'package:personelapp2/features/analytics/presentation/team_analytics_screen.dart';
 
 void main() {
+  final october = AnalyticsFilter(start: '2026-10-01', end: '2026-10-31');
+
+  TeamAnalytics buildSampleData(AnalyticsFilter filter) {
+    final roster = [
+      for (var i = 1; i <= 4; i++)
+        AnalyticsRosterPerson(
+          personnelId: i,
+          personnelName: '1B Personel $i',
+          rank: 'Er',
+          teamId: 1,
+          teamName: '1-B Timi',
+        ),
+      const AnalyticsRosterPerson(
+        personnelId: 50,
+        personnelName: '2B Sıfır Görevli',
+        rank: 'Onb.',
+        teamId: 2,
+        teamName: '2-B Timi',
+      ),
+    ];
+
+    final allEntries = <AnalyticsEntry>[
+      for (var day = 2; day <= 5; day++)
+        for (var pid = 1; pid <= 3; pid++)
+          AnalyticsEntry(
+            activityId: 100 + day,
+            activityName: 'Gülüşkür Operasyonu',
+            sourceDate: '2026-10-0$day',
+            personnelId: pid,
+            personnelName: '1B Personel $pid',
+            teamId: 1,
+            teamName: '1-B Timi',
+            duty: 'GÜLÜŞKÜR',
+            status: 'onaylandi',
+            coveredDates: ['2026-10-0$day'],
+          ),
+      AnalyticsEntry(
+        activityId: 200,
+        activityName: 'Nizamiye Nöbeti',
+        sourceDate: '2026-10-10',
+        personnelId: 1,
+        personnelName: '1B Personel 1',
+        teamId: 1,
+        teamName: '1-B Timi',
+        duty: 'NÖBETÇİ',
+        status: 'onaylandi',
+        coveredDates: const ['2026-10-10'],
+      ),
+    ];
+
+    final filtered = allEntries.where((e) {
+      if (e.status != filter.status) return false;
+      if (filter.teamId != null && e.teamId != filter.teamId) return false;
+      if (filter.duty != null && e.duty != filter.duty) return false;
+      return true;
+    }).toList();
+
+    return TeamAnalytics(
+      filter: filter,
+      teams: const {1: '1-B Timi', 2: '2-B Timi'},
+      rosterPersonnel: roster
+          .where((p) => filter.teamId == null || p.teamId == filter.teamId),
+      currentHeadcount: 5,
+      availableDuties: const ['GÜLÜŞKÜR', 'NÖBETÇİ'],
+      entries: filtered,
+    );
+  }
+
+  Finder mainScrollable() => find.descendant(
+        of: find.byKey(const ValueKey('analytics-main-scroll')),
+        matching: find.byType(Scrollable),
+      ).first;
+
   for (final width in [320.0, 1280.0]) {
     for (final brightness in Brightness.values) {
-      testWidgets('analytics $width $brightness filters and drill down',
-          (tester) async {
-        tester.view.physicalSize = Size(width, 1000);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final initial = AnalyticsFilter(start: '2026-10-01', end: '2026-10-31');
-        final entry = AnalyticsEntry(
-            activityId: 7,
-            activityName: 'Özel Faaliyet',
-            sourceDate: '2026-10-02',
-            personnelId: 1,
-            personnelName: 'Test Personeli',
-            teamId: 1,
-            teamName: '1-B',
-            duty: 'HEYBET',
-            status: 'onaylandi',
-            coveredDates: ['2026-10-02']);
-        await tester.pumpWidget(ProviderScope(
-            overrides: [
-              teamAnalyticsProvider.overrideWith((ref, filter) => Stream.value(
-                  TeamAnalytics(
-                      filter: filter,
-                      entries: filter.status == 'onaylandi' ? [entry] : [],
-                      teams: {1: '1-B'},
-                      availableDuties: ['HEYBET', 'NÖBETÇİ']))),
-            ],
-            child: MaterialApp(
+      testWidgets(
+        'V3 3-tab analytics screen ($width px, $brightness) renders KPIs, scale filter, matrix cell sheet, and 0-X workload sorting',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 1000);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+
+          await tester.pumpWidget(
+            ProviderScope(
+              overrides: [
+                teamAnalyticsProvider.overrideWith(
+                  (ref, filter) => Stream.value(buildSampleData(filter)),
+                ),
+              ],
+              child: MaterialApp(
                 theme: ThemeData(brightness: brightness),
-                home: TeamAnalyticsScreen(initialFilter: initial))));
-        await tester.pumpAndSettle();
-        expect(find.text('Tim Görev Analizi'), findsOneWidget);
-        expect(find.text('Tim Görev Raporu'), findsOneWidget);
-        expect(find.textContaining('Personel görevlendirilen timler:'),
-            findsOneWidget);
-        expect(find.text('Görev Karşılaştırması'), findsNothing);
-        expect(tester.takeException(), isNull);
-
-        await tester.tap(find.text('1-B'));
-        await tester.pumpAndSettle();
-        // Primary report: one tap opens the recorded activity and personnel.
-        final reportDuty = find.byKey(const ValueKey('report-duty-1-HEYBET'));
-        await tester.ensureVisible(reportDuty);
-        await tester.tap(reportDuty);
-        await tester.pumpAndSettle();
-        expect(find.text('1-B · HEYBET'), findsOneWidget);
-        expect(find.text('Test Personeli'), findsOneWidget);
-        Navigator.of(tester.element(find.text('1-B · HEYBET'))).pop();
-        await tester.pumpAndSettle();
-
-        // Dense visualizations remain available on demand.
-        final graphToggle =
-            find.byKey(const ValueKey('report-advanced-charts'));
-        // ListView builds the optional chart section lazily on narrow screens.
-        await tester.scrollUntilVisible(graphToggle, 200,
-            scrollable: find.byType(Scrollable).first);
-        await tester.ensureVisible(graphToggle);
-        expect(find.text('Grafikler ve aylık eğilimler'), findsOneWidget);
-        await tester.tap(graphToggle);
-        await tester.pumpAndSettle();
-        expect(find.text('Aylık Görev Özeti'), findsOneWidget);
-        expect(find.text('Günlük görevlendirmeler'), findsOneWidget);
-
-        // Tim Aylık Görevleri sekmesi testi
-        final tabMonthly = find.byKey(const ValueKey('tab-monthly'));
-        await tester.ensureVisible(tabMonthly);
-        await tester.tap(tabMonthly);
-        await tester.pumpAndSettle();
-        final legacy = find.byKey(const ValueKey('monthly-legacy-detail'));
-        await tester.scrollUntilVisible(legacy, 400,
-            scrollable: find.byType(Scrollable).first);
-        await tester.pumpAndSettle();
-        final legacyHeader =
-            find.descendant(of: legacy, matching: find.byType(ListTile)).first;
-        await tester.ensureVisible(legacyHeader);
-        await tester.pumpAndSettle();
-        await tester.tap(legacyHeader);
-        await tester.pumpAndSettle();
-        expect(find.text('Timler Arası Görev Denge Analizi'), findsOneWidget);
-        expect(find.text('Aylık Tim Görev Dağılım Tablosu'), findsOneWidget);
-
-        // A single person's duty remains one participation and one person-task.
-        final dutyRow = find.byKey(const ValueKey('team-duty-1-HEYBET'));
-        // WidgetTester.ensureVisible scrolls synchronously; awaiting an
-        // animated Scrollable.ensureVisible before pumping deadlocks the test.
-        await tester.ensureVisible(dutyRow);
-        await tester.pumpAndSettle();
-        await tester.tap(dutyRow);
-        await tester.pumpAndSettle();
-        expect(find.text('Görevdeki Personel'), findsOneWidget);
-        expect(find.text('Test Personeli'), findsOneWidget);
-        expect(find.textContaining('1 kişi-görev'), findsWidgets);
-        Navigator.of(tester.element(find.text('Görevdeki Personel'))).pop();
-        await tester.pumpAndSettle();
-
-        // Personel Detayı sekmesine geçiş ve drill down
-        final tabDetails = find.byKey(const ValueKey('tab-details'));
-        await tester.scrollUntilVisible(tabDetails, -400,
-            scrollable: find.byType(Scrollable).first);
-        await tester.ensureVisible(tabDetails);
-        await tester.pumpAndSettle();
-        await tester.tap(tabDetails);
-        await tester.pumpAndSettle();
-        for (final key in [
-          'analytics-team-1',
-          'analytics-duty-1-HEYBET',
-          'analytics-date-1-HEYBET-2026-10-02',
-          'analytics-activity-1-HEYBET-2026-10-02-7'
-        ]) {
-          final tile = find.byKey(ValueKey(key));
-          await tester.scrollUntilVisible(tile, 200,
-              scrollable: find.byType(Scrollable).first);
-          final header =
-              find.descendant(of: tile, matching: find.byType(ListTile)).first;
-
-          await tester.ensureVisible(header);
+                home: TeamAnalyticsScreen(initialFilter: october),
+              ),
+            ),
+          );
           await tester.pumpAndSettle();
-          await tester.tap(header);
+
+          expect(find.text('Tim Görev Analizi'), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('analytics-kpi-strip')),
+            findsOneWidget,
+          );
+          expect(
+            find.byKey(const ValueKey('analytics-insights-strip')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+
+          // Tab 0: both active 1-B and 0-X 2-B are visible.
+          final card2 = find.byKey(const ValueKey('team-compare-card-2'));
+          await tester.scrollUntilVisible(
+            card2,
+            200,
+            scrollable: mainScrollable(),
+          );
+          expect(card2, findsOneWidget);
+
+          // Tapping duty chip on 1-B opens single LedgerCellDetailSheet in 1 tap.
+          final dutyChip =
+              find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR'));
+          await tester.scrollUntilVisible(
+            dutyChip,
+            -180,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(dutyChip);
           await tester.pumpAndSettle();
-        }
-        expect(find.text('Test Personeli'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.byKey(const ValueKey('analytics-settings')));
-        await tester.pumpAndSettle();
-        await tester
-            .ensureVisible(find.byKey(const ValueKey('analytics-status')));
-        await tester.tap(find.byKey(const ValueKey('duty-null')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('HEYBET').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('duty-HEYBET')));
-        await tester.pumpAndSettle();
-        expect(find.text('NÖBETÇİ'), findsOneWidget);
-        await tester.tap(find.text('NÖBETÇİ').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const ValueKey('analytics-status')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Bekleyen').last);
-        await tester.pumpAndSettle();
-        await tester
-            .tap(find.byKey(const ValueKey('analytics-settings-close')));
-        await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-            find.text('Açılımı yapılacak görev detayı bulunamadı.'), 250,
-            scrollable: find.byType(Scrollable).first);
-        expect(find.text('Açılımı yapılacak görev detayı bulunamadı.'),
-            findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pumpAndSettle();
-      });
+          await tester.tap(dutyChip);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('ledger-cell-detail-sheet')),
+            findsOneWidget,
+          );
+          expect(find.text('Tim Görevi'), findsWidgets);
+          expect(find.text('1B Personel 1'), findsWidgets);
+          Navigator.of(
+            tester.element(
+              find.byKey(const ValueKey('ledger-cell-detail-sheet')),
+            ),
+          ).pop();
+          await tester.pumpAndSettle();
+
+          // Scale filter: Ferdi Görevler hides GÜLÜŞKÜR and keeps NÖBETÇİ (1 X).
+          final indivChip = find.byKey(const ValueKey('scale-individualOnly'));
+          await tester.scrollUntilVisible(
+            indivChip,
+            -220,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(indivChip);
+          await tester.pumpAndSettle();
+          await tester.tap(indivChip);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR')),
+            findsNothing,
+          );
+          expect(
+            find.byKey(const ValueKey('team-duty-chip-1-NÖBETÇİ')),
+            findsOneWidget,
+          );
+
+          final allChip = find.byKey(const ValueKey('scale-all'));
+          await tester.ensureVisible(allChip);
+          await tester.pumpAndSettle();
+          await tester.tap(allChip);
+          await tester.pumpAndSettle();
+
+          // Tab 1 (Tim × Görev Matrisi): tap cross-tab cell -> opens detail sheet directly.
+          final tabMatrix = find.byKey(const ValueKey('tab-matrix'));
+          await tester.scrollUntilVisible(
+            tabMatrix,
+            150,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(tabMatrix);
+          await tester.pumpAndSettle();
+          await tester.tap(tabMatrix);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('team-duty-cross-matrix')),
+            findsOneWidget,
+          );
+          final matrixCell =
+              find.byKey(const ValueKey('matrix-cell-1-GÜLÜŞKÜR'));
+          await tester.scrollUntilVisible(
+            matrixCell,
+            150,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(matrixCell);
+          await tester.pumpAndSettle();
+          await tester.tap(matrixCell);
+          await tester.pumpAndSettle();
+          expect(
+            find.byKey(const ValueKey('ledger-cell-detail-sheet')),
+            findsOneWidget,
+          );
+          Navigator.of(
+            tester.element(
+              find.byKey(const ValueKey('ledger-cell-detail-sheet')),
+            ),
+          ).pop();
+          await tester.pumpAndSettle();
+
+          // Tab 2 (Personel Yük): lists 0-X personnel and filters by Low/0-X and Streak.
+          final tabPersonnel = find.byKey(const ValueKey('tab-personnel'));
+          await tester.scrollUntilVisible(
+            tabPersonnel,
+            -200,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(tabPersonnel);
+          await tester.pumpAndSettle();
+          await tester.tap(tabPersonnel);
+          await tester.pumpAndSettle();
+
+          final lowFilter = find.byKey(const ValueKey('person-filter-low'));
+          await tester.scrollUntilVisible(
+            lowFilter,
+            150,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(lowFilter);
+          await tester.pumpAndSettle();
+          await tester.tap(lowFilter);
+          await tester.pumpAndSettle();
+          final zeroPerson = find.byKey(const ValueKey('x-person-50'));
+          await tester.scrollUntilVisible(
+            zeroPerson,
+            150,
+            scrollable: mainScrollable(),
+          );
+          expect(zeroPerson, findsOneWidget);
+          expect(find.text('2B Sıfır Görevli'), findsOneWidget);
+
+          final streakFilter =
+              find.byKey(const ValueKey('person-filter-streak'));
+          await tester.scrollUntilVisible(
+            streakFilter,
+            -200,
+            scrollable: mainScrollable(),
+          );
+          await tester.ensureVisible(streakFilter);
+          await tester.pumpAndSettle();
+          await tester.tap(streakFilter);
+          await tester.pumpAndSettle();
+          final streakPerson = find.byKey(const ValueKey('x-person-1'));
+          await tester.scrollUntilVisible(
+            streakPerson,
+            150,
+            scrollable: mainScrollable(),
+          );
+          expect(streakPerson, findsOneWidget);
+          expect(find.byKey(const ValueKey('x-person-50')), findsNothing);
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
 }

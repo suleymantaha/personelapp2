@@ -23,12 +23,18 @@
 
 ## DEC-004 — Raporlama V2 Kokpit, Birleşik `DutyColorPalette` ve Matris İçi X Sekmesi
 - **Tarih:** 2026-12-15
-- **Durum:** ACTIVE
-- **Karar:** Çarpı (X) takibi tim odaklı hizalı kartlarla `MonthlyMatrixScreen` içine sekme (`Matris` / `Çarpı (X) Takibi`) olarak taşındı; tüm görev/izin renkleri merkezi `DutyColorPalette` üzerinde birleştirildi; analitik sayfası V2 kokpit (denge skoru, tim aralık grafiği, satır içi `PersonnelCalendarSheet` yönetimi ve 16:9 PDF/Excel özeti) yapısına geçirildi.
-- **Neden:** Çarpı gün sayısı, görev dağılımı ve tim dengesini tek bakışta sade biçimde izlemek ve ekranlar arası renk/veri kopukluğunu önlemek.
+- **Durum:** SUPERSEDED (analitik kısmı `DEC-006` ile güncellendi; `DutyColorPalette` ve Matris X sekmesi aktif)
+- **Karar:** Çarpı (X) takibi tim odaklı hizalı kartlarla `MonthlyMatrixScreen` içine sekme (`Matris` / `Çarpı (X) Takibi`) olarak taşındı; tüm görev/izin renkleri merkezi `DutyColorPalette` üzerinde birleştirildi.
+- **Neden:** Çarpı gün sayısı ve görev renklerini ekranlar arasında tutarlı yönetmek.
 
 ## DEC-005 — TEMGÜNDRAP Matbu Açıklama Şablonları
 - **Tarih:** 2026-12-15
 - **Durum:** ACTIVE
 - **Karar:** Faaliyet kayıtlarından TEMGÜNDRAP'a aktarım yapılırken görev türüne göre eşleşen yerel matbu açıklama şablonları (`TemgundrapDescriptionTemplates` + `SharedPreferences`) otomatik veya seçmeli olarak uygulanır; eşleşme yoksa kart başlığı korunur.
 - **Neden:** Standart günlük faaliyet açıklamalarının her aktarımda tekrar elle yazılmasını önlemek.
+
+## DEC-006 — Tek Kanonik `PeriodDutyLedger` ve 3 Sekmeli Tim Görev Analiz V3
+- **Tarih:** 2026-12-18
+- **Durum:** ACTIVE
+- **Karar:** Tim Görev Analizi modülü, dönem sonu aktif kadrosunu (`PersonelTable` + `TimUyelikGecmisiTable`, `0 X` görev almayan personel dahil) temel alan tek kanonik `PeriodDutyLedger` (`Adam-Gün [X]` + `Sefer`, `Tim Görevi` vs `Ferdi Görev` sınıflandırması) üzerine yeniden inşa edildi. Eski V1+V2 melez görünümler kaldırılarak `Tim Kıyaslama`, `Tim × Görev Matrisi` ve `Personel Yük` sekmeleri + tek dokunuşlu `LedgerCellDetailSheet` yapısına geçildi; Matris X sekmesi, 16:9 PDF ve Excel ihracı aynı `PeriodDutyLedger` kaynağını paylaşır.
+- **Neden:** Ekranlar arası birim/sayı uyuşmazlığını, 0-X personelin paydadan düşmesi hatasını, tek kişilik nöbetlerin tam tim görevi sayılmasını ve iç içe `ExpansionTile` tekrarlarını kalıcı olarak ortadan kaldırmak.

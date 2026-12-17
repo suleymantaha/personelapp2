@@ -5893,5 +5893,227 @@
     }
   },
   "monthlyBatchCarryoverInfoHint": "Kurallar büyük/küçük harf duyarsız eşleşir. Kaydedildiğinde ay planı yeniden hesaplanır.",
-  "monthlyBatchCarryoverSubtitle": "Önceki günden otomatik devredecek görev adları"
+  "monthlyBatchCarryoverSubtitle": "Önceki günden otomatik devredecek görev adları",
+  "analyticsExportMenuTooltip": "Dışa aktar (PDF / Excel)",
+  "analyticsExportPdfMenuItem": "16:9 Brifing PDF Özeti",
+  "analyticsExportExcelMenuItem": "Detaylı Excel Raporu (.xlsx)",
+  "analyticsScaleAll": "Tüm Görevler",
+  "analyticsScaleTeamOnly": "Tim Görevleri",
+  "analyticsScaleIndividualOnly": "Ferdi Görevler",
+  "analyticsResetToThisMonth": "Bu Ay",
+  "analyticsClearFiltersAction": "Filtreyi Temizle",
+  "analyticsKpiUnitAvgTitle": "Birlik Kişi Başı Ort.",
+  "analyticsKpiUnitAvgSub": "Toplam {totalX} X · {sefer} sefer",
+  "@analyticsKpiUnitAvgSub": {
+    "placeholders": {
+      "totalX": {
+        "type": "String"
+      },
+      "sefer": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsKpiEffectiveLoadTitle": "Müsait Güne Yük",
+  "analyticsKpiBalanceSub": "Denge: {score}/100 ({label})",
+  "@analyticsKpiBalanceSub": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsKpiTeamSpreadTitle": "Timler Arası Makas",
+  "analyticsKpiTeamSpreadValue": "{minAvg} – {maxAvg} X",
+  "@analyticsKpiTeamSpreadValue": {
+    "placeholders": {
+      "minAvg": {
+        "type": "String"
+      },
+      "maxAvg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsKpiTeamSpreadSub": "{teamCount} yetkili tim",
+  "@analyticsKpiTeamSpreadSub": {
+    "placeholders": {
+      "teamCount": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsKpiRosterTitle": "Dönem Kadrosu",
+  "analyticsKpiRosterValue": "{active} / {roster} kişi",
+  "@analyticsKpiRosterValue": {
+    "placeholders": {
+      "active": {
+        "type": "String"
+      },
+      "roster": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsKpiRosterSub": "{zeroCount} kişi 0 X · {leaveDays} İZ/RAP günü",
+  "@analyticsKpiRosterSub": {
+    "placeholders": {
+      "zeroCount": {
+        "type": "int"
+      },
+      "leaveDays": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsInsightZeroDutyPersonnel": "{count} aktif personelde henüz görev (0 X) yok",
+  "@analyticsInsightZeroDutyPersonnel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsV3TabTeamComparison": "Tim Kıyaslama",
+  "analyticsV3TabCrossMatrix": "Tim × Görev Matrisi",
+  "analyticsV3TabPersonnelWorkload": "Personel Yük",
+  "analyticsTeamCardAvgBadge": "Ort. {avg} X",
+  "@analyticsTeamCardAvgBadge": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamCardRosterLine": "Kadro: {roster} · Görev alan: {active} · 0 X: {zero} · İZ/RAP: {leaves} gün",
+  "@analyticsTeamCardRosterLine": {
+    "placeholders": {
+      "roster": {
+        "type": "int"
+      },
+      "active": {
+        "type": "int"
+      },
+      "zero": {
+        "type": "int"
+      },
+      "leaves": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamCardScaleSplit": "Tim Görevi: {teamX} X ({teamOcc} sefer) · Ferdi: {indivX} X ({indivOcc} sefer)",
+  "@analyticsTeamCardScaleSplit": {
+    "placeholders": {
+      "teamX": {
+        "type": "String"
+      },
+      "teamOcc": {
+        "type": "int"
+      },
+      "indivX": {
+        "type": "String"
+      },
+      "indivOcc": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamCardRangeCaption": "Min {minX} X — Mak. {maxX} X (Birlik ort. {unitAvg} X)",
+  "@analyticsTeamCardRangeCaption": {
+    "placeholders": {
+      "minX": {
+        "type": "int"
+      },
+      "maxX": {
+        "type": "int"
+      },
+      "unitAvg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamCardNoDutyYet": "Bu dönemde seçili kapsamda görev kaydı yok.",
+  "analyticsTeamComparisonEmpty": "Seçili kapsamda görüntülenecek yetkili tim bulunamadı.",
+  "analyticsMatrixHeaderHint": "Hücrelerde toplam Adam-Gün (X) ve sefer sayısı yer alır. Detay için hücreye dokunun.",
+  "analyticsMatrixEmptyDuties": "Seçili dönem ve filtrede görev kaydı bulunmuyor.",
+  "analyticsMatrixCellSub": "{sefer} sefer · {people} kişi",
+  "@analyticsMatrixCellSub": {
+    "placeholders": {
+      "sefer": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsMatrixRowTotalSub": "{sefer} sefer · Ort. {avg} X",
+  "@analyticsMatrixRowTotalSub": {
+    "placeholders": {
+      "sefer": {
+        "type": "int"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCellSheetStats": "{xDays} X · {sefer} sefer · {people} farklı personel",
+  "@analyticsCellSheetStats": {
+    "placeholders": {
+      "xDays": {
+        "type": "String"
+      },
+      "sefer": {
+        "type": "int"
+      },
+      "people": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsScaleBadgeTeam": "Tim Görevi",
+  "analyticsScaleBadgeIndividual": "Ferdi Görev",
+  "analyticsOccurrenceMeta": "{date} · {people} kişi · {xDays} X",
+  "@analyticsOccurrenceMeta": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "people": {
+        "type": "int"
+      },
+      "xDays": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsPersonFilterHigh": "En Çok Yük",
+  "analyticsPersonFilterLow": "En Az / 0 X",
+  "analyticsPersonFilterStreak": "Ardışık (4+ Gün)",
+  "analyticsPersonFilterByTeam": "Tim Gruplu",
+  "analyticsPersonStreakFilterEmpty": "4 veya daha fazla ardışık görev günü olan personel bulunmuyor.",
+  "analyticsPersonSearchHint": "Personel veya tim ara…",
+  "analyticsV3MethodologyBody": "• Ana Birim — Adam-Gün (X): Bir personelin görevli olduğu her takvim günü 1 X sayılır (24 saatlik ertesi güne sarkan görevler kapsadığı her gün için 1 X üretir). Aylık Matris'teki Çarpı (X) sayısıyla birebir aynıdır.\n• Dönem Kadrosu & 0 X Dahiliyeti: Dönem sonu itibarıyla aktif kadrodaki tüm personel (hiç görev almamış 0 X personel dahil) tim ortalaması, Min–Mak aralığı ve denge skoru paydasına dahildir.\n• Müsait Gün: Dönem gün sayısından personelin izin, istirahat, sevk ve sağlık raporu günleri düşülerek hesaplanır.\n• Tim Görevi vs Ferdi Görev: Aynı faaliyete bir timden en az 3 personel (veya tim mevcudunun en az %40'ı ve min. 2 kişi) katıldığında 'Tim Görevi', tekil/ikili görevlendirmeler 'Ferdi Görev' sayılır.",
+  "analyticsTeamSheetRosterHeader": "TİM KADROSU VE GÖREV YÜKÜ ({count})",
+  "@analyticsTeamSheetRosterHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamSheetOccurrencesHeader": "GÖREV SEFERLERİ ({count})",
+  "@analyticsTeamSheetOccurrencesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamSheetTapHint": "Personelin aylık takvimini açmak için satıra dokunun"
 }
