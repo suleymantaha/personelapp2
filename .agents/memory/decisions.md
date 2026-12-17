@@ -32,3 +32,9 @@
 - **Durum:** ACTIVE
 - **Karar:** Faaliyet kayıtlarından TEMGÜNDRAP'a aktarım yapılırken görev türüne göre eşleşen yerel matbu açıklama şablonları (`TemgundrapDescriptionTemplates` + `SharedPreferences`) otomatik veya seçmeli olarak uygulanır; eşleşme yoksa kart başlığı korunur.
 - **Neden:** Standart günlük faaliyet açıklamalarının her aktarımda tekrar elle yazılmasını önlemek.
+
+## DEC-006 — Merkezi Türkçe Harf Normalizasyonu ve Sessiz Export Hatası Yasağı
+- **Tarih:** 2026-12-17
+- **Durum:** ACTIVE
+- **Karar:** Türkçe `İ/I/ı/i` duyarlı arama, eşleştirme ve görev/tarih ayrıştırmasında `lib/core/utils/turkish_string_normalizer.dart` (`toUpperTr`, `toLowerTr`, `toUpperDotless`, `foldAscii`) kullanılır (`analyticsDutyLabel` mevcut test sözleşmesi gereği standart `.toUpperCase()` korur). Excel/ZIP/XML üreticilerinde `encode() ?? []` ile sessiz 0-byte dosya üretilmez; `StateError` fırlatılır ve XML/sayfa adları 31 karakter + XML-escape ile sanitize edilir.
+- **Neden:** Türkçe büyük/küçük harf kopukluklarını, bozuk XLSX/SpreadsheetML çıktılarını ve sessiz hata maskelemelerini ortadan kaldırmak (`6bbbedc`).

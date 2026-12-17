@@ -20,10 +20,12 @@
 - Bulut backend kapsam dışıdır; veriler yerel SQLite ve Excel/PDF ihracı ile yönetilir.
 - Tüm kullanıcı arayüzü, dışa aktarım ve kullanıcı hata metinleri `lib/l10n/app_tr.arb` + `flutter gen-l10n` üzerinden yönetilir (`dart run tool/find_hardcoded.dart` UI hedefi: `0` ihlal).
 - Çarpı (X) takibi tim odaklı kartlarla `MonthlyMatrixScreen` sekmesinde (`Matris` / `Çarpı (X) Takibi`), birleşik görev renkleri `DutyColorPalette` üzerinde, analitik ise V2 kokpit + `PersonnelCalendarSheet` + 16:9 PDF/Excel yapısında çalışır; TEMGÜNDRAP aktarımında matbu açıklama şablonları desteklenir.
+- Türkçe `İ/I/ı/i` normalizasyonunda `TurkishStringNormalizer` kullanılır; Excel/ZIP/XML export'larda sessiz 0-byte çıktı yerine `StateError` ve XML-escape uygulanır (`DEC-006`).
 - Her konuşmadan öğrenen ve aksiyon alan proje içi hafıza sistemi `.agents/memory/` + `hooks.json` ile yürütülür.
 
 ## Kritik Dersler & Kırmızı Çizgiler (Özet)
 - APK tesliminde gerçek `versionCode`, imza SHA-256 eşleşmesi ve ayrı test AVD (`nizam-nobet-test`) üzerinde `adb install -r` yükseltme + veri koruma doğrulaması zorunludur.
 - Eski dal entegrasyonunda `package:material_ui/material_ui.dart`, `app_tr.arb` yerelleştirmesi ve güncel A4 sayfalama (`924a924`) uyumu birlikte doğrulanır.
+- Her kod değişikliği sonrası `dart run tool/check_file_lengths.dart` mandalı doğrulanır; `Consumer` sheet'lerinde `sheetRef` kullanılır ve `_serialized` içinde re-entrant çağrı yapılmaz (`LES-006`, `LES-007`).
 - Çalıştırılmayan test/komut için "geçti" denmez; gerçek çıktı raporlanır.
 - Secret, parola, token veya kişisel personel verisi hafıza dosyalarına ve loglara asla yazılmaz.

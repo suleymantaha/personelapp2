@@ -32,3 +32,15 @@
 - **Belirti:** `ConversationService/GetConversation` çıktısı `RUN_STATE_IDLE` görünürken ilgili konuşmanın arka plan `flutter test` veya `flutter build` komutu hala çalışıyor olabilir ve görev bittiğinde konuşma yeniden uyanıp commit atar.
 - **Kök Neden:** Asenkron arka plan komutu bekleyen konuşmalar bildirim gelene kadar sunucu tarafında `IDLE` durumunda bekler.
 - **Önleyici Aksiyon:** Paralel konuşmaları beklerken `runState == RUN_STATE_IDLE` kontrolüne ek olarak `.system_generated/tasks/` loglarını, son transcript adımını ve `git status` temizliğini doğrulamadan dal birleştirmeye başlama.
+
+## LES-006 — `WidgetRef` Gölgeleme, Re-entrant `_serialized` Deadlock ve Sınır Eksikliği Tuzakları
+- **Tarih:** 2026-12-17
+- **Belirti:** BottomSheet `Consumer` içinde dış `ref` değişkenini gölgelemek `Navigator.pop` sonrası disposed `WidgetRef` çökmesine yol açar; `TemgundrapRepository._serialized` içinden yine `_serialized` kullanan public metod çağırmak deadlock üretir; `_rankPattern` token sınırı olmadan `Erdem`/`Erkan`/`Albayrak` adlarını keser; Android 10+ Scoped Storage'da `Downloads` yazımı fallback olmadan patlar.
+- **Kök Neden:** Lifecycle/kilit re-entrancy varsayımları ve regex/platform sınır eksikliği.
+- **Önleyici Aksiyon:** Sheet/dialog `Consumer` builder'ında `sheetRef` kullan; `_serialized` kullanan repository'lerde iç çağrıları private `_write*` metoduna ayır; rütbe regex'inde zorunlu sınır `(?:\s*\.\s*|\s+|$)` kullan; dosya yazımında `getApplicationDocumentsDirectory()` fallback'i uygula.
+
+## LES-007 — Dosya Uzunluğu Mandalı (`check_file_lengths.dart`) ve Korunan Test Sözleşmeleri
+- **Tarih:** 2026-12-17
+- **Belirti:** `tool/file_length_baseline.json` içindeki mevcut dosyalar 1 satır bile büyürse `dart run tool/check_file_lengths.dart` başarısız olur; `analyticsDutyLabel`, `addAssignmentsToActivity` (`alreadyAssigned`), `MonthlyAnalyticsDay.unknownTeamAssignments` (nullable) ve `task-team-choice-*` key sözleşmelerinin değişmesi mevcut testleri kırar.
+- **Kök Neden:** Mandallı satır denetimi ve doğrudan modele/key'e bağlı regresyon testleri.
+- **Önleyici Aksiyon:** Her düzenleme sonrası `dart run tool/check_file_lengths.dart` çalıştır; sözleşmeli alan/key/status davranışlarını değiştirmeden önce ilgili testleri kontrol et.
