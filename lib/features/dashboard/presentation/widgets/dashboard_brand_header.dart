@@ -109,7 +109,7 @@ class DashboardBrandHeader extends StatelessWidget {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 10, 10, 6),
+          padding: const EdgeInsets.fromLTRB(14, 6, 10, 4),
           child: Row(
             children: [
               const DashboardBrandEmblem(size: 34),
