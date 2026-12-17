@@ -1,48 +1,14 @@
-import 'package:personelapp2/core/theme/visual_palette.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:personelapp2/core/navigation/app_navigator.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:personelapp2/core/providers/providers.dart';
-import 'package:personelapp2/features/activity/data/activity_repository.dart';
-import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
-import 'package:personelapp2/features/activity/presentation/widgets/roster_selected_cards.dart';
-import 'package:personelapp2/features/activity/services/combined_heybet_excel_service.dart';
+import 'package:personelapp2/core/navigation/app_navigator.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/roster_output_card_tile.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/roster_output_date_header.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/roster_output_summary_card.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
-
-class _SessionException implements Exception {}
-
-Future<int?> _authorizedTeam(ProviderContainer container) async {
-  final session = container.read(userSessionProvider);
-  if (session == null) throw _SessionException();
-  return container
-      .read(activityRepositoryProvider)
-      .requireOutputAuthority(session);
-}
-
-Future<List<MilitaryRosterRow>> _loadRosterRows(
-  ProviderContainer container,
-  String date,
-  List<GunlukFaaliyetTableData> sources,
-  int? selectedSquadId,
-) async {
-  final db = container.read(databaseProvider);
-  return db.transaction(() async {
-    final team = await _authorizedTeam(container);
-    final people = await db.select(db.personelTable).get();
-    final squads = await db.select(db.timTable).get();
-    return CombinedHeybetExcelService(db).buildSelected(
-      date: date,
-      sources: sources,
-      personnelById: {for (final person in people) person.id: person},
-      squadNames: {for (final squad in squads) squad.id: squad.timAdi},
-      authorizedTeamId: team,
-      selectedSquadId: selectedSquadId,
-    );
-  });
-}
+import 'package:personelapp2/features/activity/services/roster_output_loader.dart';
 
 class RosterOutputScreen extends ConsumerStatefulWidget {
   const RosterOutputScreen({
@@ -50,8 +16,10 @@ class RosterOutputScreen extends ConsumerStatefulWidget {
     required this.initialDate,
     this.selectedSquadId,
   });
+
   final String initialDate;
   final int? selectedSquadId;
+
   @override
   ConsumerState<RosterOutputScreen> createState() => _RosterOutputScreenState();
 }
@@ -81,45 +49,26 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
     final date = _date;
     final generation = ++_loadGeneration;
     try {
-      final db = ref.read(databaseProvider);
-      final lists = await db.transaction(() async {
-        final service = CombinedHeybetExcelService(db);
-        final team = await _authorizedTeam(
-          ProviderScope.containerOf(context, listen: false),
-        );
-        final day = DateFormat('yyyy-MM-dd').parseStrict(date);
-        final previous = DateFormat('yyyy-MM-dd')
-            .format(DateTime(day.year, day.month, day.day - 1));
-        return Future.wait([
-          service.listActivitiesForDate(
-            date,
-            authorizedTeamId: team,
-            selectedSquadId: widget.selectedSquadId,
-          ),
-          service.listActivitiesForDate(
-            previous,
-            authorizedTeamId: team,
-            selectedSquadId: widget.selectedSquadId,
-          ),
-        ]);
-      });
+      final result = await loadRosterOutputDayCards(
+        ProviderScope.containerOf(context, listen: false),
+        date: date,
+        selectedSquadId: widget.selectedSquadId,
+      );
       if (!mounted || date != _date || generation != _loadGeneration) return;
       setState(() {
-        _current = lists[0];
-        _previous = lists[1];
-        _currentIds.removeWhere((id) => !_current.any((card) => card.id == id));
-        _previousIds.removeWhere(
-          (id) => !_previous.any((card) => card.id == id),
-        );
+        _current = result.current;
+        _previous = result.previous;
+        _currentIds.removeWhere((id) => !_current.any((c) => c.id == id));
+        _previousIds.removeWhere((id) => !_previous.any((c) => c.id == id));
         _loading = false;
         _countsLoading = true;
         _cardPeople = {};
       });
-      _loadCardCounts(date, generation, [...lists[0], ...lists[1]]);
+      _loadCardCounts(date, generation, [...result.current, ...result.previous]);
     } catch (error) {
       if (mounted && date == _date && generation == _loadGeneration) {
         final message = switch (error) {
-          _SessionException() => context.l10n.authSessionUnverified,
+          RosterOutputSessionException() => context.l10n.authSessionUnverified,
           _ => '$error',
         };
         setState(() {
@@ -174,7 +123,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
     String date,
     List<GunlukFaaliyetTableData> sources,
   ) =>
-      _loadRosterRows(
+      loadRosterOutputRows(
         ProviderScope.containerOf(context, listen: false),
         date,
         sources,
@@ -191,7 +140,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
     final container = ProviderScope.containerOf(context, listen: false);
     final selectedSquadId = widget.selectedSquadId;
     Future<List<MilitaryRosterRow>> loadRows() =>
-        _loadRosterRows(container, date, sources, selectedSquadId);
+        loadRosterOutputRows(container, date, sources, selectedSquadId);
     setState(() {
       _working = true;
       _error = null;
@@ -201,14 +150,11 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
       try {
         rows = await loadRows();
       } finally {
-        // Browser history can restore this screen before push's Future completes.
         if (mounted) setState(() => _working = false);
       }
       if (!mounted) return;
       if (rows.isEmpty) {
-        setState(
-          () => _error = context.l10n.rosterNoApprovedPersonnel,
-        );
+        setState(() => _error = context.l10n.rosterNoApprovedPersonnel);
         return;
       }
       await AppNavigator.toRosterOutputPreview(
@@ -227,16 +173,8 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
   }
 
   Future<void> _pickDate() async {
-    final day = DateFormat('yyyy-MM-dd').parseStrict(_date);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: day,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-    if (!mounted || picked == null) return;
-    final next = DateFormat('yyyy-MM-dd').format(picked);
-    if (next == _date) return;
+    final next = await pickRosterOutputDate(context, _date);
+    if (!mounted || next == null || next == _date) return;
     setState(() {
       _date = next;
       _currentIds.clear();
@@ -256,397 +194,157 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
         _currentIds.remove(id);
         _previousIds.remove(id);
       });
+
   void _reorder(List<int> ids, int oldIndex, int newIndex) => setState(() {
         ids.insert(newIndex, ids.removeAt(oldIndex));
       });
 
+  void _toggleCard(List<int> ids, int id) => setState(() {
+        if (!ids.remove(id)) ids.add(id);
+      });
+
   String _shortDate(DateTime day) => DateFormat('d MMM', 'tr').format(day);
 
-  Widget _summary(bool ready) {
-    final l10n = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final today = _peopleFor(_currentIds);
-    final yesterday = _peopleFor(_previousIds);
-    final unique = {...today, ...yesterday}.length;
-    final common = today.intersection(yesterday).length;
-    final cardCount = _currentIds.length + _previousIds.length;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: cardCount > 0
-              ? cs.primary.withValues(alpha: 0.45)
-              : cs.outlineVariant,
-        ),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(
-            ready ? '$unique' : '—',
-            key: const Key('roster-total-people'),
-            style: Theme.of(context)
-                .textTheme
-                .headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              l10n.rosterOutputUniquePeopleLabel,
-              style: TextStyle(color: cs.onSurfaceVariant),
-            ),
-          ),
-          ArchiveMetricPill(
-            label: l10n.rosterOutputCardCount(cardCount),
-            color: cardCount > 0 ? cs.primary : null,
-          ),
-        ]),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            ArchiveMetricPill(
-              label:
-                  '${l10n.rosterOutputTodayLabel}: ${ready ? l10n.collapsibleSquadPersonCount(today.length) : '—'}',
-            ),
-            ArchiveMetricPill(
-              label:
-                  '${l10n.rosterOutputPreviousDayLabel}: ${ready ? l10n.collapsibleSquadPersonCount(yesterday.length) : '—'}',
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          ready
-              ? _currentIds.isEmpty && _previousIds.isEmpty
-                  ? l10n.rosterOutputCountUpdatesHint
-                  : common == 0
-                      ? l10n.rosterOutputNoCommonPeople
-                      : l10n.rosterOutputCommonPeopleOnce(common)
-              : _countsLoading
-                  ? l10n.rosterOutputCalculatingCounts
-                  : l10n.rosterOutputCountsFailed,
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: cs.onSurfaceVariant),
-        ),
-      ]),
-    );
-  }
-
-  Widget _dayTab(String tabKey, String label, String date, int count,
-          bool selected, VoidCallback onTap) =>
-      Expanded(
-        child: Material(
-          color: selected
-              ? Theme.of(context).colorScheme.primaryContainer
-              : VisualPalette.transparent,
-          borderRadius: BorderRadius.circular(10),
-          child: InkWell(
-            key: Key(tabKey),
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(10),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 3),
-              child: Column(children: [
-                Text('$label · $date',
-                    style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: selected
-                            ? Theme.of(context).colorScheme.onPrimaryContainer
-                            : null)),
-                Text(context.l10n.rosterOutputSelectedCardCount(count),
-                    style: TextStyle(
-                        fontSize: 10,
-                        color: selected
-                            ? Theme.of(context).colorScheme.onPrimaryContainer
-                            : null)),
-              ]),
-            ),
-          ),
-        ),
-      );
-
-  Widget _cardTile(
-      GunlukFaaliyetTableData card, List<int> ids, String prefix, bool ready) {
-    final selected = ids.contains(card.id);
-    final colors = Theme.of(context).colorScheme;
-
-    return DutyAccentCard(
-      key: ValueKey(
-        selected ? 'selected-card-${card.id}' : '$prefix-activity-${card.id}',
-      ),
-      dutyName: card.faaliyetAdi,
-      selected: selected,
-      margin: const EdgeInsets.only(bottom: 9),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      onTap: _working
-          ? null
-          : () => setState(() {
-                if (selected) {
-                  ids.remove(card.id);
-                } else {
-                  ids.add(card.id);
-                }
-              }),
-      child: Row(children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: selected ? colors.primary : colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(
-            selected ? Icons.check_rounded : Icons.add_rounded,
-            size: 20,
-            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                card.faaliyetAdi,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                selected
-                    ? context.l10n.rosterOutputAddedToOutput
-                    : context.l10n.rosterOutputTapToAdd,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  color: selected ? colors.primary : colors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        ArchiveMetricPill(
-          label: ready
-              ? context.l10n
-                  .collapsibleSquadPersonCount(_cardPeople[card.id]!.length)
-              : '—',
-          color: selected ? colors.primary : null,
-        ),
-      ]),
-    );
-  }
-
   @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          leading: const AppBackButton(),
-          title: Text(context.l10n.rosterOutputTitle),
-          actions: [
-            TextButton.icon(
-              key: const Key('roster-monthly-batch'),
-              onPressed: _working
-                  ? null
-                  : () => AppNavigator.toMonthlyBatchOutput(
-                        context,
-                        initialYearMonth: _date.substring(0, 7),
-                        selectedSquadId: widget.selectedSquadId,
+  Widget build(BuildContext context) {
+    final todayPeople = _peopleFor(_currentIds);
+    final yesterdayPeople = _peopleFor(_previousIds);
+    final uniqueCount = {...todayPeople, ...yesterdayPeople}.length;
+    final commonCount = todayPeople.intersection(yesterdayPeople).length;
+    final hasSelection = _currentIds.isNotEmpty || _previousIds.isNotEmpty;
+    final activeCards = _showPreviousDay ? _previous : _current;
+    final activeIds = _showPreviousDay ? _previousIds : _currentIds;
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: const AppBackButton(),
+        title: Text(context.l10n.rosterOutputTitle),
+        actions: [
+          TextButton.icon(
+            key: const Key('roster-monthly-batch'),
+            onPressed: _working
+                ? null
+                : () => AppNavigator.toMonthlyBatchOutput(
+                      context,
+                      initialYearMonth: _date.substring(0, 7),
+                      selectedSquadId: widget.selectedSquadId,
+                    ),
+            icon: const Icon(Icons.calendar_month_outlined, size: 18),
+            label: Text(context.l10n.monthlyBatchOutputButtonLabel),
+          ),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 100),
+                  children: [
+                    RosterOutputDateHeader(
+                      date: _date,
+                      working: _working,
+                      onPickDate: _pickDate,
+                    ),
+                    const SizedBox(height: 12),
+                    RosterOutputSummaryCard(
+                      ready: _selectedCountsReady,
+                      countsLoading: _countsLoading,
+                      todayCount: todayPeople.length,
+                      yesterdayCount: yesterdayPeople.length,
+                      uniqueCount: uniqueCount,
+                      commonCount: commonCount,
+                      cardCount: _currentIds.length + _previousIds.length,
+                      hasSelection: hasSelection,
+                    ),
+                    if (_error != null)
+                      RosterOutputErrorBanner(
+                        error: _error!,
+                        working: _working,
+                        onReload: () {
+                          setState(() {
+                            _loading = true;
+                            _error = null;
+                          });
+                          _loadCards();
+                        },
                       ),
-              icon: const Icon(Icons.calendar_month_outlined, size: 18),
-              label: Text(context.l10n.monthlyBatchOutputButtonLabel),
-            ),
-          ],
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 700),
-            child: _loading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 100),
-                    children: [
-                      Row(children: [
-                        Expanded(
-                            child: Text(
-                                context.l10n.rosterOutputSelectedDateHeader,
-                                style: const TextStyle(
-                                    fontSize: 11, letterSpacing: 1.1))),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 176),
-                          child: OutlinedButton.icon(
-                            key: const Key('roster-date'),
-                            onPressed: _working ? null : _pickDate,
-                            icon: const Icon(Icons.calendar_today_outlined,
-                                size: 16),
-                            label: Text(
-                              DateFormat(
-                                MediaQuery.sizeOf(context).width < 360
-                                    ? 'dd.MM.yyyy'
-                                    : 'd MMMM yyyy',
-                                'tr',
-                              ).format(
-                                  DateFormat('yyyy-MM-dd').parseStrict(_date)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ]),
-                      const SizedBox(height: 12),
-                      _summary(_selectedCountsReady),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(
-                            _error!,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
-                          ),
-                        ),
-                      if (_error != null)
-                        TextButton(
-                          onPressed: _working
-                              ? null
-                              : () {
-                                  setState(() {
-                                    _loading = true;
-                                    _error = null;
-                                  });
-                                  _loadCards();
-                                },
-                          child: Text(context.l10n.rosterReload),
-                        ),
-                      const SizedBox(height: 20),
-                      Row(children: [
-                        Expanded(
-                            child: Text(
-                                context.l10n.rosterOutputSelectCardsTitle,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700))),
-                        TextButton(
-                          key: const Key('roster-sort'),
-                          onPressed: _currentIds.isEmpty && _previousIds.isEmpty
-                              ? null
-                              : () => setState(() => _showOrder = !_showOrder),
-                          child: Text(_showOrder
-                              ? context.l10n.rosterOutputCloseSorting
-                              : MediaQuery.sizeOf(context).width < 360
-                                  ? context.l10n.rosterOutputSortShort
-                                  : context.l10n.rosterOutputSortSelected),
-                        ),
-                      ]),
-                      if (_showOrder) ...[
-                        Text(context.l10n.rosterReorderHint,
-                            style: Theme.of(context).textTheme.bodySmall),
-                        RosterSelectedCards(
-                          title: context.l10n.rosterSameDayOutputOrder,
-                          cards: _ordered(_current, _currentIds),
-                          startNumber: 1,
-                          onRemove: _remove,
-                          onReorder: (a, b) => _reorder(_currentIds, a, b),
-                          enabled: !_working,
-                        ),
-                        RosterSelectedCards(
-                          title: context.l10n.rosterPreviousDayOutputOrder,
-                          cards: _ordered(_previous, _previousIds),
-                          startNumber: _currentIds.length + 1,
-                          onRemove: _remove,
-                          onReorder: (a, b) => _reorder(_previousIds, a, b),
-                          enabled: !_working,
-                        ),
-                      ],
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .surfaceContainerHigh,
-                          borderRadius: BorderRadius.circular(13),
-                        ),
-                        child: Row(children: [
-                          _dayTab(
-                              'roster-today-tab',
-                              context.l10n.rosterOutputTodayLabel,
-                              _shortDate(DateTime.parse(_date)),
-                              _currentIds.length,
-                              !_showPreviousDay,
-                              () => setState(() => _showPreviousDay = false)),
-                          _dayTab(
-                              'roster-previous-tab',
-                              context.l10n.rosterOutputPreviousDayLabel,
-                              _shortDate(DateTime.parse(_date)
-                                  .subtract(const Duration(days: 1))),
-                              _previousIds.length,
-                              _showPreviousDay,
-                              () => setState(() => _showPreviousDay = true)),
-                        ]),
+                    const SizedBox(height: 20),
+                    RosterOutputSortSection(
+                      hasSelection: hasSelection,
+                      showOrder: _showOrder,
+                      working: _working,
+                      currentCards: _ordered(_current, _currentIds),
+                      previousCards: _ordered(_previous, _previousIds),
+                      onToggleOrder: () =>
+                          setState(() => _showOrder = !_showOrder),
+                      onRemove: _remove,
+                      onReorderCurrent: (a, b) => _reorder(_currentIds, a, b),
+                      onReorderPrevious: (a, b) => _reorder(_previousIds, a, b),
+                    ),
+                    RosterOutputDayTabs(
+                      todayDateLabel: _shortDate(DateTime.parse(_date)),
+                      previousDateLabel: _shortDate(
+                        DateTime.parse(_date).subtract(const Duration(days: 1)),
                       ),
-                      const SizedBox(height: 16),
-                      Row(children: [
-                        Expanded(
-                            child: Text(
-                                _showPreviousDay
-                                    ? context.l10n.rosterOutputPreviousDayCards
-                                    : context.l10n.rosterOutputTodayCards,
-                                style: Theme.of(context).textTheme.bodySmall)),
-                        Text(
-                            context.l10n.rosterOutputSelectedCount(
-                                _showPreviousDay
-                                    ? _previousIds.length
-                                    : _currentIds.length),
-                            style: Theme.of(context).textTheme.bodySmall),
-                      ]),
-                      const SizedBox(height: 8),
-                      if ((_showPreviousDay ? _previous : _current).isEmpty)
-                        Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Text(context.l10n.rosterNoCardsForDay)),
-                      for (final card
-                          in _showPreviousDay ? _previous : _current)
-                        _cardTile(
-                            card,
-                            _showPreviousDay ? _previousIds : _currentIds,
-                            _showPreviousDay ? 'previous' : 'current',
-                            _cardPeople.containsKey(card.id)),
-                      const SizedBox(height: 4),
+                      todaySelectedCount: _currentIds.length,
+                      previousSelectedCount: _previousIds.length,
+                      showPreviousDay: _showPreviousDay,
+                      onSelectToday: () =>
+                          setState(() => _showPreviousDay = false),
+                      onSelectPrevious: () =>
+                          setState(() => _showPreviousDay = true),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(children: [
+                      Expanded(
+                        child: Text(
+                          _showPreviousDay
+                              ? context.l10n.rosterOutputPreviousDayCards
+                              : context.l10n.rosterOutputTodayCards,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
                       Text(
-                          context.l10n.rosterOutputTwoDaysFooter,
-                          style: Theme.of(context).textTheme.bodySmall),
-                    ],
-                  ),
-          ),
+                        context.l10n
+                            .rosterOutputSelectedCount(activeIds.length),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ]),
+                    const SizedBox(height: 8),
+                    if (activeCards.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Text(context.l10n.rosterNoCardsForDay),
+                      ),
+                    for (final card in activeCards)
+                      RosterOutputCardTile(
+                        card: card,
+                        selected: activeIds.contains(card.id),
+                        prefix: _showPreviousDay ? 'previous' : 'current',
+                        personCount: _cardPeople[card.id]?.length,
+                        onTap: _working
+                            ? null
+                            : () => _toggleCard(activeIds, card.id),
+                      ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l10n.rosterOutputTwoDaysFooter,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: FilledButton.icon(
-              key: const Key('roster-preview'),
-              onPressed: _loading ||
-                      _working ||
-                      _currentIds.isEmpty && _previousIds.isEmpty
-                  ? null
-                  : _preview,
-              icon: const Icon(Icons.preview_outlined),
-              label: Text(_working
-                  ? context.l10n.rosterPreparing
-                  : _selectedCountsReady
-                      ? context.l10n.rosterOutputPreviewWithPeople(_peopleFor([
-                          ..._currentIds,
-                          ..._previousIds
-                        ]).length)
-                      : context.l10n.rosterPreviewWithCount(
-                          _currentIds.length + _previousIds.length)),
-            ),
-          ),
-        ),
-      );
+      ),
+      bottomNavigationBar: RosterOutputPreviewBar(
+        enabled: !_loading && !_working && hasSelection,
+        working: _working,
+        countsReady: _selectedCountsReady,
+        uniqueCount: uniqueCount,
+        cardCount: _currentIds.length + _previousIds.length,
+        onPressed: _preview,
+      ),
+    );
+  }
 }

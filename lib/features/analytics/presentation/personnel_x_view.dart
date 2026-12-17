@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,13 +7,13 @@ import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/providers/providers.dart';
-import 'package:personelapp2/core/theme/duty_color_palette.dart';
-import 'package:personelapp2/core/utils/duty_abbreviation_mapper.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/team_duty_calendar_modal.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
 import 'personnel_calendar_sheet.dart';
+import 'widgets/personnel_x_duty_legend_bar.dart';
+import 'widgets/personnel_x_person_card.dart';
 
 class PersonnelXView extends StatelessWidget {
   const PersonnelXView({
@@ -105,7 +106,7 @@ class PersonnelXView extends StatelessWidget {
           const SizedBox(height: 8),
         ],
         if (legendDuties.isNotEmpty) ...[
-          _DutyColorLegendBar(duties: legendDuties),
+          PersonnelXDutyLegendBar(duties: legendDuties),
           const SizedBox(height: 12),
         ],
         if (allPeople.isEmpty)
@@ -164,7 +165,9 @@ class PersonnelXView extends StatelessWidget {
               if (personA != null) return -1;
               if (personB != null) return 1;
               final byName = a.personnelName.compareTo(b.personnelName);
-              return byName != 0 ? byName : a.personnelId.compareTo(b.personnelId);
+              return byName != 0
+                  ? byName
+                  : a.personnelId.compareTo(b.personnelId);
             });
           final teamInfo = tid == null ? null : summary.teamById(tid);
           final teamName = teamInfo?.teamName ?? members.first.teamName;
@@ -198,7 +201,8 @@ class PersonnelXView extends StatelessWidget {
                   if (tid != null)
                     IconButton(
                       key: ValueKey('x-team-cal-$tid'),
-                      tooltip: context.l10n.personnelXTeamMonthlyCalendarTooltip,
+                      tooltip:
+                          context.l10n.personnelXTeamMonthlyCalendarTooltip,
                       visualDensity: VisualDensity.compact,
                       onPressed: () => _openTeamCalendar(context, tid, teamName),
                       icon: Icon(
@@ -216,411 +220,22 @@ class PersonnelXView extends StatelessWidget {
               ),
               children: [
                 for (var i = 0; i < members.length; i++)
-                  _personTile(
-                    context,
-                    i + 1,
-                    members[i],
-                    maxScale,
-                    countFmt,
-                    isDark,
+                  PersonnelXPersonCard(
+                    rank: i + 1,
+                    person: members[i],
+                    maxScale: maxScale,
+                    countFmt: countFmt,
+                    isDark: isDark,
+                    onTap: () => PersonnelCalendarSheet.show(
+                      context,
+                      personSummary: members[i],
+                      initialMonth: analyticsDate(summary.start),
+                    ),
                   ),
               ],
             ),
           );
         }),
     ];
-  }
-
-  Widget _personTile(
-    BuildContext context,
-    int rank,
-    PersonnelXRow person,
-    int maxScale,
-    NumberFormat countFmt,
-    bool isDark,
-  ) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final dutyEntries = person.dutyDays.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-    final breakdownText = dutyEntries
-        .take(4)
-        .map((e) => l10n.personnelXBreakdownDayItem(e.key, e.value))
-        .join(' · ');
-
-    return Card(
-      key: ValueKey('x-person-${person.personnelId}'),
-      margin: const EdgeInsets.only(bottom: 8),
-      clipBehavior: Clip.antiAlias,
-      color: scheme.surfaceContainerLowest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.7)),
-      ),
-      child: InkWell(
-        onTap: () => PersonnelCalendarSheet.show(
-          context,
-          personSummary: person,
-          initialMonth: analyticsDate(summary.start),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 13,
-                    backgroundColor: scheme.surfaceContainerHighest,
-                    child: Text(
-                      '$rank',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          person.personnelName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          [
-                            l10n.analyticsTasksFormattedCount(
-                              countFmt.format(person.taskCount),
-                            ),
-                            if (person.maxConsecutiveXDays >= 2)
-                              l10n.personnelXStreakShort(
-                                person.maxConsecutiveXDays,
-                              ),
-                            if (person.leaveDays > 0)
-                              l10n.personnelXLeaveShort(person.leaveDays),
-                          ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                    child: Text(
-                      l10n.analyticsXCountValue(countFmt.format(person.xDays)),
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              _dutyGroupedRibbon(
-                context,
-                person,
-                dutyEntries,
-                maxScale,
-                isDark,
-              ),
-              if (breakdownText.isNotEmpty) ...[
-                const SizedBox(height: 5),
-                Text(
-                  breakdownText,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _dutyGroupedRibbon(
-    BuildContext context,
-    PersonnelXRow person,
-    List<MapEntry<String, int>> dutyEntries,
-    int maxScale,
-    bool isDark,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    final used = dutyEntries.fold<int>(0, (s, e) => s + e.value) + person.leaveDays;
-    final scale = math.max(maxScale, math.max(used, 1));
-    final empty = math.max(0, scale - used);
-
-    return ClipRRect(
-      key: ValueKey('x-ribbon-${person.personnelId}'),
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        height: 22,
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
-        child: Row(
-          children: [
-            for (final entry in dutyEntries)
-              if (entry.value > 0)
-                Expanded(
-                  flex: entry.value,
-                  child: Container(
-                    margin: const EdgeInsets.only(right: 1),
-                    color: DutyColorPalette.colorFor(entry.key, isDark: isDark),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 3),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '${_shortDuty(entry.key)} ${entry.value}',
-                        maxLines: 1,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            if (person.leaveDays > 0)
-              Expanded(
-                flex: person.leaveDays,
-                child: Container(
-                  margin: const EdgeInsets.only(right: 1),
-                  color: scheme.outline.withValues(alpha: 0.45),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      context.l10n.personnelXRibbonLeaveBadge(person.leaveDays),
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: scheme.onSurface,
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            if (empty > 0) Spacer(flex: empty),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _shortDuty(String duty) {
-    final abbr = DutyAbbreviationMapper.getAbbreviation(duty).trim();
-    if (abbr.isNotEmpty && abbr.length <= 5) return abbr;
-    final clean = duty.trim();
-    return clean.length <= 4 ? clean : clean.substring(0, 4);
-  }
-}
-
-class _DutyColorLegendBar extends StatefulWidget {
-  const _DutyColorLegendBar({required this.duties});
-
-  final List<String> duties;
-
-  @override
-  State<_DutyColorLegendBar> createState() => _DutyColorLegendBarState();
-}
-
-class _DutyColorLegendBarState extends State<_DutyColorLegendBar> {
-  bool _expanded = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final isDark = theme.brightness == Brightness.dark;
-    final items = <(String, Color)>[
-      for (final d in widget.duties)
-        (d, DutyColorPalette.colorFor(d, isDark: isDark)),
-      (l10n.personnelXLeaveReportLegend, scheme.outline),
-    ];
-
-    return Container(
-      key: const ValueKey('x-duty-legend'),
-      padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.palette_outlined, size: 15, color: scheme.primary),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  l10n.personnelXDutyColorsTitle(items.length),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              if (items.length > 4)
-                InkWell(
-                  key: const ValueKey('x-legend-toggle'),
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => setState(() => _expanded = !_expanded),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _expanded
-                              ? l10n.personnelXLegendCollapse
-                              : l10n.commonAll,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: scheme.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Icon(
-                          _expanded
-                              ? Icons.expand_less_rounded
-                              : Icons.expand_more_rounded,
-                          size: 16,
-                          color: scheme.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (!_expanded)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        right: i == items.length - 1 ? 0 : 6,
-                      ),
-                      child: _pill(context, items[i].$1, items[i].$2, isDark),
-                    ),
-                ],
-              ),
-            )
-          else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final cols = constraints.maxWidth >= 520 ? 3 : 2;
-                final cellWidth =
-                    (constraints.maxWidth - (cols - 1) * 6) / cols;
-                return Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final item in items)
-                      SizedBox(
-                        width: cellWidth,
-                        child: _pill(
-                          context,
-                          item.$1,
-                          item.$2,
-                          isDark,
-                          expand: true,
-                        ),
-                      ),
-                  ],
-                );
-              },
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _pill(
-    BuildContext context,
-    String label,
-    Color color,
-    bool isDark, {
-    bool expand = false,
-  }) {
-    final theme = Theme.of(context);
-    final textColor = isDark
-        ? Color.lerp(color, Colors.white, 0.45)!
-        : Color.lerp(color, Colors.black, 0.30)!;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: isDark ? 0.18 : 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withValues(alpha: isDark ? 0.50 : 0.40),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 6),
-          if (expand)
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: textColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            )
-          else
-            Text(
-              label,
-              maxLines: 1,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: textColor,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-        ],
-      ),
-    );
   }
 }

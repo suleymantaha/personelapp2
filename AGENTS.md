@@ -49,6 +49,17 @@ Sistem/geliştirici talimatları ve geçerli kullanıcı talebi önceliklidir.
 - Teslim edilecek APK'nın gerçek sürüm kodunu, imzasını ve dosya hash'ini doğrula; önceki paket, güncelleme testi ve veri/ayar kontrollerinin sonuçlarını yerel doğrulama kaydına yaz. Kullanıcının verilerini veya sırlarını bu kayıtlara ekleme.
 - Bu kontroller geçmeden APK'yı hazır olarak teslim etme veya dağıtıma yükleme. Eski APK ya da gerekli test ortamı bulunamadığında eksik doğrulamayı açıkça bildir; kontrolü yapılmış gibi sunma. Kullanıcının mevcut uygulamasını kaldırmasını çözüm olarak önerme.
 
+## Dosya Uzunluğu ve Modüler Ölçekleme
+
+- `lib/` altındaki elle yazılan Dart dosyaları katman bazlı yumuşak hedef / sert tavan ile yönetilir (`*.g.dart`, `*.freezed.dart`, `*.mocks.dart` ve `lib/l10n/generated/*` muaftır):
+  - `widgets/` ve diğer `presentation/` yardımcı parçaları: hedef `≤ 200`, sert tavan `250` satır.
+  - `domain/`, `providers/`, `core/`: hedef `≤ 200`, sert tavan `300` satır.
+  - `*_screen.dart`, `*_view.dart`, `*_page.dart`, `*_tab.dart`, `*_dialog.dart`, `*_sheet.dart`: hedef `≤ 250`, sert tavan `350` satır.
+  - `data/`, `database/`, `services/`: hedef `≤ 300`, sert tavan `400` satır.
+  - `test/`: öneri `≤ 350`, bilgi uyarısı `> 500` satır.
+- Mandallı (ratchet) denetim `dart run tool/check_file_lengths.dart` ve `tool/file_length_baseline.json` ile yürütülür: yeni dosya sert tavanı geçemez, baseline'daki eski dosya büyüyemez. Bölünen dosya tavan altına indiğinde `--update-baseline` ile baseline'dan düşürülür.
+- Bölme sorumluluğa göre yapılır: Screen/Dialog → layout (`*_screen.dart`) + aksiyon/controller (`*_actions.dart`) + `widgets/`; Repository/Service → sorumluluk odaklı alt sınıflar. Sırf satır düşürmek için code-gen dışı `part` / `part of` zinciri kurulmaz.
+
 <!-- universal-agent-kit:start -->
 # Universal Agent Kit 3.0 — UMAF Active Orchestra
 
