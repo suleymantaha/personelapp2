@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,90 +172,108 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
                 builder: (context, constraints) {
                   final wide = constraints.maxWidth >= 760;
                   final hPad = constraints.maxWidth < 360 ? 10.0 : 14.0;
+                  final scale =
+                      MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4);
+                  final stackedPrimary =
+                      isAdmin && (constraints.maxWidth < 330 || scale >= 1.35);
+                  final hasClipboard = isAdmin && clipboardHint != null;
+                  final baseMin = wide
+                      ? 550.0
+                      : (stackedPrimary ? 750.0 : 685.0);
+                  final minHeight =
+                      baseMin * scale + (hasClipboard ? 60.0 : 0.0);
+                  final effectiveHeight = wide
+                      ? math.max(minHeight, math.min(constraints.maxHeight, 760.0))
+                      : math.max(constraints.maxHeight, minHeight);
+
                   return SingleChildScrollView(
                     key: const ValueKey('dashboard-bento-scroll'),
-                    padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 16),
-                    child: ResponsiveCenter(
-                      maxWidth: 960,
-                      padding: EdgeInsets.zero,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          DashboardDayPlanCard(
-                            overview: overview,
-                            showingTomorrow: showingTomorrow,
-                            pendingConflictCount: pendingList.length,
-                            isAdmin: isAdmin,
-                            onSelectTomorrow: (v) =>
-                                setState(() => _manualTomorrowSelection = v),
-                            onPendingTap: () =>
-                                AppNavigator.toPendingApprovals(context),
-                            onExportTomorrowTap: () =>
-                                AppNavigator.toRosterOutput(
-                              context,
-                              initialDate: overview.tomorrow.dateIso,
-                            ),
-                            onCardTap: (plan, item) =>
-                                DashboardActions.handleDayCardTap(
-                              context,
-                              ref,
-                              plan: plan,
-                              item: item,
-                              isAdmin: isAdmin,
-                            ),
-                            onUnassignedTap: (plan) =>
-                                showDashboardUnassignedSheet(
-                              context,
-                              plan: plan,
-                              squadNames: overview.squadNames,
-                            ),
-                          ),
-                          if (isAdmin && clipboardHint != null) ...[
-                            const SizedBox(height: 10),
-                            DashboardClipboardBanner(
-                              onTap: () => DashboardActions.openTextImport(
-                                context,
-                                ref,
-                                initialText: clipboardHint.rawText,
+                    child: SizedBox(
+                      height: effectiveHeight,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 4, hPad, 12),
+                        child: ResponsiveCenter(
+                          maxWidth: 960,
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              DashboardDayPlanCard(
+                                overview: overview,
+                                showingTomorrow: showingTomorrow,
+                                pendingConflictCount: pendingList.length,
+                                isAdmin: isAdmin,
+                                onSelectTomorrow: (v) =>
+                                    setState(() => _manualTomorrowSelection = v),
+                                onPendingTap: () =>
+                                    AppNavigator.toPendingApprovals(context),
+                                onExportTomorrowTap: () =>
+                                    AppNavigator.toRosterOutput(
+                                  context,
+                                  initialDate: overview.tomorrow.dateIso,
+                                ),
+                                onCardTap: (plan, item) =>
+                                    DashboardActions.handleDayCardTap(
+                                  context,
+                                  ref,
+                                  plan: plan,
+                                  item: item,
+                                  isAdmin: isAdmin,
+                                ),
+                                onUnassignedTap: (plan) =>
+                                    showDashboardUnassignedSheet(
+                                  context,
+                                  plan: plan,
+                                  squadNames: overview.squadNames,
+                                ),
                               ),
-                              onDismiss: () => ref
-                                  .read(
-                                    dismissedClipboardFingerprintProvider
-                                        .notifier,
-                                  )
-                                  .state = clipboardHint.fingerprint,
-                            ),
-                          ],
-                          const SizedBox(height: 10),
-                          DashboardPrimaryBentoRow(
-                            isAdmin: isAdmin,
-                            activeCardCount: activePlan.activeCardCount,
-                            onActivityFormTap: () => AppNavigator.toActivityForm(
-                              context,
-                              initialDate: activePlan.date,
-                            ),
-                            onTextImportTap: () =>
-                                DashboardActions.openTextImport(context, ref),
-                            onImageImportTap: () =>
-                                DashboardActions.openImageImport(context, ref),
+                              if (hasClipboard) ...[
+                                const SizedBox(height: 10),
+                                DashboardClipboardBanner(
+                                  onTap: () => DashboardActions.openTextImport(
+                                    context,
+                                    ref,
+                                    initialText: clipboardHint.rawText,
+                                  ),
+                                  onDismiss: () => ref
+                                      .read(
+                                        dismissedClipboardFingerprintProvider
+                                            .notifier,
+                                      )
+                                      .state = clipboardHint.fingerprint,
+                                ),
+                              ],
+                              const SizedBox(height: 10),
+                              Expanded(
+                                flex: stackedPrimary ? 13 : 10,
+                                child: DashboardPrimaryBentoRow(
+                                  isAdmin: isAdmin,
+                                  activeCardCount: activePlan.activeCardCount,
+                                  onActivityFormTap: () => AppNavigator.toActivityForm(
+                                    context,
+                                    initialDate: activePlan.date,
+                                  ),
+                                  onTextImportTap: () => DashboardActions.openTextImport(context, ref),
+                                  onImageImportTap: () => DashboardActions.openImageImport(context, ref),
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Expanded(
+                                flex: wide ? 10 : 19,
+                                child: _BentoModuleGrid(cards: moduleCards, columns: wide ? 4 : 2),
+                              ),
+                              const SizedBox(height: 10),
+                              DashboardBottomDock(
+                                personnelSubtitle: personnelSubtitle,
+                                onPersonnelTap: () => AppNavigator.toPersonnelManagement(context),
+                                onOutputCenterTap: () => AppNavigator.toRosterOutput(
+                                  context,
+                                  initialDate: activePlan.dateIso,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 10),
-                          _BentoModuleGrid(
-                            cards: moduleCards,
-                            columns: wide ? 4 : 2,
-                          ),
-                          const SizedBox(height: 10),
-                          DashboardBottomDock(
-                            personnelSubtitle: personnelSubtitle,
-                            onPersonnelTap: () =>
-                                AppNavigator.toPersonnelManagement(context),
-                            onOutputCenterTap: () =>
-                                AppNavigator.toRosterOutput(
-                              context,
-                              initialDate: activePlan.dateIso,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   );
@@ -270,7 +289,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
 
 class _BentoModuleGrid extends StatelessWidget {
   const _BentoModuleGrid({required this.cards, required this.columns});
-
   final List<Widget> cards;
   final int columns;
 
@@ -280,48 +298,41 @@ class _BentoModuleGrid extends StatelessWidget {
     for (var i = 0; i < cards.length; i += columns) {
       final slice = cards.skip(i).take(columns).toList();
       if (rows.isNotEmpty) rows.add(const SizedBox(height: 10));
-      rows.add(
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var j = 0; j < slice.length; j++) ...[
-                if (j > 0) const SizedBox(width: 10),
-                Expanded(child: slice[j]),
-              ],
+      rows.add(Expanded(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var j = 0; j < slice.length; j++) ...[
+              if (j > 0) const SizedBox(width: 10),
+              Expanded(child: slice[j]),
             ],
-          ),
+          ],
         ),
-      );
+      ));
     }
-    return Column(
-      key: const ValueKey('dashboard-action-grid'),
-      children: rows,
-    );
+    return Column(key: const ValueKey('dashboard-action-grid'), children: rows);
   }
 }
 
 @Preview(name: 'TEMGÜNDRAP Dashboard Kartı', group: 'Dashboard')
-Widget temgundrapDashboardCardPreview() {
-  return MaterialApp(
-    home: Scaffold(
-      body: Builder(
-        builder: (context) => Center(
-          child: SizedBox(
-            width: 180,
-            height: 184,
-            child: DashboardMenuCard(
-              icon: Icons.table_chart_outlined,
-              title: context.l10n.dashboardTemgundrapTitle,
-              subtitle: context.l10n.dashboardTemgundrapSubtitle,
-              tone: DashboardActionTone.neutral,
-              onTap: _previewNoop,
+Widget temgundrapDashboardCardPreview() => MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: SizedBox(
+              width: 180,
+              height: 184,
+              child: DashboardMenuCard(
+                icon: Icons.table_chart_outlined,
+                title: context.l10n.dashboardTemgundrapTitle,
+                subtitle: context.l10n.dashboardTemgundrapSubtitle,
+                tone: DashboardActionTone.neutral,
+                onTap: _previewNoop,
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
 
 void _previewNoop() {}

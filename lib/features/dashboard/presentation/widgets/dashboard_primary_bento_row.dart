@@ -59,32 +59,36 @@ class DashboardPrimaryBentoRow extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              primaryHero,
+              Expanded(flex: 3, child: primaryHero),
               const SizedBox(height: 8),
-              Row(children: [
-                Expanded(child: textTile),
-                const SizedBox(width: 8),
-                Expanded(child: ocrTile),
-              ]),
+              Expanded(
+                flex: 2,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: textTile),
+                    const SizedBox(width: 8),
+                    Expanded(child: ocrTile),
+                  ],
+                ),
+              ),
             ],
           );
         }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(flex: 7, child: primaryHero),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 5,
-                child: Column(children: [
-                  Expanded(child: textTile),
-                  const SizedBox(height: 8),
-                  Expanded(child: ocrTile),
-                ]),
-              ),
-            ],
-          ),
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(flex: 7, child: primaryHero),
+            const SizedBox(width: 10),
+            Expanded(
+              flex: 5,
+              child: Column(children: [
+                Expanded(child: textTile),
+                const SizedBox(height: 8),
+                Expanded(child: ocrTile),
+              ]),
+            ),
+          ],
         );
       },
     );

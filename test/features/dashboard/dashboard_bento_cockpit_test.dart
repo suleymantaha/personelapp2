@@ -267,6 +267,22 @@ void main() {
     expect(routes.last, '/watch-roster');
   });
 
+  testWidgets('stretches Bento layout to fill tall 20:9 phone viewport without bottom gap', (
+    tester,
+  ) async {
+    await seedTodayAndTomorrow(completeTomorrow: false);
+    await pumpBento(tester, size: const Size(412, 915), textScale: 1.0);
+
+    final viewportBottom = tester
+        .getRect(find.byKey(const ValueKey('dashboard-bento-scroll')))
+        .bottom;
+    final dockBottom = tester
+        .getRect(find.byKey(const ValueKey('dashboard-action-personnel')))
+        .bottom;
+    expect(dockBottom, greaterThanOrEqualTo(viewportBottom - 20));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('zero overflow across viewports, textScale 1.3, light and dark', (
     tester,
   ) async {

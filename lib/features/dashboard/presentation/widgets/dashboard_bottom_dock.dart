@@ -19,30 +19,33 @@ class DashboardBottomDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dark = context.isDarkMode;
-    return Row(
-      children: [
-        Expanded(
-          child: _DockTile(
-            key: const ValueKey('dashboard-action-personnel'),
-            icon: Icons.people_alt_outlined,
-            title: l10n.dashboardPersonnelAndSquad,
-            subtitle: personnelSubtitle,
-            color: DutyColorPalette.colorFor('HAZIR KITA', isDark: dark),
-            onTap: onPersonnelTap,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 62),
+      child: Row(
+        children: [
+          Expanded(
+            child: _DockTile(
+              key: const ValueKey('dashboard-action-personnel'),
+              icon: Icons.people_alt_outlined,
+              title: l10n.dashboardPersonnelAndSquad,
+              subtitle: personnelSubtitle,
+              color: DutyColorPalette.colorFor('HAZIR KITA', isDark: dark),
+              onTap: onPersonnelTap,
+            ),
           ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _DockTile(
-            key: const ValueKey('dashboard-action-output-center'),
-            icon: Icons.file_download_outlined,
-            title: l10n.dashboardOutputCenterTitle,
-            subtitle: l10n.dashboardOutputCenterSubtitle,
-            color: DutyColorPalette.colorFor('HEYBET', isDark: dark),
-            onTap: onOutputCenterTap,
+          const SizedBox(width: 10),
+          Expanded(
+            child: _DockTile(
+              key: const ValueKey('dashboard-action-output-center'),
+              icon: Icons.file_download_outlined,
+              title: l10n.dashboardOutputCenterTitle,
+              subtitle: l10n.dashboardOutputCenterSubtitle,
+              color: DutyColorPalette.colorFor('HEYBET', isDark: dark),
+              onTap: onOutputCenterTap,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
