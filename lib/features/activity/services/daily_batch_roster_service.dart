@@ -415,8 +415,8 @@ class DailyBatchRosterService {
 
       final bytes = ExcelXlsxGenerator.generateMultiSheetMilitaryExcelBytes(
         days: sheetDays,
-        mergeCells: false,
-        includeSignatures: true,
+        mergeCells: true,
+        includeSignatures: false,
         signers: signers,
       );
       final fileName = formatExportFileName(
@@ -489,8 +489,8 @@ class DailyBatchRosterService {
 
     final bytes = ExcelXlsxGenerator.generateMultiSheetMilitaryExcelBytes(
       days: sheetDays,
-      mergeCells: false,
-      includeSignatures: true,
+      mergeCells: true,
+      includeSignatures: false,
       signers: signers,
     );
     return MonthlyBatchGeneratedFile(
@@ -567,7 +567,7 @@ class DailyBatchRosterService {
           tarih: dateTitle,
           rows: rows,
           style: pdfStyle,
-          includeSignatures: true,
+          includeSignatures: false,
           signers: signers,
           timeRange: timeRange,
         );
@@ -577,8 +577,8 @@ class DailyBatchRosterService {
           faaliyetAdi: title,
           tarih: dateTitle,
           rows: rows,
-          mergeCells: false,
-          includeSignatures: true,
+          mergeCells: true,
+          includeSignatures: false,
           signers: signers,
           timeRange: timeRange,
         );

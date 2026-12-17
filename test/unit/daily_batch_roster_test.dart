@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:archive/archive.dart';
 import 'package:drift/native.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,5 +226,105 @@ void main() {
       signers: heybetRosterSigners,
     );
     expect(rangeSeparate.files.length, 3);
+  });
+
+  test(
+      'DailyBatchRosterService Excel matches archive format: merges Birlik/Diger, omits signatures, includes summary',
+      () async {
+    Future<int> addPerson(String name, String rank) =>
+        db.into(db.personelTable).insert(
+              PersonelTableCompanion.insert(
+                adSoyad: name,
+                rutbe: rank,
+                birlik: '3. Bl.',
+                kayitTarihi: '2026-01-01',
+              ),
+            );
+
+    final p1 = await addPerson('Ali Bir', 'J.Ütğm.');
+    final p2 = await addPerson('Veli İki', 'J.Uzm.Çvş.');
+    final p3 = await addPerson('Can Üç', 'J.Asb.Üçvş.');
+    final p4 = await addPerson('Ege Dört', 'J.Uzm.Çvş.');
+
+    final hkCard = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Hazır Kıta',
+            tarih: '2026-12-17',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-17',
+          ),
+        );
+    final gulCard = await db.into(db.gunlukFaaliyetTable).insert(
+          GunlukFaaliyetTableCompanion.insert(
+            faaliyetAdi: 'Gülüşkür',
+            tarih: '2026-12-17',
+            olusturanKullanici: 'admin',
+            olusturmaTarihi: '2026-12-17',
+          ),
+        );
+
+    Future<void> assign(int cardId, int pid, String duty) =>
+        db.into(db.faaliyetPersonelAtamaTable).insert(
+              FaaliyetPersonelAtamaTableCompanion.insert(
+                faaliyetId: cardId,
+                personelId: pid,
+                gorevVeyaIzin: duty,
+                durum: 'onaylandi',
+              ),
+            );
+
+    await assign(hkCard, p1, 'HAZIR KITA');
+    await assign(hkCard, p2, 'HAZIR KITA');
+    await assign(gulCard, p3, 'GÜLÜŞKÜR');
+    await assign(gulCard, p4, 'GÜLÜŞKÜR');
+
+    final service = DailyBatchRosterService(db);
+    final plans = await service.buildGroupPlans(
+      date: '2026-12-17',
+      groups: DailyOutputGroupPreferences.defaultGroups,
+      carryoverRules: const {},
+    );
+
+    void verifyArchiveExcelBytes(List<int> bytes) {
+      final zip = ZipDecoder().decodeBytes(bytes);
+      final sheetXml = utf8.decode(
+        zip.findFile('xl/worksheets/sheet1.xml')!.content as List<int>,
+      );
+      final sharedXml = zip.findFile('xl/sharedStrings.xml') == null
+          ? ''
+          : utf8.decode(
+              zip.findFile('xl/sharedStrings.xml')!.content as List<int>,
+            );
+      final combinedText = '$sheetXml\n$sharedXml';
+
+      // Vertical merges for BİRLİĞİ (B3:B4, B5:B6) and DİĞER (G3:G4, G5:G6)
+      expect(sheetXml, contains('ref="B3:B4"'));
+      expect(sheetXml, contains('ref="G3:G4"'));
+      expect(sheetXml, contains('ref="B5:B6"'));
+      expect(sheetXml, contains('ref="G5:G6"'));
+      // No signature block (Tanzim Eden / Tasdik Eden)
+      expect(combinedText.toUpperCase(), isNot(contains('TANZİM EDEN')));
+      expect(combinedText.toUpperCase(), isNot(contains('TASDİK EDEN')));
+      // Archive summary box present
+      expect(combinedText, contains('Hazır Kıta'));
+      expect(combinedText, contains('Gülüşkür'));
+    }
+
+    final multi = await service.generateMultiSheetExcel(
+      date: '2026-12-17',
+      plans: plans,
+      signers: heybetRosterSigners,
+    );
+    expect(multi, isNotNull);
+    verifyArchiveExcelBytes(multi!.bytes);
+
+    final sep = await service.generateSeparateFiles(
+      date: '2026-12-17',
+      plans: plans,
+      format: MonthlyBatchExportFormat.excel,
+      signers: heybetRosterSigners,
+    );
+    expect(sep.files.length, 1);
+    verifyArchiveExcelBytes(sep.files.single.bytes);
   });
 }
