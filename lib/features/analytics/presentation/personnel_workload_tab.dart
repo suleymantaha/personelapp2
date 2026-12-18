@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import '../domain/analytics_command_cockpit.dart';
 import '../domain/period_duty_ledger.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
@@ -10,20 +11,33 @@ import 'personnel_x_view.dart';
 import 'widgets/personnel_x_duty_legend_bar.dart';
 import 'widgets/personnel_x_person_card.dart';
 
-enum _WorkloadSortMode { highLoad, lowOrZero, streak, byTeam }
+enum WorkloadSortMode { highLoad, near20X, streak, lowOrZero, byTeam }
 
 class PersonnelWorkloadTab extends StatefulWidget {
-  const PersonnelWorkloadTab({super.key, required this.ledger});
+  const PersonnelWorkloadTab({
+    super.key,
+    required this.ledger,
+    this.initialMode = WorkloadSortMode.highLoad,
+  });
 
   final PeriodDutyLedger ledger;
+  final WorkloadSortMode initialMode;
 
   @override
   State<PersonnelWorkloadTab> createState() => _PersonnelWorkloadTabState();
 }
 
 class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
-  _WorkloadSortMode _mode = _WorkloadSortMode.highLoad;
+  late WorkloadSortMode _mode = widget.initialMode;
   String _query = '';
+
+  @override
+  void didUpdateWidget(covariant PersonnelWorkloadTab oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialMode != widget.initialMode) {
+      _mode = widget.initialMode;
+    }
+  }
 
   List<PersonnelXRow> _filteredAndSorted(AnalyticsExecutiveSummary summary) {
     final normalized = _query.trim().toUpperCase().replaceAll('İ', 'I');
@@ -35,12 +49,18 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
     }).toList();
 
     switch (_mode) {
-      case _WorkloadSortMode.highLoad:
+      case WorkloadSortMode.highLoad:
         list.sort((a, b) {
           final byX = b.xDays.compareTo(a.xDays);
           return byX != 0 ? byX : a.personnelName.compareTo(b.personnelName);
         });
-      case _WorkloadSortMode.lowOrZero:
+      case WorkloadSortMode.near20X:
+        list = list.where((p) => p.xDays >= kNear20XThreshold).toList()
+          ..sort((a, b) {
+            final byX = b.xDays.compareTo(a.xDays);
+            return byX != 0 ? byX : a.personnelName.compareTo(b.personnelName);
+          });
+      case WorkloadSortMode.lowOrZero:
         list.sort((a, b) {
           final byX = a.xDays.compareTo(b.xDays);
           if (byX != 0) return byX;
@@ -49,16 +69,14 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
               ? byAvail
               : a.personnelName.compareTo(b.personnelName);
         });
-      case _WorkloadSortMode.streak:
+      case WorkloadSortMode.streak:
         list = list.where((p) => p.maxConsecutiveXDays >= 4).toList()
           ..sort((a, b) {
             final byStreak =
                 b.maxConsecutiveXDays.compareTo(a.maxConsecutiveXDays);
-            return byStreak != 0
-                ? byStreak
-                : b.xDays.compareTo(a.xDays);
+            return byStreak != 0 ? byStreak : b.xDays.compareTo(a.xDays);
           });
-      case _WorkloadSortMode.byTeam:
+      case WorkloadSortMode.byTeam:
         break;
     }
     return list;
@@ -72,12 +90,43 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final summary = AnalyticsExecutiveSummary.fromLedger(widget.ledger);
+    final near20Count = summary.personnel
+        .where((p) => p.xDays >= kNear20XThreshold)
+        .length;
     final people = _filteredAndSorted(summary);
     final maxScale = summary.personnel.fold<int>(
       summary.totalDays,
       (m, p) => math.max(m, p.xDays + p.leaveDays),
     );
     final legendDuties = summary.duties.map((d) => d.duty).toList();
+
+    final filterOptions = [
+      (
+        WorkloadSortMode.highLoad,
+        'person-filter-high',
+        l10n.analyticsPersonFilterHigh,
+      ),
+      (
+        WorkloadSortMode.near20X,
+        'person-filter-near20x',
+        l10n.analyticsPersonFilterNear20X(near20Count),
+      ),
+      (
+        WorkloadSortMode.streak,
+        'person-filter-streak',
+        l10n.analyticsPersonFilterStreak,
+      ),
+      (
+        WorkloadSortMode.lowOrZero,
+        'person-filter-low',
+        l10n.analyticsPersonFilterLow,
+      ),
+      (
+        WorkloadSortMode.byTeam,
+        'person-filter-grouped',
+        l10n.analyticsPersonFilterByTeam,
+      ),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,38 +135,47 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final opt in [
-                (
-                  _WorkloadSortMode.highLoad,
-                  'person-filter-high',
-                  l10n.analyticsPersonFilterHigh,
-                ),
-                (
-                  _WorkloadSortMode.lowOrZero,
-                  'person-filter-low',
-                  l10n.analyticsPersonFilterLow,
-                ),
-                (
-                  _WorkloadSortMode.streak,
-                  'person-filter-streak',
-                  l10n.analyticsPersonFilterStreak,
-                ),
-                (
-                  _WorkloadSortMode.byTeam,
-                  'person-filter-grouped',
-                  l10n.analyticsPersonFilterByTeam,
-                ),
-              ])
+              for (final opt in filterOptions)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
+                  child: InkWell(
                     key: ValueKey(opt.$2),
-                    visualDensity: VisualDensity.compact,
-                    label: Text(opt.$3),
-                    selected: _mode == opt.$1,
-                    selectedColor: scheme.secondaryContainer,
-                    checkmarkColor: scheme.onSecondaryContainer,
-                    onSelected: (_) => setState(() => _mode = opt.$1),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => setState(() => _mode = opt.$1),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _mode == opt.$1
+                            ? (opt.$1 == WorkloadSortMode.near20X
+                                ? scheme.errorContainer
+                                : scheme.primaryContainer)
+                            : scheme.surfaceContainerLow,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: _mode == opt.$1
+                              ? (opt.$1 == WorkloadSortMode.near20X
+                                  ? scheme.error
+                                  : scheme.primary)
+                              : scheme.outlineVariant,
+                        ),
+                      ),
+                      child: Text(
+                        opt.$3,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: _mode == opt.$1
+                              ? (opt.$1 == WorkloadSortMode.near20X
+                                  ? scheme.onErrorContainer
+                                  : scheme.onPrimaryContainer)
+                              : scheme.onSurfaceVariant,
+                          fontWeight: _mode == opt.$1
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -141,7 +199,7 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
           ),
         ),
         const SizedBox(height: 10),
-        if (_mode == _WorkloadSortMode.byTeam)
+        if (_mode == WorkloadSortMode.byTeam)
           PersonnelXView(summary: summary, showMatrixButton: true)
         else ...[
           if (legendDuties.isNotEmpty) ...[
@@ -153,9 +211,12 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
               padding: const EdgeInsets.all(24),
               child: Center(
                 child: Text(
-                  _mode == _WorkloadSortMode.streak
-                      ? l10n.analyticsPersonStreakFilterEmpty
-                      : l10n.personnelXNoRecordsInPeriod,
+                  switch (_mode) {
+                    WorkloadSortMode.near20X => l10n.analyticsPersonNear20XEmpty,
+                    WorkloadSortMode.streak =>
+                      l10n.analyticsPersonStreakFilterEmpty,
+                    _ => l10n.personnelXNoRecordsInPeriod,
+                  },
                 ),
               ),
             )

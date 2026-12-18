@@ -2,14 +2,22 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:personelapp2/core/theme/duty_color_palette.dart';
+import 'package:personelapp2/core/navigation/app_navigator.dart';
+import '../domain/analytics_command_cockpit.dart';
 import '../domain/period_duty_ledger.dart';
+import '../domain/team_analytics.dart';
 import 'ledger_cell_detail_sheet.dart';
+import 'widgets/team_duty_matrix_cells.dart';
 
 class TeamDutyMatrixTab extends StatelessWidget {
-  const TeamDutyMatrixTab({super.key, required this.ledger});
+  const TeamDutyMatrixTab({
+    super.key,
+    required this.ledger,
+    this.cockpit,
+  });
 
   final PeriodDutyLedger ledger;
+  final AnalyticsCommandCockpit? cockpit;
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +27,10 @@ class TeamDutyMatrixTab extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
+    final outside =
+        (cockpit ?? AnalyticsCommandCockpit.fromLedger(ledger)).outsideTeam;
 
-    if (ledger.teams.isEmpty || ledger.duties.isEmpty) {
+    if ((ledger.teams.isEmpty && outside == null) || ledger.duties.isEmpty) {
       return Card(
         key: const ValueKey('team-duty-cross-matrix'),
         margin: EdgeInsets.zero,
@@ -36,282 +46,255 @@ class TeamDutyMatrixTab extends StatelessWidget {
         .expand((t) => t.cellsByDuty.values.map((c) => c.xDays))
         .fold<int>(1, math.max);
 
-    return Card(
-      key: const ValueKey('team-duty-cross-matrix'),
-      margin: EdgeInsets.zero,
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.monthlyReportTeamDutyMatrixTitle,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              l10n.analyticsMatrixHeaderHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Table(
-                defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                border: TableBorder.all(
-                  color: scheme.outlineVariant.withValues(alpha: 0.65),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                columnWidths: {
-                  0: const FixedColumnWidth(132),
-                  for (var i = 0; i < ledger.duties.length; i++)
-                    i + 1: const FixedColumnWidth(124),
-                  ledger.duties.length + 1: const FixedColumnWidth(122),
-                },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest.withValues(
-                        alpha: 0.55,
-                      ),
-                    ),
-                    children: [
-                      _headerCell(context, l10n.monthlyReportColTeam),
-                      for (final col in ledger.duties)
-                        _dutyHeaderCell(context, col, countFmt, isDark),
-                      _headerCell(context, l10n.monthlyReportColTotal),
-                    ],
-                  ),
-                  for (final team in ledger.teams)
-                    TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(9),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                team.teamName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                l10n.analyticsPeopleFormattedCount(
-                                  '${team.rosterCount}',
-                                ),
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                  fontSize: 10.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        for (final col in ledger.duties)
-                          _valueCell(
-                            context,
-                            team: team,
-                            duty: col.duty,
-                            cell: team.cellsByDuty[col.duty],
-                            maxCellX: maxCellX,
-                            countFmt: countFmt,
-                            isDark: isDark,
-                          ),
-                        _rowTotalCell(context, team, countFmt, avgFmt),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+    final outsideByDuty = <String, int>{};
+    if (outside != null) {
+      for (final occ in outside.occurrences) {
+        outsideByDuty.update(
+          occ.duty,
+          (v) => v + occ.xDays,
+          ifAbsent: () => occ.xDays,
+        );
+      }
+    }
 
-  Widget _headerCell(BuildContext context, String label) => Padding(
-        padding: const EdgeInsets.all(9),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-        ),
-      );
-
-  Widget _dutyHeaderCell(
-    BuildContext context,
-    LedgerDutyColumn col,
-    NumberFormat countFmt,
-    bool isDark,
-  ) {
-    final theme = Theme.of(context);
-    final color = DutyColorPalette.colorFor(col.duty, isDark: isDark);
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  col.duty,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelSmall?.copyWith(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Card(
+          key: const ValueKey('team-duty-cross-matrix'),
+          margin: EdgeInsets.zero,
+          color: scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.monthlyReportTeamDutyMatrixTitle,
+                  style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            context.l10n.analyticsXCountValue(countFmt.format(col.totalXDays)),
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-              fontSize: 10.5,
+                const SizedBox(height: 2),
+                Text(
+                  l10n.analyticsMatrixHeaderHint,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Table(
+                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                    border: TableBorder.all(
+                      color: scheme.outlineVariant.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    columnWidths: {
+                      0: const FixedColumnWidth(130),
+                      for (var i = 0; i < ledger.duties.length; i++)
+                        i + 1: const FixedColumnWidth(120),
+                      ledger.duties.length + 1: const FixedColumnWidth(120),
+                    },
+                    children: [
+                      TableRow(
+                        decoration: BoxDecoration(
+                          color: scheme.surfaceContainerHighest.withValues(
+                            alpha: 0.55,
+                          ),
+                        ),
+                        children: [
+                          TeamDutyMatrixCells.headerCell(
+                            context,
+                            l10n.monthlyReportColTeam,
+                          ),
+                          for (final col in ledger.duties)
+                            TeamDutyMatrixCells.dutyHeaderCell(
+                              context,
+                              col,
+                              countFmt,
+                              isDark,
+                            ),
+                          TeamDutyMatrixCells.headerCell(
+                            context,
+                            l10n.monthlyReportColTotal,
+                          ),
+                        ],
+                      ),
+                      for (final team in ledger.teams)
+                        TableRow(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(9),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    team.teamName,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    l10n.analyticsPeopleFormattedCount(
+                                      '${team.rosterCount}',
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                      fontSize: 10.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            for (final col in ledger.duties)
+                              TeamDutyMatrixCells.valueCell(
+                                context,
+                                team: team,
+                                duty: col.duty,
+                                cell: team.cellsByDuty[col.duty],
+                                maxCellX: maxCellX,
+                                countFmt: countFmt,
+                                isDark: isDark,
+                              ),
+                            TeamDutyMatrixCells.rowTotalCell(
+                              context,
+                              team,
+                              countFmt,
+                              avgFmt,
+                            ),
+                          ],
+                        ),
+                      if (outside != null)
+                        _buildOutsideRow(
+                          context,
+                          outside: outside,
+                          outsideByDuty: outsideByDuty,
+                          countFmt: countFmt,
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 10),
+        Card(
+          key: const ValueKey('matrix-watch-roster-card'),
+          margin: EdgeInsets.zero,
+          clipBehavior: Clip.antiAlias,
+          color: scheme.surfaceContainerLowest,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+            side: BorderSide(color: scheme.outlineVariant),
+          ),
+          child: InkWell(
+            onTap: () => AppNavigator.toWatchRoster(
+              context,
+              initialMonth: analyticsDate(ledger.start),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              child: Row(
+                children: [
+                  Icon(Icons.schedule_outlined, size: 18, color: scheme.primary),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      l10n.analyticsMatrixWatchRosterCardTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.analyticsMatrixWatchRosterCardAction,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _valueCell(
+  TableRow _buildOutsideRow(
     BuildContext context, {
-    required LedgerTeamRow team,
-    required String duty,
-    required LedgerCell? cell,
-    required int maxCellX,
+    required OutsideTeamSummary outside,
+    required Map<String, int> outsideByDuty,
     required NumberFormat countFmt,
-    required bool isDark,
   }) {
+    final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    if (cell == null || cell.xDays == 0) {
-      return Padding(
-        key: ValueKey('matrix-cell-${team.teamId}-$duty'),
-        padding: const EdgeInsets.all(10),
-        child: Center(
+    return TableRow(
+      decoration: BoxDecoration(color: scheme.surfaceContainerLowest),
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(9),
           child: Text(
-            '—',
+            l10n.analyticsMatrixOutsideTeamRow,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurfaceVariant,
             ),
           ),
         ),
-      );
-    }
-
-    final color = DutyColorPalette.colorFor(duty, isDark: isDark);
-    final intensity = (0.08 + (cell.xDays / maxCellX) * 0.26).clamp(0.08, 0.34);
-
-    return InkWell(
-      key: ValueKey('matrix-cell-${team.teamId}-$duty'),
-      onTap: () => showLedgerCellDetailSheet(
-        context,
-        title: '${team.teamName} · $duty',
-        occurrences: cell.occurrenceList,
-        totalXDays: cell.xDays,
-      ),
-      child: Container(
-        color: color.withValues(alpha: intensity),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.analyticsXCountValue(countFmt.format(cell.xDays)),
+        for (final col in ledger.duties)
+          Padding(
+            padding: const EdgeInsets.all(9),
+            child: Text(
+              (outsideByDuty[col.duty] ?? 0) == 0
+                  ? '—'
+                  : l10n.analyticsXCountValue(
+                      countFmt.format(outsideByDuty[col.duty]!),
+                    ),
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: (outsideByDuty[col.duty] ?? 0) == 0
+                    ? FontWeight.w400
+                    : FontWeight.w700,
+                color: (outsideByDuty[col.duty] ?? 0) == 0
+                    ? scheme.onSurfaceVariant.withValues(alpha: 0.5)
+                    : scheme.onSurface,
+              ),
+            ),
+          ),
+        InkWell(
+          key: const ValueKey('matrix-outside-team-row'),
+          onTap: () => showLedgerCellDetailSheet(
+            context,
+            title: l10n.analyticsOutsideTeamSheetTitle,
+            occurrences: outside.occurrences,
+            totalXDays: outside.totalXDays,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(9),
+            child: Text(
+              l10n.analyticsXCountValue(countFmt.format(outside.totalXDays)),
               style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.primary,
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              context.l10n.analyticsMatrixCellSub(
-                cell.occurrences == 0
-                    ? cell.occurrenceList.length
-                    : cell.occurrences,
-                cell.uniquePersonnel,
-              ),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-                fontSize: 10.5,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
-
-  Widget _rowTotalCell(
-    BuildContext context,
-    LedgerTeamRow team,
-    NumberFormat countFmt,
-    NumberFormat avgFmt,
-  ) {
-    final theme = Theme.of(context);
-    final allOccs = [
-      for (final cell in team.cellsByDuty.values) ...cell.occurrenceList,
-    ]..sort((a, b) => b.sourceDate.compareTo(a.sourceDate));
-
-    return InkWell(
-      key: ValueKey('matrix-row-total-${team.teamId}'),
-      onTap: allOccs.isEmpty
-          ? null
-          : () => showLedgerCellDetailSheet(
-                context,
-                title: team.teamName,
-                occurrences: allOccs,
-                totalXDays: team.totalXDays,
-              ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              context.l10n.analyticsXCountValue(countFmt.format(team.totalXDays)),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              context.l10n.analyticsMatrixRowTotalSub(
-                team.totalOccurrences,
-                avgFmt.format(team.averageXPerPerson),
-              ),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-                fontSize: 10.5,
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }

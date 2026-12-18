@@ -177,6 +177,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final teamTap = find.byKey(const ValueKey('team-compare-tap-1'));
+    await tester.ensureVisible(teamTap);
+    await tester.pumpAndSettle();
+    await tester.tap(teamTap);
+    await tester.pumpAndSettle();
+
     final dutyChip = find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR'));
     await tester.ensureVisible(dutyChip);
     await tester.pumpAndSettle();

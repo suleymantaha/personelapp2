@@ -6268,5 +6268,252 @@
   "dashboardDefaultCardNobet": "Nöbet",
   "dashboardDefaultCardHeybet": "Heybet",
   "dashboardDefaultCardHazirKita": "Hazır Kıta",
-  "dashboardDefaultCardMeti": "METİ"
+  "dashboardDefaultCardMeti": "METİ",
+  "analyticsUi1TabTeamBalance": "Tim Dengesi",
+  "analyticsUi1TabDutyMatrix": "Görev × Tim",
+  "analyticsUi1TabPersonnel20X": "Personel & 20-X",
+  "analyticsScaleShortAll": "Tümü",
+  "analyticsScaleShortTeam": "Tim",
+  "analyticsScaleShortIndividual": "Ferdi",
+  "analyticsCommandRecEyebrow": "SIRADAKİ TİM GÖREVİ ÖNERİSİ",
+  "analyticsCommandOverviewEyebrow": "DÖNEM GÖREV ÖZETİ",
+  "analyticsCommandRecHeadline": "{teamName} · Ort. {avg} X",
+  "@analyticsCommandRecHeadline": {
+    "placeholders": {
+      "teamName": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCommandRecSubRest": "{restDays} gündür istirahatte · {avail}/{roster} müsait",
+  "@analyticsCommandRecSubRest": {
+    "placeholders": {
+      "restDays": {
+        "type": "int"
+      },
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandRecSubActiveToday": "Son gün görevde · {avail}/{roster} müsait",
+  "@analyticsCommandRecSubActiveToday": {
+    "placeholders": {
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandRecSubNoDuty": "Dönemde henüz görev yok · {avail}/{roster} müsait",
+  "@analyticsCommandRecSubNoDuty": {
+    "placeholders": {
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandOverviewHeadline": "Birim Ort. {avg} X · %{score} Denge",
+  "@analyticsCommandOverviewHeadline": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandOverviewSub": "Toplam {totalX} X · {sefer} sefer · {active}/{roster} aktif",
+  "@analyticsCommandOverviewSub": {
+    "placeholders": {
+      "totalX": {
+        "type": "String"
+      },
+      "sefer": {
+        "type": "String"
+      },
+      "active": {
+        "type": "String"
+      },
+      "roster": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCommandWarningsPill": "{count} Uyarı ▸",
+  "@analyticsCommandWarningsPill": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandMetricUnitAvg": "Birim Ort.",
+  "analyticsCommandMetricBalance": "Denge",
+  "analyticsCommandMetricBalanceVal": "%{score} {label}",
+  "@analyticsCommandMetricBalanceVal": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsCommandMetricRoster": "Aktif Kadro",
+  "analyticsCommandWarningsSheetTitle": "Tespit ve Yük Uyarıları ({count})",
+  "@analyticsCommandWarningsSheetTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsCommandWarningsInspectAction": "Personel & 20-X Sekmesinde İncele",
+  "analyticsLegendTeamDeploy": "Tim Seferi",
+  "analyticsLegendIndividualWatch": "Ferdi Nöbet",
+  "analyticsLegendUnitBenchmark": "Çizgi: Ort. {avg} X",
+  "@analyticsLegendUnitBenchmark": {
+    "placeholders": {
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamCardAvailAndRest": "{avail}/{roster} müsait · {restDays}g istirahat",
+  "@analyticsTeamCardAvailAndRest": {
+    "placeholders": {
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      },
+      "restDays": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamCardAvailAndDuty": "{avail}/{roster} müsait · {duty}",
+  "@analyticsTeamCardAvailAndDuty": {
+    "placeholders": {
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      },
+      "duty": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamCardAvailOnly": "{avail}/{roster} müsait",
+  "@analyticsTeamCardAvailOnly": {
+    "placeholders": {
+      "avail": {
+        "type": "int"
+      },
+      "roster": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamNear20XBadge": "{count}×20X",
+  "@analyticsTeamNear20XBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamDualFooter": "Tim Seferi: {teamX} X ({teamOcc} sefer) · Nöbet: {indivX} X",
+  "@analyticsTeamDualFooter": {
+    "placeholders": {
+      "teamX": {
+        "type": "String"
+      },
+      "teamOcc": {
+        "type": "int"
+      },
+      "indivX": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsTeamRosterAction": "Kadro ▸",
+  "analyticsOutsideTeamCardTitle": "Tim Dışı (Karargâh / Ferdi) · {count} kişi",
+  "@analyticsOutsideTeamCardTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsOutsideTeamCardValue": "{totalX} X (Ort. {avg})",
+  "@analyticsOutsideTeamCardValue": {
+    "placeholders": {
+      "totalX": {
+        "type": "String"
+      },
+      "avg": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsOutsideTeamSheetTitle": "Tim Dışı Görev Kayıtları",
+  "analyticsTeamSheetDutiesHeader": "GÖREV DAĞILIMI ({count})",
+  "@analyticsTeamSheetDutiesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsTeamSheetDutyTapHint": "Sefer ve gün detayı için görev kutusuna dokunun",
+  "analyticsNear20XAlertChip": "20-X!",
+  "analyticsMatrixOutsideTeamRow": "Tim Dışı",
+  "analyticsMatrixWatchRosterCardTitle": "Nöbet Çizelgesi (MEBS · GARAJ · TTZA · NÖB.SB)",
+  "analyticsMatrixWatchRosterCardAction": "Çizelge ▸",
+  "analyticsPersonFilterNear20X": "20-X Yakın ({count})",
+  "@analyticsPersonFilterNear20X": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyticsPersonNear20XEmpty": "18 X ve üzeri (20-X sınırına yakın) personel bulunmuyor.",
+  "analyticsPersonCeilingValue": "{xDays}/20",
+  "@analyticsPersonCeilingValue": {
+    "placeholders": {
+      "xDays": {
+        "type": "String"
+      }
+    }
+  },
+  "analyticsPersonScaleSplitShort": "T:{teamX} · N:{indivX}",
+  "@analyticsPersonScaleSplitShort": {
+    "placeholders": {
+      "teamX": {
+        "type": "int"
+      },
+      "indivX": {
+        "type": "int"
+      }
+    }
+  }
 }

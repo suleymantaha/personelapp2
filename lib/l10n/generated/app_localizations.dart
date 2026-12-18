@@ -12951,6 +12951,265 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'METİ'**
   String get dashboardDefaultCardMeti;
+
+  /// No description provided for @analyticsUi1TabTeamBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Dengesi'**
+  String get analyticsUi1TabTeamBalance;
+
+  /// No description provided for @analyticsUi1TabDutyMatrix.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev × Tim'**
+  String get analyticsUi1TabDutyMatrix;
+
+  /// No description provided for @analyticsUi1TabPersonnel20X.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel & 20-X'**
+  String get analyticsUi1TabPersonnel20X;
+
+  /// No description provided for @analyticsScaleShortAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tümü'**
+  String get analyticsScaleShortAll;
+
+  /// No description provided for @analyticsScaleShortTeam.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim'**
+  String get analyticsScaleShortTeam;
+
+  /// No description provided for @analyticsScaleShortIndividual.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ferdi'**
+  String get analyticsScaleShortIndividual;
+
+  /// No description provided for @analyticsCommandRecEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'SIRADAKİ TİM GÖREVİ ÖNERİSİ'**
+  String get analyticsCommandRecEyebrow;
+
+  /// No description provided for @analyticsCommandOverviewEyebrow.
+  ///
+  /// In tr, this message translates to:
+  /// **'DÖNEM GÖREV ÖZETİ'**
+  String get analyticsCommandOverviewEyebrow;
+
+  /// No description provided for @analyticsCommandRecHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'{teamName} · Ort. {avg} X'**
+  String analyticsCommandRecHeadline(String teamName, String avg);
+
+  /// No description provided for @analyticsCommandRecSubRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'{restDays} gündür istirahatte · {avail}/{roster} müsait'**
+  String analyticsCommandRecSubRest(int restDays, int avail, int roster);
+
+  /// No description provided for @analyticsCommandRecSubActiveToday.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son gün görevde · {avail}/{roster} müsait'**
+  String analyticsCommandRecSubActiveToday(int avail, int roster);
+
+  /// No description provided for @analyticsCommandRecSubNoDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dönemde henüz görev yok · {avail}/{roster} müsait'**
+  String analyticsCommandRecSubNoDuty(int avail, int roster);
+
+  /// No description provided for @analyticsCommandOverviewHeadline.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim Ort. {avg} X · %{score} Denge'**
+  String analyticsCommandOverviewHeadline(String avg, int score);
+
+  /// No description provided for @analyticsCommandOverviewSub.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplam {totalX} X · {sefer} sefer · {active}/{roster} aktif'**
+  String analyticsCommandOverviewSub(
+      String totalX, String sefer, String active, String roster);
+
+  /// No description provided for @analyticsCommandWarningsPill.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} Uyarı ▸'**
+  String analyticsCommandWarningsPill(int count);
+
+  /// No description provided for @analyticsCommandMetricUnitAvg.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birim Ort.'**
+  String get analyticsCommandMetricUnitAvg;
+
+  /// No description provided for @analyticsCommandMetricBalance.
+  ///
+  /// In tr, this message translates to:
+  /// **'Denge'**
+  String get analyticsCommandMetricBalance;
+
+  /// No description provided for @analyticsCommandMetricBalanceVal.
+  ///
+  /// In tr, this message translates to:
+  /// **'%{score} {label}'**
+  String analyticsCommandMetricBalanceVal(int score, String label);
+
+  /// No description provided for @analyticsCommandMetricRoster.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktif Kadro'**
+  String get analyticsCommandMetricRoster;
+
+  /// No description provided for @analyticsCommandWarningsSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tespit ve Yük Uyarıları ({count})'**
+  String analyticsCommandWarningsSheetTitle(int count);
+
+  /// No description provided for @analyticsCommandWarningsInspectAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel & 20-X Sekmesinde İncele'**
+  String get analyticsCommandWarningsInspectAction;
+
+  /// No description provided for @analyticsLegendTeamDeploy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Seferi'**
+  String get analyticsLegendTeamDeploy;
+
+  /// No description provided for @analyticsLegendIndividualWatch.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ferdi Nöbet'**
+  String get analyticsLegendIndividualWatch;
+
+  /// No description provided for @analyticsLegendUnitBenchmark.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizgi: Ort. {avg} X'**
+  String analyticsLegendUnitBenchmark(String avg);
+
+  /// No description provided for @analyticsTeamCardAvailAndRest.
+  ///
+  /// In tr, this message translates to:
+  /// **'{avail}/{roster} müsait · {restDays}g istirahat'**
+  String analyticsTeamCardAvailAndRest(int avail, int roster, int restDays);
+
+  /// No description provided for @analyticsTeamCardAvailAndDuty.
+  ///
+  /// In tr, this message translates to:
+  /// **'{avail}/{roster} müsait · {duty}'**
+  String analyticsTeamCardAvailAndDuty(int avail, int roster, String duty);
+
+  /// No description provided for @analyticsTeamCardAvailOnly.
+  ///
+  /// In tr, this message translates to:
+  /// **'{avail}/{roster} müsait'**
+  String analyticsTeamCardAvailOnly(int avail, int roster);
+
+  /// No description provided for @analyticsTeamNear20XBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count}×20X'**
+  String analyticsTeamNear20XBadge(int count);
+
+  /// No description provided for @analyticsTeamDualFooter.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Seferi: {teamX} X ({teamOcc} sefer) · Nöbet: {indivX} X'**
+  String analyticsTeamDualFooter(String teamX, int teamOcc, String indivX);
+
+  /// No description provided for @analyticsTeamRosterAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kadro ▸'**
+  String get analyticsTeamRosterAction;
+
+  /// No description provided for @analyticsOutsideTeamCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Dışı (Karargâh / Ferdi) · {count} kişi'**
+  String analyticsOutsideTeamCardTitle(int count);
+
+  /// No description provided for @analyticsOutsideTeamCardValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{totalX} X (Ort. {avg})'**
+  String analyticsOutsideTeamCardValue(String totalX, String avg);
+
+  /// No description provided for @analyticsOutsideTeamSheetTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Dışı Görev Kayıtları'**
+  String get analyticsOutsideTeamSheetTitle;
+
+  /// No description provided for @analyticsTeamSheetDutiesHeader.
+  ///
+  /// In tr, this message translates to:
+  /// **'GÖREV DAĞILIMI ({count})'**
+  String analyticsTeamSheetDutiesHeader(int count);
+
+  /// No description provided for @analyticsTeamSheetDutyTapHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sefer ve gün detayı için görev kutusuna dokunun'**
+  String get analyticsTeamSheetDutyTapHint;
+
+  /// No description provided for @analyticsNear20XAlertChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'20-X!'**
+  String get analyticsNear20XAlertChip;
+
+  /// No description provided for @analyticsMatrixOutsideTeamRow.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tim Dışı'**
+  String get analyticsMatrixOutsideTeamRow;
+
+  /// No description provided for @analyticsMatrixWatchRosterCardTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet Çizelgesi (MEBS · GARAJ · TTZA · NÖB.SB)'**
+  String get analyticsMatrixWatchRosterCardTitle;
+
+  /// No description provided for @analyticsMatrixWatchRosterCardAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çizelge ▸'**
+  String get analyticsMatrixWatchRosterCardAction;
+
+  /// No description provided for @analyticsPersonFilterNear20X.
+  ///
+  /// In tr, this message translates to:
+  /// **'20-X Yakın ({count})'**
+  String analyticsPersonFilterNear20X(int count);
+
+  /// No description provided for @analyticsPersonNear20XEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'18 X ve üzeri (20-X sınırına yakın) personel bulunmuyor.'**
+  String get analyticsPersonNear20XEmpty;
+
+  /// No description provided for @analyticsPersonCeilingValue.
+  ///
+  /// In tr, this message translates to:
+  /// **'{xDays}/20'**
+  String analyticsPersonCeilingValue(String xDays);
+
+  /// No description provided for @analyticsPersonScaleSplitShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'T:{teamX} · N:{indivX}'**
+  String analyticsPersonScaleSplitShort(int teamX, int indivX);
 }
 
 class _AppLocalizationsDelegate

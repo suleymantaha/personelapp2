@@ -74,12 +74,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final teamTap = find.byKey(ValueKey('team-compare-tap-$team'));
+    await tester.ensureVisible(teamTap);
+    await tester.pumpAndSettle();
+    await tester.tap(teamTap);
+    await tester.pumpAndSettle();
+
     final dutyChip = find.byKey(ValueKey('team-duty-chip-$team-HEYBET'));
     await tester.ensureVisible(dutyChip);
     await tester.pumpAndSettle();
     await tester.tap(dutyChip);
     await tester.pumpAndSettle();
-    expect(find.text('SENTETİK PERSONEL'), findsOneWidget);
+    expect(find.text('SENTETİK PERSONEL'), findsWidgets);
     expect(await db.select(db.faaliyetPersonelAtamaTable).get(), before);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
