@@ -1,181 +1,239 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import '../../domain/analytics_command_cockpit.dart';
 import '../../domain/period_duty_ledger.dart';
+import 'analytics_warnings_sheet.dart';
 
 class AnalyticsKpiStrip extends StatelessWidget {
-  const AnalyticsKpiStrip({super.key, required this.ledger});
+  const AnalyticsKpiStrip({
+    super.key,
+    required this.ledger,
+    this.cockpit,
+    this.onInspectPersonnelWarnings,
+  });
 
   final PeriodDutyLedger ledger;
+  final AnalyticsCommandCockpit? cockpit;
+  final VoidCallback? onInspectPersonnelWarnings;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
     final avgFmt = NumberFormat('0.0', 'tr_TR');
-    final effPct = (ledger.effectiveRate * 100).round();
+    final resolved = cockpit ?? AnalyticsCommandCockpit.fromLedger(ledger);
+    final rec = resolved.recommendation;
+
+    final warnings = <String>[
+      if (resolved.exceptions.near20XCount > 0)
+        l10n.analyticsPersonFilterNear20X(resolved.exceptions.near20XCount),
+      ...ledger.anomalies,
+    ];
+
+    final eyebrow = rec != null
+        ? l10n.analyticsCommandRecEyebrow
+        : l10n.analyticsCommandOverviewEyebrow;
+    final headline = rec != null
+        ? l10n.analyticsCommandRecHeadline(
+            rec.team.teamName,
+            avgFmt.format(rec.team.averageXPerPerson),
+          )
+        : l10n.analyticsCommandOverviewHeadline(
+            avgFmt.format(ledger.unitAverageX),
+            ledger.balanceScore,
+          );
+    final subtitle = rec != null
+        ? _recSubtitle(context, rec)
+        : l10n.analyticsCommandOverviewSub(
+            countFmt.format(ledger.totalXDays),
+            countFmt.format(ledger.totalOccurrences),
+            countFmt.format(ledger.activePersonnelCount),
+            countFmt.format(ledger.rosterCount),
+          );
     final balanceColor = ledger.balanceScore >= 75
         ? scheme.primary
         : ledger.balanceScore >= 50
             ? scheme.tertiary
             : scheme.error;
 
-    final cards = [
-      (
-        Icons.analytics_outlined,
-        scheme.primary,
-        l10n.analyticsKpiUnitAvgTitle,
-        l10n.analyticsXCountValue(avgFmt.format(ledger.unitAverageX)),
-        l10n.analyticsKpiUnitAvgSub(
-          countFmt.format(ledger.totalXDays),
-          countFmt.format(ledger.totalOccurrences),
-        ),
-      ),
-      (
-        Icons.speed_rounded,
-        balanceColor,
-        l10n.analyticsKpiEffectiveLoadTitle,
-        l10n.analyticsEffectivePercentValue(effPct),
-        l10n.analyticsKpiBalanceSub(ledger.balanceScore, ledger.balanceLabel),
-      ),
-      (
-        Icons.compare_arrows_rounded,
-        scheme.secondary,
-        l10n.analyticsKpiTeamSpreadTitle,
-        l10n.analyticsKpiTeamSpreadValue(
-          avgFmt.format(ledger.minTeamAverageX),
-          avgFmt.format(ledger.maxTeamAverageX),
-        ),
-        l10n.analyticsKpiTeamSpreadSub(ledger.teams.length),
-      ),
-      (
-        Icons.groups_2_outlined,
-        scheme.tertiary,
-        l10n.analyticsKpiRosterTitle,
-        l10n.analyticsKpiRosterValue(
-          countFmt.format(ledger.activePersonnelCount),
-          countFmt.format(ledger.rosterCount),
-        ),
-        l10n.analyticsKpiRosterSub(
-          ledger.zeroDutyCount,
-          ledger.totalLeaveDays,
-        ),
-      ),
-    ];
-
-    return Column(
+    return Container(
       key: const ValueKey('analytics-kpi-strip'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final scaled = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
-            final cols = scaled
-                ? 1
-                : constraints.maxWidth >= 820
-                    ? 4
-                    : constraints.maxWidth >= 300
-                        ? 2
-                        : 1;
-            final width = (constraints.maxWidth - (cols - 1) * 8) / cols;
-            return Wrap(
-              spacing: 8,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primaryContainer.withValues(alpha: isDark ? 0.65 : 0.55),
+            isDark ? scheme.surfaceContainerLow : scheme.surfaceContainerLowest,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: scheme.primary.withValues(alpha: isDark ? 0.45 : 0.30),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 10,
               runSpacing: 8,
               children: [
-                for (final item in cards)
-                  SizedBox(
-                    width: width,
-                    child: Container(
-                      padding: const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: scheme.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: scheme.outlineVariant),
+                Column(
+                  key: ValueKey(
+                    rec != null
+                        ? 'analytics-command-recommendation'
+                        : 'analytics-command-overview',
+                  ),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      eyebrow,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.4,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(item.$1, size: 15, color: item.$2),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  item.$3,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 5),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              item.$4,
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: item.$2,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.$5,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      headline,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                if (warnings.isNotEmpty)
+                  InkWell(
+                    key: const ValueKey('analytics-insights-strip'),
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => showAnalyticsWarningsSheet(
+                      context,
+                      warnings: warnings,
+                      onInspectPersonnel: onInspectPersonnelWarnings,
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.errorContainer,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: scheme.error.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        l10n.analyticsCommandWarningsPill(warnings.length),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onErrorContainer,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
               ],
-            );
-          },
-        ),
-        if (ledger.anomalies.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Container(
-            key: const ValueKey('analytics-insights-strip'),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-            decoration: BoxDecoration(
-              color: scheme.tertiaryContainer.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: scheme.tertiary.withValues(alpha: 0.45),
-              ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          Divider(
+            height: 1,
+            color: scheme.outlineVariant.withValues(alpha: 0.65),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
+              runSpacing: 6,
               children: [
-                Icon(Icons.radar_rounded, size: 16, color: scheme.tertiary),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.analyticsInsightsBanner(
-                      ledger.anomalies.length,
-                      ledger.anomalies.join(' · '),
-                    ),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                _metric(
+                  context,
+                  l10n.analyticsCommandMetricUnitAvg,
+                  l10n.analyticsXCountValue(avgFmt.format(ledger.unitAverageX)),
+                  scheme.onSurface,
+                ),
+                _metric(
+                  context,
+                  l10n.analyticsCommandMetricBalance,
+                  l10n.analyticsCommandMetricBalanceVal(
+                    ledger.balanceScore,
+                    ledger.balanceLabel,
                   ),
+                  balanceColor,
+                ),
+                _metric(
+                  context,
+                  l10n.analyticsCommandMetricRoster,
+                  '${countFmt.format(ledger.activePersonnelCount)} / ${countFmt.format(ledger.rosterCount)}',
+                  scheme.onSurface,
                 ),
               ],
             ),
           ),
         ],
-      ],
+      ),
+    );
+  }
+
+  String _recSubtitle(BuildContext context, SquadDutyRecommendation rec) {
+    final l10n = context.l10n;
+    if (rec.hasNoDutiesYet) {
+      return l10n.analyticsCommandRecSubNoDuty(
+        rec.availableCount,
+        rec.rosterCount,
+      );
+    }
+    if ((rec.restDays ?? 0) > 0) {
+      return l10n.analyticsCommandRecSubRest(
+        rec.restDays!,
+        rec.availableCount,
+        rec.rosterCount,
+      );
+    }
+    return l10n.analyticsCommandRecSubActiveToday(
+      rec.availableCount,
+      rec.rosterCount,
+    );
+  }
+
+  Widget _metric(
+    BuildContext context,
+    String label,
+    String value,
+    Color valueColor,
+  ) {
+    final theme = Theme.of(context);
+    return Text.rich(
+      TextSpan(
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+        children: [
+          TextSpan(text: '$label: '),
+          TextSpan(
+            text: value,
+            style: TextStyle(color: valueColor, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
     );
   }
 }

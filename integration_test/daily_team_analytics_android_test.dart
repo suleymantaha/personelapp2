@@ -57,13 +57,18 @@ void main() {
     await tester.pumpAndSettle();
     await binding.takeScreenshot('teams-comparison-dark');
 
+    final teamTap = find.byKey(ValueKey('team-compare-tap-$team'));
+    await tester.ensureVisible(teamTap);
+    await tester.pumpAndSettle();
+    await tester.tap(teamTap);
+    await tester.pumpAndSettle();
     final duty = find.byKey(ValueKey('team-duty-chip-$team-HAZIR KITA'));
     await tester.ensureVisible(duty);
     await tester.pumpAndSettle();
     await tester.tap(duty);
     await tester.pumpAndSettle();
-    expect(find.text('ÖRNEK PERSONEL A'), findsOneWidget);
-    expect(find.text('ÖRNEK PERSONEL B'), findsOneWidget);
+    expect(find.text('ÖRNEK PERSONEL A'), findsWidgets);
+    expect(find.text('ÖRNEK PERSONEL B'), findsWidgets);
     await binding.takeScreenshot('daily-duty-details-dark');
     expect(tester.takeException(), isNull);
 
@@ -72,13 +77,17 @@ void main() {
       ThemeMode.light,
     );
     expect(find.byKey(ValueKey('team-compare-card-$team')), findsOneWidget);
+    await tester.ensureVisible(teamTap);
+    await tester.pumpAndSettle();
+    await tester.tap(teamTap);
+    await tester.pumpAndSettle();
     final continued = find.byKey(ValueKey('team-duty-chip-$team-HAZIR KITA'));
     await tester.ensureVisible(continued);
     await tester.pumpAndSettle();
     await tester.tap(continued);
     await tester.pumpAndSettle();
     expect(find.textContaining('Önceki günden devam'), findsWidgets);
-    expect(find.text('ÖRNEK PERSONEL A'), findsOneWidget);
+    expect(find.text('ÖRNEK PERSONEL A'), findsWidgets);
     await binding.takeScreenshot('continued-duty-light');
     expect(await snapshot(), before);
     expect(tester.takeException(), isNull);

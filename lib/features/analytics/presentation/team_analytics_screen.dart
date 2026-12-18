@@ -5,6 +5,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../activity/services/roster_share_file.dart';
+import '../domain/analytics_command_cockpit.dart';
 import '../domain/monthly_analytics_report.dart';
 import '../domain/period_duty_ledger.dart';
 import '../domain/team_analytics.dart';
@@ -40,6 +41,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   late AnalyticsFilter _filter;
   late int _selectedTab;
   DutyScaleFilter _scaleFilter = DutyScaleFilter.all;
+  WorkloadSortMode _personnelMode = WorkloadSortMode.highLoad;
   bool _exporting = false;
 
   @override
@@ -66,6 +68,19 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
           onChanged: _changeFilter,
         ),
       );
+
+  void _jumpToPersonnelWarnings(AnalyticsCommandCockpit cockpit) {
+    setState(() {
+      _selectedTab = 2;
+      if (cockpit.exceptions.near20XCount > 0) {
+        _personnelMode = WorkloadSortMode.near20X;
+      } else if (cockpit.exceptions.streak4PlusCount > 0) {
+        _personnelMode = WorkloadSortMode.streak;
+      } else if (cockpit.exceptions.zeroDutyCount > 0) {
+        _personnelMode = WorkloadSortMode.lowOrZero;
+      }
+    });
+  }
 
   Future<void> _export(
     _AnalyticsExportFormat format,
@@ -199,7 +214,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
             key: const ValueKey('analytics-settings'),
             tooltip: l10n.analyticsSettingsTooltip,
             onPressed: _openSettings,
-            icon: const Icon(Icons.settings_outlined),
+            icon: const Icon(Icons.tune_rounded),
           ),
         ],
       ),
@@ -223,13 +238,14 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
           final ledger =
               loadedLedger ??
               PeriodDutyLedger.fromAnalytics(data, scaleFilter: _scaleFilter);
+          final cockpit = AnalyticsCommandCockpit.fromLedger(ledger);
           return Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1200),
               child: ListView(
                 key: const ValueKey('analytics-main-scroll'),
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 24),
                 children: [
                   AnalyticsControlBar(
                     data: data,
@@ -238,18 +254,25 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                     onScaleChanged: (scale) =>
                         setState(() => _scaleFilter = scale),
                   ),
+                  const SizedBox(height: 8),
+                  _buildUnderlineTabBar(context),
                   const SizedBox(height: 10),
-                  AnalyticsKpiStrip(ledger: ledger),
+                  AnalyticsKpiStrip(
+                    ledger: ledger,
+                    cockpit: cockpit,
+                    onInspectPersonnelWarnings: () =>
+                        _jumpToPersonnelWarnings(cockpit),
+                  ),
                   TeamAnalyticsNotice(data: data),
-                  const SizedBox(height: 12),
-                  _buildTabSelector(context),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   switch (_selectedTab) {
-                    0 => TeamComparisonTab(ledger: ledger),
-                    1 => TeamDutyMatrixTab(ledger: ledger),
-                    _ => PersonnelWorkloadTab(ledger: ledger),
+                    0 => TeamComparisonTab(ledger: ledger, cockpit: cockpit),
+                    1 => TeamDutyMatrixTab(ledger: ledger, cockpit: cockpit),
+                    _ => PersonnelWorkloadTab(
+                        ledger: ledger,
+                        initialMode: _personnelMode,
+                      ),
                   },
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -259,49 +282,60 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
     );
   }
 
-  Widget _buildTabSelector(BuildContext context) {
+  Widget _buildUnderlineTabBar(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final tabs = [
-      (0, 'tab-teams', Icons.groups_2_outlined, l10n.analyticsV3TabTeamComparison),
-      (1, 'tab-matrix', Icons.grid_view_rounded, l10n.analyticsV3TabCrossMatrix),
-      (
-        2,
-        'tab-personnel',
-        Icons.person_search_outlined,
-        l10n.analyticsV3TabPersonnelWorkload,
-      ),
+      (0, 'tab-teams', l10n.analyticsUi1TabTeamBalance),
+      (1, 'tab-matrix', l10n.analyticsUi1TabDutyMatrix),
+      (2, 'tab-personnel', l10n.analyticsUi1TabPersonnel20X),
     ];
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: scheme.outlineVariant),
+        ),
+      ),
       child: Row(
         children: [
           for (final tab in tabs)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
+            Expanded(
+              child: InkWell(
                 key: ValueKey(tab.$2),
-                avatar: Icon(
-                  tab.$3,
-                  size: 16,
-                  color: _selectedTab == tab.$1
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurfaceVariant,
+                onTap: () => setState(() => _selectedTab = tab.$1),
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 9,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: _selectedTab == tab.$1
+                            ? scheme.primary
+                            : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                  ),
+                  child: Text(
+                    tab.$3,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: _selectedTab == tab.$1
+                          ? scheme.primary
+                          : scheme.onSurfaceVariant,
+                      fontWeight: _selectedTab == tab.$1
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                    ),
+                  ),
                 ),
-                label: Text(tab.$4),
-                selected: _selectedTab == tab.$1,
-                selectedColor: scheme.primaryContainer,
-                checkmarkColor: scheme.onPrimaryContainer,
-                labelStyle: TextStyle(
-                  color: _selectedTab == tab.$1
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurface,
-                  fontWeight: _selectedTab == tab.$1
-                      ? FontWeight.w700
-                      : FontWeight.w500,
-                ),
-                onSelected: (_) => setState(() => _selectedTab = tab.$1),
               ),
             ),
         ],

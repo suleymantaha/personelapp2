@@ -124,16 +124,20 @@ void main() {
           );
           expect(card2, findsOneWidget);
 
-          // Tapping duty chip on 1-B opens single LedgerCellDetailSheet in 1 tap.
-          final dutyChip =
-              find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR'));
+          // Tapping 1-B card opens TeamDetailSheet; duty tile inside opens LedgerCellDetailSheet.
+          final team1Tap = find.byKey(const ValueKey('team-compare-tap-1'));
           await tester.scrollUntilVisible(
-            dutyChip,
+            team1Tap,
             -180,
             scrollable: mainScrollable(),
           );
-          await tester.ensureVisible(dutyChip);
+          await tester.ensureVisible(team1Tap);
           await tester.pumpAndSettle();
+          await tester.tap(team1Tap);
+          await tester.pumpAndSettle();
+          final dutyChip =
+              find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR'));
+          expect(dutyChip, findsOneWidget);
           await tester.tap(dutyChip);
           await tester.pumpAndSettle();
           expect(
@@ -148,8 +152,12 @@ void main() {
             ),
           ).pop();
           await tester.pumpAndSettle();
+          Navigator.of(
+            tester.element(find.byKey(const ValueKey('team-detail-sheet'))),
+          ).pop();
+          await tester.pumpAndSettle();
 
-          // Scale filter: Ferdi Görevler hides GÜLÜŞKÜR and keeps NÖBETÇİ (1 X).
+          // Scale filter: Ferdi Görevler hides GÜLÜŞKÜR and keeps NÖBETÇİ (1 X) inside sheet.
           final indivChip = find.byKey(const ValueKey('scale-individualOnly'));
           await tester.scrollUntilVisible(
             indivChip,
@@ -160,6 +168,10 @@ void main() {
           await tester.pumpAndSettle();
           await tester.tap(indivChip);
           await tester.pumpAndSettle();
+          await tester.ensureVisible(team1Tap);
+          await tester.pumpAndSettle();
+          await tester.tap(team1Tap);
+          await tester.pumpAndSettle();
           expect(
             find.byKey(const ValueKey('team-duty-chip-1-GÜLÜŞKÜR')),
             findsNothing,
@@ -168,6 +180,10 @@ void main() {
             find.byKey(const ValueKey('team-duty-chip-1-NÖBETÇİ')),
             findsOneWidget,
           );
+          Navigator.of(
+            tester.element(find.byKey(const ValueKey('team-detail-sheet'))),
+          ).pop();
+          await tester.pumpAndSettle();
 
           final allChip = find.byKey(const ValueKey('scale-all'));
           await tester.ensureVisible(allChip);

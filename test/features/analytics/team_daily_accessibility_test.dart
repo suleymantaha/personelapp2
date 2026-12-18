@@ -60,16 +60,28 @@ void main() {
           )
           .first;
 
+      final teamTap = find.byKey(const ValueKey('team-compare-tap-1'));
+      await tester.scrollUntilVisible(teamTap, 200, scrollable: mainScroll);
+      await tester.ensureVisible(teamTap);
+      await tester.pumpAndSettle();
+      await tester.tap(teamTap);
+      await tester.pumpAndSettle();
+
       final dutyChip =
           find.byKey(const ValueKey('team-duty-chip-1-NÖBETÇİ HEYETİ'));
-      await tester.scrollUntilVisible(dutyChip, 200, scrollable: mainScroll);
       await tester.ensureVisible(dutyChip);
       await tester.pumpAndSettle();
       await tester.tap(dutyChip);
       await tester.pumpAndSettle();
-      expect(find.text('Uzun Personel Adı'), findsOneWidget);
+      expect(find.text('Uzun Personel Adı'), findsWidgets);
       expect(tester.takeException(), isNull);
-      Navigator.of(tester.element(find.text('Uzun Personel Adı'))).pop();
+      Navigator.of(
+        tester.element(find.byKey(const ValueKey('ledger-cell-detail-sheet'))),
+      ).pop();
+      await tester.pumpAndSettle();
+      Navigator.of(
+        tester.element(find.byKey(const ValueKey('team-detail-sheet'))),
+      ).pop();
       await tester.pumpAndSettle();
 
       final notice = find.byKey(const ValueKey('analytics-record-checks'));

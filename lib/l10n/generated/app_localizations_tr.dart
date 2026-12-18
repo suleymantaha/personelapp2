@@ -7812,4 +7812,180 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashboardDefaultCardMeti => 'METİ';
+
+  @override
+  String get analyticsUi1TabTeamBalance => 'Tim Dengesi';
+
+  @override
+  String get analyticsUi1TabDutyMatrix => 'Görev × Tim';
+
+  @override
+  String get analyticsUi1TabPersonnel20X => 'Personel & 20-X';
+
+  @override
+  String get analyticsScaleShortAll => 'Tümü';
+
+  @override
+  String get analyticsScaleShortTeam => 'Tim';
+
+  @override
+  String get analyticsScaleShortIndividual => 'Ferdi';
+
+  @override
+  String get analyticsCommandRecEyebrow => 'SIRADAKİ TİM GÖREVİ ÖNERİSİ';
+
+  @override
+  String get analyticsCommandOverviewEyebrow => 'DÖNEM GÖREV ÖZETİ';
+
+  @override
+  String analyticsCommandRecHeadline(String teamName, String avg) {
+    return '$teamName · Ort. $avg X';
+  }
+
+  @override
+  String analyticsCommandRecSubRest(int restDays, int avail, int roster) {
+    return '$restDays gündür istirahatte · $avail/$roster müsait';
+  }
+
+  @override
+  String analyticsCommandRecSubActiveToday(int avail, int roster) {
+    return 'Son gün görevde · $avail/$roster müsait';
+  }
+
+  @override
+  String analyticsCommandRecSubNoDuty(int avail, int roster) {
+    return 'Dönemde henüz görev yok · $avail/$roster müsait';
+  }
+
+  @override
+  String analyticsCommandOverviewHeadline(String avg, int score) {
+    return 'Birim Ort. $avg X · %$score Denge';
+  }
+
+  @override
+  String analyticsCommandOverviewSub(
+      String totalX, String sefer, String active, String roster) {
+    return 'Toplam $totalX X · $sefer sefer · $active/$roster aktif';
+  }
+
+  @override
+  String analyticsCommandWarningsPill(int count) {
+    return '$count Uyarı ▸';
+  }
+
+  @override
+  String get analyticsCommandMetricUnitAvg => 'Birim Ort.';
+
+  @override
+  String get analyticsCommandMetricBalance => 'Denge';
+
+  @override
+  String analyticsCommandMetricBalanceVal(int score, String label) {
+    return '%$score $label';
+  }
+
+  @override
+  String get analyticsCommandMetricRoster => 'Aktif Kadro';
+
+  @override
+  String analyticsCommandWarningsSheetTitle(int count) {
+    return 'Tespit ve Yük Uyarıları ($count)';
+  }
+
+  @override
+  String get analyticsCommandWarningsInspectAction =>
+      'Personel & 20-X Sekmesinde İncele';
+
+  @override
+  String get analyticsLegendTeamDeploy => 'Tim Seferi';
+
+  @override
+  String get analyticsLegendIndividualWatch => 'Ferdi Nöbet';
+
+  @override
+  String analyticsLegendUnitBenchmark(String avg) {
+    return 'Çizgi: Ort. $avg X';
+  }
+
+  @override
+  String analyticsTeamCardAvailAndRest(int avail, int roster, int restDays) {
+    return '$avail/$roster müsait · ${restDays}g istirahat';
+  }
+
+  @override
+  String analyticsTeamCardAvailAndDuty(int avail, int roster, String duty) {
+    return '$avail/$roster müsait · $duty';
+  }
+
+  @override
+  String analyticsTeamCardAvailOnly(int avail, int roster) {
+    return '$avail/$roster müsait';
+  }
+
+  @override
+  String analyticsTeamNear20XBadge(int count) {
+    return '$count×20X';
+  }
+
+  @override
+  String analyticsTeamDualFooter(String teamX, int teamOcc, String indivX) {
+    return 'Tim Seferi: $teamX X ($teamOcc sefer) · Nöbet: $indivX X';
+  }
+
+  @override
+  String get analyticsTeamRosterAction => 'Kadro ▸';
+
+  @override
+  String analyticsOutsideTeamCardTitle(int count) {
+    return 'Tim Dışı (Karargâh / Ferdi) · $count kişi';
+  }
+
+  @override
+  String analyticsOutsideTeamCardValue(String totalX, String avg) {
+    return '$totalX X (Ort. $avg)';
+  }
+
+  @override
+  String get analyticsOutsideTeamSheetTitle => 'Tim Dışı Görev Kayıtları';
+
+  @override
+  String analyticsTeamSheetDutiesHeader(int count) {
+    return 'GÖREV DAĞILIMI ($count)';
+  }
+
+  @override
+  String get analyticsTeamSheetDutyTapHint =>
+      'Sefer ve gün detayı için görev kutusuna dokunun';
+
+  @override
+  String get analyticsNear20XAlertChip => '20-X!';
+
+  @override
+  String get analyticsMatrixOutsideTeamRow => 'Tim Dışı';
+
+  @override
+  String get analyticsMatrixWatchRosterCardTitle =>
+      'Nöbet Çizelgesi (MEBS · GARAJ · TTZA · NÖB.SB)';
+
+  @override
+  String get analyticsMatrixWatchRosterCardAction => 'Çizelge ▸';
+
+  @override
+  String analyticsPersonFilterNear20X(int count) {
+    return '20-X Yakın ($count)';
+  }
+
+  @override
+  String get analyticsPersonNear20XEmpty =>
+      '18 X ve üzeri (20-X sınırına yakın) personel bulunmuyor.';
+
+  @override
+  String analyticsPersonCeilingValue(String xDays) {
+    return '$xDays/20';
+  }
+
+  @override
+  String analyticsPersonScaleSplitShort(int teamX, int indivX) {
+    return 'T:$teamX · N:$indivX';
+  }
 }
