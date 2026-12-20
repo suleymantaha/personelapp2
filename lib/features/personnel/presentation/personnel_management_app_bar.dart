@@ -64,6 +64,16 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
             onSelected: (action) async {
               if (action == 'add') {
                 await _showAddPersonnelDialog();
+              } else if (action == 'bulk_phone') {
+                final result = await showBulkPhoneAssignDialog(context);
+                if (!context.mounted || result == null) return;
+                ref.invalidate(allPersonnelProvider);
+                AppNotifications.success(
+                  context.l10n.personnelBulkPhoneAppliedSuccess(
+                    result.updatedCount,
+                    result.skippedCount,
+                  ),
+                );
               } else if (action == 'order') {
                 _showOrderOptions();
               } else if (action == 'squad') {
@@ -96,6 +106,14 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
                       title: context.l10n.personnelAddButton,
                       subtitle: context.l10n.personnelCreateNewRecordSubtitle,
                       icon: Icons.person_add_alt_1_rounded)),
+              ModernPopupMenuItem(
+                option: ModernActionOption(
+                  value: 'bulk_phone',
+                  title: context.l10n.personnelBulkPhoneOptionTitle,
+                  subtitle: context.l10n.personnelBulkPhoneOptionSubtitle,
+                  icon: Icons.contact_phone_outlined,
+                ),
+              ),
               PopupMenuItem<String>(
                   key: const ValueKey('edit-personnel-order'),
                   value: 'order',

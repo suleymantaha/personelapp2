@@ -170,6 +170,23 @@ class PersonnelRepository {
         .write(PersonelTableCompanion(telefon: Value(phone.trim())));
   }
 
+  /// Updates multiple personnel phone numbers atomically in a single
+  /// transaction and returns the number of updated rows.
+  Future<int> updatePersonnelPhonesBatch(Map<int, String> updates) async {
+    if (updates.isEmpty) return 0;
+    return db.transaction(() async {
+      var updated = 0;
+      for (final entry in updates.entries) {
+        final phone = entry.value.trim();
+        if (phone.isEmpty) continue;
+        updated += await (db.update(db.personelTable)
+              ..where((table) => table.id.equals(entry.key)))
+            .write(PersonelTableCompanion(telefon: Value(phone)));
+      }
+      return updated;
+    });
+  }
+
   Future<int> deletePersonnel(int id, {String? tarih}) async {
     return db.transaction(() async {
       final p = await (db.select(db.personelTable)

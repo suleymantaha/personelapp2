@@ -13210,6 +13210,440 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'T:{teamX} · N:{indivX}'**
   String analyticsPersonScaleSplitShort(int teamX, int indivX);
+
+  /// No description provided for @temgundrapLoadLastDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son günü getir'**
+  String get temgundrapLoadLastDay;
+
+  /// No description provided for @temgundrapLoadLastDayEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki kayıtlı çizelge bulunamadı.'**
+  String get temgundrapLoadLastDayEmpty;
+
+  /// No description provided for @temgundrapLoadLastDayConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son günün operasyonları yüklensin mi?'**
+  String get temgundrapLoadLastDayConfirmTitle;
+
+  /// No description provided for @temgundrapLoadLastDayConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut operasyonlar temizlenip {sourceDate} tarihli {count} operasyon {targetDate} tarihine kaydırılarak yüklenecek.'**
+  String temgundrapLoadLastDayConfirmBody(
+      String sourceDate, int count, String targetDate);
+
+  /// No description provided for @temgundrapLoadLastDaySuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon {date} tarihine kaydırılarak yüklendi.'**
+  String temgundrapLoadLastDaySuccess(int count, String date);
+
+  /// No description provided for @temgundrapPickFromArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmişten seç'**
+  String get temgundrapPickFromArchive;
+
+  /// No description provided for @temgundrapArchivePickerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş Çizelgeden Seç'**
+  String get temgundrapArchivePickerTitle;
+
+  /// No description provided for @temgundrapArchivePickerEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarılabilecek geçmiş çizelge bulunamadı.'**
+  String get temgundrapArchivePickerEmpty;
+
+  /// No description provided for @temgundrapArchiveImportAllDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Günü Aktar'**
+  String get temgundrapArchiveImportAllDay;
+
+  /// No description provided for @temgundrapArchiveAddSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilileri Ekle ({count})'**
+  String temgundrapArchiveAddSelected(int count);
+
+  /// No description provided for @temgundrapArchiveMonthAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Aylar'**
+  String get temgundrapArchiveMonthAll;
+
+  /// No description provided for @temgundrapArchiveOperationsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon'**
+  String temgundrapArchiveOperationsCount(int count);
+
+  /// No description provided for @temgundrapArchiveAddedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon seçili tarihe kaydırılarak eklendi.'**
+  String temgundrapArchiveAddedSuccess(int count);
+
+  /// No description provided for @temgundrapDuplicateOperationTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Operasyonu çoğalt'**
+  String get temgundrapDuplicateOperationTooltip;
+
+  /// No description provided for @temgundrapConflictTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat Çakışması Tespit Edildi'**
+  String get temgundrapConflictTitle;
+
+  /// No description provided for @temgundrapConflictCommanderLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Komutan çakışması: {name} ({index}. operasyon, {window})'**
+  String temgundrapConflictCommanderLine(String name, int index, String window);
+
+  /// No description provided for @temgundrapConflictVehicleLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç çakışması: {plate} ({index}. operasyon, {window})'**
+  String temgundrapConflictVehicleLine(String plate, int index, String window);
+
+  /// No description provided for @temgundrapConflictSaveAnyway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yine de kaydet'**
+  String get temgundrapConflictSaveAnyway;
+
+  /// No description provided for @temgundrapConflictBannerCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyonda komutan/araç saat çakışması var.'**
+  String temgundrapConflictBannerCount(int count);
+
+  /// No description provided for @temgundrapConflictBadgeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} çakışma'**
+  String temgundrapConflictBadgeLabel(int count);
+
+  /// No description provided for @temgundrapPlusOneDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'+1 Gün'**
+  String get temgundrapPlusOneDay;
+
+  /// No description provided for @temgundrapCompactTimeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'0700 veya 07:30'**
+  String get temgundrapCompactTimeHint;
+
+  /// No description provided for @temgundrapCompactTimeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı saat'**
+  String get temgundrapCompactTimeLabel;
+
+  /// No description provided for @temgundrapCompactTimeInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat formatı geçersiz (örn: 0700 veya 07:30).'**
+  String get temgundrapCompactTimeInvalid;
+
+  /// No description provided for @temgundrapPresetSectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Kalıpları'**
+  String get temgundrapPresetSectionTitle;
+
+  /// No description provided for @temgundrapPresetSelectHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır veya kayıtlı kalıp seçin'**
+  String get temgundrapPresetSelectHint;
+
+  /// No description provided for @temgundrapPresetSavedTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'[Kayıtlı] {name}'**
+  String temgundrapPresetSavedTag(String name);
+
+  /// No description provided for @temgundrapPresetSaveAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp kaydet'**
+  String get temgundrapPresetSaveAction;
+
+  /// No description provided for @temgundrapPresetDeleteAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıbı sil'**
+  String get temgundrapPresetDeleteAction;
+
+  /// No description provided for @temgundrapPresetNamePromptTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Kalıbı Kaydet'**
+  String get temgundrapPresetNamePromptTitle;
+
+  /// No description provided for @temgundrapPresetNamePromptLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp adı'**
+  String get temgundrapPresetNamePromptLabel;
+
+  /// No description provided for @temgundrapPresetSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” kalıbı kaydedildi.'**
+  String temgundrapPresetSavedSuccess(String name);
+
+  /// No description provided for @temgundrapPresetDeletedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” kalıbı silindi.'**
+  String temgundrapPresetDeletedSuccess(String name);
+
+  /// No description provided for @temgundrapPresetBuiltInProtected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dahili hazır kalıplar silinemez.'**
+  String get temgundrapPresetBuiltInProtected;
+
+  /// No description provided for @temgundrapPresetMissingFields.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp kaydetmek için bölge veya açıklama girin.'**
+  String get temgundrapPresetMissingFields;
+
+  /// No description provided for @temgundrapUseDescriptionTemplate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama şablonu'**
+  String get temgundrapUseDescriptionTemplate;
+
+  /// No description provided for @temgundrapNoDescriptionTemplates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıtlı açıklama şablonu yok.'**
+  String get temgundrapNoDescriptionTemplates;
+
+  /// No description provided for @temgundrapCatalogManagerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog Yönetimi'**
+  String get temgundrapCatalogManagerTitle;
+
+  /// No description provided for @temgundrapCatalogVehiclesTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç / Plaka'**
+  String get temgundrapCatalogVehiclesTab;
+
+  /// No description provided for @temgundrapCatalogAreasTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölgeler'**
+  String get temgundrapCatalogAreasTab;
+
+  /// No description provided for @temgundrapCatalogPurposesTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Maksatlar'**
+  String get temgundrapCatalogPurposesTab;
+
+  /// No description provided for @temgundrapCatalogAddAreaLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni operasyon bölgesi'**
+  String get temgundrapCatalogAddAreaLabel;
+
+  /// No description provided for @temgundrapCatalogAddPurposeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni operasyon maksadı'**
+  String get temgundrapCatalogAddPurposeLabel;
+
+  /// No description provided for @temgundrapCatalogModelLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç türü / modeli'**
+  String get temgundrapCatalogModelLabel;
+
+  /// No description provided for @temgundrapCatalogSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog güncellendi.'**
+  String get temgundrapCatalogSaved;
+
+  /// No description provided for @temgundrapLoadAllConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktar'**
+  String get temgundrapLoadAllConfirm;
+
+  /// No description provided for @personnelBulkPhoneOptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu telefon ata'**
+  String get personnelBulkPhoneOptionTitle;
+
+  /// No description provided for @personnelBulkPhoneOptionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin, Excel/CSV veya rehberden numaraları eşleştir'**
+  String get personnelBulkPhoneOptionSubtitle;
+
+  /// No description provided for @personnelBulkPhoneDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu Telefon Numarası Ata'**
+  String get personnelBulkPhoneDialogTitle;
+
+  /// No description provided for @personnelBulkPhoneTextHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir'**
+  String get personnelBulkPhoneTextHint;
+
+  /// No description provided for @personnelBulkPhoneInputLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad Soyad ve telefon listesi'**
+  String get personnelBulkPhoneInputLabel;
+
+  /// No description provided for @personnelBulkPhonePreviewAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştir ve Önizle'**
+  String get personnelBulkPhonePreviewAction;
+
+  /// No description provided for @personnelBulkPhonePickFileAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel / CSV Seç'**
+  String get personnelBulkPhonePickFileAction;
+
+  /// No description provided for @personnelBulkPhoneContactsAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehberden Eşleştir'**
+  String get personnelBulkPhoneContactsAction;
+
+  /// No description provided for @personnelBulkPhoneOverwriteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut numaraların üzerine yaz'**
+  String get personnelBulkPhoneOverwriteLabel;
+
+  /// No description provided for @personnelBulkPhoneOnlyUnmatchedToggle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmeyen ve geçersizleri gizle'**
+  String get personnelBulkPhoneOnlyUnmatchedToggle;
+
+  /// No description provided for @personnelBulkPhoneSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ready} hazır • {conflict} farklı • {same} aynı • {unmatched} eşleşmedi'**
+  String personnelBulkPhoneSummary(
+      int ready, int conflict, int same, int unmatched);
+
+  /// No description provided for @personnelBulkPhoneStatusMatched.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşti'**
+  String get personnelBulkPhoneStatusMatched;
+
+  /// No description provided for @personnelBulkPhoneStatusSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı'**
+  String get personnelBulkPhoneStatusSame;
+
+  /// No description provided for @personnelBulkPhoneStatusConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı no var'**
+  String get personnelBulkPhoneStatusConflict;
+
+  /// No description provided for @personnelBulkPhoneStatusAmbiguous.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla aday'**
+  String get personnelBulkPhoneStatusAmbiguous;
+
+  /// No description provided for @personnelBulkPhoneStatusUnmatched.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmedi'**
+  String get personnelBulkPhoneStatusUnmatched;
+
+  /// No description provided for @personnelBulkPhoneStatusInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz numara'**
+  String get personnelBulkPhoneStatusInvalid;
+
+  /// No description provided for @personnelBulkPhoneCurrentNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut: {phone}'**
+  String personnelBulkPhoneCurrentNumber(String phone);
+
+  /// No description provided for @personnelBulkPhoneSelectTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel seç'**
+  String get personnelBulkPhoneSelectTarget;
+
+  /// No description provided for @personnelBulkPhoneApplyButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ({count})'**
+  String personnelBulkPhoneApplyButton(int count);
+
+  /// No description provided for @personnelBulkPhoneBackToInput.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girişe Dön'**
+  String get personnelBulkPhoneBackToInput;
+
+  /// No description provided for @personnelBulkPhoneNoValidEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıştırılabilir ad-telefon satırı bulunamadı.'**
+  String get personnelBulkPhoneNoValidEntries;
+
+  /// No description provided for @personnelBulkPhoneNoMatchesInContacts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehberde mevcut personelle eşleşen numara bulunamadı.'**
+  String get personnelBulkPhoneNoMatchesInContacts;
+
+  /// No description provided for @personnelBulkPhoneContactsDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehber erişim izni verilmedi.'**
+  String get personnelBulkPhoneContactsDenied;
+
+  /// No description provided for @personnelBulkPhoneFileError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya okunamadı: {error}'**
+  String personnelBulkPhoneFileError(String error);
+
+  /// No description provided for @personnelBulkPhoneAppliedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{updated} personelin telefonu güncellendi ({skipped} atlandı).'**
+  String personnelBulkPhoneAppliedSuccess(int updated, int skipped);
 }
 
 class _AppLocalizationsDelegate

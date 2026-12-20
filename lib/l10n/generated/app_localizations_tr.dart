@@ -7988,4 +7988,270 @@ class AppLocalizationsTr extends AppLocalizations {
   String analyticsPersonScaleSplitShort(int teamX, int indivX) {
     return 'T:$teamX · N:$indivX';
   }
+
+  @override
+  String get temgundrapLoadLastDay => 'Son günü getir';
+
+  @override
+  String get temgundrapLoadLastDayEmpty => 'Önceki kayıtlı çizelge bulunamadı.';
+
+  @override
+  String get temgundrapLoadLastDayConfirmTitle =>
+      'Son günün operasyonları yüklensin mi?';
+
+  @override
+  String temgundrapLoadLastDayConfirmBody(
+      String sourceDate, int count, String targetDate) {
+    return 'Mevcut operasyonlar temizlenip $sourceDate tarihli $count operasyon $targetDate tarihine kaydırılarak yüklenecek.';
+  }
+
+  @override
+  String temgundrapLoadLastDaySuccess(int count, String date) {
+    return '$count operasyon $date tarihine kaydırılarak yüklendi.';
+  }
+
+  @override
+  String get temgundrapPickFromArchive => 'Geçmişten seç';
+
+  @override
+  String get temgundrapArchivePickerTitle => 'Geçmiş Çizelgeden Seç';
+
+  @override
+  String get temgundrapArchivePickerEmpty =>
+      'Aktarılabilecek geçmiş çizelge bulunamadı.';
+
+  @override
+  String get temgundrapArchiveImportAllDay => 'Tüm Günü Aktar';
+
+  @override
+  String temgundrapArchiveAddSelected(int count) {
+    return 'Seçilileri Ekle ($count)';
+  }
+
+  @override
+  String get temgundrapArchiveMonthAll => 'Tüm Aylar';
+
+  @override
+  String temgundrapArchiveOperationsCount(int count) {
+    return '$count operasyon';
+  }
+
+  @override
+  String temgundrapArchiveAddedSuccess(int count) {
+    return '$count operasyon seçili tarihe kaydırılarak eklendi.';
+  }
+
+  @override
+  String get temgundrapDuplicateOperationTooltip => 'Operasyonu çoğalt';
+
+  @override
+  String get temgundrapConflictTitle => 'Saat Çakışması Tespit Edildi';
+
+  @override
+  String temgundrapConflictCommanderLine(
+      String name, int index, String window) {
+    return 'Komutan çakışması: $name ($index. operasyon, $window)';
+  }
+
+  @override
+  String temgundrapConflictVehicleLine(String plate, int index, String window) {
+    return 'Araç çakışması: $plate ($index. operasyon, $window)';
+  }
+
+  @override
+  String get temgundrapConflictSaveAnyway => 'Yine de kaydet';
+
+  @override
+  String temgundrapConflictBannerCount(int count) {
+    return '$count operasyonda komutan/araç saat çakışması var.';
+  }
+
+  @override
+  String temgundrapConflictBadgeLabel(int count) {
+    return '$count çakışma';
+  }
+
+  @override
+  String get temgundrapPlusOneDay => '+1 Gün';
+
+  @override
+  String get temgundrapCompactTimeHint => '0700 veya 07:30';
+
+  @override
+  String get temgundrapCompactTimeLabel => 'Hızlı saat';
+
+  @override
+  String get temgundrapCompactTimeInvalid =>
+      'Saat formatı geçersiz (örn: 0700 veya 07:30).';
+
+  @override
+  String get temgundrapPresetSectionTitle => 'Görev Kalıpları';
+
+  @override
+  String get temgundrapPresetSelectHint => 'Hazır veya kayıtlı kalıp seçin';
+
+  @override
+  String temgundrapPresetSavedTag(String name) {
+    return '[Kayıtlı] $name';
+  }
+
+  @override
+  String get temgundrapPresetSaveAction => 'Kalıp kaydet';
+
+  @override
+  String get temgundrapPresetDeleteAction => 'Kalıbı sil';
+
+  @override
+  String get temgundrapPresetNamePromptTitle => 'Görev Kalıbı Kaydet';
+
+  @override
+  String get temgundrapPresetNamePromptLabel => 'Kalıp adı';
+
+  @override
+  String temgundrapPresetSavedSuccess(String name) {
+    return '“$name” kalıbı kaydedildi.';
+  }
+
+  @override
+  String temgundrapPresetDeletedSuccess(String name) {
+    return '“$name” kalıbı silindi.';
+  }
+
+  @override
+  String get temgundrapPresetBuiltInProtected =>
+      'Dahili hazır kalıplar silinemez.';
+
+  @override
+  String get temgundrapPresetMissingFields =>
+      'Kalıp kaydetmek için bölge veya açıklama girin.';
+
+  @override
+  String get temgundrapUseDescriptionTemplate => 'Açıklama şablonu';
+
+  @override
+  String get temgundrapNoDescriptionTemplates =>
+      'Henüz kayıtlı açıklama şablonu yok.';
+
+  @override
+  String get temgundrapCatalogManagerTitle => 'Katalog Yönetimi';
+
+  @override
+  String get temgundrapCatalogVehiclesTab => 'Araç / Plaka';
+
+  @override
+  String get temgundrapCatalogAreasTab => 'Bölgeler';
+
+  @override
+  String get temgundrapCatalogPurposesTab => 'Maksatlar';
+
+  @override
+  String get temgundrapCatalogAddAreaLabel => 'Yeni operasyon bölgesi';
+
+  @override
+  String get temgundrapCatalogAddPurposeLabel => 'Yeni operasyon maksadı';
+
+  @override
+  String get temgundrapCatalogModelLabel => 'Araç türü / modeli';
+
+  @override
+  String get temgundrapCatalogSaved => 'Katalog güncellendi.';
+
+  @override
+  String get temgundrapLoadAllConfirm => 'Aktar';
+
+  @override
+  String get personnelBulkPhoneOptionTitle => 'Toplu telefon ata';
+
+  @override
+  String get personnelBulkPhoneOptionSubtitle =>
+      'Metin, Excel/CSV veya rehberden numaraları eşleştir';
+
+  @override
+  String get personnelBulkPhoneDialogTitle => 'Toplu Telefon Numarası Ata';
+
+  @override
+  String get personnelBulkPhoneTextHint =>
+      'Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir';
+
+  @override
+  String get personnelBulkPhoneInputLabel => 'Ad Soyad ve telefon listesi';
+
+  @override
+  String get personnelBulkPhonePreviewAction => 'Eşleştir ve Önizle';
+
+  @override
+  String get personnelBulkPhonePickFileAction => 'Excel / CSV Seç';
+
+  @override
+  String get personnelBulkPhoneContactsAction => 'Rehberden Eşleştir';
+
+  @override
+  String get personnelBulkPhoneOverwriteLabel =>
+      'Mevcut numaraların üzerine yaz';
+
+  @override
+  String get personnelBulkPhoneOnlyUnmatchedToggle =>
+      'Eşleşmeyen ve geçersizleri gizle';
+
+  @override
+  String personnelBulkPhoneSummary(
+      int ready, int conflict, int same, int unmatched) {
+    return '$ready hazır • $conflict farklı • $same aynı • $unmatched eşleşmedi';
+  }
+
+  @override
+  String get personnelBulkPhoneStatusMatched => 'Eşleşti';
+
+  @override
+  String get personnelBulkPhoneStatusSame => 'Aynı';
+
+  @override
+  String get personnelBulkPhoneStatusConflict => 'Farklı no var';
+
+  @override
+  String get personnelBulkPhoneStatusAmbiguous => 'Birden fazla aday';
+
+  @override
+  String get personnelBulkPhoneStatusUnmatched => 'Eşleşmedi';
+
+  @override
+  String get personnelBulkPhoneStatusInvalid => 'Geçersiz numara';
+
+  @override
+  String personnelBulkPhoneCurrentNumber(String phone) {
+    return 'Mevcut: $phone';
+  }
+
+  @override
+  String get personnelBulkPhoneSelectTarget => 'Personel seç';
+
+  @override
+  String personnelBulkPhoneApplyButton(int count) {
+    return 'Kaydet ($count)';
+  }
+
+  @override
+  String get personnelBulkPhoneBackToInput => 'Girişe Dön';
+
+  @override
+  String get personnelBulkPhoneNoValidEntries =>
+      'Ayrıştırılabilir ad-telefon satırı bulunamadı.';
+
+  @override
+  String get personnelBulkPhoneNoMatchesInContacts =>
+      'Rehberde mevcut personelle eşleşen numara bulunamadı.';
+
+  @override
+  String get personnelBulkPhoneContactsDenied =>
+      'Rehber erişim izni verilmedi.';
+
+  @override
+  String personnelBulkPhoneFileError(String error) {
+    return 'Dosya okunamadı: $error';
+  }
+
+  @override
+  String personnelBulkPhoneAppliedSuccess(int updated, int skipped) {
+    return '$updated personelin telefonu güncellendi ($skipped atlandı).';
+  }
 }

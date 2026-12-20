@@ -4,19 +4,36 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/personnel/data/personnel_repository.dart';
+import 'package:personelapp2/features/temgundrap/data/temgundrap_catalog_store.dart';
+import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
+import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
+import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_presets.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_workflow_actions.dart';
 import 'package:personelapp2/features/temgundrap/presentation/view_models/temgundrap_operation_draft.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_commander_picker.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_area_picker.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_preset_picker.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_strength_editor.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_time_section.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_vehicle_editor.dart';
 
 class TemgundrapOperationEditorDialog extends ConsumerStatefulWidget {
-  const TemgundrapOperationEditorDialog({super.key, this.initialOperation});
+  const TemgundrapOperationEditorDialog({
+    super.key,
+    this.initialOperation,
+    this.existingOperations = const [],
+    this.excludeOperationIndex,
+    this.baseDate,
+    this.catalogStore,
+  });
 
   final TemgundrapOperation? initialOperation;
+  final List<TemgundrapOperation> existingOperations;
+  final int? excludeOperationIndex;
+  final DateTime? baseDate;
+  final TemgundrapCatalogStore? catalogStore;
   @override
   ConsumerState<TemgundrapOperationEditorDialog> createState() =>
       _TemgundrapOperationEditorDialogState();
@@ -26,13 +43,30 @@ class _TemgundrapOperationEditorDialogState
     extends ConsumerState<TemgundrapOperationEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TemgundrapOperationDraft _draft;
+  late final TemgundrapCatalogStore _catalogStore;
   final _descriptionController = TextEditingController();
+  TemgundrapCatalogData _catalog = TemgundrapCatalogData.defaults();
+  String? _selectedPresetId;
+
+  DateTime get _baseDate =>
+      widget.baseDate ?? widget.initialOperation?.startAt ?? DateTime.now();
+
   @override
   void initState() {
     super.initState();
-    _draft = TemgundrapOperationDraft(initial: widget.initialOperation);
+    _catalogStore = widget.catalogStore ?? TemgundrapCatalogStore();
+    _draft = TemgundrapOperationDraft(
+      now: widget.baseDate,
+      initial: widget.initialOperation,
+    );
     _descriptionController.text = _draft.description;
     _draft.addListener(_refresh);
+    _loadCatalog();
+  }
+
+  Future<void> _loadCatalog() async {
+    final loaded = await _catalogStore.load();
+    if (mounted) setState(() => _catalog = loaded);
   }
 
   @override
@@ -60,7 +94,53 @@ class _TemgundrapOperationEditorDialogState
     return DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
 
-  void _submit() {
+  void _applyPreset(TemgundrapMissionPreset preset) {
+    _draft.applyPreset(preset, _baseDate);
+    _descriptionController.text = _draft.description;
+    setState(() => _selectedPresetId = preset.id);
+  }
+
+  Future<void> _saveCurrentAsPreset() async {
+    _draft.description = _descriptionController.text;
+    final res = await saveDraftAsTemgundrapPreset(
+      context: context,
+      store: _catalogStore,
+      draft: _draft,
+    );
+    if (res != null && mounted) {
+      setState(() {
+        _catalog = res.catalog;
+        _selectedPresetId = res.selectedId;
+      });
+    }
+  }
+
+  Future<void> _deleteSelectedPreset() async {
+    final updated = await deleteTemgundrapPresetIfCustom(
+      context: context,
+      store: _catalogStore,
+      catalog: _catalog,
+      selectedPresetId: _selectedPresetId,
+    );
+    if (updated != null && mounted) {
+      setState(() {
+        _catalog = updated;
+        _selectedPresetId = null;
+      });
+    }
+  }
+
+  Future<void> _pickDescriptionTemplate() async {
+    final picked = await TemgundrapFormWorkflowActions.pickDescriptionTemplate(
+      context: context,
+      repository: TemgundrapRepository(),
+    );
+    if (picked == null || !mounted) return;
+    _descriptionController.text = picked;
+    _draft.description = picked;
+  }
+
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     _draft.description = _descriptionController.text;
     final error = _draft.validate(context.l10n);
@@ -68,15 +148,30 @@ class _TemgundrapOperationEditorDialogState
       AppNotifications.warning(error);
       return;
     }
-    Navigator.pop(
-      context,
-      _draft.buildOperation(id: widget.initialOperation?.id),
-    );
+    final candidate = _draft.buildOperation(id: widget.initialOperation?.id);
+    if (widget.existingOperations.isNotEmpty) {
+      final conflicts = TemgundrapConflictChecker.check(
+        candidate: candidate,
+        existing: widget.existingOperations,
+        excludeId: widget.initialOperation?.id,
+        excludeIndex: widget.excludeOperationIndex,
+      );
+      if (conflicts.isNotEmpty && mounted) {
+        final ok = await TemgundrapFormWorkflowActions.confirmConflicts(
+            context: context, conflicts: conflicts);
+        if (!ok || !mounted) return;
+      }
+    }
+    if (mounted) Navigator.pop(context, candidate);
   }
 
   @override
   Widget build(BuildContext context) {
     final personnel = ref.watch(allPersonnelProvider);
+    final purposeItems = {
+      ..._catalog.purposes,
+      if (_draft.purpose.trim().isNotEmpty) _draft.purpose,
+    };
     return Dialog.fullscreen(
         child: Scaffold(
       appBar: AppBar(
@@ -91,10 +186,10 @@ class _TemgundrapOperationEditorDialogState
               key: const Key('operation-save'),
               onPressed: _submit,
               icon: const Icon(Icons.check),
-              label:
-                  Text(widget.initialOperation == null
-                      ? context.l10n.commonAdd.toUpperCase()
-                      : context.l10n.commonUpdate.toUpperCase()))
+              label: Text((widget.initialOperation == null
+                      ? context.l10n.commonAdd
+                      : context.l10n.commonUpdate)
+                  .toUpperCase()))
         ],
       ),
       body: Form(
@@ -103,6 +198,13 @@ class _TemgundrapOperationEditorDialogState
               child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 980),
             child: ListView(padding: const EdgeInsets.all(16), children: [
+              TemgundrapPresetPicker(
+                presets: _catalog.allPresets,
+                selectedPresetId: _selectedPresetId,
+                onSelect: _applyPreset,
+                onSaveCurrent: _saveCurrentAsPreset,
+                onDeleteSelected: _deleteSelectedPreset,
+              ),
               Card(
                   child: Padding(
                       padding: const EdgeInsets.all(16),
@@ -127,28 +229,30 @@ class _TemgundrapOperationEditorDialogState
                         const SizedBox(height: 12),
                         TemgundrapOperationAreaPicker(
                           initialValue: _draft.operationArea,
+                          areas: _catalog.areaOptionsWithCustom,
                           onChanged: (value) => _draft.operationArea = value,
                         ),
                         const SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
-                          key: const Key('operation-purpose'),
-                          initialValue: _draft.purpose,
-                          isExpanded: true,
-                          decoration: InputDecoration(
-                              labelText: context.l10n.temgundrapOperationPurpose),
-                          items: {
-                            ...defaultTemgundrapPurposes,
-                            if (_draft.purpose.trim().isNotEmpty)
-                              _draft.purpose,
-                          }
-                              .map((item) => DropdownMenuItem(
-                                  value: item, child: Text(item)))
-                              .toList(),
-                          onChanged: (value) => _draft.purpose = value ?? '',
+                        KeyedSubtree(
+                          key: ValueKey('purpose-wrap-${_draft.purpose}'),
+                          child: DropdownButtonFormField<String>(
+                            key: const Key('operation-purpose'),
+                            initialValue: _draft.purpose,
+                            isExpanded: true,
+                            decoration: InputDecoration(
+                                labelText:
+                                    context.l10n.temgundrapOperationPurpose),
+                            items: purposeItems
+                                .map((item) => DropdownMenuItem(
+                                    value: item, child: Text(item)))
+                                .toList(),
+                            onChanged: (value) => _draft.purpose = value ?? '',
+                          ),
                         ),
                       ]))),
               personnel.when(
                 data: (items) => TemgundrapCommanderPicker(
+                  key: ValueKey('commander-${_draft.commander?.name ?? ""}'),
                   initialValue: _draft.commander,
                   options: items
                       .map((item) => TemgundrapCommanderOption(
@@ -178,7 +282,7 @@ class _TemgundrapOperationEditorDialogState
               TemgundrapStrengthEditor(
                   value: _draft.strength, onChanged: _draft.setStrength),
               TemgundrapVehicleEditor(
-                catalog: defaultTemgundrapVehicleCatalog,
+                catalog: _catalog.vehicles,
                 vehicles: _draft.vehicles,
                 onAdd: (vehicle) {
                   if (!_draft.addVehicle(vehicle)) {
@@ -200,16 +304,31 @@ class _TemgundrapOperationEditorDialogState
                   final value = await _pickDateTime(_draft.endAt);
                   if (value != null) _draft.setEnd(value);
                 },
+                onEndPlusOneDay: () =>
+                    _draft.setEnd(_draft.endAt.add(const Duration(days: 1))),
+                onStartTimeChanged: _draft.setStart,
+                onEndTimeChanged: _draft.setEnd,
               ),
               Card(
                   child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: TextFormField(
-                        key: const Key('operation-description'),
-                        controller: _descriptionController,
-                        maxLines: 4,
-                        decoration:
-                            InputDecoration(labelText: context.l10n.temgundrapDescription),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          TextFormField(
+                              key: const Key('operation-description'),
+                              controller: _descriptionController,
+                              maxLines: 4,
+                              decoration: InputDecoration(
+                                  labelText: context.l10n.temgundrapDescription)),
+                          Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                  key: const Key('pick-description-template'),
+                                  onPressed: _pickDescriptionTemplate,
+                                  icon: const Icon(Icons.description_outlined, size: 18),
+                                  label: Text(context.l10n.temgundrapUseDescriptionTemplate))),
+                        ],
                       ))),
               const SizedBox(height: 24),
               FilledButton.icon(

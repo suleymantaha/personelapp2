@@ -6515,5 +6515,173 @@
         "type": "int"
       }
     }
+  },
+  "temgundrapLoadLastDay": "Son günü getir",
+  "temgundrapLoadLastDayEmpty": "Önceki kayıtlı çizelge bulunamadı.",
+  "temgundrapLoadLastDayConfirmTitle": "Son günün operasyonları yüklensin mi?",
+  "temgundrapLoadLastDayConfirmBody": "Mevcut operasyonlar temizlenip {sourceDate} tarihli {count} operasyon {targetDate} tarihine kaydırılarak yüklenecek.",
+  "@temgundrapLoadLastDayConfirmBody": {
+    "placeholders": {
+      "sourceDate": { "type": "String" },
+      "count": { "type": "int" },
+      "targetDate": { "type": "String" }
+    }
+  },
+  "temgundrapLoadLastDaySuccess": "{count} operasyon {date} tarihine kaydırılarak yüklendi.",
+  "@temgundrapLoadLastDaySuccess": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "temgundrapPickFromArchive": "Geçmişten seç",
+  "temgundrapArchivePickerTitle": "Geçmiş Çizelgeden Seç",
+  "temgundrapArchivePickerEmpty": "Aktarılabilecek geçmiş çizelge bulunamadı.",
+  "temgundrapArchiveImportAllDay": "Tüm Günü Aktar",
+  "temgundrapArchiveAddSelected": "Seçilileri Ekle ({count})",
+  "@temgundrapArchiveAddSelected": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapArchiveMonthAll": "Tüm Aylar",
+  "temgundrapArchiveOperationsCount": "{count} operasyon",
+  "@temgundrapArchiveOperationsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapArchiveAddedSuccess": "{count} operasyon seçili tarihe kaydırılarak eklendi.",
+  "@temgundrapArchiveAddedSuccess": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapDuplicateOperationTooltip": "Operasyonu çoğalt",
+  "temgundrapConflictTitle": "Saat Çakışması Tespit Edildi",
+  "temgundrapConflictCommanderLine": "Komutan çakışması: {name} ({index}. operasyon, {window})",
+  "@temgundrapConflictCommanderLine": {
+    "placeholders": {
+      "name": { "type": "String" },
+      "index": { "type": "int" },
+      "window": { "type": "String" }
+    }
+  },
+  "temgundrapConflictVehicleLine": "Araç çakışması: {plate} ({index}. operasyon, {window})",
+  "@temgundrapConflictVehicleLine": {
+    "placeholders": {
+      "plate": { "type": "String" },
+      "index": { "type": "int" },
+      "window": { "type": "String" }
+    }
+  },
+  "temgundrapConflictSaveAnyway": "Yine de kaydet",
+  "temgundrapConflictBannerCount": "{count} operasyonda komutan/araç saat çakışması var.",
+  "@temgundrapConflictBannerCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapConflictBadgeLabel": "{count} çakışma",
+  "@temgundrapConflictBadgeLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapPlusOneDay": "+1 Gün",
+  "temgundrapCompactTimeHint": "0700 veya 07:30",
+  "temgundrapCompactTimeLabel": "Hızlı saat",
+  "temgundrapCompactTimeInvalid": "Saat formatı geçersiz (örn: 0700 veya 07:30).",
+  "temgundrapPresetSectionTitle": "Görev Kalıpları",
+  "temgundrapPresetSelectHint": "Hazır veya kayıtlı kalıp seçin",
+  "temgundrapPresetSavedTag": "[Kayıtlı] {name}",
+  "@temgundrapPresetSavedTag": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "temgundrapPresetSaveAction": "Kalıp kaydet",
+  "temgundrapPresetDeleteAction": "Kalıbı sil",
+  "temgundrapPresetNamePromptTitle": "Görev Kalıbı Kaydet",
+  "temgundrapPresetNamePromptLabel": "Kalıp adı",
+  "temgundrapPresetSavedSuccess": "“{name}” kalıbı kaydedildi.",
+  "@temgundrapPresetSavedSuccess": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "temgundrapPresetDeletedSuccess": "“{name}” kalıbı silindi.",
+  "@temgundrapPresetDeletedSuccess": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "temgundrapPresetBuiltInProtected": "Dahili hazır kalıplar silinemez.",
+  "temgundrapPresetMissingFields": "Kalıp kaydetmek için bölge veya açıklama girin.",
+  "temgundrapUseDescriptionTemplate": "Açıklama şablonu",
+  "temgundrapNoDescriptionTemplates": "Henüz kayıtlı açıklama şablonu yok.",
+  "temgundrapCatalogManagerTitle": "Katalog Yönetimi",
+  "temgundrapCatalogVehiclesTab": "Araç / Plaka",
+  "temgundrapCatalogAreasTab": "Bölgeler",
+  "temgundrapCatalogPurposesTab": "Maksatlar",
+  "temgundrapCatalogAddAreaLabel": "Yeni operasyon bölgesi",
+  "temgundrapCatalogAddPurposeLabel": "Yeni operasyon maksadı",
+  "temgundrapCatalogModelLabel": "Araç türü / modeli",
+  "temgundrapCatalogSaved": "Katalog güncellendi.",
+  "temgundrapLoadAllConfirm": "Aktar",
+  "personnelBulkPhoneOptionTitle": "Toplu telefon ata",
+  "personnelBulkPhoneOptionSubtitle": "Metin, Excel/CSV veya rehberden numaraları eşleştir",
+  "personnelBulkPhoneDialogTitle": "Toplu Telefon Numarası Ata",
+  "personnelBulkPhoneTextHint": "Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir",
+  "personnelBulkPhoneInputLabel": "Ad Soyad ve telefon listesi",
+  "personnelBulkPhonePreviewAction": "Eşleştir ve Önizle",
+  "personnelBulkPhonePickFileAction": "Excel / CSV Seç",
+  "personnelBulkPhoneContactsAction": "Rehberden Eşleştir",
+  "personnelBulkPhoneOverwriteLabel": "Mevcut numaraların üzerine yaz",
+  "personnelBulkPhoneOnlyUnmatchedToggle": "Eşleşmeyen ve geçersizleri gizle",
+  "personnelBulkPhoneSummary": "{ready} hazır • {conflict} farklı • {same} aynı • {unmatched} eşleşmedi",
+  "@personnelBulkPhoneSummary": {
+    "placeholders": {
+      "ready": { "type": "int" },
+      "conflict": { "type": "int" },
+      "same": { "type": "int" },
+      "unmatched": { "type": "int" }
+    }
+  },
+  "personnelBulkPhoneStatusMatched": "Eşleşti",
+  "personnelBulkPhoneStatusSame": "Aynı",
+  "personnelBulkPhoneStatusConflict": "Farklı no var",
+  "personnelBulkPhoneStatusAmbiguous": "Birden fazla aday",
+  "personnelBulkPhoneStatusUnmatched": "Eşleşmedi",
+  "personnelBulkPhoneStatusInvalid": "Geçersiz numara",
+  "personnelBulkPhoneCurrentNumber": "Mevcut: {phone}",
+  "@personnelBulkPhoneCurrentNumber": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "personnelBulkPhoneSelectTarget": "Personel seç",
+  "personnelBulkPhoneApplyButton": "Kaydet ({count})",
+  "@personnelBulkPhoneApplyButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "personnelBulkPhoneBackToInput": "Girişe Dön",
+  "personnelBulkPhoneNoValidEntries": "Ayrıştırılabilir ad-telefon satırı bulunamadı.",
+  "personnelBulkPhoneNoMatchesInContacts": "Rehberde mevcut personelle eşleşen numara bulunamadı.",
+  "personnelBulkPhoneContactsDenied": "Rehber erişim izni verilmedi.",
+  "personnelBulkPhoneFileError": "Dosya okunamadı: {error}",
+  "@personnelBulkPhoneFileError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "personnelBulkPhoneAppliedSuccess": "{updated} personelin telefonu güncellendi ({skipped} atlandı).",
+  "@personnelBulkPhoneAppliedSuccess": {
+    "placeholders": {
+      "updated": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
   }
 }

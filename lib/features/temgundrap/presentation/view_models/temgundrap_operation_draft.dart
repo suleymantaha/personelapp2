@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
+import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_presets.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
@@ -62,6 +63,31 @@ class TemgundrapOperationDraft extends ChangeNotifier {
 
   void removeVehicle(int index) {
     vehicles.removeAt(index);
+    notifyListeners();
+  }
+
+  void applyPreset(TemgundrapMissionPreset preset, DateTime baseDate) {
+    if (preset.issuingUnit.trim().isNotEmpty) {
+      issuingUnit = preset.issuingUnit;
+    }
+    operationArea = preset.operationArea;
+    purpose = preset.purpose;
+    description = preset.description;
+    if (preset.commander != null &&
+        preset.commander!.name.trim().isNotEmpty) {
+      commander = preset.commander;
+    }
+    if (!preset.isBuiltIn || preset.strength.total > 0) {
+      strength = preset.strength;
+    }
+    if (!preset.isBuiltIn || preset.vehicles.isNotEmpty) {
+      vehicles
+        ..clear()
+        ..addAll(preset.vehicles);
+    }
+    final window = preset.resolveWindow(baseDate);
+    startAt = window.startAt;
+    endAt = window.endAt;
     notifyListeners();
   }
 
