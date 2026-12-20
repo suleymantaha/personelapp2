@@ -80,10 +80,11 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
     return DefaultTabController(
       length: 3,
       child: AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         title: Text(l10n.temgundrapCatalogManagerTitle),
         content: SizedBox(
-          width: 560,
-          height: 400,
+          width: (MediaQuery.sizeOf(context).width - 64).clamp(280.0, 560.0),
+          height: (MediaQuery.sizeOf(context).height * 0.54).clamp(260.0, 420.0),
           child: Column(
             children: [
               TabBar(

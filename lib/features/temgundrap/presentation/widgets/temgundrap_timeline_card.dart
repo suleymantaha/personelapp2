@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
+import 'package:personelapp2/core/widgets/app_card.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
@@ -40,76 +42,73 @@ class TemgundrapTimelineCard extends StatelessWidget {
     final l10n = context.l10n;
     final totalConflicts = conflictMap.length;
 
-    return Card(
+    return AppCard(
       key: const Key('temgundrap-timeline-card'),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.timeline_rounded, size: 18, color: context.accentOrOlive),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    l10n.temgundrapTimelineTitle,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+      padding: const EdgeInsets.all(AppSpacing.cardPadding - 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.schedule_rounded, size: 16, color: context.textSecondary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  l10n.temgundrapTimelineTitle,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: context.textSecondary,
                   ),
                 ),
-                if (totalConflicts > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: context.warningColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(color: context.warningColor),
-                    ),
-                    child: Text(
-                      l10n.temgundrapConflictChipShort(totalConflicts),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: context.warningColor,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                const Expanded(flex: 3, child: SizedBox.shrink()),
-                const SizedBox(width: 8),
-                Expanded(
-                  flex: 7,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      for (final h in const ['00', '06', '12', '18', '24'])
-                        Text(
-                          h,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: context.textSecondary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            for (var i = 0; i < operations.length; i++)
-              _TimelineBarRow(
-                index: i,
-                operation: operations[i],
-                hasConflict: (conflictMap[i] ?? const []).isNotEmpty,
-                onTap: onTapOperation == null ? null : () => onTapOperation!(i),
               ),
-          ],
-        ),
+              if (totalConflicts > 0)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: context.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    l10n.temgundrapConflictChipShort(totalConflicts),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: context.colorScheme.onErrorContainer,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Expanded(flex: 3, child: SizedBox.shrink()),
+              const SizedBox(width: 8),
+              Expanded(
+                flex: 7,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (final h in const ['00', '06', '12', '18', '24'])
+                      Text(
+                        h,
+                        style: TextStyle(fontSize: 10, color: context.textSecondary),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          for (var i = 0; i < operations.length; i++)
+            _TimelineBarRow(
+              index: i,
+              operation: operations[i],
+              hasConflict: (conflictMap[i] ?? const []).isNotEmpty,
+              onTap: onTapOperation == null ? null : () => onTapOperation!(i),
+            ),
+        ],
       ),
     );
   }
@@ -131,7 +130,8 @@ class _TimelineBarRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final span = TemgundrapTimelineCard.spanFor(operation);
-    final barColor = hasConflict ? context.warningColor : context.accentOrOlive;
+    final barColor = hasConflict ? context.colorScheme.error : context.colorScheme.primary;
+    final barFg = hasConflict ? context.colorScheme.onError : context.colorScheme.onPrimary;
     final startLabel =
         '${operation.startAt.hour.toString().padLeft(2, '0')}:${operation.startAt.minute.toString().padLeft(2, '0')}';
     final endLabel = span.overnight
@@ -140,10 +140,10 @@ class _TimelineBarRow extends StatelessWidget {
     final areaLine = operation.operationArea.split('\n').first.trim();
 
     return InkWell(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(6),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: const EdgeInsets.symmetric(vertical: 2),
         child: Row(
           children: [
             Expanded(
@@ -164,10 +164,10 @@ class _TimelineBarRow extends StatelessWidget {
                   final left = (span.leftFactor * width).clamp(0.0, width);
                   final barWidth = (span.widthFactor * width).clamp(24.0, width - left);
                   return Container(
-                    height: 20,
+                    height: 18,
                     decoration: BoxDecoration(
-                      color: context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(6),
+                      color: context.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(5),
                     ),
                     child: Stack(
                       children: [
@@ -181,16 +181,16 @@ class _TimelineBarRow extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(horizontal: 5),
                             decoration: BoxDecoration(
                               color: barColor,
-                              borderRadius: BorderRadius.circular(5),
+                              borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               '$startLabel–$endLabel',
                               maxLines: 1,
                               overflow: TextOverflow.clip,
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
-                                color: context.onAccentOrOlive,
+                                color: barFg,
                               ),
                             ),
                           ),

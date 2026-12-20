@@ -56,10 +56,11 @@ class _TemplatesDialogState extends State<_TemplatesDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       title: Text(l10n.temgundrapDescriptionTemplatesTitle),
       content: SizedBox(
-        width: 500,
-        height: 340,
+        width: (MediaQuery.sizeOf(context).width - 64).clamp(280.0, 500.0),
+        height: (MediaQuery.sizeOf(context).height * 0.5).clamp(220.0, 360.0),
         child: _items.isEmpty
             ? Center(child: Text(l10n.temgundrapDescriptionTemplatesEmpty))
             : ListView.builder(

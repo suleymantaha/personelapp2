@@ -39,21 +39,23 @@ class TemgundrapLivePreviewCard extends StatelessWidget {
       key: const Key('operation-live-preview'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: context.accentOrOlive.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.accentOrOlive, width: 1.4),
+        color: context.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.cardBorderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Icon(Icons.preview_outlined, size: 15, color: context.accentOrOlive),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   l10n.temgundrapLivePreviewTitle,
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: context.accentOrOlive,
                   ),
                 ),
@@ -61,7 +63,7 @@ class TemgundrapLivePreviewCard extends StatelessWidget {
               Text(
                 '$start–$end${overnight ? ' ${l10n.temgundrapOvernightShortTag}' : ''}',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   color: context.textSecondary,
                 ),
@@ -69,12 +71,12 @@ class TemgundrapLivePreviewCard extends StatelessWidget {
             ],
           ),
           if (areaText.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
               areaText,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
           ],
           if (purposeText.isNotEmpty) ...[
@@ -83,7 +85,7 @@ class TemgundrapLivePreviewCard extends StatelessWidget {
               purposeText,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: context.textSecondary),
+              style: TextStyle(fontSize: 11.5, color: context.textSecondary),
             ),
           ],
           const SizedBox(height: 6),
@@ -93,7 +95,7 @@ class TemgundrapLivePreviewCard extends StatelessWidget {
                 : '${l10n.temgundrapForceSummaryChip(strength.total)} • $vehicleText',
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
           ),
         ],
       ),

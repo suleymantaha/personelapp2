@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_formatters.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_searchable_picker_sheet.dart';
 import 'package:personelapp2/features/temgundrap/services/device_contact_picker.dart';
 
 class TemgundrapCommanderOption {
@@ -27,6 +28,7 @@ class TemgundrapCommanderPicker extends StatefulWidget {
     this.initialValue,
     this.onPhoneLearned,
     this.contactPicker = const FlutterDeviceContactPicker(),
+    this.embedded = false,
     super.key,
   });
 
@@ -35,6 +37,7 @@ class TemgundrapCommanderPicker extends StatefulWidget {
   final CommanderSnapshot? initialValue;
   final Future<void> Function(int personnelId, String phone)? onPhoneLearned;
   final DeviceContactPicker contactPicker;
+  final bool embedded;
 
   @override
   State<TemgundrapCommanderPicker> createState() =>
@@ -138,75 +141,108 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.temgundrapOperationCommander,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<int>(
-                key: const Key('commander-picker'),
-                initialValue: _selected?.id,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: context.l10n.temgundrapSelectFromPersonnelList,
-                ),
-                items: widget.options
-                    .map((item) => DropdownMenuItem(
-                          value: item.id,
-                          child: Text('${item.rank} ${item.name}'),
-                        ))
-                    .toList(),
-                onChanged: (id) {
-                  final selected =
-                      widget.options.firstWhere((item) => item.id == id);
-                  setState(() {
-                    _selected = selected;
-                    _phoneController.text =
-                        TemgundrapFormatters.phone(selected.phone);
-                  });
-                  _emit();
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('commander-phone'),
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  labelText: context.l10n.temgundrapPhoneToUse,
-                  hintText: context.l10n.commonPhoneHint,
-                  helperText: context.l10n.temgundrapPhoneAutoMatchesNextTime,
-                  suffixIcon: IconButton(
-                    key: const Key('pick-commander-contact'),
-                    tooltip: context.l10n.temgundrapSelectFromContacts,
-                    onPressed:
-                        kIsWeb || _pickingContact ? null : _pickFromContacts,
-                    icon: _pickingContact
-                        ? const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.contact_phone_outlined),
-                  ),
-                ),
-                validator: (value) =>
-                    TemgundrapFormatters.isValidTurkishMobile(value ?? '')
-                        ? null
-                        : context.l10n.temgundrapEnterValidPhone,
-                onChanged: (value) {
-                  _emit();
-                  _rememberPhone(value);
-                },
-              ),
-            ],
+  Future<void> _searchCommander() async {
+    final pickedId = await showTemgundrapSearchSheet<int>(
+      context: context,
+      title: context.l10n.temgundrapOperationCommander,
+      selectedValue: _selected?.id,
+      options: [
+        for (final item in widget.options)
+          TemgundrapSearchOption(
+            value: item.id,
+            label: '${item.rank} ${item.name}',
+            subtitle: TemgundrapFormatters.phone(item.phone),
           ),
+      ],
+    );
+    if (pickedId == null || !mounted) return;
+    final selected = widget.options.firstWhere((item) => item.id == pickedId);
+    setState(() {
+      _selected = selected;
+      _phoneController.text = TemgundrapFormatters.phone(selected.phone);
+    });
+    _emit();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.temgundrapOperationCommander,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+            ),
+            IconButton(
+              key: const Key('search-commander-button'),
+              tooltip: context.l10n.commonSearch,
+              visualDensity: VisualDensity.compact,
+              onPressed: widget.options.isEmpty ? null : _searchCommander,
+              icon: const Icon(Icons.search_rounded, size: 20),
+            ),
+          ],
         ),
-      );
+        const SizedBox(height: 8),
+        DropdownButtonFormField<int>(
+          key: const Key('commander-picker'),
+          initialValue: _selected?.id,
+          isExpanded: true,
+          decoration: InputDecoration(
+            isDense: true,
+            labelText: context.l10n.temgundrapSelectFromPersonnelList,
+          ),
+          items: widget.options
+              .map((item) => DropdownMenuItem(
+                    value: item.id,
+                    child: Text('${item.rank} ${item.name}', overflow: TextOverflow.ellipsis),
+                  ))
+              .toList(),
+          onChanged: (id) {
+            final selected = widget.options.firstWhere((item) => item.id == id);
+            setState(() {
+              _selected = selected;
+              _phoneController.text = TemgundrapFormatters.phone(selected.phone);
+            });
+            _emit();
+          },
+        ),
+        const SizedBox(height: 10),
+        TextFormField(
+          key: const Key('commander-phone'),
+          controller: _phoneController,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            isDense: true,
+            labelText: context.l10n.temgundrapPhoneToUse,
+            hintText: context.l10n.commonPhoneHint,
+            helperText: context.l10n.temgundrapPhoneAutoMatchesNextTime,
+            suffixIcon: IconButton(
+              key: const Key('pick-commander-contact'),
+              tooltip: context.l10n.temgundrapSelectFromContacts,
+              onPressed: kIsWeb || _pickingContact ? null : _pickFromContacts,
+              icon: _pickingContact
+                  ? const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.contact_phone_outlined),
+            ),
+          ),
+          validator: (value) => TemgundrapFormatters.isValidTurkishMobile(value ?? '')
+              ? null
+              : context.l10n.temgundrapEnterValidPhone,
+          onChanged: (value) {
+            _emit();
+            _rememberPhone(value);
+          },
+        ),
+      ],
+    );
+    if (widget.embedded) return content;
+    return Card(child: Padding(padding: const EdgeInsets.all(16), child: content));
+  }
 }

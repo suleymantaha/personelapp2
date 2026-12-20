@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
+import 'package:personelapp2/core/widgets/app_card.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_card.dart';
@@ -33,9 +36,9 @@ class TemgundrapOperationsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final conflictMap = TemgundrapConflictChecker.checkAll(operations);
-    final scheme = Theme.of(context).colorScheme;
     final totalForce = operations.fold<int>(0, (sum, op) => sum + op.strength.total);
     final totalVehicles = operations.fold<int>(0, (sum, op) => sum + op.vehicles.length);
+    final showTimeline = operations.length >= 2 || conflictMap.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -43,91 +46,92 @@ class TemgundrapOperationsSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.temgundrapOperations,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            if (operations.isNotEmpty)
-              Chip(
-                label: Text(
-                  l10n.temgundrapDocumentStatsLine(
-                    operations.length,
-                    totalForce,
-                    totalVehicles,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.temgundrapOperations,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                   ),
-                ),
-                visualDensity: VisualDensity.compact,
+                  if (operations.isNotEmpty)
+                    Text(
+                      l10n.temgundrapDocumentStatsLine(
+                        operations.length,
+                        totalForce,
+                        totalVehicles,
+                      ),
+                      style: TextStyle(fontSize: 12, color: context.textSecondary),
+                    ),
+                ],
               ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            OutlinedButton.icon(
-              key: const Key('import-from-activities'),
-              onPressed: onImportFromActivities,
-              icon: const Icon(Icons.playlist_add_rounded),
-              label: Text(l10n.temgundrapImportFromActivities),
-            ),
-            OutlinedButton.icon(
-              key: const Key('load-last-day'),
-              onPressed: onLoadLastDay,
-              icon: const Icon(Icons.history_rounded),
-              label: Text(l10n.temgundrapLoadLastDay),
-            ),
-            OutlinedButton.icon(
-              key: const Key('pick-from-archive'),
-              onPressed: onPickFromArchive,
-              icon: const Icon(Icons.folder_open_outlined),
-              label: Text(l10n.temgundrapPickFromArchive),
             ),
             FilledButton.icon(
               key: const Key('add-operation'),
               onPressed: onAddOperation,
-              icon: const Icon(Icons.add),
+              icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(l10n.temgundrapAddOperation),
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              OutlinedButton.icon(
+                key: const Key('import-from-activities'),
+                onPressed: onImportFromActivities,
+                style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                label: Text(l10n.temgundrapImportFromActivities),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const Key('load-last-day'),
+                onPressed: onLoadLastDay,
+                style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.history_rounded, size: 18),
+                label: Text(l10n.temgundrapLoadLastDay),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              OutlinedButton.icon(
+                key: const Key('pick-from-archive'),
+                onPressed: onPickFromArchive,
+                style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: const Icon(Icons.folder_open_outlined, size: 18),
+                label: Text(l10n.temgundrapPickFromArchive),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
         if (operations.isEmpty)
-          Card(
+          AppCard(
             child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(l10n.temgundrapNoOperationsAddedYet),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                l10n.temgundrapNoOperationsAddedYet,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: context.textSecondary),
+              ),
             ),
           )
         else ...[
-          TemgundrapTimelineCard(
-            operations: operations,
-            conflictMap: conflictMap,
-            onTapOperation: onEditOperation,
-          ),
-          if (conflictMap.isNotEmpty)
-            Card(
-              key: const Key('operations-conflict-banner'),
-              color: scheme.errorContainer,
-              child: ListTile(
-                dense: true,
-                leading: Icon(
-                  Icons.warning_amber_rounded,
-                  color: scheme.onErrorContainer,
-                ),
-                title: Text(
-                  l10n.temgundrapConflictBannerCount(conflictMap.length),
-                  style: TextStyle(
-                    color: scheme.onErrorContainer,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
+          if (showTimeline)
+            TemgundrapTimelineCard(
+              operations: operations,
+              conflictMap: conflictMap,
+              onTapOperation: onEditOperation,
             ),
+          if (conflictMap.isNotEmpty) ...[
+            AppNoticeBanner(
+              key: const Key('operations-conflict-banner'),
+              isWarning: true,
+              icon: Icons.warning_amber_rounded,
+              message: l10n.temgundrapConflictBannerCount(conflictMap.length),
+            ),
+            const SizedBox(height: AppSpacing.cardGap),
+          ],
           for (var i = 0; i < operations.length; i++)
             TemgundrapOperationCard(
               index: i,
