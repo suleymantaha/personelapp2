@@ -7,7 +7,13 @@ void main() {
   test('varsayılan liste il, merkez, bütün ilçeler ve elle girişi içerir', () {
     expect(defaultTemgundrapOperationAreas, <String>[
       'ELAZIĞ İL J.K.LIĞI',
+      'GÜLÜŞKÜR J.KRK.K.LIĞI\nBİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI',
+      'KOVANCILAR-HEYBET TEPE BÖLGESİ',
+      'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI',
+      'KOVANCILAR AÜB.',
+      'GÜLÜŞKÜR J.KRK.K.LIĞI',
       'ELAZIĞ İL MERKEZ',
+      'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI',
       'AĞIN İLÇE J.K.LIĞI',
       'ALACAKAYA İLÇE J.K.LIĞI',
       'ARICAK İLÇE J.K.LIĞI',

@@ -242,6 +242,9 @@ class _TemgundrapOperationEditorDialogState
                             decoration: InputDecoration(
                                 labelText:
                                     context.l10n.temgundrapOperationPurpose),
+                            selectedItemBuilder: (_) => purposeItems
+                                .map((e) => Align(alignment: Alignment.centerLeft, child: Text(e.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis)))
+                                .toList(),
                             items: purposeItems
                                 .map((item) => DropdownMenuItem(
                                     value: item, child: Text(item)))

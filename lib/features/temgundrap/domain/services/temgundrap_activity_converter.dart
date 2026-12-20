@@ -117,16 +117,35 @@ class TemgundrapActivityConverter {
             phone: '',
           );
 
-    // 3. Operation Area
+    // 3. Operation Area (prefer exact match, then district/shortest keyword match)
     final titleUpper = TurkishStringNormalizer.toUpperTr(activity.faaliyetAdi);
     String operationArea = activity.faaliyetAdi.trim();
+    String? exactMatch;
+    String? keywordMatch;
     for (final area in defaultTemgundrapOperationAreas) {
       if (area == customTemgundrapOperationArea) continue;
-      final keyword = area.split(' ').first;
-      if (titleUpper.contains(keyword) || titleUpper.contains(area)) {
-        operationArea = area;
-        break;
+      final normalizedArea = area.replaceAll('\n', ' ');
+      if (titleUpper.contains(normalizedArea)) {
+        if (exactMatch == null || normalizedArea.length > exactMatch.replaceAll('\n', ' ').length) {
+          exactMatch = area;
+        }
+        continue;
       }
+      final keyword = area.split(' ').first;
+      if (titleUpper.contains(keyword)) {
+        final isDistrict = area.contains('İLÇE');
+        final prevIsDistrict = keywordMatch?.contains('İLÇE') ?? false;
+        if (keywordMatch == null ||
+            (isDistrict && !prevIsDistrict) ||
+            (isDistrict == prevIsDistrict && area.length < keywordMatch.length)) {
+          keywordMatch = area;
+        }
+      }
+    }
+    if (exactMatch != null) {
+      operationArea = exactMatch;
+    } else if (keywordMatch != null) {
+      operationArea = keywordMatch;
     }
 
     // 4. Purpose

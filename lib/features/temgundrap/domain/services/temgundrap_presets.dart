@@ -155,7 +155,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     operationArea: 'KOVANCILAR AÜB.',
     purpose: 'KIŞLA EMNİYETİ',
     description:
-        'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK GÖREVLENDİRİLDİLER.',
+        'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK GÖREVLENDİRİLMİŞTİR.',
     startHour: 9,
     endHour: 9,
     daySpan: 1,
@@ -168,7 +168,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     operationArea: 'GÜLÜŞKÜR J.KRK.K.LIĞI',
     purpose: 'GÖREVLENDİRME',
     description:
-        'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN GÖREVLENDİRİLDİLER.',
+        'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN GÖREVLENDİRİLMİŞTİR.',
     startHour: 8,
     endHour: 20,
     isBuiltIn: true,

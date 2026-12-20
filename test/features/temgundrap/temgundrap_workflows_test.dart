@@ -4,6 +4,7 @@ import 'package:personelapp2/features/temgundrap/data/temgundrap_catalog_store.d
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_presets.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
+import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_archive_picker_dialog.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_card.dart';
@@ -313,6 +314,45 @@ void main() {
       expect(result!.operations.length, 1);
       expect(result!.operations.first.operationArea, 'BÖLGE B');
       expect(result!.operations.first.startAt, DateTime(2026, 12, 25, 11, 0));
+    });
+
+    test('includes built-in operational areas, purposes, and description templates', () {
+      expect(defaultTemgundrapOperationAreas, contains('KOVANCILAR AÜB.'));
+      expect(
+        defaultTemgundrapOperationAreas,
+        contains('KOVANCILAR-HEYBET TEPE BÖLGESİ'),
+      );
+      expect(
+        defaultTemgundrapOperationAreas,
+        contains('GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI'),
+      );
+      expect(
+        defaultTemgundrapOperationAreas.last,
+        customTemgundrapOperationArea,
+      );
+      expect(defaultTemgundrapPurposes, contains('KIŞLA EMNİYETİ'));
+      expect(
+        defaultTemgundrapPurposes,
+        contains('TERÖRLE MÜCADELE HAREKATI KAPSAMINDA\nKEŞİF/GÖZETLEME'),
+      );
+      expect(defaultTemgundrapDescriptionTemplates, hasLength(5));
+      expect(
+        defaultTemgundrapDescriptionTemplates.any(
+          (t) => t.text.contains('BÖLBÖLGESİNİN'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('catalog migration merges new defaults without dropping custom entries', () {
+      final migrated = TemgundrapCatalogData.fromJson({
+        'operationAreas': ['ÖZEL BÖLGE'],
+        'purposes': ['ÖZEL MAKSAT'],
+      });
+      expect(migrated.operationAreas, contains('ÖZEL BÖLGE'));
+      expect(migrated.operationAreas, contains('KOVANCILAR AÜB.'));
+      expect(migrated.purposes, contains('ÖZEL MAKSAT'));
+      expect(migrated.purposes, contains('KIŞLA EMNİYETİ'));
     });
   });
 }

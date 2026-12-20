@@ -76,6 +76,18 @@ class _TemgundrapOperationAreaPickerState
             labelText: context.l10n.temgundrapOperationArea,
             prefixIcon: Icon(Icons.location_on_outlined),
           ),
+          selectedItemBuilder: (_) => widget.areas
+              .map(
+                (area) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    area.replaceAll('\n', ' '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              )
+              .toList(),
           items: widget.areas
               .map((area) => DropdownMenuItem(value: area, child: Text(area)))
               .toList(),

@@ -4,6 +4,7 @@ import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
+import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_archive_picker_dialog.dart';
 
@@ -140,10 +141,14 @@ class TemgundrapFormWorkflowActions {
   }) async {
     final l10n = context.l10n;
     final map = await repository.getDescriptionTemplates();
-    final items = <(String type, String text)>[
+    final seen = <String>{};
+    final items = <(String label, String text)>[
       for (final entry in map.entries)
         for (final text in entry.value)
-          if (text.trim().isNotEmpty) (entry.key, text.trim()),
+          if (text.trim().isNotEmpty && seen.add(text.trim()))
+            (entry.key, text.trim()),
+      for (final preset in defaultTemgundrapDescriptionTemplates)
+        if (seen.add(preset.text.trim())) (preset.label, preset.text.trim()),
     ];
     if (!context.mounted) return null;
     if (items.isEmpty) {
