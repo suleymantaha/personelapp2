@@ -7988,4 +7988,174 @@ class AppLocalizationsTr extends AppLocalizations {
   String analyticsPersonScaleSplitShort(int teamX, int indivX) {
     return 'T:$teamX · N:$indivX';
   }
+
+  @override
+  String get temgundrapLoadLastDay => 'Son günü getir';
+
+  @override
+  String get temgundrapLoadLastDayEmpty => 'Önceki kayıtlı çizelge bulunamadı.';
+
+  @override
+  String get temgundrapLoadLastDayConfirmTitle =>
+      'Son günün operasyonları yüklensin mi?';
+
+  @override
+  String temgundrapLoadLastDayConfirmBody(
+      String sourceDate, int count, String targetDate) {
+    return 'Mevcut operasyonlar temizlenip $sourceDate tarihli $count operasyon $targetDate tarihine kaydırılarak yüklenecek.';
+  }
+
+  @override
+  String temgundrapLoadLastDaySuccess(int count, String date) {
+    return '$count operasyon $date tarihine kaydırılarak yüklendi.';
+  }
+
+  @override
+  String get temgundrapPickFromArchive => 'Geçmişten seç';
+
+  @override
+  String get temgundrapArchivePickerTitle => 'Geçmiş Çizelgeden Seç';
+
+  @override
+  String get temgundrapArchivePickerEmpty =>
+      'Aktarılabilecek geçmiş çizelge bulunamadı.';
+
+  @override
+  String get temgundrapArchiveImportAllDay => 'Tüm Günü Aktar';
+
+  @override
+  String temgundrapArchiveAddSelected(int count) {
+    return 'Seçilileri Ekle ($count)';
+  }
+
+  @override
+  String get temgundrapArchiveMonthAll => 'Tüm Aylar';
+
+  @override
+  String temgundrapArchiveOperationsCount(int count) {
+    return '$count operasyon';
+  }
+
+  @override
+  String temgundrapArchiveAddedSuccess(int count) {
+    return '$count operasyon seçili tarihe kaydırılarak eklendi.';
+  }
+
+  @override
+  String get temgundrapDuplicateOperationTooltip => 'Operasyonu çoğalt';
+
+  @override
+  String get temgundrapConflictTitle => 'Saat Çakışması Tespit Edildi';
+
+  @override
+  String temgundrapConflictCommanderLine(
+      String name, int index, String window) {
+    return 'Komutan çakışması: $name ($index. operasyon, $window)';
+  }
+
+  @override
+  String temgundrapConflictVehicleLine(String plate, int index, String window) {
+    return 'Araç çakışması: $plate ($index. operasyon, $window)';
+  }
+
+  @override
+  String get temgundrapConflictSaveAnyway => 'Yine de kaydet';
+
+  @override
+  String temgundrapConflictBannerCount(int count) {
+    return '$count operasyonda komutan/araç saat çakışması var.';
+  }
+
+  @override
+  String temgundrapConflictBadgeLabel(int count) {
+    return '$count çakışma';
+  }
+
+  @override
+  String get temgundrapPlusOneDay => '+1 Gün';
+
+  @override
+  String get temgundrapCompactTimeHint => '0700 veya 07:30';
+
+  @override
+  String get temgundrapCompactTimeLabel => 'Hızlı saat';
+
+  @override
+  String get temgundrapCompactTimeInvalid =>
+      'Saat formatı geçersiz (örn: 0700 veya 07:30).';
+
+  @override
+  String get temgundrapPresetSectionTitle => 'Görev Kalıpları';
+
+  @override
+  String get temgundrapPresetSelectHint => 'Hazır veya kayıtlı kalıp seçin';
+
+  @override
+  String temgundrapPresetSavedTag(String name) {
+    return '[Kayıtlı] $name';
+  }
+
+  @override
+  String get temgundrapPresetSaveAction => 'Kalıp kaydet';
+
+  @override
+  String get temgundrapPresetDeleteAction => 'Kalıbı sil';
+
+  @override
+  String get temgundrapPresetNamePromptTitle => 'Görev Kalıbı Kaydet';
+
+  @override
+  String get temgundrapPresetNamePromptLabel => 'Kalıp adı';
+
+  @override
+  String temgundrapPresetSavedSuccess(String name) {
+    return '“$name” kalıbı kaydedildi.';
+  }
+
+  @override
+  String temgundrapPresetDeletedSuccess(String name) {
+    return '“$name” kalıbı silindi.';
+  }
+
+  @override
+  String get temgundrapPresetBuiltInProtected =>
+      'Dahili hazır kalıplar silinemez.';
+
+  @override
+  String get temgundrapPresetMissingFields =>
+      'Kalıp kaydetmek için bölge veya açıklama girin.';
+
+  @override
+  String get temgundrapUseDescriptionTemplate => 'Açıklama şablonu';
+
+  @override
+  String get temgundrapNoDescriptionTemplates =>
+      'Henüz kayıtlı açıklama şablonu yok.';
+
+  @override
+  String get temgundrapCatalogManagerTitle => 'Katalog Yönetimi';
+
+  @override
+  String get temgundrapCatalogVehiclesTab => 'Araç / Plaka';
+
+  @override
+  String get temgundrapCatalogAreasTab => 'Bölgeler';
+
+  @override
+  String get temgundrapCatalogPurposesTab => 'Maksatlar';
+
+  @override
+  String get temgundrapCatalogAddAreaLabel => 'Yeni operasyon bölgesi';
+
+  @override
+  String get temgundrapCatalogAddPurposeLabel => 'Yeni operasyon maksadı';
+
+  @override
+  String get temgundrapCatalogModelLabel => 'Araç türü / modeli';
+
+  @override
+  String get temgundrapCatalogSaved => 'Katalog güncellendi.';
+
+  @override
+  String get temgundrapLoadAllConfirm => 'Aktar';
 }

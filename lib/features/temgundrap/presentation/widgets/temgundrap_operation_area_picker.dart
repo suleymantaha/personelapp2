@@ -29,15 +29,32 @@ class _TemgundrapOperationAreaPickerState
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialValue?.trim() ?? '';
-    if (initial.isNotEmpty) {
-      if (widget.areas.contains(initial) &&
-          initial != customTemgundrapOperationArea) {
-        _selectedArea = initial;
-      } else {
-        _selectedArea = customTemgundrapOperationArea;
-        _customAreaController.text = initial;
-      }
+    _syncFromValue(widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant TemgundrapOperationAreaPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialValue != widget.initialValue ||
+        oldWidget.areas != widget.areas) {
+      _syncFromValue(widget.initialValue);
+    }
+  }
+
+  void _syncFromValue(String? rawValue) {
+    final initial = rawValue?.trim() ?? '';
+    if (initial.isEmpty) {
+      _selectedArea = null;
+      _customAreaController.clear();
+      return;
+    }
+    if (widget.areas.contains(initial) &&
+        initial != customTemgundrapOperationArea) {
+      _selectedArea = initial;
+      _customAreaController.clear();
+    } else {
+      _selectedArea = customTemgundrapOperationArea;
+      _customAreaController.text = initial;
     }
   }
 

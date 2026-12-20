@@ -3,6 +3,10 @@ import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/widgets/confirm_discard_changes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_description_templates_dialog.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_catalog_manager_dialog.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operations_section.dart';
+import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_workflow_actions.dart';
+import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
@@ -142,9 +146,64 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
     final operation = await showDialog<TemgundrapOperation>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const TemgundrapOperationEditorDialog(),
+      builder: (_) => TemgundrapOperationEditorDialog(
+        existingOperations: _operations,
+        baseDate: _date,
+      ),
     );
     if (operation != null) setState(() => _operations.add(operation));
+  }
+
+  Future<void> _loadLastDay() async {
+    final ops = await TemgundrapFormWorkflowActions.loadLastDayOperations(
+      context: context,
+      repository: _repository,
+      targetDate: _date,
+      hasExistingOperations: _operations.isNotEmpty,
+      currentDocumentId: widget.initialDocument?.id,
+    );
+    if (ops != null && mounted) setState(() => _operations = ops);
+  }
+
+  Future<void> _pickFromArchive() async {
+    final res = await TemgundrapFormWorkflowActions.pickFromArchive(
+      context: context,
+      repository: _repository,
+      targetDate: _date,
+      currentDocumentId: widget.initialDocument?.id,
+    );
+    if (res == null || !mounted) return;
+    setState(() {
+      if (res.replaceExisting) {
+        _operations = res.operations;
+      } else {
+        _operations.addAll(res.operations);
+      }
+    });
+    AppNotifications.success(
+      context.l10n.temgundrapArchiveAddedSuccess(res.operations.length),
+    );
+  }
+
+  void _duplicateOperation(int index) {
+    final copy = TemgundrapScheduleShifter.duplicate(_operations[index]);
+    setState(() => _operations.insert(index + 1, copy));
+  }
+
+  void _moveOperation(int index, int delta) {
+    final target = index + delta;
+    if (target < 0 || target >= _operations.length) return;
+    setState(() {
+      final item = _operations.removeAt(index);
+      _operations.insert(target, item);
+    });
+  }
+
+  Future<void> _openCatalogManager() async {
+    final updated = await showTemgundrapCatalogManager(context);
+    if (updated != null && mounted) {
+      AppNotifications.success(context.l10n.temgundrapCatalogSaved);
+    }
   }
 
   Future<void> _importFromActivities() async {
@@ -180,6 +239,9 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
       barrierDismissible: false,
       builder: (_) => TemgundrapOperationEditorDialog(
         initialOperation: _operations[index],
+        existingOperations: _operations,
+        excludeOperationIndex: index,
+        baseDate: _date,
       ),
     );
     if (operation != null) {
@@ -232,6 +294,12 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
         child: Scaffold(
           appBar: AppBar(
             actions: [
+              IconButton(
+                key: const Key('open-catalog-manager'),
+                tooltip: context.l10n.temgundrapCatalogManagerTitle,
+                icon: const Icon(Icons.tune_outlined),
+                onPressed: _saving ? null : _openCatalogManager,
+              ),
               IconButton(
                 tooltip: context.l10n.temgundrapDescriptionTemplatesTitle,
                 icon: const Icon(Icons.description_outlined),
@@ -292,106 +360,18 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
                           onTap: _pickDate,
                         ),
                         const Divider(height: 32),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    context.l10n.temgundrapOperations,
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                if (_operations.isNotEmpty)
-                                  Chip(
-                                    label: Text('${_operations.length}'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: [
-                                OutlinedButton.icon(
-                                  key: const Key('import-from-activities'),
-                                  onPressed: _importFromActivities,
-                                  icon: const Icon(Icons.playlist_add_rounded),
-                                  label: Text(context
-                                      .l10n.temgundrapImportFromActivities),
-                                ),
-                                FilledButton.icon(
-                                  key: const Key('add-operation'),
-                                  onPressed: _addOperation,
-                                  icon: const Icon(Icons.add),
-                                  label:
-                                      Text(context.l10n.temgundrapAddOperation),
-                                ),
-                              ],
-                            ),
-                          ],
+                        TemgundrapOperationsSection(
+                          operations: _operations,
+                          onImportFromActivities: _importFromActivities,
+                          onLoadLastDay: _loadLastDay,
+                          onPickFromArchive: _pickFromArchive,
+                          onAddOperation: _addOperation,
+                          onEditOperation: _editOperation,
+                          onDeleteOperation: (i) =>
+                              setState(() => _operations.removeAt(i)),
+                          onDuplicateOperation: _duplicateOperation,
+                          onMoveOperation: _moveOperation,
                         ),
-                        const SizedBox(height: 8),
-                        if (_operations.isEmpty)
-                          Card(
-                            child: Padding(
-                              padding: const EdgeInsets.all(20),
-                              child: Text(
-                                  context.l10n.temgundrapNoOperationsAddedYet),
-                            ),
-                          )
-                        else
-                          ..._operations.asMap().entries.map(
-                                (entry) => Card(
-                                  child: ListTile(
-                                    leading: CircleAvatar(
-                                      child: Text('${entry.key + 1}'),
-                                    ),
-                                    title: Text(
-                                      entry.value.operationArea,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    subtitle: Text(
-                                      '${entry.value.commander.name} • ${context.l10n.bulkImportBlockPersonnelCount(entry.value.totalStrength)}\n${entry.value.purpose}',
-                                    ),
-                                    isThreeLine: true,
-                                    onTap: () => _editOperation(entry.key),
-                                    trailing: Wrap(
-                                      spacing: 2,
-                                      children: [
-                                        IconButton(
-                                          key: Key(
-                                              'edit-operation-${entry.key}'),
-                                          tooltip: context.l10n
-                                              .temgundrapEditOperationTooltip,
-                                          icon: const Icon(Icons.edit_outlined),
-                                          onPressed: () =>
-                                              _editOperation(entry.key),
-                                        ),
-                                        IconButton(
-                                          key: Key(
-                                              'delete-operation-${entry.key}'),
-                                          tooltip: context.l10n
-                                              .temgundrapDeleteOperationTooltip,
-                                          icon:
-                                              const Icon(Icons.delete_outline),
-                                          onPressed: () => setState(
-                                            () =>
-                                                _operations.removeAt(entry.key),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
                         const Divider(height: 32),
                         Text(
                           context.l10n.temgundrapApprovalInfo,

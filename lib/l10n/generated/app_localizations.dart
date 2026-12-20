@@ -13210,6 +13210,283 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'T:{teamX} · N:{indivX}'**
   String analyticsPersonScaleSplitShort(int teamX, int indivX);
+
+  /// No description provided for @temgundrapLoadLastDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son günü getir'**
+  String get temgundrapLoadLastDay;
+
+  /// No description provided for @temgundrapLoadLastDayEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önceki kayıtlı çizelge bulunamadı.'**
+  String get temgundrapLoadLastDayEmpty;
+
+  /// No description provided for @temgundrapLoadLastDayConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son günün operasyonları yüklensin mi?'**
+  String get temgundrapLoadLastDayConfirmTitle;
+
+  /// No description provided for @temgundrapLoadLastDayConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut operasyonlar temizlenip {sourceDate} tarihli {count} operasyon {targetDate} tarihine kaydırılarak yüklenecek.'**
+  String temgundrapLoadLastDayConfirmBody(
+      String sourceDate, int count, String targetDate);
+
+  /// No description provided for @temgundrapLoadLastDaySuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon {date} tarihine kaydırılarak yüklendi.'**
+  String temgundrapLoadLastDaySuccess(int count, String date);
+
+  /// No description provided for @temgundrapPickFromArchive.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmişten seç'**
+  String get temgundrapPickFromArchive;
+
+  /// No description provided for @temgundrapArchivePickerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçmiş Çizelgeden Seç'**
+  String get temgundrapArchivePickerTitle;
+
+  /// No description provided for @temgundrapArchivePickerEmpty.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktarılabilecek geçmiş çizelge bulunamadı.'**
+  String get temgundrapArchivePickerEmpty;
+
+  /// No description provided for @temgundrapArchiveImportAllDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Günü Aktar'**
+  String get temgundrapArchiveImportAllDay;
+
+  /// No description provided for @temgundrapArchiveAddSelected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Seçilileri Ekle ({count})'**
+  String temgundrapArchiveAddSelected(int count);
+
+  /// No description provided for @temgundrapArchiveMonthAll.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tüm Aylar'**
+  String get temgundrapArchiveMonthAll;
+
+  /// No description provided for @temgundrapArchiveOperationsCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon'**
+  String temgundrapArchiveOperationsCount(int count);
+
+  /// No description provided for @temgundrapArchiveAddedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyon seçili tarihe kaydırılarak eklendi.'**
+  String temgundrapArchiveAddedSuccess(int count);
+
+  /// No description provided for @temgundrapDuplicateOperationTooltip.
+  ///
+  /// In tr, this message translates to:
+  /// **'Operasyonu çoğalt'**
+  String get temgundrapDuplicateOperationTooltip;
+
+  /// No description provided for @temgundrapConflictTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat Çakışması Tespit Edildi'**
+  String get temgundrapConflictTitle;
+
+  /// No description provided for @temgundrapConflictCommanderLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Komutan çakışması: {name} ({index}. operasyon, {window})'**
+  String temgundrapConflictCommanderLine(String name, int index, String window);
+
+  /// No description provided for @temgundrapConflictVehicleLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç çakışması: {plate} ({index}. operasyon, {window})'**
+  String temgundrapConflictVehicleLine(String plate, int index, String window);
+
+  /// No description provided for @temgundrapConflictSaveAnyway.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yine de kaydet'**
+  String get temgundrapConflictSaveAnyway;
+
+  /// No description provided for @temgundrapConflictBannerCount.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} operasyonda komutan/araç saat çakışması var.'**
+  String temgundrapConflictBannerCount(int count);
+
+  /// No description provided for @temgundrapConflictBadgeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} çakışma'**
+  String temgundrapConflictBadgeLabel(int count);
+
+  /// No description provided for @temgundrapPlusOneDay.
+  ///
+  /// In tr, this message translates to:
+  /// **'+1 Gün'**
+  String get temgundrapPlusOneDay;
+
+  /// No description provided for @temgundrapCompactTimeHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'0700 veya 07:30'**
+  String get temgundrapCompactTimeHint;
+
+  /// No description provided for @temgundrapCompactTimeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı saat'**
+  String get temgundrapCompactTimeLabel;
+
+  /// No description provided for @temgundrapCompactTimeInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Saat formatı geçersiz (örn: 0700 veya 07:30).'**
+  String get temgundrapCompactTimeInvalid;
+
+  /// No description provided for @temgundrapPresetSectionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Kalıpları'**
+  String get temgundrapPresetSectionTitle;
+
+  /// No description provided for @temgundrapPresetSelectHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hazır veya kayıtlı kalıp seçin'**
+  String get temgundrapPresetSelectHint;
+
+  /// No description provided for @temgundrapPresetSavedTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'[Kayıtlı] {name}'**
+  String temgundrapPresetSavedTag(String name);
+
+  /// No description provided for @temgundrapPresetSaveAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp kaydet'**
+  String get temgundrapPresetSaveAction;
+
+  /// No description provided for @temgundrapPresetDeleteAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıbı sil'**
+  String get temgundrapPresetDeleteAction;
+
+  /// No description provided for @temgundrapPresetNamePromptTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görev Kalıbı Kaydet'**
+  String get temgundrapPresetNamePromptTitle;
+
+  /// No description provided for @temgundrapPresetNamePromptLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp adı'**
+  String get temgundrapPresetNamePromptLabel;
+
+  /// No description provided for @temgundrapPresetSavedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” kalıbı kaydedildi.'**
+  String temgundrapPresetSavedSuccess(String name);
+
+  /// No description provided for @temgundrapPresetDeletedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'“{name}” kalıbı silindi.'**
+  String temgundrapPresetDeletedSuccess(String name);
+
+  /// No description provided for @temgundrapPresetBuiltInProtected.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dahili hazır kalıplar silinemez.'**
+  String get temgundrapPresetBuiltInProtected;
+
+  /// No description provided for @temgundrapPresetMissingFields.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kalıp kaydetmek için bölge veya açıklama girin.'**
+  String get temgundrapPresetMissingFields;
+
+  /// No description provided for @temgundrapUseDescriptionTemplate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Açıklama şablonu'**
+  String get temgundrapUseDescriptionTemplate;
+
+  /// No description provided for @temgundrapNoDescriptionTemplates.
+  ///
+  /// In tr, this message translates to:
+  /// **'Henüz kayıtlı açıklama şablonu yok.'**
+  String get temgundrapNoDescriptionTemplates;
+
+  /// No description provided for @temgundrapCatalogManagerTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog Yönetimi'**
+  String get temgundrapCatalogManagerTitle;
+
+  /// No description provided for @temgundrapCatalogVehiclesTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç / Plaka'**
+  String get temgundrapCatalogVehiclesTab;
+
+  /// No description provided for @temgundrapCatalogAreasTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bölgeler'**
+  String get temgundrapCatalogAreasTab;
+
+  /// No description provided for @temgundrapCatalogPurposesTab.
+  ///
+  /// In tr, this message translates to:
+  /// **'Maksatlar'**
+  String get temgundrapCatalogPurposesTab;
+
+  /// No description provided for @temgundrapCatalogAddAreaLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni operasyon bölgesi'**
+  String get temgundrapCatalogAddAreaLabel;
+
+  /// No description provided for @temgundrapCatalogAddPurposeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni operasyon maksadı'**
+  String get temgundrapCatalogAddPurposeLabel;
+
+  /// No description provided for @temgundrapCatalogModelLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç türü / modeli'**
+  String get temgundrapCatalogModelLabel;
+
+  /// No description provided for @temgundrapCatalogSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Katalog güncellendi.'**
+  String get temgundrapCatalogSaved;
+
+  /// No description provided for @temgundrapLoadAllConfirm.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aktar'**
+  String get temgundrapLoadAllConfirm;
 }
 
 class _AppLocalizationsDelegate
