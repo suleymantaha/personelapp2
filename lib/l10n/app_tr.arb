@@ -6683,5 +6683,35 @@
       "updated": { "type": "int" },
       "skipped": { "type": "int" }
     }
-  }
+  },
+  "temgundrapTimelineTitle": "24 Saatlik Operasyon Çizelgesi",
+  "temgundrapSummaryOperations": "Operasyon",
+  "temgundrapSummaryForce": "Kuvvet",
+  "temgundrapSummaryVehicles": "Araç",
+  "temgundrapSummaryConflicts": "Çakışma",
+  "temgundrapLivePreviewTitle": "Canlı EK-A Özeti",
+  "temgundrapQuickTimeLabel": "Hızlı saat",
+  "temgundrapApproverExpandHint": "Düzenlemek için dokun",
+  "temgundrapDocumentStatsLine": "{ops} op • {force} personel • {vehicles} araç",
+  "@temgundrapDocumentStatsLine": {
+    "placeholders": {
+      "ops": { "type": "int" },
+      "force": { "type": "int" },
+      "vehicles": { "type": "int" }
+    }
+  },
+  "temgundrapConflictChipShort": "{count} çakışma",
+  "@temgundrapConflictChipShort": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "temgundrapForceSummaryChip": "({total}) PERSONEL",
+  "@temgundrapForceSummaryChip": {
+    "placeholders": {
+      "total": { "type": "int" }
+    }
+  },
+  "temgundrapHeaderSummaryLabel": "Birlik Başlığı ve Tarih",
+  "temgundrapOvernightShortTag": "+1g"
 }

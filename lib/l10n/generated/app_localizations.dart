@@ -13644,6 +13644,84 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'{updated} personelin telefonu güncellendi ({skipped} atlandı).'**
   String personnelBulkPhoneAppliedSuccess(int updated, int skipped);
+
+  /// No description provided for @temgundrapTimelineTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'24 Saatlik Operasyon Çizelgesi'**
+  String get temgundrapTimelineTitle;
+
+  /// No description provided for @temgundrapSummaryOperations.
+  ///
+  /// In tr, this message translates to:
+  /// **'Operasyon'**
+  String get temgundrapSummaryOperations;
+
+  /// No description provided for @temgundrapSummaryForce.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kuvvet'**
+  String get temgundrapSummaryForce;
+
+  /// No description provided for @temgundrapSummaryVehicles.
+  ///
+  /// In tr, this message translates to:
+  /// **'Araç'**
+  String get temgundrapSummaryVehicles;
+
+  /// No description provided for @temgundrapSummaryConflicts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çakışma'**
+  String get temgundrapSummaryConflicts;
+
+  /// No description provided for @temgundrapLivePreviewTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Canlı EK-A Özeti'**
+  String get temgundrapLivePreviewTitle;
+
+  /// No description provided for @temgundrapQuickTimeLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hızlı saat'**
+  String get temgundrapQuickTimeLabel;
+
+  /// No description provided for @temgundrapApproverExpandHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Düzenlemek için dokun'**
+  String get temgundrapApproverExpandHint;
+
+  /// No description provided for @temgundrapDocumentStatsLine.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ops} op • {force} personel • {vehicles} araç'**
+  String temgundrapDocumentStatsLine(int ops, int force, int vehicles);
+
+  /// No description provided for @temgundrapConflictChipShort.
+  ///
+  /// In tr, this message translates to:
+  /// **'{count} çakışma'**
+  String temgundrapConflictChipShort(int count);
+
+  /// No description provided for @temgundrapForceSummaryChip.
+  ///
+  /// In tr, this message translates to:
+  /// **'({total}) PERSONEL'**
+  String temgundrapForceSummaryChip(int total);
+
+  /// No description provided for @temgundrapHeaderSummaryLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birlik Başlığı ve Tarih'**
+  String get temgundrapHeaderSummaryLabel;
+
+  /// No description provided for @temgundrapOvernightShortTag.
+  ///
+  /// In tr, this message translates to:
+  /// **'+1g'**
+  String get temgundrapOvernightShortTag;
 }
 
 class _AppLocalizationsDelegate

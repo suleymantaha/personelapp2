@@ -139,6 +139,31 @@ class TemgundrapTimeSection extends StatelessWidget {
               ),
               onTap: onEndTap,
             ),
+            if (onStartTimeChanged != null && onEndTimeChanged != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    for (final preset in const [
+                      (label: '07:00–10:00', sh: 7, sm: 0, eh: 10, em: 0, addDay: 0),
+                      (label: '08:00–20:00', sh: 8, sm: 0, eh: 20, em: 0, addDay: 0),
+                      (label: '09:00–09:00 +1g', sh: 9, sm: 0, eh: 9, em: 0, addDay: 1),
+                      (label: '21:00–05:00 +1g', sh: 21, sm: 0, eh: 5, em: 0, addDay: 1),
+                    ])
+                      ActionChip(
+                        visualDensity: VisualDensity.compact,
+                        label: Text(preset.label, style: const TextStyle(fontSize: 11)),
+                        onPressed: () {
+                          final day = DateUtils.dateOnly(startAt);
+                          onStartTimeChanged!(DateTime(day.year, day.month, day.day, preset.sh, preset.sm));
+                          onEndTimeChanged!(DateTime(day.year, day.month, day.day + preset.addDay, preset.eh, preset.em));
+                        },
+                      ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),

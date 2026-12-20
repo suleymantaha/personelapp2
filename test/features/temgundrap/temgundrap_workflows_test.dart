@@ -7,6 +7,10 @@ import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_sche
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_archive_picker_dialog.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_hub_widgets.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_live_preview_card.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_timeline_card.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_card.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_time_section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -353,6 +357,71 @@ void main() {
       expect(migrated.operationAreas, contains('KOVANCILAR AÜB.'));
       expect(migrated.purposes, contains('ÖZEL MAKSAT'));
       expect(migrated.purposes, contains('KIŞLA EMNİYETİ'));
+    });
+
+    testWidgets('timeline card, summary bento and live preview render cleanly', (tester) async {
+      final op1 = TemgundrapOperation(
+        id: 't1',
+        issuingUnit: defaultTemgundrapIssuingUnit,
+        operationArea: 'KOVANCILAR AÜB.',
+        commander: const CommanderSnapshot(
+          personnelId: 1,
+          name: 'TEST KOMUTAN',
+          rank: 'J.Asb.Üçvş.',
+          phone: '532 000 00 00',
+        ),
+        strength: const TemgundrapStrength(officer: 1, nco: 2, specialistSergeant: 8),
+        vehicles: const [TemgundrapVehicleAssignment(model: 'KİRPİ', plate: '23 J 0042')],
+        startAt: DateTime(2026, 12, 20, 7, 0),
+        endAt: DateTime(2026, 12, 20, 12, 0),
+        purpose: 'KIŞLA EMNİYETİ',
+        description: 'TEST',
+      );
+      final doc = TemgundrapDocument(
+        id: 'd1',
+        unitTitle: 'TEST BİRLİK',
+        date: DateTime(2026, 12, 20),
+        approverName: '',
+        approverRank: '',
+        approverDuty: '',
+        operations: [op1],
+        isDraft: true,
+        updatedAt: DateTime(2026, 12, 20),
+      );
+      int? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('tr'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                TemgundrapSummaryBento(documents: [doc]),
+                TemgundrapTimelineCard(
+                  operations: [op1],
+                  conflictMap: const {},
+                  onTapOperation: (i) => tapped = i,
+                ),
+                TemgundrapLivePreviewCard(
+                  operationArea: op1.operationArea,
+                  purpose: op1.purpose,
+                  startAt: op1.startAt,
+                  endAt: op1.endAt,
+                  strength: op1.strength,
+                  vehicles: op1.vehicles,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.byKey(const Key('temgundrap-timeline-card')), findsOneWidget);
+      expect(find.byKey(const Key('operation-live-preview')), findsOneWidget);
+      expect(find.textContaining('(11) PERSONEL'), findsOneWidget);
+      expect(find.textContaining('KİRPİ (23 J 0042)'), findsOneWidget);
+      await tester.tap(find.textContaining('KOVANCILAR AÜB.').first);
+      expect(tapped, 0);
     });
   });
 }

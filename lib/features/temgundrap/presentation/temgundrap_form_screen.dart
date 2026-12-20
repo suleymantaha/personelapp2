@@ -337,29 +337,35 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
                     child: ListView(
                       padding: const EdgeInsets.all(16),
                       children: [
-                        TextFormField(
-                          key: const Key('document-unit-title'),
-                          controller: _unitTitle,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.temgundrapUnitTitle,
-                            hintText: context.l10n.temgundrapUnitHint,
-                            prefixIcon: const Icon(Icons.account_balance),
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+                            child: Column(children: [
+                              TextFormField(
+                                key: const Key('document-unit-title'),
+                                controller: _unitTitle,
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.temgundrapUnitTitle,
+                                  hintText: context.l10n.temgundrapUnitHint,
+                                  prefixIcon: const Icon(Icons.account_balance),
+                                ),
+                                validator: (value) => _required(value, context),
+                              ),
+                              ListTile(
+                                key: const Key('document-date'),
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.calendar_month),
+                                title: Text(context.l10n.temgundrapDocumentDate),
+                                subtitle: Text(
+                                  '${_date.day.toString().padLeft(2, '0')}.${_date.month.toString().padLeft(2, '0')}.${_date.year}',
+                                ),
+                                trailing: const Icon(Icons.edit_calendar),
+                                onTap: _pickDate,
+                              ),
+                            ]),
                           ),
-                          validator: (value) => _required(value, context),
                         ),
-                        const SizedBox(height: 12),
-                        ListTile(
-                          key: const Key('document-date'),
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.calendar_month),
-                          title: Text(context.l10n.temgundrapDocumentDate),
-                          subtitle: Text(
-                            '${_date.day.toString().padLeft(2, '0')}.${_date.month.toString().padLeft(2, '0')}.${_date.year}',
-                          ),
-                          trailing: const Icon(Icons.edit_calendar),
-                          onTap: _pickDate,
-                        ),
-                        const Divider(height: 32),
+                        const SizedBox(height: 16),
                         TemgundrapOperationsSection(
                           operations: _operations,
                           onImportFromActivities: _importFromActivities,
@@ -372,46 +378,58 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
                           onDuplicateOperation: _duplicateOperation,
                           onMoveOperation: _moveOperation,
                         ),
-                        const Divider(height: 32),
-                        Text(
-                          context.l10n.temgundrapApprovalInfo,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _approverName,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.temgundrapApproverName,
-                            hintText: context.l10n.temgundrapApproverNameHint,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _approverRank,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.personnelRank,
-                            hintText: context.l10n.temgundrapApproverRankHint,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextFormField(
-                          controller: _approverDuty,
-                          decoration: InputDecoration(
-                            labelText: context.l10n.temgundrapApproverDuty,
-                            hintText: context.l10n.temgundrapApproverDutyHint,
+                        const SizedBox(height: 16),
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: ExpansionTile(
+                            key: const Key('approver-section-tile'),
+                            leading: const Icon(Icons.verified_user_outlined),
+                            title: Text(
+                              context.l10n.temgundrapApprovalInfo,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            subtitle: Text(
+                              _approverName.text.trim().isEmpty
+                                  ? context.l10n.temgundrapApproverExpandHint
+                                  : '${_approverRank.text.trim()} ${_approverName.text.trim()}'.trim(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            childrenPadding: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+                            children: [
+                              TextFormField(
+                                controller: _approverName,
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.temgundrapApproverName,
+                                  hintText: context.l10n.temgundrapApproverNameHint,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              TextFormField(
+                                controller: _approverRank,
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.personnelRank,
+                                  hintText: context.l10n.temgundrapApproverRankHint,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              TextFormField(
+                                controller: _approverDuty,
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.temgundrapApproverDuty,
+                                  hintText: context.l10n.temgundrapApproverDutyHint,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                           title: Text(context.l10n.temgundrapSaveAsDraft),
                           value: _isDraft,
-                          onChanged: (value) =>
-                              setState(() => _isDraft = value),
+                          onChanged: (value) => setState(() => _isDraft = value),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 12),
                         FilledButton.icon(
                           key: const Key('save-document'),
                           onPressed: _saving ? null : _save,

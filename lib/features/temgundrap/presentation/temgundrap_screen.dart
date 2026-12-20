@@ -8,6 +8,7 @@ import 'package:personelapp2/core/widgets/app_card.dart';
 import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_hub_widgets.dart';
 import 'package:personelapp2/core/widgets/turkish_flag_watermark_background.dart';
 
 enum _TemgundrapSection { daily, archive }
@@ -178,20 +179,19 @@ class _TemgundrapScreenState extends State<TemgundrapScreen> {
       final documents = snapshot.data ?? const [];
       final visible =
           documents.where((document) {
-              final hasSameDate = DateUtils.isSameDay(
-                document.date,
-                _selectedDate,
-              );
-              final hasMatchingState =
-                  _section == _TemgundrapSection.daily
-                      ? document.isDraft
-                      : !document.isDraft;
-              return hasSameDate && hasMatchingState;
+      final hasSameDate = DateUtils.isSameDay(document.date, _selectedDate);
+      final hasMatchingState = _section == _TemgundrapSection.daily ? document.isDraft : !document.isDraft;
+      return hasSameDate && hasMatchingState;
             }).toList()
             ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
 
       final draftCount = documents.where((document) => document.isDraft).length;
       final archiveCount = documents.length - draftCount;
+      final docDates = {
+        for (final doc in documents)
+          if (_section == _TemgundrapSection.daily ? doc.isDraft : !doc.isDraft)
+            TemgundrapWeekStrip.dateKey(doc.date),
+      };
 
       return Scaffold(
         appBar: AppBar(
@@ -242,19 +242,16 @@ class _TemgundrapScreenState extends State<TemgundrapScreen> {
                 ),
                 _DateNavigator(
                   date: _selectedDate,
+                  documentDates: docDates,
+                  onSelectDate: (d) => setState(() => _selectedDate = DateUtils.dateOnly(d)),
                   onPrevious: () => _changeDay(-1),
                   onNext: () => _changeDay(1),
                   onPick: _pickDate,
-                  onToday:
-                      DateUtils.isSameDay(_selectedDate, DateTime.now())
-                          ? null
-                          : () => setState(
-                            () =>
-                                _selectedDate = DateUtils.dateOnly(
-                                  DateTime.now(),
-                                ),
-                          ),
+                  onToday: DateUtils.isSameDay(_selectedDate, DateTime.now())
+                      ? null
+                      : () => setState(() => _selectedDate = DateUtils.dateOnly(DateTime.now())),
                 ),
+                if (visible.isNotEmpty) TemgundrapSummaryBento(documents: visible),
                 Expanded(
                   child:
                       visible.isEmpty
@@ -281,7 +278,7 @@ class _TemgundrapScreenState extends State<TemgundrapScreen> {
                                   gridDelegate:
                                       SliverGridDelegateWithMaxCrossAxisExtent(
                                         maxCrossAxisExtent: 520,
-                                        mainAxisExtent: wide ? 178 : 152,
+                                        mainAxisExtent: wide ? 196 : 178,
                                         crossAxisSpacing: 14,
                                         mainAxisSpacing: 14,
                                       ),
@@ -366,6 +363,8 @@ class _SectionSwitcher extends StatelessWidget {
 class _DateNavigator extends StatelessWidget {
   const _DateNavigator({
     required this.date,
+    required this.documentDates,
+    required this.onSelectDate,
     required this.onPrevious,
     required this.onNext,
     required this.onPick,
@@ -373,6 +372,8 @@ class _DateNavigator extends StatelessWidget {
   });
 
   final DateTime date;
+  final Set<String> documentDates;
+  final ValueChanged<DateTime> onSelectDate;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onPick;
@@ -390,49 +391,32 @@ class _DateNavigator extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: context.cardBorderColor),
           ),
-          child: Row(
-            children: [
-              IconButton(
-                key: const Key('temgundrap-previous-day'),
-                tooltip: context.l10n.temgundrapPreviousDay,
-                onPressed: onPrevious,
-                icon: const Icon(Icons.chevron_left_rounded),
-              ),
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(12),
-                  onTap: onPick,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          _formatDate(date),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 16,
-                          ),
-                        ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Row(children: [
+                IconButton(key: const Key('temgundrap-previous-day'), tooltip: context.l10n.temgundrapPreviousDay, onPressed: onPrevious, icon: const Icon(Icons.chevron_left_rounded)),
+                Expanded(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: onPick,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Text(_formatDate(date), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                         if (onToday != null)
-                          TextButton(
-                            key: const Key('temgundrap-today'),
-                            onPressed: onToday,
-                            child: Text(context.l10n.temgundrapBackToToday),
-                          ),
-                      ],
+                          TextButton(key: const Key('temgundrap-today'), onPressed: onToday, child: Text(context.l10n.temgundrapBackToToday)),
+                      ]),
                     ),
                   ),
                 ),
+                IconButton(key: const Key('temgundrap-next-day'), tooltip: context.l10n.temgundrapNextDay, onPressed: onNext, icon: const Icon(Icons.chevron_right_rounded)),
+              ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: TemgundrapWeekStrip(selectedDate: date, documentDates: documentDates, onSelectDate: onSelectDate),
               ),
-              IconButton(
-                key: const Key('temgundrap-next-day'),
-                tooltip: context.l10n.temgundrapNextDay,
-                onPressed: onNext,
-                icon: const Icon(Icons.chevron_right_rounded),
-              ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -488,19 +472,25 @@ class _DocumentCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
-        const SizedBox(height: 7),
+        const SizedBox(height: 6),
+        if (document.operations.isNotEmpty) ...[
+          TemgundrapMiniTimelineBars(operations: document.operations),
+          const SizedBox(height: 4),
+        ],
         Row(
           children: [
-            Icon(
-              Icons.shield_outlined,
-              size: 18,
-              color: context.textSecondary,
-            ),
+            Icon(Icons.shield_outlined, size: 17, color: context.textSecondary),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                context.l10n.temgundrapOperationsCount(document.operations.length),
-                style: TextStyle(color: context.textSecondary),
+                context.l10n.temgundrapDocumentStatsLine(
+                  document.operations.length,
+                  document.operations.fold<int>(0, (s, o) => s + o.strength.total),
+                  document.operations.fold<int>(0, (s, o) => s + o.vehicles.length),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: context.textSecondary),
               ),
             ),
             _StatusBadge(isDraft: document.isDraft),

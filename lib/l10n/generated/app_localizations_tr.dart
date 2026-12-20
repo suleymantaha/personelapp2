@@ -8254,4 +8254,49 @@ class AppLocalizationsTr extends AppLocalizations {
   String personnelBulkPhoneAppliedSuccess(int updated, int skipped) {
     return '$updated personelin telefonu güncellendi ($skipped atlandı).';
   }
+
+  @override
+  String get temgundrapTimelineTitle => '24 Saatlik Operasyon Çizelgesi';
+
+  @override
+  String get temgundrapSummaryOperations => 'Operasyon';
+
+  @override
+  String get temgundrapSummaryForce => 'Kuvvet';
+
+  @override
+  String get temgundrapSummaryVehicles => 'Araç';
+
+  @override
+  String get temgundrapSummaryConflicts => 'Çakışma';
+
+  @override
+  String get temgundrapLivePreviewTitle => 'Canlı EK-A Özeti';
+
+  @override
+  String get temgundrapQuickTimeLabel => 'Hızlı saat';
+
+  @override
+  String get temgundrapApproverExpandHint => 'Düzenlemek için dokun';
+
+  @override
+  String temgundrapDocumentStatsLine(int ops, int force, int vehicles) {
+    return '$ops op • $force personel • $vehicles araç';
+  }
+
+  @override
+  String temgundrapConflictChipShort(int count) {
+    return '$count çakışma';
+  }
+
+  @override
+  String temgundrapForceSummaryChip(int total) {
+    return '($total) PERSONEL';
+  }
+
+  @override
+  String get temgundrapHeaderSummaryLabel => 'Birlik Başlığı ve Tarih';
+
+  @override
+  String get temgundrapOvernightShortTag => '+1g';
 }
