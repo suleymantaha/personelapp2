@@ -13,6 +13,7 @@ class TemgundrapPresetPicker extends StatelessWidget {
     required this.onSelect,
     required this.onSaveCurrent,
     required this.onDeleteSelected,
+    this.embedded = false,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class TemgundrapPresetPicker extends StatelessWidget {
   final ValueChanged<TemgundrapMissionPreset> onSelect;
   final VoidCallback onSaveCurrent;
   final VoidCallback onDeleteSelected;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -31,60 +33,59 @@ class TemgundrapPresetPicker extends StatelessWidget {
         .firstOrNull;
     final canDelete = selected != null && !selected.isBuiltIn;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                key: const Key('operation-preset-picker'),
-                initialValue: selected?.id,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  isDense: true,
-                  labelText: l10n.temgundrapPresetSectionTitle,
-                  hintText: l10n.temgundrapPresetSelectHint,
-                  prefixIcon: const Icon(Icons.bookmark_border, size: 20),
-                ),
-                items: presets
-                    .map(
-                      (preset) => DropdownMenuItem(
-                        value: preset.id,
-                        child: Text(
-                          preset.isBuiltIn
-                              ? preset.name
-                              : l10n.temgundrapPresetSavedTag(preset.name),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (id) {
-                  if (id == null) return;
-                  final found = presets.where((p) => p.id == id).firstOrNull;
-                  if (found != null) onSelect(found);
-                },
-              ),
+    final content = Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<String>(
+            key: const Key('operation-preset-picker'),
+            initialValue: selected?.id,
+            isExpanded: true,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: l10n.temgundrapPresetSectionTitle,
+              hintText: l10n.temgundrapPresetSelectHint,
+              prefixIcon: const Icon(Icons.bookmark_border, size: 18),
             ),
-            const SizedBox(width: 4),
-            IconButton(
-              key: const Key('operation-preset-save'),
-              tooltip: l10n.temgundrapPresetSaveAction,
-              onPressed: onSaveCurrent,
-              icon: const Icon(Icons.bookmark_add_outlined),
-            ),
-            if (canDelete)
-              IconButton(
-                key: const Key('operation-preset-delete'),
-                tooltip: l10n.temgundrapPresetDeleteAction,
-                onPressed: onDeleteSelected,
-                icon: const Icon(Icons.delete_outline),
-              ),
-          ],
+            items: presets
+                .map(
+                  (preset) => DropdownMenuItem(
+                    value: preset.id,
+                    child: Text(
+                      preset.isBuiltIn
+                          ? preset.name
+                          : l10n.temgundrapPresetSavedTag(preset.name),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: (id) {
+              if (id == null) return;
+              final found = presets.where((p) => p.id == id).firstOrNull;
+              if (found != null) onSelect(found);
+            },
+          ),
         ),
-      ),
+        const SizedBox(width: 4),
+        IconButton(
+          key: const Key('operation-preset-save'),
+          tooltip: l10n.temgundrapPresetSaveAction,
+          visualDensity: VisualDensity.compact,
+          onPressed: onSaveCurrent,
+          icon: const Icon(Icons.bookmark_add_outlined, size: 20),
+        ),
+        if (canDelete)
+          IconButton(
+            key: const Key('operation-preset-delete'),
+            tooltip: l10n.temgundrapPresetDeleteAction,
+            visualDensity: VisualDensity.compact,
+            onPressed: onDeleteSelected,
+            icon: const Icon(Icons.delete_outline, size: 20),
+          ),
+      ],
     );
+    if (embedded) return content;
+    return Card(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: content));
   }
 }
 

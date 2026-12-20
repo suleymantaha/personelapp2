@@ -4,10 +4,15 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
 class TemgundrapStrengthEditor extends StatelessWidget {
-  const TemgundrapStrengthEditor(
-      {required this.value, required this.onChanged, super.key});
+  const TemgundrapStrengthEditor({
+    required this.value,
+    required this.onChanged,
+    this.embedded = false,
+    super.key,
+  });
   final TemgundrapStrength value;
   final ValueChanged<TemgundrapStrength> onChanged;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -15,51 +20,63 @@ class TemgundrapStrengthEditor extends StatelessWidget {
       value.officer,
       value.nco,
       value.specialistGendarmerie,
-      value.specialistSergeant
+      value.specialistSergeant,
     ];
-    return Card(
-        child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(context.l10n.temgundrapStrengthTitle,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 12),
-                LayoutBuilder(builder: (context, constraints) {
-                  final width = constraints.maxWidth >= 700
-                      ? (constraints.maxWidth - 36) / 4
-                      : (constraints.maxWidth - 12) / 2;
-                  return Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children:
-                          List.generate(temgundrapRankLabels.length, (index) {
-                        return SizedBox(
-                            width: width,
-                            child: _StrengthField(
-                              fieldKey: Key(
-                                  'strength-${temgundrapRankLabels[index]}'),
-                              label: temgundrapRankLabels[index],
-                              value: values[index],
-                              onChanged: (next) {
-                                final updated = [...values]..[index] = next;
-                                onChanged(TemgundrapStrength(
-                                    officer: updated[0],
-                                    nco: updated[1],
-                                    specialistGendarmerie: updated[2],
-                                    specialistSergeant: updated[3]));
-                              },
-                            ));
-                      }));
-                }),
-                const SizedBox(height: 12),
-                Text(context.l10n.temgundrapStrengthTotal(value.total),
-                    key: const Key('strength-total'),
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
-              ],
-            )));
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                context.l10n.temgundrapStrengthTitle,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+            ),
+            Text(
+              context.l10n.temgundrapStrengthTotal(value.total),
+              key: const Key('strength-total'),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth >= 520
+                ? (constraints.maxWidth - 24) / 4
+                : (constraints.maxWidth - 8) / 2;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(temgundrapRankLabels.length, (index) {
+                return SizedBox(
+                  width: width,
+                  child: _StrengthField(
+                    fieldKey: Key('strength-${temgundrapRankLabels[index]}'),
+                    label: temgundrapRankLabels[index],
+                    value: values[index],
+                    onChanged: (next) {
+                      final updated = [...values]..[index] = next;
+                      onChanged(
+                        TemgundrapStrength(
+                          officer: updated[0],
+                          nco: updated[1],
+                          specialistGendarmerie: updated[2],
+                          specialistSergeant: updated[3],
+                        ),
+                      );
+                    },
+                  ),
+                );
+              }),
+            );
+          },
+        ),
+      ],
+    );
+    if (embedded) return content;
+    return Card(child: Padding(padding: const EdgeInsets.all(16), child: content));
   }
 }
 
@@ -133,7 +150,7 @@ class _StrengthFieldState extends State<_StrengthField> {
       focusNode: _focusNode,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(labelText: widget.label, hintText: '0'),
+      decoration: InputDecoration(isDense: true, labelText: widget.label, hintText: '0'),
       onChanged: (text) => widget.onChanged(int.tryParse(text) ?? 0),
     );
   }

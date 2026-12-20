@@ -198,8 +198,8 @@ class _TemgundrapImportActivitiesDialogState
         ],
       ),
       content: SizedBox(
-        width: 600,
-        height: 400,
+        width: (MediaQuery.sizeOf(context).width - 64).clamp(280.0, 600.0),
+        height: (MediaQuery.sizeOf(context).height * 0.54).clamp(260.0, 420.0),
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _loadError != null

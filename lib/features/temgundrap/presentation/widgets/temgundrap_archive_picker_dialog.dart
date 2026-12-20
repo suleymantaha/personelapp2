@@ -124,10 +124,11 @@ class _TemgundrapArchivePickerDialogState
     final months = _monthKeys;
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       title: Text(l10n.temgundrapArchivePickerTitle),
       content: SizedBox(
-        width: 720,
-        height: 440,
+        width: (MediaQuery.sizeOf(context).width - 64).clamp(280.0, 720.0),
+        height: (MediaQuery.sizeOf(context).height * 0.56).clamp(260.0, 440.0),
         child: filtered.isEmpty && months.isEmpty
             ? Center(child: Text(l10n.temgundrapArchivePickerEmpty))
             : Column(

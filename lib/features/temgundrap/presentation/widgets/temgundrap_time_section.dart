@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
+import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_formatters.dart';
 
@@ -13,6 +15,7 @@ class TemgundrapTimeSection extends StatelessWidget {
     this.onEndPlusOneDay,
     this.onStartTimeChanged,
     this.onEndTimeChanged,
+    this.embedded = false,
     super.key,
   });
 
@@ -23,6 +26,7 @@ class TemgundrapTimeSection extends StatelessWidget {
   final VoidCallback? onEndPlusOneDay;
   final ValueChanged<DateTime>? onStartTimeChanged;
   final ValueChanged<DateTime>? onEndTimeChanged;
+  final bool embedded;
 
   Future<void> _promptCompactTime(
     BuildContext context,
@@ -42,9 +46,7 @@ class TemgundrapTimeSection extends StatelessWidget {
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.datetime,
-          decoration: InputDecoration(
-            hintText: l10n.temgundrapCompactTimeHint,
-          ),
+          decoration: InputDecoration(hintText: l10n.temgundrapCompactTimeHint),
           onSubmitted: (v) => Navigator.pop(dialogContext, v),
         ),
         actions: [
@@ -66,107 +68,142 @@ class TemgundrapTimeSection extends StatelessWidget {
       AppNotifications.warning(l10n.temgundrapCompactTimeInvalid);
       return;
     }
-    onChanged(
-      DateTime(
-        current.year,
-        current.month,
-        current.day,
-        parsed.hour,
-        parsed.minute,
-      ),
-    );
+    onChanged(DateTime(current.year, current.month, current.day, parsed.hour, parsed.minute));
   }
+
+  Widget _timeBox(
+    BuildContext context, {
+    required Key key,
+    required Key? quickKey,
+    required String label,
+    required DateTime value,
+    required VoidCallback onTap,
+    required ValueChanged<DateTime>? onQuickChanged,
+    Widget? extraAction,
+  }) =>
+      InkWell(
+        key: key,
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+          decoration: BoxDecoration(
+            color: context.colorScheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: context.cardBorderColor),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: TextStyle(fontSize: 11, color: context.textSecondary, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(
+                      TemgundrapFormatters.militaryDateTime(value),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+              if (extraAction != null) extraAction,
+              if (onQuickChanged != null)
+                IconButton(
+                  key: quickKey,
+                  tooltip: context.l10n.temgundrapCompactTimeLabel,
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 18,
+                  icon: const Icon(Icons.schedule_rounded),
+                  onPressed: () => _promptCompactTime(context, value, onQuickChanged),
+                ),
+            ],
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Column(
-          children: [
-            ListTile(
-              key: const Key('operation-start-time'),
-              leading: const Icon(Icons.play_circle_outline),
-              title: Text(l10n.temgundrapStartTime),
-              subtitle: Text(TemgundrapFormatters.militaryDateTime(startAt)),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (onStartTimeChanged != null)
-                    IconButton(
-                      key: const Key('operation-start-quick-time'),
-                      tooltip: l10n.temgundrapCompactTimeLabel,
-                      icon: const Icon(Icons.schedule, size: 20),
-                      onPressed: () => _promptCompactTime(
-                        context,
-                        startAt,
-                        onStartTimeChanged!,
-                      ),
-                    ),
-                  const Icon(Icons.edit_calendar),
-                ],
-              ),
-              onTap: onStartTap,
-            ),
-            ListTile(
-              key: const Key('operation-end-time'),
-              leading: const Icon(Icons.stop_circle_outlined),
-              title: Text(l10n.temgundrapEndTime),
-              subtitle: Text(TemgundrapFormatters.militaryDateTime(endAt)),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (onEndPlusOneDay != null)
-                    TextButton(
-                      key: const Key('operation-end-plus-one-day'),
-                      onPressed: onEndPlusOneDay,
-                      child: Text(l10n.temgundrapPlusOneDay),
-                    ),
-                  if (onEndTimeChanged != null)
-                    IconButton(
-                      key: const Key('operation-end-quick-time'),
-                      tooltip: l10n.temgundrapCompactTimeLabel,
-                      icon: const Icon(Icons.schedule, size: 20),
-                      onPressed: () => _promptCompactTime(
-                        context,
-                        endAt,
-                        onEndTimeChanged!,
-                      ),
-                    ),
-                  const Icon(Icons.edit_calendar),
-                ],
-              ),
-              onTap: onEndTap,
-            ),
-            if (onStartTimeChanged != null && onEndTimeChanged != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    for (final preset in const [
-                      (label: '07:00–10:00', sh: 7, sm: 0, eh: 10, em: 0, addDay: 0),
-                      (label: '08:00–20:00', sh: 8, sm: 0, eh: 20, em: 0, addDay: 0),
-                      (label: '09:00–09:00 +1g', sh: 9, sm: 0, eh: 9, em: 0, addDay: 1),
-                      (label: '21:00–05:00 +1g', sh: 21, sm: 0, eh: 5, em: 0, addDay: 1),
-                    ])
-                      ActionChip(
-                        visualDensity: VisualDensity.compact,
-                        label: Text(preset.label, style: const TextStyle(fontSize: 11)),
-                        onPressed: () {
-                          final day = DateUtils.dateOnly(startAt);
-                          onStartTimeChanged!(DateTime(day.year, day.month, day.day, preset.sh, preset.sm));
-                          onEndTimeChanged!(DateTime(day.year, day.month, day.day + preset.addDay, preset.eh, preset.em));
-                        },
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
+    final startBox = _timeBox(
+      context,
+      key: const Key('operation-start-time'),
+      quickKey: const Key('operation-start-quick-time'),
+      label: l10n.temgundrapStartTime,
+      value: startAt,
+      onTap: onStartTap,
+      onQuickChanged: onStartTimeChanged,
     );
+    final endBox = _timeBox(
+      context,
+      key: const Key('operation-end-time'),
+      quickKey: const Key('operation-end-quick-time'),
+      label: l10n.temgundrapEndTime,
+      value: endAt,
+      onTap: onEndTap,
+      onQuickChanged: onEndTimeChanged,
+      extraAction: onEndPlusOneDay == null
+          ? null
+          : TextButton(
+              key: const Key('operation-end-plus-one-day'),
+              style: TextButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(0, 28),
+              ),
+              onPressed: onEndPlusOneDay,
+              child: Text(l10n.temgundrapPlusOneDay, style: const TextStyle(fontSize: 11)),
+            ),
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) => constraints.maxWidth >= 460
+              ? Row(children: [
+                  Expanded(child: startBox),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(child: endBox),
+                ])
+              : Column(children: [
+                  startBox,
+                  const SizedBox(height: AppSpacing.sm),
+                  endBox,
+                ]),
+        ),
+        if (onStartTimeChanged != null && onEndTimeChanged != null) ...[
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final preset in const [
+                  (label: '07:00–10:00', sh: 7, sm: 0, eh: 10, em: 0, addDay: 0),
+                  (label: '08:00–20:00', sh: 8, sm: 0, eh: 20, em: 0, addDay: 0),
+                  (label: '09:00–09:00 +1g', sh: 9, sm: 0, eh: 9, em: 0, addDay: 1),
+                  (label: '21:00–05:00 +1g', sh: 21, sm: 0, eh: 5, em: 0, addDay: 1),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: ActionChip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(preset.label, style: const TextStyle(fontSize: 11)),
+                      onPressed: () {
+                        final day = DateUtils.dateOnly(startAt);
+                        onStartTimeChanged!(DateTime(day.year, day.month, day.day, preset.sh, preset.sm));
+                        onEndTimeChanged!(DateTime(day.year, day.month, day.day + preset.addDay, preset.eh, preset.em));
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+    if (embedded) return content;
+    return Card(child: Padding(padding: const EdgeInsets.all(12), child: content));
   }
 }
