@@ -52,7 +52,10 @@ class TemgundrapCatalogData {
         customPresets: const [],
       );
 
+  static const int currentDefaultsVersion = 2;
+
   Map<String, Object?> toJson() => {
+        'defaultsVersion': currentDefaultsVersion,
         'vehicles': vehicles,
         'operationAreas': operationAreas,
         'purposes': purposes,
@@ -61,6 +64,7 @@ class TemgundrapCatalogData {
 
   factory TemgundrapCatalogData.fromJson(Map<String, dynamic> json) {
     final fallback = TemgundrapCatalogData.defaults();
+    final savedVersion = (json['defaultsVersion'] as num?)?.toInt() ?? 1;
     final rawVehicles = json['vehicles'];
     final vehicles = <String, List<String>>{...fallback.vehicles};
     if (rawVehicles is Map) {
@@ -86,7 +90,13 @@ class TemgundrapCatalogData {
           .where((e) => e.isNotEmpty && e != customTemgundrapOperationArea)
           .toSet()
           .toList();
-      return items.isEmpty ? defaultList : items;
+      if (items.isEmpty) return defaultList;
+      if (savedVersion < currentDefaultsVersion) {
+        for (final entry in defaultList) {
+          if (!items.contains(entry)) items.add(entry);
+        }
+      }
+      return items;
     }
 
     final rawPresets = json['customPresets'];

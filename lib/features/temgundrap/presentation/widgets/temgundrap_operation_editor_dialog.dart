@@ -14,6 +14,7 @@ import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_wo
 import 'package:personelapp2/features/temgundrap/presentation/view_models/temgundrap_operation_draft.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_commander_picker.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_area_picker.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_live_preview_card.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_preset_picker.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_strength_editor.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_time_section.dart';
@@ -215,16 +216,9 @@ class _TemgundrapOperationEditorDialogState
                           isExpanded: true,
                           decoration: InputDecoration(
                               labelText: context.l10n.temgundrapIssuingUnit),
-                          items: {
-                            defaultTemgundrapIssuingUnit,
-                            if (_draft.issuingUnit.trim().isNotEmpty)
-                              _draft.issuingUnit,
-                          }
-                              .map((unit) => DropdownMenuItem(
-                                  value: unit, child: Text(unit)))
-                              .toList(),
-                          onChanged: (value) =>
-                              _draft.issuingUnit = value ?? '',
+                          items: {defaultTemgundrapIssuingUnit, if (_draft.issuingUnit.trim().isNotEmpty) _draft.issuingUnit}
+                              .map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),
+                          onChanged: (value) => _draft.issuingUnit = value ?? '',
                         ),
                         const SizedBox(height: 12),
                         TemgundrapOperationAreaPicker(
@@ -242,6 +236,9 @@ class _TemgundrapOperationEditorDialogState
                             decoration: InputDecoration(
                                 labelText:
                                     context.l10n.temgundrapOperationPurpose),
+                            selectedItemBuilder: (_) => purposeItems
+                                .map((e) => Align(alignment: Alignment.centerLeft, child: Text(e.replaceAll('\n', ' '), maxLines: 1, overflow: TextOverflow.ellipsis)))
+                                .toList(),
                             items: purposeItems
                                 .map((item) => DropdownMenuItem(
                                     value: item, child: Text(item)))
@@ -296,16 +293,9 @@ class _TemgundrapOperationEditorDialogState
               TemgundrapTimeSection(
                 startAt: _draft.startAt,
                 endAt: _draft.endAt,
-                onStartTap: () async {
-                  final value = await _pickDateTime(_draft.startAt);
-                  if (value != null) _draft.setStart(value);
-                },
-                onEndTap: () async {
-                  final value = await _pickDateTime(_draft.endAt);
-                  if (value != null) _draft.setEnd(value);
-                },
-                onEndPlusOneDay: () =>
-                    _draft.setEnd(_draft.endAt.add(const Duration(days: 1))),
+                onStartTap: () async { final v = await _pickDateTime(_draft.startAt); if (v != null) _draft.setStart(v); },
+                onEndTap: () async { final v = await _pickDateTime(_draft.endAt); if (v != null) _draft.setEnd(v); },
+                onEndPlusOneDay: () => _draft.setEnd(_draft.endAt.add(const Duration(days: 1))),
                 onStartTimeChanged: _draft.setStart,
                 onEndTimeChanged: _draft.setEnd,
               ),
@@ -330,7 +320,13 @@ class _TemgundrapOperationEditorDialogState
                                   label: Text(context.l10n.temgundrapUseDescriptionTemplate))),
                         ],
                       ))),
-              const SizedBox(height: 24),
+              const SizedBox(height: 12),
+              TemgundrapLivePreviewCard(
+                operationArea: _draft.operationArea, purpose: _draft.purpose,
+                startAt: _draft.startAt, endAt: _draft.endAt,
+                strength: _draft.strength, vehicles: _draft.vehicles,
+              ),
+              const SizedBox(height: 16),
               FilledButton.icon(
                   onPressed: _submit,
                   icon: const Icon(Icons.check),

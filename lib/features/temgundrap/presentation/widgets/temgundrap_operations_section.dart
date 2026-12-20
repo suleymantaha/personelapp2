@@ -3,6 +3,7 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_conflict_checker.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_card.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_timeline_card.dart';
 
 class TemgundrapOperationsSection extends StatelessWidget {
   const TemgundrapOperationsSection({
@@ -33,6 +34,8 @@ class TemgundrapOperationsSection extends StatelessWidget {
     final l10n = context.l10n;
     final conflictMap = TemgundrapConflictChecker.checkAll(operations);
     final scheme = Theme.of(context).colorScheme;
+    final totalForce = operations.fold<int>(0, (sum, op) => sum + op.strength.total);
+    final totalVehicles = operations.fold<int>(0, (sum, op) => sum + op.vehicles.length);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,7 +53,13 @@ class TemgundrapOperationsSection extends StatelessWidget {
             ),
             if (operations.isNotEmpty)
               Chip(
-                label: Text('${operations.length}'),
+                label: Text(
+                  l10n.temgundrapDocumentStatsLine(
+                    operations.length,
+                    totalForce,
+                    totalVehicles,
+                  ),
+                ),
                 visualDensity: VisualDensity.compact,
               ),
           ],
@@ -95,6 +104,11 @@ class TemgundrapOperationsSection extends StatelessWidget {
             ),
           )
         else ...[
+          TemgundrapTimelineCard(
+            operations: operations,
+            conflictMap: conflictMap,
+            onTapOperation: onEditOperation,
+          ),
           if (conflictMap.isNotEmpty)
             Card(
               key: const Key('operations-conflict-banner'),
