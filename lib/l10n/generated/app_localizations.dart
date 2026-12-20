@@ -13487,6 +13487,163 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Aktar'**
   String get temgundrapLoadAllConfirm;
+
+  /// No description provided for @personnelBulkPhoneOptionTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu telefon ata'**
+  String get personnelBulkPhoneOptionTitle;
+
+  /// No description provided for @personnelBulkPhoneOptionSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Metin, Excel/CSV veya rehberden numaraları eşleştir'**
+  String get personnelBulkPhoneOptionSubtitle;
+
+  /// No description provided for @personnelBulkPhoneDialogTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Toplu Telefon Numarası Ata'**
+  String get personnelBulkPhoneDialogTitle;
+
+  /// No description provided for @personnelBulkPhoneTextHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir'**
+  String get personnelBulkPhoneTextHint;
+
+  /// No description provided for @personnelBulkPhoneInputLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ad Soyad ve telefon listesi'**
+  String get personnelBulkPhoneInputLabel;
+
+  /// No description provided for @personnelBulkPhonePreviewAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleştir ve Önizle'**
+  String get personnelBulkPhonePreviewAction;
+
+  /// No description provided for @personnelBulkPhonePickFileAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Excel / CSV Seç'**
+  String get personnelBulkPhonePickFileAction;
+
+  /// No description provided for @personnelBulkPhoneContactsAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehberden Eşleştir'**
+  String get personnelBulkPhoneContactsAction;
+
+  /// No description provided for @personnelBulkPhoneOverwriteLabel.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut numaraların üzerine yaz'**
+  String get personnelBulkPhoneOverwriteLabel;
+
+  /// No description provided for @personnelBulkPhoneOnlyUnmatchedToggle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmeyen ve geçersizleri gizle'**
+  String get personnelBulkPhoneOnlyUnmatchedToggle;
+
+  /// No description provided for @personnelBulkPhoneSummary.
+  ///
+  /// In tr, this message translates to:
+  /// **'{ready} hazır • {conflict} farklı • {same} aynı • {unmatched} eşleşmedi'**
+  String personnelBulkPhoneSummary(
+      int ready, int conflict, int same, int unmatched);
+
+  /// No description provided for @personnelBulkPhoneStatusMatched.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşti'**
+  String get personnelBulkPhoneStatusMatched;
+
+  /// No description provided for @personnelBulkPhoneStatusSame.
+  ///
+  /// In tr, this message translates to:
+  /// **'Aynı'**
+  String get personnelBulkPhoneStatusSame;
+
+  /// No description provided for @personnelBulkPhoneStatusConflict.
+  ///
+  /// In tr, this message translates to:
+  /// **'Farklı no var'**
+  String get personnelBulkPhoneStatusConflict;
+
+  /// No description provided for @personnelBulkPhoneStatusAmbiguous.
+  ///
+  /// In tr, this message translates to:
+  /// **'Birden fazla aday'**
+  String get personnelBulkPhoneStatusAmbiguous;
+
+  /// No description provided for @personnelBulkPhoneStatusUnmatched.
+  ///
+  /// In tr, this message translates to:
+  /// **'Eşleşmedi'**
+  String get personnelBulkPhoneStatusUnmatched;
+
+  /// No description provided for @personnelBulkPhoneStatusInvalid.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz numara'**
+  String get personnelBulkPhoneStatusInvalid;
+
+  /// No description provided for @personnelBulkPhoneCurrentNumber.
+  ///
+  /// In tr, this message translates to:
+  /// **'Mevcut: {phone}'**
+  String personnelBulkPhoneCurrentNumber(String phone);
+
+  /// No description provided for @personnelBulkPhoneSelectTarget.
+  ///
+  /// In tr, this message translates to:
+  /// **'Personel seç'**
+  String get personnelBulkPhoneSelectTarget;
+
+  /// No description provided for @personnelBulkPhoneApplyButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet ({count})'**
+  String personnelBulkPhoneApplyButton(int count);
+
+  /// No description provided for @personnelBulkPhoneBackToInput.
+  ///
+  /// In tr, this message translates to:
+  /// **'Girişe Dön'**
+  String get personnelBulkPhoneBackToInput;
+
+  /// No description provided for @personnelBulkPhoneNoValidEntries.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ayrıştırılabilir ad-telefon satırı bulunamadı.'**
+  String get personnelBulkPhoneNoValidEntries;
+
+  /// No description provided for @personnelBulkPhoneNoMatchesInContacts.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehberde mevcut personelle eşleşen numara bulunamadı.'**
+  String get personnelBulkPhoneNoMatchesInContacts;
+
+  /// No description provided for @personnelBulkPhoneContactsDenied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Rehber erişim izni verilmedi.'**
+  String get personnelBulkPhoneContactsDenied;
+
+  /// No description provided for @personnelBulkPhoneFileError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dosya okunamadı: {error}'**
+  String personnelBulkPhoneFileError(String error);
+
+  /// No description provided for @personnelBulkPhoneAppliedSuccess.
+  ///
+  /// In tr, this message translates to:
+  /// **'{updated} personelin telefonu güncellendi ({skipped} atlandı).'**
+  String personnelBulkPhoneAppliedSuccess(int updated, int skipped);
 }
 
 class _AppLocalizationsDelegate

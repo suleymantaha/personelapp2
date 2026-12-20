@@ -8158,4 +8158,100 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get temgundrapLoadAllConfirm => 'Aktar';
+
+  @override
+  String get personnelBulkPhoneOptionTitle => 'Toplu telefon ata';
+
+  @override
+  String get personnelBulkPhoneOptionSubtitle =>
+      'Metin, Excel/CSV veya rehberden numaraları eşleştir';
+
+  @override
+  String get personnelBulkPhoneDialogTitle => 'Toplu Telefon Numarası Ata';
+
+  @override
+  String get personnelBulkPhoneTextHint =>
+      'Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir';
+
+  @override
+  String get personnelBulkPhoneInputLabel => 'Ad Soyad ve telefon listesi';
+
+  @override
+  String get personnelBulkPhonePreviewAction => 'Eşleştir ve Önizle';
+
+  @override
+  String get personnelBulkPhonePickFileAction => 'Excel / CSV Seç';
+
+  @override
+  String get personnelBulkPhoneContactsAction => 'Rehberden Eşleştir';
+
+  @override
+  String get personnelBulkPhoneOverwriteLabel =>
+      'Mevcut numaraların üzerine yaz';
+
+  @override
+  String get personnelBulkPhoneOnlyUnmatchedToggle =>
+      'Eşleşmeyen ve geçersizleri gizle';
+
+  @override
+  String personnelBulkPhoneSummary(
+      int ready, int conflict, int same, int unmatched) {
+    return '$ready hazır • $conflict farklı • $same aynı • $unmatched eşleşmedi';
+  }
+
+  @override
+  String get personnelBulkPhoneStatusMatched => 'Eşleşti';
+
+  @override
+  String get personnelBulkPhoneStatusSame => 'Aynı';
+
+  @override
+  String get personnelBulkPhoneStatusConflict => 'Farklı no var';
+
+  @override
+  String get personnelBulkPhoneStatusAmbiguous => 'Birden fazla aday';
+
+  @override
+  String get personnelBulkPhoneStatusUnmatched => 'Eşleşmedi';
+
+  @override
+  String get personnelBulkPhoneStatusInvalid => 'Geçersiz numara';
+
+  @override
+  String personnelBulkPhoneCurrentNumber(String phone) {
+    return 'Mevcut: $phone';
+  }
+
+  @override
+  String get personnelBulkPhoneSelectTarget => 'Personel seç';
+
+  @override
+  String personnelBulkPhoneApplyButton(int count) {
+    return 'Kaydet ($count)';
+  }
+
+  @override
+  String get personnelBulkPhoneBackToInput => 'Girişe Dön';
+
+  @override
+  String get personnelBulkPhoneNoValidEntries =>
+      'Ayrıştırılabilir ad-telefon satırı bulunamadı.';
+
+  @override
+  String get personnelBulkPhoneNoMatchesInContacts =>
+      'Rehberde mevcut personelle eşleşen numara bulunamadı.';
+
+  @override
+  String get personnelBulkPhoneContactsDenied =>
+      'Rehber erişim izni verilmedi.';
+
+  @override
+  String personnelBulkPhoneFileError(String error) {
+    return 'Dosya okunamadı: $error';
+  }
+
+  @override
+  String personnelBulkPhoneAppliedSuccess(int updated, int skipped) {
+    return '$updated personelin telefonu güncellendi ($skipped atlandı).';
+  }
 }

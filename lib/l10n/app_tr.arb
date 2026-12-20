@@ -6628,5 +6628,60 @@
   "temgundrapCatalogAddPurposeLabel": "Yeni operasyon maksadı",
   "temgundrapCatalogModelLabel": "Araç türü / modeli",
   "temgundrapCatalogSaved": "Katalog güncellendi.",
-  "temgundrapLoadAllConfirm": "Aktar"
+  "temgundrapLoadAllConfirm": "Aktar",
+  "personnelBulkPhoneOptionTitle": "Toplu telefon ata",
+  "personnelBulkPhoneOptionSubtitle": "Metin, Excel/CSV veya rehberden numaraları eşleştir",
+  "personnelBulkPhoneDialogTitle": "Toplu Telefon Numarası Ata",
+  "personnelBulkPhoneTextHint": "Örnek satırlar:\nAhmet Yılmaz\t0532 111 22 33\nJ.Asb.Üçvş. Mehmet Kaya - 0555 444 33 22\n05331234567 ; Ali Demir",
+  "personnelBulkPhoneInputLabel": "Ad Soyad ve telefon listesi",
+  "personnelBulkPhonePreviewAction": "Eşleştir ve Önizle",
+  "personnelBulkPhonePickFileAction": "Excel / CSV Seç",
+  "personnelBulkPhoneContactsAction": "Rehberden Eşleştir",
+  "personnelBulkPhoneOverwriteLabel": "Mevcut numaraların üzerine yaz",
+  "personnelBulkPhoneOnlyUnmatchedToggle": "Eşleşmeyen ve geçersizleri gizle",
+  "personnelBulkPhoneSummary": "{ready} hazır • {conflict} farklı • {same} aynı • {unmatched} eşleşmedi",
+  "@personnelBulkPhoneSummary": {
+    "placeholders": {
+      "ready": { "type": "int" },
+      "conflict": { "type": "int" },
+      "same": { "type": "int" },
+      "unmatched": { "type": "int" }
+    }
+  },
+  "personnelBulkPhoneStatusMatched": "Eşleşti",
+  "personnelBulkPhoneStatusSame": "Aynı",
+  "personnelBulkPhoneStatusConflict": "Farklı no var",
+  "personnelBulkPhoneStatusAmbiguous": "Birden fazla aday",
+  "personnelBulkPhoneStatusUnmatched": "Eşleşmedi",
+  "personnelBulkPhoneStatusInvalid": "Geçersiz numara",
+  "personnelBulkPhoneCurrentNumber": "Mevcut: {phone}",
+  "@personnelBulkPhoneCurrentNumber": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+  "personnelBulkPhoneSelectTarget": "Personel seç",
+  "personnelBulkPhoneApplyButton": "Kaydet ({count})",
+  "@personnelBulkPhoneApplyButton": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "personnelBulkPhoneBackToInput": "Girişe Dön",
+  "personnelBulkPhoneNoValidEntries": "Ayrıştırılabilir ad-telefon satırı bulunamadı.",
+  "personnelBulkPhoneNoMatchesInContacts": "Rehberde mevcut personelle eşleşen numara bulunamadı.",
+  "personnelBulkPhoneContactsDenied": "Rehber erişim izni verilmedi.",
+  "personnelBulkPhoneFileError": "Dosya okunamadı: {error}",
+  "@personnelBulkPhoneFileError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "personnelBulkPhoneAppliedSuccess": "{updated} personelin telefonu güncellendi ({skipped} atlandı).",
+  "@personnelBulkPhoneAppliedSuccess": {
+    "placeholders": {
+      "updated": { "type": "int" },
+      "skipped": { "type": "int" }
+    }
+  }
 }
