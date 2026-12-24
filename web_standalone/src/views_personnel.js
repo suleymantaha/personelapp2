@@ -10,8 +10,35 @@ window.NizamViewPersonnel = (() => {
   let expandedSquads = new Set();
   let orderingMode = false;
 
+  const LEAVE_TYPES = ['İZİNLİ', 'İSTİRAHATLİ', 'RAPORLU', 'SEVK'];
+
+  function getTodayLeaveMap(st, today) {
+    const map = new Map();
+    const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
+    for (const asg of st.tables.assignments) {
+      if (asg.durum === 'reddedildi' || DOM.isOperationalDuty(asg.gorevVeyaIzin)) continue;
+      const act = actMap.get(asg.faaliyetId);
+      if (!act) continue;
+      if (DOM.coveredDates(act.tarih, asg.gorevVeyaIzin).includes(today)) {
+        map.set(asg.personelId, { type: asg.gorevVeyaIzin, note: asg.aciklama || '' });
+      }
+    }
+    for (const rep of (st.tables.reports || [])) {
+      if (rep.raporBaslangic <= today && rep.raporBitis >= today) {
+        map.set(rep.personelId, {
+          type: rep.raporTuru || 'RAPORLU',
+          note: rep.aciklama || '',
+          report: rep,
+        });
+      }
+    }
+    return map;
+  }
+
   function render(root, app) {
     const st = ST.get();
+    const today = DOM.todayIso();
+    const leaveMap = getTodayLeaveMap(st, today);
     const activeP = ST.getActivePersonnel();
     const squads = DOM.orderDisplaySquads(st.tables.squads);
     const isDark = ST.getTheme() === 'dark';
@@ -52,17 +79,24 @@ window.NizamViewPersonnel = (() => {
           </div>
         </div>
         ${open ? `<div class="acc-body">
-          ${g.mems.map((p, i) => `<div class="member-row">
+          ${g.mems.map((p, i) => {
+            const lv = leaveMap.get(p.id);
+            const lvBadge = lv
+              ? `<span class="badge ${lv.type === 'RAPORLU' || lv.type === 'SEVK' ? 'badge-danger' : 'badge-leave'}" title="${DOM.esc(lv.note || lv.type)}">${DOM.esc(lv.type)}</span>`
+              : '';
+            return `<div class="member-row">
             <div class="member-no">${i + 1}.</div>
             <div class="member-info">
               <div class="member-name">${DOM.esc(p.adSoyad)}</div>
               <div class="member-sub">${DOM.esc(p.rutbe)}</div>
             </div>
+            ${lvBadge}
             ${orderingMode && g.id !== 0 ? `
               <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
               <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
             ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
-          </div>`).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
+          </div>`;
+          }).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
         </div>` : ''}
       </div>`;
     }).join('') || `<div class="empty-state">Kriterlere uygun personel bulunamadı.</div>`;
@@ -178,15 +212,84 @@ window.NizamViewPersonnel = (() => {
         if (!p) return;
         app.openModal(`${p.rutbe} ${p.adSoyad}`, `
           <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-leave">🏖️ İzin / Rapor Durumu</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-cal">📅 Görev Şeridi & Takvim</button>
           <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>
         `, (box) => {
           box.querySelector('#pm-ed').onclick = () => { app.closeModal(); openPersonForm(app, p, () => render(root, app)); };
+          box.querySelector('#pm-leave').onclick = () => { app.closeModal(); openLeaveModal(app, p, () => render(root, app)); };
+          box.querySelector('#pm-cal').onclick = () => {
+            app.closeModal();
+            window.NizamViewMatrixX?.openPersonnelCalendar?.(app, p, DOM.todayIso().slice(0, 7), () => render(root, app));
+          };
           box.querySelector('#pm-deact').onclick = () => {
             if (confirm(`${p.adSoyad} pasifleştirilecektir. Geçmiş görev ve raporları korunur. Devam?`)) {
               ST.deactivatePersonnel(p.id); app.closeModal(); app.toast('Personel pasifleştirildi.', 'ok'); render(root, app);
             }
           };
         });
+      };
+    });
+  }
+
+  function openLeaveModal(app, person, onDone) {
+    const st = ST.get();
+    const today = DOM.todayIso();
+    const existing = (st.tables.reports || []).find((r) => r.personelId === person.id && r.raporBaslangic <= today && r.raporBitis >= today);
+    const curType = existing?.raporTuru || 'İZİNLİ';
+    app.openModal(`İzin / Rapor Durumu — ${person.rutbe} ${person.adSoyad}`, `
+      <div class="field"><label>Durum Türü</label>
+        <select class="select" id="pl-type">
+          ${LEAVE_TYPES.map((t) => `<option value="${t}" ${curType === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Başlangıç Tarihi</label><input type="date" class="input" id="pl-start" value="${existing?.raporBaslangic || today}" /></div>
+        <div class="field"><label>Bitiş Tarihi</label><input type="date" class="input" id="pl-end" value="${existing?.raporBitis || today}" /></div>
+      </div>
+      <div class="field"><label>Açıklama / Not</label><input class="input" id="pl-note" value="${DOM.esc(existing?.aciklama || '')}" placeholder="İsteğe bağlı açıklama..." /></div>
+      <div class="grid-2 mt-8">
+        <button class="btn btn-primary" id="pl-save">Kaydet</button>
+        <button class="btn btn-danger" id="pl-clear">İzni / Raporu Temizle</button>
+      </div>
+    `, (box) => {
+      box.querySelector('#pl-save').onclick = () => {
+        const sVal = box.querySelector('#pl-start').value || today;
+        const eVal = box.querySelector('#pl-end').value || sVal;
+        const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
+        const type = box.querySelector('#pl-type').value || 'İZİNLİ';
+        const note = box.querySelector('#pl-note').value.trim() || null;
+        const curSt = ST.get();
+        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
+        curSt.tables.reports.push({
+          id: ST.nextId('reports'),
+          personelId: person.id,
+          raporTuru: type,
+          raporBaslangic: from,
+          raporBitis: to,
+          aciklama: note,
+        });
+        ST.save();
+        app.closeModal();
+        app.toast(`${person.adSoyad} için ${type} kaydedildi.`, 'ok');
+        onDone();
+      };
+      box.querySelector('#pl-clear').onclick = () => {
+        const sVal = box.querySelector('#pl-start').value || today;
+        const eVal = box.querySelector('#pl-end').value || sVal;
+        const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
+        const curSt = ST.get();
+        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
+        const actDates = new Map(curSt.tables.activities.map((a) => [a.id, a.tarih]));
+        curSt.tables.assignments = curSt.tables.assignments.filter((a) => {
+          if (a.personelId !== person.id || DOM.isOperationalDuty(a.gorevVeyaIzin)) return true;
+          const dt = actDates.get(a.faaliyetId);
+          return !(dt && dt >= from && dt <= to);
+        });
+        ST.save();
+        app.closeModal();
+        app.toast('İzin / rapor durumu temizlendi.', 'ok');
+        onDone();
       };
     });
   }

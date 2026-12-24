@@ -1554,9 +1554,11 @@ window.NizamDomain = (() => {
 
   function normalizeTr(s) {
     return String(s || '')
+      .normalize('NFC')
       .replace(/İ/g, 'I').replace(/ı/g, 'i').replace(/Ş/g, 'S').replace(/ş/g, 's')
       .replace(/Ğ/g, 'G').replace(/ğ/g, 'g').replace(/Ü/g, 'U').replace(/ü/g, 'u')
       .replace(/Ö/g, 'O').replace(/ö/g, 'o').replace(/Ç/g, 'C').replace(/ç/g, 'c')
+      .replace(/\u0307/g, '')
       .toLowerCase().replace(/\s+/g, ' ').trim();
   }
 
@@ -2357,10 +2359,11 @@ window.NizamMatrix = (() => {
       if (rep.raporBitis < startIso || rep.raporBaslangic > endIso) continue;
       const from = rep.raporBaslangic < startIso ? startIso : rep.raporBaslangic;
       const to = rep.raporBitis > endIso ? endIso : rep.raporBitis;
+      const repDuty = rep.raporTuru || 'RAPORLU';
       for (let d = from; d <= to; d = DOM.addDays(d, 1)) {
         pushEntry(rep.personelId, Number(d.slice(8, 10)), {
-          assignmentId: null, activityId: -rep.id, activityName: 'Rapor',
-          duty: 'RAPORLU', sourceDate: d, isContinuation: false, isPending: false,
+          assignmentId: null, activityId: -rep.id, activityName: repDuty,
+          duty: repDuty, sourceDate: d, isContinuation: false, isPending: false,
           note: rep.aciklama || '', isReport: true,
         });
       }
@@ -3792,7 +3795,7 @@ window.NizamViewDashboard = (() => {
       app.go('team-analytics');
     };
     root.querySelector('#mod-temgundrap').onclick = () => app.go('temgundrap');
-    root.querySelector('#mod-archive').onclick = () => app.go('activity-archive', { date: cur.dateIso });
+    root.querySelector('#mod-archive').onclick = () => app.go('activity-archive', { date: cur.cards.length ? cur.dateIso : today });
     root.querySelector('#dock-personnel').onclick = () => app.go('personnel');
     root.querySelector('#dock-output').onclick = () => app.go('roster-output', { date: cur.dateIso });
 
@@ -4208,27 +4211,13 @@ window.NizamViewActivityForm = (() => {
 })();
 
 
-/* === views_archive.js === */
-// Nizam Standalone v2 — Activity Archive (Summary Cards) + Activity Detail (Squad Accordions) 1:1
-window.NizamViewArchive = (() => {
+/* === views_archive_export.js === */
+// Nizam Standalone v2 — Activity Archive Export Sheet Modal
+window.NizamArchiveExport = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const I18N = window.NizamI18n;
   const ROS = window.NizamRoster;
-
-  let curDate = DOM.todayIso();
-  let selectMode = false;
-  let selectedActIds = new Set();
-  let reorderMode = false;
-  let openDetailSquads = new Set();
-
-  function getOrderedDayActivities(state, dateIso) {
-    const acts = state.tables.activities.filter((a) => a.tarih === dateIso).sort((a, b) => b.id - a.id);
-    const saved = ST.getCardOrder(dateIso);
-    if (!saved.length) return acts;
-    const pos = new Map(saved.map((id, i) => [id, i]));
-    return acts.sort((a, b) => (pos.get(a.id) ?? 9999) - (pos.get(b.id) ?? 9999));
-  }
 
   function openExportSheet(app, actIds, dateIso, label) {
     const signers = ST.getSigners();
@@ -4289,24 +4278,86 @@ window.NizamViewArchive = (() => {
       box.querySelector('#exp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.png`); app.toast('PNG indirildi.', 'ok'); };
       box.querySelector('#exp-wa').onclick = () => {
         const txt = ROS.generateWhatsAppText(getOpts());
-        navigator.clipboard?.writeText(txt).then(() => app.toast('WhatsApp metni panoya kopyalandı.', 'ok')).catch(() => app.toast('Kopyalanamadı.', 'warn'));
+        if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
+        navigator.clipboard.writeText(txt).then(() => app.toast('WhatsApp metni panoya kopyalandı.', 'ok')).catch(() => app.toast('Kopyalanamadı.', 'warn'));
       };
     });
   }
 
-  function renderArchive(root, app, params = {}) {
-    if (params.date) curDate = params.date;
-    const st = ST.get();
-    const acts = getOrderedDayActivities(st, curDate);
+  return { openExportSheet };
+})();
+
+
+/* === views_archive.js === */
+// Nizam Standalone v2 — Activity Archive (Summary Cards + Date Range & Turkish Search) + Activity Detail 1:1
+window.NizamViewArchive = (() => {
+  const DOM = window.NizamDomain;
+  const ST = window.NizamStore;
+  const I18N = window.NizamI18n;
+  const openExportSheet = (...args) => window.NizamArchiveExport.openExportSheet(...args);
+
+  let curDate = DOM.todayIso();
+  let rangeMode = false;
+  let rangeStart = DOM.todayIso();
+  let rangeEnd = DOM.todayIso();
+  let searchQuery = '';
+  let selectMode = false;
+  let selectedActIds = new Set();
+  let reorderMode = false;
+  let openDetailSquads = new Set();
+
+  function getOrderedDayActivities(state, dateIso) {
+    const acts = state.tables.activities.filter((a) => a.tarih === dateIso).sort((a, b) => b.id - a.id);
+    const saved = ST.getCardOrder(dateIso);
+    if (!saved.length) return acts;
+    const pos = new Map(saved.map((id, i) => [id, i]));
+    return acts.sort((a, b) => (pos.get(a.id) ?? 9999) - (pos.get(b.id) ?? 9999));
+  }
+
+  function getRangeBounds() {
+    return rangeStart <= rangeEnd ? [rangeStart, rangeEnd] : [rangeEnd, rangeStart];
+  }
+
+  function getFilteredActivities(st) {
+    let acts;
+    if (rangeMode) {
+      const [from, to] = getRangeBounds();
+      acts = st.tables.activities
+        .filter((a) => a.tarih >= from && a.tarih <= to)
+        .sort((a, b) => (a.tarih === b.tarih ? b.id - a.id : b.tarih.localeCompare(a.tarih)));
+    } else {
+      acts = getOrderedDayActivities(st, curDate);
+    }
+    const q = DOM.normalizeTr(searchQuery);
+    if (!q) return acts;
+    const pMap = ST.getPersonMap();
+    const asgByAct = new Map();
+    for (const a of st.tables.assignments) {
+      if (a.durum === 'reddedildi') continue;
+      if (!asgByAct.has(a.faaliyetId)) asgByAct.set(a.faaliyetId, []);
+      asgByAct.get(a.faaliyetId).push(a);
+    }
+    return acts.filter((act) => {
+      if (DOM.normalizeTr(`${act.faaliyetAdi} ${act.tarih} ${DOM.fmtDateTr(act.tarih)}`).includes(q)) return true;
+      const list = asgByAct.get(act.id) || [];
+      return list.some((asg) => {
+        const p = pMap.get(asg.personelId);
+        return DOM.normalizeTr(`${p?.adSoyad || ''} ${p?.rutbe || ''} ${asg.gorevVeyaIzin || ''} ${asg.aciklama || ''}`).includes(q);
+      });
+    });
+  }
+
+  function buildCardsHtml(st, acts) {
     const isDark = ST.getTheme() === 'dark';
     const isToday = curDate === DOM.todayIso();
+    const pMap = ST.getPersonMap();
 
-    const cardsHtml = acts.map((act, idx) => {
+    return acts.map((act, idx) => {
       const asgs = st.tables.assignments.filter((a) => a.faaliyetId === act.id);
       const valid = asgs.filter((a) => a.durum !== 'reddedildi');
       const pend = asgs.filter((a) => a.durum === 'beklemede').length;
       const rej = asgs.filter((a) => a.durum === 'reddedildi').length;
-      const timSet = new Set(valid.map((a) => a.gorevTimId ?? ST.getPersonMap().get(a.personelId)?.timId).filter((x) => x != null));
+      const timSet = new Set(valid.map((a) => a.gorevTimId ?? pMap.get(a.personelId)?.timId).filter((x) => x != null));
       const col = pend > 0 ? 'var(--warn)' : DOM.getDutyColor(act.faaliyetAdi, isDark);
       const isSel = selectedActIds.has(act.id);
 
@@ -4316,83 +4367,30 @@ window.NizamViewArchive = (() => {
           <div style="min-width:0">
             <div style="font-weight:800;font-size:15px">${DOM.esc(act.faaliyetAdi)}</div>
             <div class="row mt-8" style="gap:6px">
+              ${rangeMode ? `<span class="pill">${DOM.fmtDateTr(act.tarih)}</span>` : ''}
               <span class="pill">${timSet.size} Tim · ${valid.length} Personel</span>
               ${pend ? `<span class="badge badge-warn">${pend} Bekliyor</span>` : ''}
               ${rej ? `<span class="badge badge-danger">${rej} Red</span>` : ''}
             </div>
           </div>
         </div>
-        ${reorderMode ? `<div class="row">
+        ${reorderMode && !rangeMode ? `<div class="row">
           <button class="btn btn-sm btn-icon" data-mv-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
           <button class="btn btn-sm btn-icon" data-mv-dn="${idx}" ${idx === acts.length - 1 ? 'disabled' : ''}>↓</button>
         </div>` : `<button class="btn btn-sm btn-icon" data-act-menu="${act.id}">⋮</button>`}
       </div>`;
     }).join('') || `<div class="empty-state">
-      <div>${DOM.fmtDateTr(curDate)} tarihinde kayıtlı faaliyet kartı yok.</div>
+      <div>${rangeMode ? 'Seçili tarih aralığında' : DOM.fmtDateTr(curDate) + ' tarihinde'} eşleşen faaliyet kartı yok.</div>
       <div class="row" style="justify-content:center;margin-top:10px">
         <button class="btn btn-primary" id="ar-new-empty">+ Faaliyet Oluştur</button>
-        ${!isToday ? '<button class="btn" id="ar-today-empty">Bugüne Dön</button>' : ''}
+        ${!isToday && !rangeMode ? '<button class="btn" id="ar-today-empty">Bugüne Dön</button>' : ''}
       </div>
     </div>`;
+  }
 
-    root.innerHTML = `
-      <div class="page-hdr">
-        <div class="page-hdr-left">
-          <button class="btn btn-icon" id="ar-back">←</button>
-          <div>
-            <h1 class="page-title">Faaliyet Arşivi</h1>
-            <div class="page-sub">${DOM.fmtDateTr(curDate)} · ${acts.length} Kart</div>
-          </div>
-        </div>
-        <div class="page-actions">
-          ${!isToday ? '<button class="btn btn-sm btn-soft" id="ar-today">Bugün</button>' : ''}
-          <button class="btn btn-sm btn-primary" id="ar-add">+ Yeni</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="row-between">
-          <button class="btn btn-icon" id="ar-prev">‹</button>
-          <input type="date" class="input" id="ar-date" value="${curDate}" style="width:auto;min-width:155px;text-align:center;font-weight:700" />
-          <button class="btn btn-icon" id="ar-next">›</button>
-        </div>
-        <button class="btn btn-soft btn-block mt-8" id="ar-daily-batch">📦 Günlük Toplu Çıktı (Heybet / Nöbet Gruplu)</button>
-        <div class="grid-3 mt-8">
-          <button class="btn btn-sm ${selectMode ? 'btn-primary' : ''}" id="ar-sel-mode">☑ ${selectMode ? 'Seçimi Bitir' : 'Seç'}</button>
-          <button class="btn btn-sm" id="ar-merge">🔗 Birleştir</button>
-          <button class="btn btn-sm ${reorderMode ? 'btn-primary' : ''}" id="ar-reorder">⇅ ${reorderMode ? 'Sırayı Bitir' : 'Sırala'}</button>
-        </div>
-      </div>
-
-      ${selectMode ? `<div class="card mt-8 row-between">
-        <div class="row">
-          <button class="btn btn-sm" id="ar-sel-all">Tümünü Seç</button>
-          <button class="btn btn-sm" id="ar-sel-clr">Temizle</button>
-        </div>
-        <button class="btn btn-sm btn-primary" id="ar-sel-export" ${selectedActIds.size === 0 ? 'disabled' : ''}>Çıktı Al (${selectedActIds.size})</button>
-      </div>` : ''}
-
-      <div class="mt-12">${cardsHtml}</div>
-    `;
-
-    root.querySelector('#ar-back').onclick = () => app.back();
-    root.querySelector('#ar-add').onclick = () => app.go('activity-form', { date: curDate, _fresh: true });
+  function bindListEvents(root, app, st, acts) {
     root.querySelector('#ar-new-empty')?.addEventListener('click', () => app.go('activity-form', { date: curDate, _fresh: true }));
-    root.querySelector('#ar-today')?.addEventListener('click', () => { curDate = DOM.todayIso(); renderArchive(root, app); });
     root.querySelector('#ar-today-empty')?.addEventListener('click', () => { curDate = DOM.todayIso(); renderArchive(root, app); });
-    root.querySelector('#ar-prev').onclick = () => { curDate = DOM.addDays(curDate, -1); selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-next').onclick = () => { curDate = DOM.addDays(curDate, 1); selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-date').onchange = (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
-      curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app);
-    };
-    root.querySelector('#ar-daily-batch').onclick = () => app.go('daily-batch', { date: curDate });
-    root.querySelector('#ar-merge').onclick = () => app.go('roster-output', { date: curDate });
-    root.querySelector('#ar-sel-mode').onclick = () => { selectMode = !selectMode; reorderMode = false; selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-reorder').onclick = () => { reorderMode = !reorderMode; selectMode = false; renderArchive(root, app); };
-    root.querySelector('#ar-sel-all')?.addEventListener('click', () => { acts.forEach((a) => selectedActIds.add(a.id)); renderArchive(root, app); });
-    root.querySelector('#ar-sel-clr')?.addEventListener('click', () => { selectedActIds.clear(); renderArchive(root, app); });
-    root.querySelector('#ar-sel-export')?.addEventListener('click', () => openExportSheet(app, [...selectedActIds], curDate, 'Seçilen Kartlar'));
 
     root.querySelectorAll('[data-mv-up],[data-mv-dn]').forEach((btn) => {
       btn.onclick = (e) => {
@@ -4408,7 +4406,7 @@ window.NizamViewArchive = (() => {
 
     root.querySelectorAll('.act-card').forEach((card) => {
       card.onclick = (e) => {
-        if (e.target.closest('[data-act-menu]') || reorderMode) return;
+        if (e.target.closest('[data-act-menu]') || (reorderMode && !rangeMode)) return;
         const id = Number(card.dataset.actId);
         if (selectMode) {
           if (selectedActIds.has(id)) selectedActIds.delete(id); else selectedActIds.add(id);
@@ -4454,6 +4452,113 @@ window.NizamViewArchive = (() => {
         });
       };
     });
+  }
+
+  function renderArchive(root, app, params = {}) {
+    if (params.date) { curDate = params.date; rangeStart = params.date; rangeEnd = params.date; }
+    const st = ST.get();
+    const acts = getFilteredActivities(st);
+    const isToday = curDate === DOM.todayIso();
+    const [fromIso, toIso] = getRangeBounds();
+    const subLabel = rangeMode
+      ? `${DOM.fmtDateTr(fromIso)} – ${DOM.fmtDateTr(toIso)} · ${acts.length} Kart`
+      : `${DOM.fmtDateTr(curDate)} · ${acts.length} Kart`;
+
+    root.innerHTML = `
+      <div class="page-hdr">
+        <div class="page-hdr-left">
+          <button class="btn btn-icon" id="ar-back">←</button>
+          <div>
+            <h1 class="page-title">Faaliyet Arşivi</h1>
+            <div class="page-sub" id="ar-sub">${subLabel}</div>
+          </div>
+        </div>
+        <div class="page-actions">
+          ${!isToday && !rangeMode ? '<button class="btn btn-sm btn-soft" id="ar-today">Bugün</button>' : ''}
+          <button class="btn btn-sm btn-primary" id="ar-add">+ Yeni</button>
+        </div>
+      </div>
+
+      <div class="card">
+        ${rangeMode ? `<div class="grid-2">
+          <div class="field" style="margin-bottom:0"><label>Başlangıç Tarihi</label><input type="date" class="input" id="ar-sdate" value="${rangeStart}" /></div>
+          <div class="field" style="margin-bottom:0"><label>Bitiş Tarihi</label><input type="date" class="input" id="ar-edate" value="${rangeEnd}" /></div>
+        </div>` : `<div class="row-between">
+          <button class="btn btn-icon" id="ar-prev">‹</button>
+          <input type="date" class="input" id="ar-date" value="${curDate}" style="width:auto;min-width:155px;text-align:center;font-weight:700" />
+          <button class="btn btn-icon" id="ar-next">›</button>
+        </div>`}
+        <div class="row mt-8" style="gap:8px;flex-wrap:wrap">
+          <input class="input" id="ar-search" placeholder="Faaliyet, tarih veya personel ara..." value="${DOM.esc(searchQuery)}" style="flex:1;min-width:190px" />
+          <button class="btn btn-sm ${rangeMode ? 'btn-primary' : ''}" id="ar-range-tgl">📅 ${rangeMode ? 'Tek Gün' : 'Tarih Aralığı'}</button>
+        </div>
+        <button class="btn btn-soft btn-block mt-8" id="ar-daily-batch">📦 Günlük Toplu Çıktı (Heybet / Nöbet Gruplu)</button>
+        <div class="grid-3 mt-8">
+          <button class="btn btn-sm ${selectMode ? 'btn-primary' : ''}" id="ar-sel-mode">☑ ${selectMode ? 'Seçimi Bitir' : 'Seç'}</button>
+          <button class="btn btn-sm" id="ar-merge">🔗 Birleştir</button>
+          <button class="btn btn-sm ${reorderMode ? 'btn-primary' : ''}" id="ar-reorder" ${rangeMode ? 'disabled' : ''}>⇅ ${reorderMode ? 'Sırayı Bitir' : 'Sırala'}</button>
+        </div>
+      </div>
+
+      ${selectMode ? `<div class="card mt-8 row-between">
+        <div class="row">
+          <button class="btn btn-sm" id="ar-sel-all">Tümünü Seç</button>
+          <button class="btn btn-sm" id="ar-sel-clr">Temizle</button>
+        </div>
+        <button class="btn btn-sm btn-primary" id="ar-sel-export" ${selectedActIds.size === 0 ? 'disabled' : ''}>Çıktı Al (${selectedActIds.size})</button>
+      </div>` : ''}
+
+      <div class="mt-12" id="ar-list">${buildCardsHtml(st, acts)}</div>
+    `;
+
+    root.querySelector('#ar-back').onclick = () => app.back();
+    root.querySelector('#ar-add').onclick = () => app.go('activity-form', { date: curDate, _fresh: true });
+    root.querySelector('#ar-today')?.addEventListener('click', () => { curDate = DOM.todayIso(); renderArchive(root, app); });
+    root.querySelector('#ar-prev')?.addEventListener('click', () => { curDate = DOM.addDays(curDate, -1); selectedActIds.clear(); renderArchive(root, app); });
+    root.querySelector('#ar-next')?.addEventListener('click', () => { curDate = DOM.addDays(curDate, 1); selectedActIds.clear(); renderArchive(root, app); });
+    root.querySelector('#ar-date')?.addEventListener('change', (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app);
+    });
+    root.querySelector('#ar-range-tgl').onclick = () => {
+      rangeMode = !rangeMode;
+      if (rangeMode) { rangeStart = curDate; rangeEnd = curDate; reorderMode = false; }
+      selectedActIds.clear();
+      renderArchive(root, app);
+    };
+    root.querySelector('#ar-sdate')?.addEventListener('change', (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = rangeStart; return; }
+      rangeStart = e.target.value; selectedActIds.clear(); renderArchive(root, app);
+    });
+    root.querySelector('#ar-edate')?.addEventListener('change', (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = rangeEnd; return; }
+      rangeEnd = e.target.value; selectedActIds.clear(); renderArchive(root, app);
+    });
+    root.querySelector('#ar-search').oninput = (e) => {
+      searchQuery = e.target.value;
+      const curActs = getFilteredActivities(st);
+      const listEl = root.querySelector('#ar-list');
+      const subEl = root.querySelector('#ar-sub');
+      if (listEl) {
+        listEl.innerHTML = buildCardsHtml(st, curActs);
+        bindListEvents(root, app, st, curActs);
+      }
+      if (subEl) {
+        const [f, t] = getRangeBounds();
+        subEl.textContent = rangeMode
+          ? `${DOM.fmtDateTr(f)} – ${DOM.fmtDateTr(t)} · ${curActs.length} Kart`
+          : `${DOM.fmtDateTr(curDate)} · ${curActs.length} Kart`;
+      }
+    };
+    root.querySelector('#ar-daily-batch').onclick = () => app.go('daily-batch', { date: curDate });
+    root.querySelector('#ar-merge').onclick = () => app.go('roster-output', { date: curDate });
+    root.querySelector('#ar-sel-mode').onclick = () => { selectMode = !selectMode; reorderMode = false; selectedActIds.clear(); renderArchive(root, app); };
+    root.querySelector('#ar-reorder').onclick = () => { if (rangeMode) return; reorderMode = !reorderMode; selectMode = false; renderArchive(root, app); };
+    root.querySelector('#ar-sel-all')?.addEventListener('click', () => { acts.forEach((a) => selectedActIds.add(a.id)); renderArchive(root, app); });
+    root.querySelector('#ar-sel-clr')?.addEventListener('click', () => { selectedActIds.clear(); renderArchive(root, app); });
+    root.querySelector('#ar-sel-export')?.addEventListener('click', () => openExportSheet(app, [...selectedActIds], rangeMode ? fromIso : curDate, 'Seçilen Kartlar'));
+
+    bindListEvents(root, app, st, acts);
   }
 
   function renderDetail(root, app, params = {}) {
@@ -5158,8 +5263,35 @@ window.NizamViewPersonnel = (() => {
   let expandedSquads = new Set();
   let orderingMode = false;
 
+  const LEAVE_TYPES = ['İZİNLİ', 'İSTİRAHATLİ', 'RAPORLU', 'SEVK'];
+
+  function getTodayLeaveMap(st, today) {
+    const map = new Map();
+    const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
+    for (const asg of st.tables.assignments) {
+      if (asg.durum === 'reddedildi' || DOM.isOperationalDuty(asg.gorevVeyaIzin)) continue;
+      const act = actMap.get(asg.faaliyetId);
+      if (!act) continue;
+      if (DOM.coveredDates(act.tarih, asg.gorevVeyaIzin).includes(today)) {
+        map.set(asg.personelId, { type: asg.gorevVeyaIzin, note: asg.aciklama || '' });
+      }
+    }
+    for (const rep of (st.tables.reports || [])) {
+      if (rep.raporBaslangic <= today && rep.raporBitis >= today) {
+        map.set(rep.personelId, {
+          type: rep.raporTuru || 'RAPORLU',
+          note: rep.aciklama || '',
+          report: rep,
+        });
+      }
+    }
+    return map;
+  }
+
   function render(root, app) {
     const st = ST.get();
+    const today = DOM.todayIso();
+    const leaveMap = getTodayLeaveMap(st, today);
     const activeP = ST.getActivePersonnel();
     const squads = DOM.orderDisplaySquads(st.tables.squads);
     const isDark = ST.getTheme() === 'dark';
@@ -5200,17 +5332,24 @@ window.NizamViewPersonnel = (() => {
           </div>
         </div>
         ${open ? `<div class="acc-body">
-          ${g.mems.map((p, i) => `<div class="member-row">
+          ${g.mems.map((p, i) => {
+            const lv = leaveMap.get(p.id);
+            const lvBadge = lv
+              ? `<span class="badge ${lv.type === 'RAPORLU' || lv.type === 'SEVK' ? 'badge-danger' : 'badge-leave'}" title="${DOM.esc(lv.note || lv.type)}">${DOM.esc(lv.type)}</span>`
+              : '';
+            return `<div class="member-row">
             <div class="member-no">${i + 1}.</div>
             <div class="member-info">
               <div class="member-name">${DOM.esc(p.adSoyad)}</div>
               <div class="member-sub">${DOM.esc(p.rutbe)}</div>
             </div>
+            ${lvBadge}
             ${orderingMode && g.id !== 0 ? `
               <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
               <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
             ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
-          </div>`).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
+          </div>`;
+          }).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
         </div>` : ''}
       </div>`;
     }).join('') || `<div class="empty-state">Kriterlere uygun personel bulunamadı.</div>`;
@@ -5326,15 +5465,84 @@ window.NizamViewPersonnel = (() => {
         if (!p) return;
         app.openModal(`${p.rutbe} ${p.adSoyad}`, `
           <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-leave">🏖️ İzin / Rapor Durumu</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-cal">📅 Görev Şeridi & Takvim</button>
           <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>
         `, (box) => {
           box.querySelector('#pm-ed').onclick = () => { app.closeModal(); openPersonForm(app, p, () => render(root, app)); };
+          box.querySelector('#pm-leave').onclick = () => { app.closeModal(); openLeaveModal(app, p, () => render(root, app)); };
+          box.querySelector('#pm-cal').onclick = () => {
+            app.closeModal();
+            window.NizamViewMatrixX?.openPersonnelCalendar?.(app, p, DOM.todayIso().slice(0, 7), () => render(root, app));
+          };
           box.querySelector('#pm-deact').onclick = () => {
             if (confirm(`${p.adSoyad} pasifleştirilecektir. Geçmiş görev ve raporları korunur. Devam?`)) {
               ST.deactivatePersonnel(p.id); app.closeModal(); app.toast('Personel pasifleştirildi.', 'ok'); render(root, app);
             }
           };
         });
+      };
+    });
+  }
+
+  function openLeaveModal(app, person, onDone) {
+    const st = ST.get();
+    const today = DOM.todayIso();
+    const existing = (st.tables.reports || []).find((r) => r.personelId === person.id && r.raporBaslangic <= today && r.raporBitis >= today);
+    const curType = existing?.raporTuru || 'İZİNLİ';
+    app.openModal(`İzin / Rapor Durumu — ${person.rutbe} ${person.adSoyad}`, `
+      <div class="field"><label>Durum Türü</label>
+        <select class="select" id="pl-type">
+          ${LEAVE_TYPES.map((t) => `<option value="${t}" ${curType === t ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Başlangıç Tarihi</label><input type="date" class="input" id="pl-start" value="${existing?.raporBaslangic || today}" /></div>
+        <div class="field"><label>Bitiş Tarihi</label><input type="date" class="input" id="pl-end" value="${existing?.raporBitis || today}" /></div>
+      </div>
+      <div class="field"><label>Açıklama / Not</label><input class="input" id="pl-note" value="${DOM.esc(existing?.aciklama || '')}" placeholder="İsteğe bağlı açıklama..." /></div>
+      <div class="grid-2 mt-8">
+        <button class="btn btn-primary" id="pl-save">Kaydet</button>
+        <button class="btn btn-danger" id="pl-clear">İzni / Raporu Temizle</button>
+      </div>
+    `, (box) => {
+      box.querySelector('#pl-save').onclick = () => {
+        const sVal = box.querySelector('#pl-start').value || today;
+        const eVal = box.querySelector('#pl-end').value || sVal;
+        const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
+        const type = box.querySelector('#pl-type').value || 'İZİNLİ';
+        const note = box.querySelector('#pl-note').value.trim() || null;
+        const curSt = ST.get();
+        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
+        curSt.tables.reports.push({
+          id: ST.nextId('reports'),
+          personelId: person.id,
+          raporTuru: type,
+          raporBaslangic: from,
+          raporBitis: to,
+          aciklama: note,
+        });
+        ST.save();
+        app.closeModal();
+        app.toast(`${person.adSoyad} için ${type} kaydedildi.`, 'ok');
+        onDone();
+      };
+      box.querySelector('#pl-clear').onclick = () => {
+        const sVal = box.querySelector('#pl-start').value || today;
+        const eVal = box.querySelector('#pl-end').value || sVal;
+        const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
+        const curSt = ST.get();
+        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
+        const actDates = new Map(curSt.tables.activities.map((a) => [a.id, a.tarih]));
+        curSt.tables.assignments = curSt.tables.assignments.filter((a) => {
+          if (a.personelId !== person.id || DOM.isOperationalDuty(a.gorevVeyaIzin)) return true;
+          const dt = actDates.get(a.faaliyetId);
+          return !(dt && dt >= from && dt <= to);
+        });
+        ST.save();
+        app.closeModal();
+        app.toast('İzin / rapor durumu temizlendi.', 'ok');
+        onDone();
       };
     });
   }
@@ -5443,11 +5651,12 @@ window.NizamViewPersonnel = (() => {
 
 
 /* === views_matrix_x.js === */
-// Nizam Standalone v2 — Interactive PersonnelXView (Team Accordions, Duty Ribbons, Personnel & Team Calendar Modals)
+// Nizam Standalone v2 — Interactive PersonnelXView (Team Accordions, Duty Ribbons, Personnel & Team Calendar Modals, 20-X Export)
 window.NizamViewMatrixX = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const MX = window.NizamMatrix;
+  const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
 
   let expandedXTeams = new Set();
@@ -5465,14 +5674,33 @@ window.NizamViewMatrixX = (() => {
     return { bg: 'transparent', fg: 'var(--muted)' };
   }
 
+  function shiftYm(ym, delta) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+  }
+
   function openPersonnelCalendar(app, person, ym, onRefresh) {
+    let curYm = /^\d{4}-\d{2}$/.test(String(ym || '')) ? ym : DOM.todayIso().slice(0, 7);
     const drawModal = () => {
       const st = ST.get();
-      const mx = MX.buildMonthlyMatrix(st, ym);
+      const mx = MX.buildMonthlyMatrix(st, curYm);
+      const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
+      const stP = ledger.people.find((x) => x.person.id === person.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0, maxConsec: 0, dutyCounts: new Map() };
       const isDark = ST.getTheme() === 'dark';
       const pMap = mx.cells.get(person.id) || new Map();
       const tot = mx.xTotals.get(person.id) || 0;
-      const firstDow = dowIndex(ym, 1);
+      const dutyEntries = [...stP.dutyCounts.entries()].sort((a, b) => b[1] - a[1]);
+      const used = dutyEntries.reduce((s, [, v]) => s + v, 0) + stP.leaveDays;
+      const empty = Math.max(0, Math.max(mx.totalDays, used, 1) - used);
+      const ribbonSegs = dutyEntries.map(([dk, val]) => {
+        const col = DOM.getDutyColor(dk, isDark);
+        return `<div class="x-rib-seg" style="flex:${val};background:${col}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
+      }).join('')
+        + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)">İzn ${stP.leaveDays}</div>` : '')
+        + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
+      const firstDow = dowIndex(curYm, 1);
       const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
       const daysHtml = Array.from({ length: mx.totalDays }, (_, i) => {
         const d = i + 1;
@@ -5489,14 +5717,25 @@ window.NizamViewMatrixX = (() => {
         </div>`;
       }).join('');
 
-      app.openModal(`${person.rutbe} ${person.adSoyad} — ${ym} (${tot} X)`, `
+      app.openModal(`${person.rutbe} ${person.adSoyad} — ${curYm} (${tot} X)`, `
+        <div class="row-between mb-8">
+          <div class="row" style="gap:6px">
+            <button type="button" class="btn btn-sm btn-icon" id="pcal-prev" title="Önceki Ay">‹</button>
+            <strong style="min-width:74px;text-align:center">${DOM.esc(curYm)}</strong>
+            <button type="button" class="btn btn-sm btn-icon" id="pcal-next" title="Sonraki Ay">›</button>
+          </div>
+          <span class="muted small">Tim ${stP.teamXDays} · Ferdi ${stP.indivXDays} · İzin/Rapor ${stP.leaveDays}g</span>
+        </div>
+        <div class="x-ribbon" style="margin:0 0 8px">${ribbonSegs}</div>
         <div class="muted small" style="margin-bottom:8px">Bir güne tıklayarak görev ekleyebilir, düzenleyebilir, kopyalayabilir veya silebilirsiniz.</div>
         <div class="cal-grid" style="padding:0">${I18N.DAYS_SHORT.map((dn) => `<div class="cal-hdr">${dn}</div>`).join('')}${blanks}${daysHtml}</div>
       `, (box) => {
+        box.querySelector('#pcal-prev').onclick = () => { curYm = shiftYm(curYm, -1); drawModal(); };
+        box.querySelector('#pcal-next').onclick = () => { curYm = shiftYm(curYm, 1); drawModal(); };
         box.querySelectorAll('[data-pc-day]').forEach((el) => {
           el.onclick = () => {
             const d = Number(el.dataset.pcDay);
-            window.NizamViewMatrix.openDaySheet(app, person, d, ym, pMap.get(d) || null, () => {
+            window.NizamViewMatrix.openDaySheet(app, person, d, curYm, pMap.get(d) || null, () => {
               onRefresh();
               drawModal();
             });
@@ -5638,10 +5877,111 @@ window.NizamViewMatrixX = (() => {
       </div>`;
     }).join('') || '<div class="empty-state">Filtreye uyan personel bulunamadı.</div>';
 
-    return `${legendHtml}${groupsHtml}`;
+    const exportBar = `<div class="card" style="padding:10px 12px;margin-bottom:10px">
+      <div class="row-between">
+        <div>
+          <strong>20-X Resmi Çarpı Çizelgesi (${DOM.esc(curYm)})</strong>
+          <div class="muted small">${filteredP.length} personel · Tim / Ferdi X dağılımı ve aylık sınır takibi</div>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-primary" id="x-print">🖨️ 20-X Yazdır / PDF</button>
+          <button class="btn btn-sm btn-ok" id="x-xls">📊 20-X Excel (.xls)</button>
+        </div>
+      </div>
+    </div>`;
+
+    return `${exportBar}${legendHtml}${groupsHtml}`;
+  }
+
+  function export20XExcel(curYm, groups) {
+    const st = ST.get();
+    const mx = MX.buildMonthlyMatrix(st, curYm);
+    const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
+    const pStatMap = new Map(ledger.people.map((x) => [x.person.id, x]));
+    const [yr, mo] = curYm.split('-').map(Number);
+    const mName = I18N.MONTHS_TR[(mo - 1) % 12] || curYm;
+    const title = `${I18N.OFFICIAL.unitName} — ${mName} ${yr} 20-X RESMİ GÖREV ÇİZELGESİ`;
+    const totalCols = 4 + mx.totalDays + 4;
+    const hdrs = ['S.No', 'Birliği / Tim', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Tim X', 'Ferdi X', 'Toplam X', 'İzin'];
+    let rowsXml = `<Row ss:Height="26"><Cell ss:MergeAcross="${totalCols - 1}" ss:StyleID="xTitle"><Data ss:Type="String">${ROS.xmlEsc(title)}</Data></Cell></Row>`;
+    rowsXml += `<Row ss:Height="20">${hdrs.map((h) => `<Cell ss:StyleID="xHdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('')}</Row>`;
+    let seq = 0;
+    groups.forEach((g) => {
+      g.mems.forEach((p) => {
+        seq++;
+        const pMap = mx.cells.get(p.id) || new Map();
+        const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0 };
+        const dayCells = Array.from({ length: mx.totalDays }, (_, i) => {
+          const c = pMap.get(i + 1)?.displayCode || '-';
+          const sid = c === 'X' ? 'xOn' : (c === 'İZ' || c === 'İST') ? 'xLv' : (c === 'RAP' || c === 'SVK') ? 'xRp' : 'xCell';
+          return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${ROS.xmlEsc(c)}</Data></Cell>`;
+        }).join('');
+        rowsXml += `<Row ss:Height="17">
+          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${seq}</Data></Cell>
+          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(g.name)}</Data></Cell>
+          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell>
+          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>
+          ${dayCells}
+          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.teamXDays}</Data></Cell>
+          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.indivXDays}</Data></Cell>
+          <Cell ss:StyleID="${stP.xDays >= 20 ? 'xWarn' : 'xOn'}"><Data ss:Type="Number">${stP.xDays}</Data></Cell>
+          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.leaveDays}</Data></Cell>
+        </Row>`;
+      });
+    });
+    const pb = ROS.buildLandscapePrintBlock('20-X Resmi Çizelge', seq + 2, totalCols, 'R1:R2');
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
+  <Style ss:ID="xTitle"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="xHdr"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#334155" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="xTxt"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xCell"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xOn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xWarn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xLv"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xRp"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#FFE4E6" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+</Styles><Worksheet ss:Name="20-X Resmi Çizelge">${pb.names}<Table><Column ss:Width="28"/><Column ss:Width="76"/><Column ss:Width="74"/><Column ss:Width="136"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="20"/>').join('')}<Column ss:Width="36"/><Column ss:Width="38"/><Column ss:Width="44"/><Column ss:Width="34"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
+    ROS.downloadBlob(xml, `20X_Cizelge_${curYm.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function print20XSchedule(curYm, groups) {
+    const st = ST.get();
+    const mx = MX.buildMonthlyMatrix(st, curYm);
+    const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
+    const pStatMap = new Map(ledger.people.map((x) => [x.person.id, x]));
+    const totalCols = 4 + mx.totalDays + 3;
+    let seq = 0;
+    const bodyRows = [];
+    groups.forEach((g) => {
+      g.mems.forEach((p) => {
+        seq++;
+        const pMap = mx.cells.get(p.id) || new Map();
+        const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0 };
+        const dayTds = Array.from({ length: mx.totalDays }, (_, i) => `<td style="text-align:center">${DOM.esc(pMap.get(i + 1)?.displayCode || '-')}</td>`).join('');
+        bodyRows.push(`<tr><td style="text-align:center">${seq}</td><td>${DOM.esc(g.name)}</td><td>${DOM.esc(p.rutbe)}</td><td><b>${DOM.esc(p.adSoyad)}</b></td>${dayTds}<td style="text-align:center">${stP.teamXDays}/${stP.indivXDays}</td><td style="text-align:center;font-weight:700">${stP.xDays}</td><td style="text-align:center">${stP.leaveDays}</td></tr>`);
+      });
+    });
+    const dayThs = Array.from({ length: mx.totalDays }, (_, i) => `<th>${i + 1}</th>`).join('');
+    const html = `<style>
+      .rp-tbl{width:100%;border-collapse:collapse;font-size:7.2pt;border:0.6px solid #333}
+      .rp-tbl thead{display:table-header-group}
+      .rp-tbl tbody tr{break-inside:avoid;page-break-inside:avoid}
+      .rp-tbl th,.rp-tbl td{border:0.5px solid #444;padding:1.5px 2px}
+      .rp-tbl th{background:#D9D9D9;font-weight:700;text-align:center}
+    </style>
+    <table class="rp-tbl">
+      <thead>
+        <tr><th colspan="${totalCols}" style="background:#E8EEF5;font-size:9pt;padding:4px">${DOM.esc(I18N.OFFICIAL.unitName)} — ${DOM.esc(curYm)} 20-X RESMİ ÇİZELGESİ</th></tr>
+        <tr><th>S.N</th><th>Birliği</th><th>Rütbe</th><th>Adı Soyadı</th>${dayThs}<th>T/F</th><th>X</th><th>İzn</th></tr>
+      </thead>
+      <tbody>${bodyRows.join('')}</tbody>
+    </table>`;
+    ROS.printHtml(html, true);
   }
 
   function bindXTab({ root, app, curYm, groups, onRefresh }) {
+    root.querySelector('#x-xls')?.addEventListener('click', () => { export20XExcel(curYm, groups); app.toast('20-X Excel indirildi.', 'ok'); });
+    root.querySelector('#x-print')?.addEventListener('click', () => print20XSchedule(curYm, groups));
     root.querySelectorAll('[data-x-tm]').forEach((el) => {
       el.onclick = (e) => {
         if (e.target.closest('button')) return;
@@ -5672,7 +6012,177 @@ window.NizamViewMatrixX = (() => {
     return groups.length > 0 && groups.every((g) => expandedXTeams.has(g.id));
   }
 
-  return { renderXTab, bindXTab, toggleAll, isAllOpen };
+  return { renderXTab, bindXTab, toggleAll, isAllOpen, openPersonnelCalendar };
+})();
+
+
+/* === views_matrix_bulk.js === */
+// Nizam Standalone v2 — Monthly Matrix Bulk Cell Modal & Matrix Excel Exporter
+window.NizamMatrixBulk = (() => {
+  const DOM = window.NizamDomain;
+  const ST = window.NizamStore;
+  const MX = window.NizamMatrix;
+  const ROS = window.NizamRoster;
+  const I18N = window.NizamI18n;
+
+  function exportMatrixExcel(mx, people) {
+    const hdrCells = ['S.No', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Toplam X']
+      .map((h) => `<Cell ss:StyleID="mxHdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('');
+    let rowsXml = `<Row ss:Height="22">${hdrCells}</Row>`;
+    people.forEach((p, idx) => {
+      const pMap = mx.cells.get(p.id) || new Map();
+      const dayCells = Array.from({ length: mx.totalDays }, (_, i) => {
+        const c = pMap.get(i + 1)?.displayCode || '-';
+        const sid = c === 'X' ? 'mxX' : (c === 'İZ' || c === 'İST') ? 'mxL' : (c === 'RAP' || c === 'SVK') ? 'mxR' : c === 'B' ? 'mxB' : 'mxE';
+        return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${c}</Data></Cell>`;
+      }).join('');
+      rowsXml += `<Row ss:Height="18"><Cell ss:StyleID="mxE"><Data ss:Type="Number">${idx + 1}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>${dayCells}<Cell ss:StyleID="mxX"><Data ss:Type="Number">${mx.xTotals.get(p.id) || 0}</Data></Cell></Row>`;
+    });
+    const pb = ROS.buildLandscapePrintBlock('Aylık Faaliyet Matrisi', people.length + 1, mx.totalDays + 4, 'R1:R1');
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
+  <Style ss:ID="mxHdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4A5D36" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="mxTxt"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="mxE"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="mxX"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#C8E6C9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="mxL"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#E0E0E0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="mxR"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFCDD2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="mxB"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFF9C4" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+</Styles><Worksheet ss:Name="Aylık Faaliyet Matrisi">${pb.names}<Table><Column ss:Width="34"/><Column ss:Width="88"/><Column ss:Width="150"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="26"/>').join('')}<Column ss:Width="54"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
+    ROS.downloadBlob(xml, `Faaliyet_Matrisi_${mx.ym.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function openBulkModal(app, ym, groups, onRefresh) {
+    const maxDay = MX.daysInMonth(ym);
+    const sqChips = groups.map((g) => `<button type="button" class="chip" data-mbx-sq="${g.id}">${DOM.esc(g.name)} (${g.mems.length})</button>`).join('');
+    const listHtml = groups.map((g) => `
+      <div style="padding:6px 0;border-bottom:1px solid var(--border)">
+        <div class="small" style="font-weight:800;color:var(--primary);margin-bottom:4px">${DOM.esc(g.name)}</div>
+        <div class="grid-2" style="gap:4px">
+          ${g.mems.map((p) => `<label class="row small" style="gap:6px;cursor:pointer;padding:2px 4px">
+            <input type="checkbox" data-mbx-p="${p.id}" data-mbx-g="${g.id}" value="${p.id}" />
+            <span>${DOM.esc(p.rutbe)} ${DOM.esc(p.adSoyad)}</span>
+          </label>`).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    app.openModal(`Toplu Matris İşlemi (${ym})`, `
+      <div class="grid-2">
+        <div class="field"><label>Başlangıç Günü (1-${maxDay})</label><input type="number" class="input" id="mbx-sday" min="1" max="${maxDay}" value="1" /></div>
+        <div class="field"><label>Bitiş Günü (1-${maxDay})</label><input type="number" class="input" id="mbx-eday" min="1" max="${maxDay}" value="1" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Görev / İzin Kodu</label>
+          <select class="select" id="mbx-duty">${I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}">${DOM.esc(d.key)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Açıklama (Opsiyonel)</label><input class="input" id="mbx-note" placeholder="Not..." /></div>
+      </div>
+      <div class="field">
+        <div class="row-between mb-8">
+          <label style="margin:0">Personel / Tim Seçimi</label>
+          <div class="row">
+            <button type="button" class="btn btn-sm" id="mbx-all">Tümünü Seç</button>
+            <button type="button" class="btn btn-sm" id="mbx-none">Temizle</button>
+          </div>
+        </div>
+        <div class="chip-row mb-8" style="max-height:74px;overflow-y:auto">${sqChips}</div>
+        <div id="mbx-list" style="max-height:34vh;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-md);padding:6px 10px">${listHtml}</div>
+      </div>
+      <div class="grid-2 mt-8">
+        <button class="btn btn-primary" id="mbx-apply">Seçili Günlere Uygula</button>
+        <button class="btn btn-danger" id="mbx-clear">Seçili Günleri Temizle</button>
+      </div>
+    `, (box) => {
+      const getSelectedPids = () => [...box.querySelectorAll('[data-mbx-p]:checked')].map((el) => Number(el.value));
+      const parseDayRange = () => {
+        const rawS = Number(String(box.querySelector('#mbx-sday').value || '').trim());
+        const rawE = Number(String(box.querySelector('#mbx-eday').value || '').trim());
+        if (!Number.isInteger(rawS) || !Number.isInteger(rawE) || rawS < 1 || rawE < 1 || rawS > maxDay || rawE > maxDay) {
+          app.toast(`Geçersiz gün aralığı: ${ym} ayı 1-${maxDay} gün arasıdır.`, 'warn');
+          return null;
+        }
+        return rawS <= rawE ? [rawS, rawE] : [rawE, rawS];
+      };
+
+      box.querySelector('#mbx-all').onclick = () => box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = true; });
+      box.querySelector('#mbx-none').onclick = () => box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = false; });
+      box.querySelectorAll('[data-mbx-sq]').forEach((btn) => {
+        btn.onclick = () => {
+          const gid = btn.dataset.mbxSq;
+          const checks = [...box.querySelectorAll(`[data-mbx-p][data-mbx-g="${gid}"]`)];
+          const allChecked = checks.length > 0 && checks.every((c) => c.checked);
+          checks.forEach((c) => { c.checked = !allChecked; });
+        };
+      });
+
+      box.querySelector('#mbx-apply').onclick = () => {
+        const pids = getSelectedPids();
+        if (!pids.length) { app.toast('En az bir personel seçiniz.', 'warn'); return; }
+        const range = parseDayRange();
+        if (!range) return;
+        const [from, to] = range;
+        const duty = box.querySelector('#mbx-duty').value;
+        const note = box.querySelector('#mbx-note').value.trim() || null;
+        for (let d = from; d <= to; d++) {
+          const dateIso = `${ym}-${String(d).padStart(2, '0')}`;
+          const ex = ST.get().tables.activities.find((a) => a.tarih === dateIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(duty));
+          ST.createActivityWithAssignments({
+            faaliyetAdi: duty,
+            tarih: dateIso,
+            mergeIntoId: ex?.id ?? null,
+            items: pids.map((pid) => ({ personelId: pid, gorevVeyaIzin: duty, aciklama: note })),
+          });
+        }
+        app.closeModal();
+        app.toast(`${pids.length} personel için ${to - from + 1} gün işlendi.`, 'ok');
+        onRefresh();
+      };
+
+      box.querySelector('#mbx-clear').onclick = () => {
+        const pids = getSelectedPids();
+        if (!pids.length) { app.toast('En az bir personel seçiniz.', 'warn'); return; }
+        const range = parseDayRange();
+        if (!range) return;
+        const pidSet = new Set(pids);
+        const [from, to] = range;
+        const startIso = `${ym}-${String(from).padStart(2, '0')}`;
+        const endIso = `${ym}-${String(to).padStart(2, '0')}`;
+        const targetDates = new Set();
+        for (let d = from; d <= to; d++) targetDates.add(`${ym}-${String(d).padStart(2, '0')}`);
+
+        const st = ST.get();
+        const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
+        st.tables.assignments = st.tables.assignments.filter((a) => {
+          if (!pidSet.has(a.personelId)) return true;
+          const act = actMap.get(a.faaliyetId);
+          return !(act && targetDates.has(act.tarih));
+        });
+        const remainingActIds = new Set(st.tables.assignments.map((a) => a.faaliyetId));
+        st.tables.activities = st.tables.activities.filter((act) => !(targetDates.has(act.tarih) && !remainingActIds.has(act.id)));
+        const nextReports = [];
+        for (const r of (st.tables.reports || [])) {
+          if (!pidSet.has(r.personelId) || r.raporBitis < startIso || r.raporBaslangic > endIso) {
+            nextReports.push(r);
+            continue;
+          }
+          if (r.raporBaslangic < startIso) {
+            nextReports.push({ ...r, raporBitis: DOM.addDays(startIso, -1) });
+          }
+          if (r.raporBitis > endIso) {
+            nextReports.push({ ...r, id: ST.nextId('reports') + nextReports.length, raporBaslangic: DOM.addDays(endIso, 1) });
+          }
+        }
+        st.tables.reports = nextReports;
+        ST.save();
+        app.closeModal();
+        app.toast('Seçili günler temizlendi.', 'ok');
+        onRefresh();
+      };
+    }, true);
+  }
+
+  return { exportMatrixExcel, openBulkModal };
 })();
 
 
@@ -5682,8 +6192,9 @@ window.NizamViewMatrix = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const MX = window.NizamMatrix;
-  const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
+  const exportMatrixExcel = (...args) => window.NizamMatrixBulk.exportMatrixExcel(...args);
+  const openBulkModal = (...args) => window.NizamMatrixBulk.openBulkModal(...args);
 
   let curYm = DOM.todayIso().slice(0, 7);
   let activeTab = 'grid'; // grid | x
@@ -5785,33 +6296,6 @@ window.NizamViewMatrix = (() => {
         app.closeModal(); app.toast('Kayıt eklendi.', 'ok'); onRefresh();
       };
     });
-  }
-
-  function exportMatrixExcel(mx, people) {
-    const hdrCells = ['S.No', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Toplam X']
-      .map((h) => `<Cell ss:StyleID="mxHdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('');
-    let rowsXml = `<Row ss:Height="22">${hdrCells}</Row>`;
-    people.forEach((p, idx) => {
-      const pMap = mx.cells.get(p.id) || new Map();
-      const dayCells = Array.from({ length: mx.totalDays }, (_, i) => {
-        const c = pMap.get(i + 1)?.displayCode || '-';
-        const sid = c === 'X' ? 'mxX' : (c === 'İZ' || c === 'İST') ? 'mxL' : (c === 'RAP' || c === 'SVK') ? 'mxR' : c === 'B' ? 'mxB' : 'mxE';
-        return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${c}</Data></Cell>`;
-      }).join('');
-      rowsXml += `<Row ss:Height="18"><Cell ss:StyleID="mxE"><Data ss:Type="Number">${idx + 1}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>${dayCells}<Cell ss:StyleID="mxX"><Data ss:Type="Number">${mx.xTotals.get(p.id) || 0}</Data></Cell></Row>`;
-    });
-    const pb = ROS.buildLandscapePrintBlock('Aylık Faaliyet Matrisi', people.length + 1, mx.totalDays + 4, 'R1:R1');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
-  <Style ss:ID="mxHdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4A5D36" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-  <Style ss:ID="mxTxt"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="mxE"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="mxX"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#C8E6C9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="mxL"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#E0E0E0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="mxR"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFCDD2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="mxB"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFF9C4" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-</Styles><Worksheet ss:Name="Aylık Faaliyet Matrisi">${pb.names}<Table><Column ss:Width="34"/><Column ss:Width="88"/><Column ss:Width="150"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="26"/>').join('')}<Column ss:Width="54"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
-    ROS.downloadBlob(xml, `Faaliyet_Matrisi_${mx.ym.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
   function render(root, app, params = {}) {
@@ -5965,6 +6449,7 @@ window.NizamViewMatrix = (() => {
           <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub">${curYm} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
         </div>
         <div class="page-actions">
+          <button class="btn btn-sm btn-soft" id="mx-bulk">⚡ Toplu İşlem</button>
           <button class="btn btn-sm" id="mx-toggle-all">${allOpen ? 'Tümünü Kapat' : 'Tümünü Aç'}</button>
           <button class="btn btn-sm btn-ok" id="mx-xls">📊 Excel (.xls)</button>
         </div>
@@ -6029,6 +6514,7 @@ window.NizamViewMatrix = (() => {
       render(root, app);
     };
     root.querySelector('#mx-search').oninput = (e) => { search = e.target.value; render(root, app); root.querySelector('#mx-search').focus(); };
+    root.querySelector('#mx-bulk').onclick = () => openBulkModal(app, curYm, groups, () => render(root, app));
     root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(mx, filteredP); app.toast('Matris Excel indirildi.', 'ok'); };
 
     root.querySelectorAll('[data-mx-tm]').forEach((el) => {
@@ -7425,6 +7911,15 @@ window.NizamApp = (() => {
       if (document.visibilityState === 'visible') syncExternalTheme();
     });
     window.addEventListener('resize', () => { if (current.route === 'monthly-matrix') renderCurrent(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.mdp-popover')) return;
+      const host = document.getElementById('modal-host');
+      if (host && host.querySelector('#m-bg, .modal-backdrop')) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
     if (window.NizamDatePicker) window.NizamDatePicker.init();
     renderCurrent();
   }

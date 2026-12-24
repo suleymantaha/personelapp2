@@ -136,6 +136,15 @@ window.NizamApp = (() => {
       if (document.visibilityState === 'visible') syncExternalTheme();
     });
     window.addEventListener('resize', () => { if (current.route === 'monthly-matrix') renderCurrent(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (document.querySelector('.mdp-popover')) return;
+      const host = document.getElementById('modal-host');
+      if (host && host.querySelector('#m-bg, .modal-backdrop')) {
+        e.preventDefault();
+        closeModal();
+      }
+    });
     if (window.NizamDatePicker) window.NizamDatePicker.init();
     renderCurrent();
   }

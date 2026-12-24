@@ -251,7 +251,7 @@ window.NizamViewDashboard = (() => {
       app.go('team-analytics');
     };
     root.querySelector('#mod-temgundrap').onclick = () => app.go('temgundrap');
-    root.querySelector('#mod-archive').onclick = () => app.go('activity-archive', { date: cur.dateIso });
+    root.querySelector('#mod-archive').onclick = () => app.go('activity-archive', { date: cur.cards.length ? cur.dateIso : today });
     root.querySelector('#dock-personnel').onclick = () => app.go('personnel');
     root.querySelector('#dock-output').onclick = () => app.go('roster-output', { date: cur.dateIso });
 

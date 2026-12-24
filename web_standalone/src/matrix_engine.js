@@ -62,10 +62,11 @@ window.NizamMatrix = (() => {
       if (rep.raporBitis < startIso || rep.raporBaslangic > endIso) continue;
       const from = rep.raporBaslangic < startIso ? startIso : rep.raporBaslangic;
       const to = rep.raporBitis > endIso ? endIso : rep.raporBitis;
+      const repDuty = rep.raporTuru || 'RAPORLU';
       for (let d = from; d <= to; d = DOM.addDays(d, 1)) {
         pushEntry(rep.personelId, Number(d.slice(8, 10)), {
-          assignmentId: null, activityId: -rep.id, activityName: 'Rapor',
-          duty: 'RAPORLU', sourceDate: d, isContinuation: false, isPending: false,
+          assignmentId: null, activityId: -rep.id, activityName: repDuty,
+          duty: repDuty, sourceDate: d, isContinuation: false, isPending: false,
           note: rep.aciklama || '', isReport: true,
         });
       }
