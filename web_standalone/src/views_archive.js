@@ -45,8 +45,8 @@ window.NizamViewArchive = (() => {
         </div>
         <div class="field"><label>Alt Blok</label>
           <select class="select" id="exp-sig">
-            <option value="1">İmzalar (TANZİM / TASDİK)</option>
-            <option value="0">Rütbe İcmal Kutuları</option>
+            <option value="0" selected>Rütbe İcmal Kutuları (Dikey Birleştirme)</option>
+            <option value="1">İmzalar (TANZİM / TASDİK · Tam Çizgili)</option>
           </select>
         </div>
       </div>
@@ -64,7 +64,7 @@ window.NizamViewArchive = (() => {
         style = box.querySelector('#exp-style').value;
         includeSig = box.querySelector('#exp-sig').value === '1';
         const rows = ROS.buildRosterRows(ST.get(), actIds, { combinedUnit: false });
-        return { title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers, style, includeSignatures: includeSig };
+        return { title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers, style, includeSignatures: includeSig, dateIso };
       };
       box.querySelector('#exp-print').onclick = () => { app.closeModal(); ROS.printOfficialRoster(getOpts()); };
       box.querySelector('#exp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.xls`); app.toast('Excel indirildi.', 'ok'); };

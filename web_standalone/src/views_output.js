@@ -245,7 +245,7 @@ window.NizamViewOutput = (() => {
       });
     };
 
-    const getOpts = () => ({ title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers, style: printStyle, includeSignatures: true });
+    const getOpts = () => ({ title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers, style: printStyle, includeSignatures: true, dateIso: curDate });
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi.', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
@@ -313,7 +313,7 @@ window.NizamViewOutput = (() => {
         app.toast(`${plans.length} sekmeli Excel indirildi.`, 'ok');
       };
       root.querySelector('#mb-print').onclick = () => {
-        const html = plans.map((p) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, style: 'smartPageChunk', includeSignatures: true })}</div>`).join('');
+        const html = plans.map((p) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, style: 'smartPageChunk', includeSignatures: true, dateIso: p.dIso })}</div>`).join('');
         ROS.printHtml(html, false);
       };
     };
@@ -367,7 +367,7 @@ window.NizamViewOutput = (() => {
         app.toast('Gruplu Excel indirildi.', 'ok');
       };
       root.querySelector('#db-print').onclick = () => {
-        const html = matched.filter((m) => m.rows.length).map((m) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, style: 'verticalBlock', includeSignatures: false })}</div>`).join('');
+        const html = matched.filter((m) => m.rows.length).map((m) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, style: 'verticalBlock', includeSignatures: false, dateIso: date })}</div>`).join('');
         ROS.printHtml(html, false);
       };
     };
