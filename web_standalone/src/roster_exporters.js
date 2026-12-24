@@ -30,6 +30,7 @@
       includeSignatures,
       includeSummaryInPrint: false, // Excel NEVER prints summary rows
       fitSinglePage,
+      forExcel: true,
     });
     const breakSet = new Set(breaks);
 

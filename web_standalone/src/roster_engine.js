@@ -31,30 +31,37 @@ window.NizamRoster = (() => {
   function buildRosterRows(state, activityIds, { combinedUnit = false, rankOrdered = false } = {}) {
     const sqMap = new Map(state.tables.squads.map((s) => [s.id, s]));
     const pMap = new Map(state.tables.personnel.map((p) => [p.id, p]));
+    const idSet = new Set(activityIds);
+
+    // Exact Flutter rule (DailyBatchRosterService + ActivityArchiveScreen):
+    // Pool ALL approved operational assignments across all selected cards FIRST,
+    // then sort the combined pool together via orderAssignmentsForExport!
+    const pooled = state.tables.assignments.filter((a) =>
+      idSet.has(a.faaliyetId) &&
+      a.durum === 'onaylandi' &&
+      DOM.isOperationalDuty(a.gorevVeyaIzin)
+    );
+    const ordered = DOM.orderAssignmentsForExport(pooled, sqMap, pMap);
+
     const seen = new Set();
     const rows = [];
-
-    for (const actId of activityIds) {
-      const asgs = state.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'onaylandi');
-      const ordered = DOM.orderAssignmentsForExport(asgs, sqMap, pMap);
-      for (const a of ordered) {
-        if (seen.has(a.personelId)) continue;
-        seen.add(a.personelId);
-        const p = pMap.get(a.personelId);
-        if (!p) continue;
-        const sqName = a.gorevTimAdi || sqMap.get(a.gorevTimId)?.timAdi || sqMap.get(p.timId)?.timAdi || '';
-        const groupCode = DOM.getDutyGroupCode(a.gorevVeyaIzin);
-        rows.push({
-          sNu: rows.length + 1,
-          personelId: p.id,
-          birligi: combinedUnit ? I18N.OFFICIAL.defaultMemberUnit : DOM.getRosterBirlikName(a.gorevVeyaIzin, sqName, p.birlik),
-          rutbe: p.rutbe,
-          adSoyad: p.adSoyad,
-          diger: combinedUnit ? '' : DOM.getDigerCellText(a.gorevVeyaIzin, a.aciklama),
-          duty: a.gorevVeyaIzin,
-          groupCode,
-        });
-      }
+    for (const a of ordered) {
+      if (seen.has(a.personelId)) continue;
+      seen.add(a.personelId);
+      const p = pMap.get(a.personelId);
+      if (!p) continue;
+      const sqName = a.gorevTimAdi || sqMap.get(a.gorevTimId)?.timAdi || sqMap.get(p.timId)?.timAdi || '';
+      const groupCode = DOM.getDutyGroupCode(a.gorevVeyaIzin);
+      rows.push({
+        sNu: rows.length + 1,
+        personelId: p.id,
+        birligi: combinedUnit ? I18N.OFFICIAL.defaultMemberUnit : DOM.getRosterBirlikName(a.gorevVeyaIzin, sqName, p.birlik),
+        rutbe: p.rutbe,
+        adSoyad: p.adSoyad,
+        diger: combinedUnit ? '' : DOM.getDigerCellText(a.gorevVeyaIzin, a.aciklama),
+        duty: a.gorevVeyaIzin,
+        groupCode,
+      });
     }
     if (rankOrdered) {
       rows.sort((a, b) => DOM.getRankWeight(a.rutbe) - DOM.getRankWeight(b.rutbe));
@@ -112,17 +119,20 @@ window.NizamRoster = (() => {
     return lines;
   }
 
-  // Exact Flutter pdf_roster_pagination.dart + excel_xlsx_pagination.dart chunking
-  function paginateRows(rows, { includeSignatures = false, includeSummaryInPrint = false, fitSinglePage = true } = {}) {
+  // High-efficiency A4 portrait pagination (no wasted bottom space, no footer clutter)
+  // Normal row ~4.35mm (~58 rows/page); compact row ~3.9mm (~64 rows/page).
+  function paginateRows(rows, { includeSignatures = false, includeSummaryInPrint = false, fitSinglePage = true, forExcel = false } = {}) {
     if (!rows.length) return { pages: [[]], compact: false, breaks: [] };
-    const closingReserve = includeSignatures ? 7 : (includeSummaryInPrint ? 8 : 0);
-    const singlePageCap = fitSinglePage ? (44 - closingReserve) : (38 - closingReserve);
-    const maxPerPage = 44;
+    const closingReserve = includeSignatures ? 8 : (includeSummaryInPrint ? 9 : 0);
+    const maxPerPage = forExcel ? 46 : 58;
+    const singlePageCap = fitSinglePage
+      ? ((forExcel ? 48 : 64) - closingReserve)
+      : (maxPerPage - closingReserve);
     const minTail = 5;
     const closingKeep = includeSignatures && rows.length > 1 ? 2 : 1;
 
     if (rows.length <= singlePageCap) {
-      return { pages: [rows], compact: rows.length > 34 - closingReserve, breaks: [] };
+      return { pages: [rows], compact: rows.length > (maxPerPage - closingReserve - 4), breaks: [] };
     }
 
     const unitBlocks = computeBlocks(rows, sameUnit);
@@ -144,8 +154,8 @@ window.NizamRoster = (() => {
       const stop = Math.max(start + 1, rows.length - closingKeep);
       let end = Math.min(start + maxPerPage, stop);
 
-      // Prefer breaking on a unit/duty block boundary within last 6 rows
-      for (let cand = end; cand >= Math.max(start + 15, end - 6); cand--) {
+      // Prefer breaking on a unit/duty block boundary within last 6 rows (keeps page >= 88% full)
+      for (let cand = end; cand >= Math.max(start + 20, end - 6); cand--) {
         if (!insideMerge.has(cand)) { end = cand; break; }
       }
 
@@ -218,15 +228,15 @@ window.NizamRoster = (() => {
   }
 
   const PRINT_CSS = `<style>
-    .rp-page{font-family:Roboto,Arial,sans-serif;color:#000;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:262mm;page-break-inside:avoid;}
+    .rp-page{font-family:Roboto,Arial,sans-serif;color:#000;box-sizing:border-box;page-break-inside:avoid;}
     .rp-break{page-break-after:always;break-after:page;}
-    .rp-title{background:#E0E0E0;border:0.8px solid #333;padding:4px 8px;text-align:center;font-weight:700;font-size:10pt;margin-bottom:4px;}
-    .rp-tbl{width:100%;border-collapse:collapse;font-size:8.6pt;border:0.6px solid #333;}
-    .rp-tbl th{background:#D9D9D9;font-weight:700;font-size:8.8pt;border:0.6px solid #333;padding:2.5px 4px;text-align:center;}
-    .rp-tbl td{border:0.6px solid #333;padding:1.5px 4px;vertical-align:middle;line-height:1.22;}
-    .rp-tbl.rp-compact{font-size:8pt;}
-    .rp-tbl.rp-compact td{padding:1px 3.5px;line-height:1.15;}
-    .rp-foot{display:flex;justify-content:space-between;font-size:7.8pt;color:#555;padding-top:3px;}
+    .rp-title{background:#E0E0E0;border:0.8px solid #333;padding:3.5px 8px;text-align:center;font-weight:700;font-size:9.8pt;margin-bottom:3px;}
+    .rp-tbl{width:100%;border-collapse:collapse;font-size:8.4pt;border:0.6px solid #333;}
+    .rp-tbl th{background:#D9D9D9;font-weight:700;font-size:8.6pt;border:0.6px solid #333;padding:2px 4px;text-align:center;}
+    .rp-tbl td{border:0.6px solid #333;padding:1.2px 4px;vertical-align:middle;line-height:1.18;}
+    .rp-tbl.rp-compact{font-size:7.8pt;}
+    .rp-tbl.rp-compact th{font-size:8pt;padding:1.5px 3.5px;}
+    .rp-tbl.rp-compact td{padding:0.8px 3.5px;line-height:1.12;}
   </style>`;
 
   function buildRosterPagesHtml(opts, isLastItem = true) {
@@ -236,21 +246,19 @@ window.NizamRoster = (() => {
       style = prefs.style,
       includeSignatures = false,
       includeSummaryInPrint = prefs.includeSummaryInPrint,
-      includeFooterInfo = prefs.includeFooterInfo,
       fitSinglePage = prefs.fitSinglePage,
-      dateIso = '',
     } = opts;
     // Exact Flutter rule: verticalBlock merges BİRLİĞİ & HAZIR KITA/GÜLÜŞKÜR when unsigned
     const mergeGroups = !includeSignatures && style === 'verticalBlock';
-    const { pages, compact } = paginateRows(rows, { includeSignatures, includeSummaryInPrint, fitSinglePage });
+    const { pages, compact } = paginateRows(rows, { includeSignatures, includeSummaryInPrint, fitSinglePage, forExcel: false });
     const totalPages = pages.length;
 
     let closingHtml = '';
     if (includeSignatures && signers && signers.length >= 2) {
-      closingHtml = `<div style="display:flex;justify-content:space-between;margin-top:14px;">
-        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:8.8pt;line-height:1.28;">
+      closingHtml = `<div style="display:flex;justify-content:space-between;margin-top:12px;">
+        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:8.6pt;line-height:1.25;">
           <div style="font-weight:700;">${DOM.esc(s.title)}</div>
-          <div style="height:22px;"></div>
+          <div style="height:20px;"></div>
           <div style="font-weight:700;">${DOM.esc(s.name)}</div>
           <div>${DOM.esc(s.rank)}</div>
           <div>${DOM.esc(s.role)}</div>
@@ -263,12 +271,12 @@ window.NizamRoster = (() => {
         { label: 'GÜLÜŞKÜR', lines: formatBucketLines(sum.guluskur) },
         { label: 'Diğer Tüm Personel', lines: formatBucketLines(sum.diger) },
       ];
-      closingHtml = `<div style="margin-top:8px;">
-        <div style="font-size:8.8pt;font-weight:700;margin-bottom:3px;">Rütbe İcmali</div>
+      closingHtml = `<div style="margin-top:6px;">
+        <div style="font-size:8.5pt;font-weight:700;margin-bottom:3px;">Rütbe İcmali</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          ${boxes.map((b) => `<div style="border:0.8px solid #333;font-size:8pt;">
-            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:2.5px 4px;border-bottom:0.8px solid #333;">${b.label}</div>
-            <div style="padding:3px 5px;line-height:1.3;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:2px;' : ''}">${l}</div>`).join('')}</div>
+          ${boxes.map((b) => `<div style="border:0.8px solid #333;font-size:7.8pt;">
+            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:2px 4px;border-bottom:0.8px solid #333;">${b.label}</div>
+            <div style="padding:3px 5px;line-height:1.25;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:2px;' : ''}">${l}</div>`).join('')}</div>
           </div>`).join('')}
         </div>
       </div>`;
@@ -278,15 +286,9 @@ window.NizamRoster = (() => {
       const isVeryLast = isLastItem && pIdx === totalPages - 1;
       const isLastOfDoc = pIdx === totalPages - 1;
       return `<div class="rp-page${isVeryLast ? '' : ' rp-break'}">
-        <div>
-          <div class="rp-title">${DOM.esc(title)}</div>
-          ${buildPageTableHtml(pageRows, { style, mergeGroups, compact })}
-          ${isLastOfDoc ? closingHtml : ''}
-        </div>
-        <div class="rp-foot">
-          <span>${includeFooterInfo && !includeSignatures ? 'Nizam ile hazırlandı' : ''}</span>
-          <span>Sayfa ${pIdx + 1} / ${totalPages}${dateIso ? ' · ' + DOM.fmtDateTr(dateIso) : ''}</span>
-        </div>
+        <div class="rp-title">${DOM.esc(title)}</div>
+        ${buildPageTableHtml(pageRows, { style, mergeGroups, compact })}
+        ${isLastOfDoc ? closingHtml : ''}
       </div>`;
     }).join('');
   }
@@ -309,8 +311,8 @@ window.NizamRoster = (() => {
       document.body.appendChild(host);
     }
     const pageRule = landscape
-      ? '<style>@page{size:A4 landscape;margin:7mm;}</style>'
-      : '<style>@page{size:A4 portrait;margin:6mm 7mm;}</style>';
+      ? '<style>@page{size:A4 landscape;margin:5mm 6mm;}</style>'
+      : '<style>@page{size:A4 portrait;margin:5mm 6mm;}</style>';
     host.innerHTML = pageRule + html;
     window.print();
   }

@@ -185,11 +185,31 @@ window.NizamDomain = (() => {
     return nc !== 0 ? nc : (a.id - b.id);
   }
 
+  function getOfficialBirlikName(timOrBirlik, duty) {
+    if (duty && getDutyGroupCode(duty) === 'NOBET_HEYETI') return 'Nöbet Heyeti';
+    const raw = String(timOrBirlik || '').trim();
+    if (!raw) return 'K.H';
+    const s = normalizeTr(raw);
+    if (s.includes('nobet heyeti')) return 'Nöbet Heyeti';
+    for (const off of I18N.DEFAULT_SQUADS) {
+      if (normalizeTr(off) === s) return off;
+    }
+    if ((s.includes('1') && s.includes('bl') && s.includes('k.h')) || s.includes('1.bl.k.h')) return "1'inci Bl. K.H";
+    if ((s.includes('2') && s.includes('bl') && s.includes('k.h')) || s.includes('2.bl.k.h')) return "2'nci Bl. K.H";
+    if ((s.includes('3') && s.includes('bl') && s.includes('k.h')) || s.includes('3.bl.k.h')) return "3'üncü Bl. K.H";
+    if (s.includes('k.h') || s === 'kh' || s.includes('karargah')) return 'K.H';
+    if (s.includes('meti')) return 'METİ Timi';
+    const m = s.match(/(?:^|\D)(1[0-2]|[1-9])\s*(?:[-/]|(?:\.?\s*tim))/);
+    if (m) return `${Number(m[1])}-B Timi`;
+    return raw;
+  }
+
   function getRosterBirlikName(duty, squadName, fallbackBirlik) {
     const g = getDutyGroupCode(duty);
     if (g === 'NOBET_HEYETI') return 'Nöbet Heyeti';
-    if (g === 'HAZIR_KITA' || g === 'GULUSKUR') return getBolukName(squadName || fallbackBirlik);
-    return squadName || fallbackBirlik || 'K.H';
+    const base = (squadName && squadName.trim()) ? squadName.trim() : (fallbackBirlik && fallbackBirlik.trim() ? fallbackBirlik.trim() : 'K.H');
+    if (g === 'HAZIR_KITA' || g === 'GULUSKUR') return getBolukName(base);
+    return getOfficialBirlikName(base, duty);
   }
 
   function getDigerCellText(duty, aciklama) {
