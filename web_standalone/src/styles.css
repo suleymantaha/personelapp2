@@ -73,7 +73,8 @@ button { cursor: pointer; }
 .date-input { width: 155px; }
 
 .desktop-table { display: block; }
-.mobile-cards { display: none; }
+.mobile-cards { display: none; flex-direction: column; gap: 8px; }
+.archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .mcard {
   border: 1px solid var(--border); border-radius: var(--radius-sm);
   padding: 10px 12px; background: var(--surface);

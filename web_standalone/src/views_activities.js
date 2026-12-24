@@ -288,7 +288,7 @@ window.NizamViews.activities = (root, app) => {
                     <button class="btn btn-sm btn-danger" data-del-act="${act.id}">Sil</button>
                   </div>
                 </div>
-                <div class="mobile-cards" style="display:flex">
+                <div class="archive-grid">
                   ${asgs.map((a, idx) => {
                     const p = pMap.get(a.personelId);
                     const info = window.NizamStore.dutyInfo(a.gorevVeyaIzin);
