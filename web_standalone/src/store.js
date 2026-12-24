@@ -89,7 +89,37 @@ window.NizamStore = (() => {
   }
 
   function dutyInfo(code) {
-    return window.NizamI18n.dutyTypes.find((d) => d.code === code) || window.NizamI18n.dutyTypes[0];
+    const raw = (code || '').trim();
+    const found = window.NizamI18n.dutyTypes.find((d) => d.code === raw);
+    if (found) return found;
+    const up = raw.toUpperCase().replace(/İ/g, 'I').replace(/Ş/g, 'S');
+    const isLeave = up.includes('IZIN') || up.includes('ISTIRAHAT') || up.includes('RAPOR') || up.includes('SEVK');
+    return { code: raw || 'GÖREVLİ', short: isLeave ? 'İ' : 'X', cls: isLeave ? 'mc-I' : 'mc-X', countsX: !isLeave };
+  }
+
+  function getSigners() {
+    const prefs = (getState().preferences) || {};
+    if (typeof prefs.roster_signers_v1 === 'string') {
+      try {
+        const arr = JSON.parse(prefs.roster_signers_v1);
+        if (Array.isArray(arr) && arr.length === 2) {
+          return [
+            { title: 'TANZİM EDEN', name: arr[0].name || '', rank: arr[0].rank || '', role: arr[0].role || '' },
+            { title: 'TASDİK EDEN', name: arr[1].name || '', rank: arr[1].rank || '', role: arr[1].role || '' },
+          ];
+        }
+      } catch (_) {}
+    }
+    return window.NizamI18n.defaultSigners.map((s) => ({ ...s }));
+  }
+
+  function setSigners(signers) {
+    const st = getState();
+    st.preferences = st.preferences || {};
+    st.preferences.roster_signers_v1 = JSON.stringify(
+      signers.slice(0, 2).map((s) => ({ name: s.name || '', rank: s.rank || '', role: s.role || '' })),
+    );
+    save();
   }
 
   function getState() { return state || load(); }
@@ -247,6 +277,7 @@ window.NizamStore = (() => {
   return {
     load, getState, save, replaceState, subscribe, isStorageOk, todayIso,
     rankWeight, sortPersonnel, dutyInfo, getTheme, setTheme,
+    getSigners, setSigners,
     addPersonnel, updatePersonnel, deletePersonnel, addSquad,
     saveActivity, deleteActivity, setMatrixCell,
   };

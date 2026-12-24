@@ -11,8 +11,7 @@ window.NizamViews.dashboard = (root, app) => {
   const assignedToday = new Set(st.tables.assignments.filter((a) => todayActIds.has(a.faaliyetId)).map((a) => a.personelId));
 
   const now = new Date();
-  const y = now.getFullYear();
-  const m = now.getMonth() + 1;
+  const y = now.getFullYear(), m = now.getMonth() + 1;
   const ymPrefix = `${y}-${String(m).padStart(2, '0')}-`;
   const monthActIds = new Set(st.tables.activities.filter((a) => (a.tarih || '').startsWith(ymPrefix)).map((a) => a.id));
   const xByPerson = new Map();
@@ -28,8 +27,8 @@ window.NizamViews.dashboard = (root, app) => {
     <div class="card mb-12">
       <div class="row-between">
         <div class="row">
-          <span class="pill pill-primary">Bugün · ${app.esc(today)} (${todayActs.length} Kart)</span>
-          <span class="pill">Yarın · ${app.esc(tomorrow)} (${tomorrowActs.length} Kart)</span>
+          <span class="pill pill-primary">Bugün · ${app.esc(window.NizamRoster.fmtTrDate(today))} (${todayActs.length} Kart)</span>
+          <span class="pill">Yarın · ${app.esc(window.NizamRoster.fmtTrDate(tomorrow))} (${tomorrowActs.length} Kart)</span>
         </div>
         <div class="row">
           <span class="pill pill-success">${activePersonnel.length} Mevcut</span>
@@ -47,28 +46,28 @@ window.NizamViews.dashboard = (root, app) => {
           <span class="pill" style="background:rgba(255,255,255,.2);color:#FFF">${todayActs.length} Kart</span>
         </div>
         <div>
-          <div class="bento-title" style="font-size:20px">Faaliyet Çizelgesi & Arşivi</div>
-          <div class="bento-sub">Günlük görev kartı gir, düzenle, A4 yazdır veya Excel indir</div>
+          <div class="bento-title" style="font-size:20px">Faaliyet Çizelgesi</div>
+          <div class="bento-sub">Tim/personel seç, 18 görev türünden ata, önizle ve kaydet</div>
         </div>
       </button>
 
       <div class="stack">
-        <button class="card bento-card" style="min-height:76px" data-nav="personnel">
+        <button class="card bento-card" style="min-height:76px" data-nav="bulkText">
           <div class="row-between">
             <div>
-              <div class="bento-title" style="margin:0">Personel & Timler</div>
-              <div class="bento-sub">${activePersonnel.length} Personel · ${st.tables.squads.length} Tim</div>
+              <div class="bento-title" style="margin:0">Metinden Toplu Aktar</div>
+              <div class="bento-sub">WhatsApp listesini yapıştırıp otomatik eşleştir</div>
             </div>
-            <span class="pill pill-primary">Yönet →</span>
+            <span class="pill pill-success">WhatsApp →</span>
           </div>
         </button>
-        <button class="card bento-card" style="min-height:76px" data-nav="backup">
+        <button class="card bento-card" style="min-height:76px" data-nav="output">
           <div class="row-between">
             <div>
-              <div class="bento-title" style="margin:0">.nizam Tam Yedek Al / Yükle</div>
-              <div class="bento-sub">Telefon ↔ Kurum PC SHA-256 uyumlu kayıpsız aktarım</div>
+              <div class="bento-title" style="margin:0">Çıktı Merkezi</div>
+              <div class="bento-sub">2 gün birleştir, 20-X kuralı, imzalı A4 PDF · XLS · PNG</div>
             </div>
-            <span class="pill pill-warning">Aktar →</span>
+            <span class="pill pill-primary">Çıktı Al →</span>
           </div>
         </button>
       </div>
@@ -91,21 +90,21 @@ window.NizamViews.dashboard = (root, app) => {
         </div>
       </button>
 
-      <div class="card bento-card" style="cursor:default">
-        <div class="row-between"><span class="pill">🔒 Çevrimdışı</span><span class="pill pill-success">file://</span></div>
+      <button class="card bento-card" data-nav="personnel">
+        <div class="row-between"><span class="pill pill-warning">👥 Kadro</span><span class="pill">${activePersonnel.length} Kişi</span></div>
         <div>
-          <div class="bento-title">Sıfır Kurulum & İnternetsiz</div>
-          <div class="bento-sub">Tüm veriler yerel tarayıcıda; dışa aktarım tek tık</div>
+          <div class="bento-title">Personel & Tim</div>
+          <div class="bento-sub">${st.tables.squads.length} tim, kıdem sıralaması ve toplu ekleme</div>
         </div>
-      </div>
+      </button>
 
-      <div class="card bento-card" style="cursor:default">
-        <div class="row-between"><span class="pill">ℹ Mobil Senkron</span></div>
+      <button class="card bento-card" data-nav="backup">
+        <div class="row-between"><span class="pill">💾 Senkron</span><span class="pill pill-success">.nizam</span></div>
         <div>
-          <div class="bento-title">Kayıpsız .nizam Uyumlu</div>
-          <div class="bento-sub">TEMGÜNDRAP, rapor ve takma adlar yedekte korunur</div>
+          <div class="bento-title">Tam Yedek Al / Yükle</div>
+          <div class="bento-sub">Telefon ↔ Kurum PC SHA-256 kayıpsız aktarım</div>
         </div>
-      </div>
+      </button>
     </div>
   `;
 

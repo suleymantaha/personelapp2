@@ -103,7 +103,7 @@ window.NizamExporters = (() => {
       host.className = 'print-only';
       document.body.appendChild(host);
     }
-    host.innerHTML = `<h2 style="text-align:center;margin:0 0 12px">${title}</h2>${bodyHtml}`;
+    host.innerHTML = `${title ? `<h2 style="text-align:center;margin:0 0 12px">${title}</h2>` : ''}${bodyHtml}`;
     window.print();
   }
 
