@@ -16,9 +16,10 @@ window.NizamViewMatrix = (() => {
   let expandedMobilePeople = new Set();
 
   function shiftYm(ym, delta) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
     const [y, m] = ym.split('-').map(Number);
-    const dt = new Date(y, m - 1 + delta, 1);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
   }
 
   function cellColors(code) {
@@ -30,7 +31,8 @@ window.NizamViewMatrix = (() => {
   }
 
   function dowIndex(ym, day) {
-    return (new Date(`${ym}-${String(day).padStart(2, '0')}T00:00:00`).getDay() + 6) % 7; // 0=Pzt .. 6=Paz
+    const [y, m] = ym.split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7; // 0=Pzt .. 6=Paz
   }
 
   function openDaySheet(app, person, day, ym, cell, onRefresh) {
@@ -80,8 +82,11 @@ window.NizamViewMatrix = (() => {
       box.querySelectorAll('[data-m-cp]').forEach((btn) => {
         btn.onclick = () => {
           const e = entries[Number(btn.dataset.mCp)];
-          const dNum = Number(prompt(`Hangi güne kopyalansın? (1-${MX.daysInMonth(ym)})`, String(Math.min(day + 1, MX.daysInMonth(ym)))));
-          if (!dNum || dNum < 1 || dNum > MX.daysInMonth(ym)) return;
+          const maxDay = MX.daysInMonth(ym);
+          const rawDay = prompt(`Hangi güne kopyalansın? (1-${maxDay})`, String(Math.min(day + 1, maxDay)));
+          if (rawDay == null) return;
+          const dNum = Number(rawDay.trim());
+          if (!Number.isInteger(dNum) || dNum < 1 || dNum > maxDay) return;
           const tIso = `${ym}-${String(dNum).padStart(2, '0')}`;
           const ex = ST.get().tables.activities.find((a) => a.tarih === tIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(e.activityName));
           ST.createActivityWithAssignments({
@@ -339,7 +344,11 @@ window.NizamViewMatrix = (() => {
     root.querySelectorAll('[data-kf]').forEach((el) => { el.onclick = () => { kpiFilter = el.dataset.kf; render(root, app); }; });
     root.querySelector('#mx-prev').onclick = () => { curYm = shiftYm(curYm, -1); render(root, app); };
     root.querySelector('#mx-next').onclick = () => { curYm = shiftYm(curYm, 1); render(root, app); };
-    root.querySelector('#mx-ym').onchange = (e) => { curYm = e.target.value; render(root, app); };
+    root.querySelector('#mx-ym').onchange = (e) => {
+      if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = curYm; return; }
+      curYm = e.target.value;
+      render(root, app);
+    };
     root.querySelector('#mx-search').oninput = (e) => { search = e.target.value; render(root, app); root.querySelector('#mx-search').focus(); };
     root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(mx, filteredP); app.toast('Matris Excel indirildi.', 'ok'); };
 

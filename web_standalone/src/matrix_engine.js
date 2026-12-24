@@ -3,8 +3,14 @@ window.NizamMatrix = (() => {
   const DOM = window.NizamDomain;
 
   function daysInMonth(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return 30;
     const [y, m] = ym.split('-').map(Number);
-    return new Date(y, m, 0).getDate();
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  function parseUtcMs(iso) {
+    const [y, m, d] = String(iso || '').slice(0, 10).split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
   }
 
   function codeForDuty(duty, isPending) {
@@ -125,7 +131,7 @@ window.NizamMatrix = (() => {
 
     const prevIso = DOM.addDays(startIso, -1);
     const actMap = new Map(state.tables.activities.map((a) => [a.id, a]));
-    const totalDays = Math.max(1, Math.round((new Date(endIso) - new Date(startIso)) / 86400000) + 1);
+    const totalDays = Math.max(1, Math.round((parseUtcMs(endIso) - parseUtcMs(startIso)) / 86400000) + 1);
 
     // Group assignments by (activityId, teamId) to classify team vs individual scale
     const actTeamCounts = new Map();
@@ -242,7 +248,7 @@ window.NizamMatrix = (() => {
       const avgX = members.length ? totalX / members.length : 0;
       const near20 = members.filter((m) => m.xDays >= 18).length;
       const lastDate = members.reduce((acc, m) => (!acc || (m.lastDutyDate && m.lastDutyDate > acc)) ? m.lastDutyDate : acc, null);
-      const restDays = lastDate ? Math.max(0, Math.round((new Date(endIso) - new Date(lastDate)) / 86400000)) : 9999;
+      const restDays = lastDate ? Math.max(0, Math.round((parseUtcMs(endIso) - parseUtcMs(lastDate)) / 86400000)) : 9999;
       return { squad: sq, members, count: members.length, totalX, teamX, indivX, avgX, near20, restDays };
     }).filter((t) => t.count > 0);
 

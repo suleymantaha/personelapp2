@@ -140,7 +140,10 @@ window.NizamModals = (() => {
       };
       box.querySelector('#bk-copy').onclick = () => {
         const json = CODEC.exportJson(ST.get());
-        navigator.clipboard?.writeText(json).then(() => app.toast('Yedek panoya kopyalandı.', 'ok'));
+        if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
+        navigator.clipboard.writeText(json)
+          .then(() => app.toast('Yedek panoya kopyalandı.', 'ok'))
+          .catch(() => app.toast('Kopyalanamadı.', 'warn'));
       };
       box.querySelector('#bk-file').onchange = (e) => {
         const f = e.target.files?.[0];
@@ -154,7 +157,7 @@ window.NizamModals = (() => {
         if (!parsedBackup) return;
         if (!confirm('Mevcut tarayıcı verileri bu yedek ile değiştirilecek. Onaylıyor musunuz?')) return;
         ST.replaceAll(parsedBackup.state);
-        ST.setTheme(ST.getTheme());
+        ST.syncFromSuiteStorage();
         app.closeModal();
         app.toast('Yedek başarıyla geri yüklendi.', 'ok');
         app.go('dashboard');
@@ -163,23 +166,33 @@ window.NizamModals = (() => {
   }
 
   function openSettings(app) {
-    const theme = ST.getTheme();
+    const suiteId = ST.getSuiteTheme();
+    const themes = window.NizamI18n.SUITE.themes;
     app.openModal('Ayarlar', `
       <div class="card">
         <strong>Hesap: admin</strong>
         <div class="muted small">Rol: Birlik Yöneticisi (Admin) · Çevrimdışı Tek Dosya Kurum Sürümü</div>
       </div>
       <div class="card mt-8">
-        <div class="card-title">Uygulama Teması</div>
-        <div class="seg-bar">
-          <button class="seg-btn ${theme === 'light' ? 'active' : ''}" id="st-light">☀️ Açık</button>
-          <button class="seg-btn ${theme === 'dark' ? 'active' : ''}" id="st-dark">🌙 Koyu</button>
+        <div class="card-title">${DOM.esc(window.NizamI18n.SUITE.suiteThemeTitle)}</div>
+        <div class="suite-theme-grid">
+          ${themes.map((t) => `
+            <button type="button" class="suite-theme-opt ${suiteId === t.id ? 'is-active' : ''}" data-st-suite="${DOM.esc(t.id)}">
+              <span class="suite-sw-dot" style="--sw:${DOM.esc(t.sw)}"></span>
+              <span>${DOM.esc(t.label)}</span>
+            </button>
+          `).join('')}
         </div>
       </div>
-      <button class="btn btn-primary btn-block mt-12" id="st-bak">💾 Tam Yedekleme (.nizam v2)</button>
+      <button class="btn btn-primary btn-block mt-12" id="st-bak">Tam Yedekleme (.nizam v2)</button>
     `, (box) => {
-      box.querySelector('#st-light').onclick = () => { ST.setTheme('light'); app.closeModal(); app.refresh(); };
-      box.querySelector('#st-dark').onclick = () => { ST.setTheme('dark'); app.closeModal(); app.refresh(); };
+      box.querySelectorAll('[data-st-suite]').forEach((btn) => {
+        btn.onclick = () => {
+          ST.setSuiteTheme(btn.getAttribute('data-st-suite'));
+          app.closeModal();
+          app.refresh();
+        };
+      });
       box.querySelector('#st-bak').onclick = () => { app.closeModal(); openBackup(app); };
     });
   }

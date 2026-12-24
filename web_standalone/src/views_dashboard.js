@@ -104,7 +104,7 @@ window.NizamViewDashboard = (() => {
     const dToday = Number(today.slice(8, 10));
     const dTom = Number(tomorrow.slice(8, 10));
 
-    root.innerHTML = `
+    root.innerHTML = `<div class="dash-shell">
       <section class="card">
         <div class="row-between">
           <div class="seg-bar">
@@ -233,7 +233,7 @@ window.NizamViewDashboard = (() => {
           <span class="muted">›</span>
         </div>
       </section>
-    `;
+    </div>`;
 
     root.querySelector('#seg-today').onclick = () => { selectedDayTab = 'today'; render(root, app); };
     root.querySelector('#seg-tom').onclick = () => { selectedDayTab = 'tomorrow'; render(root, app); };

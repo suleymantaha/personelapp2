@@ -8,7 +8,8 @@ window.NizamViewMatrixX = (() => {
   let expandedXTeams = new Set();
 
   function dowIndex(ym, day) {
-    return (new Date(`${ym}-${String(day).padStart(2, '0')}T00:00:00`).getDay() + 6) % 7;
+    const [y, m] = ym.split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
   }
 
   function cellColors(code) {

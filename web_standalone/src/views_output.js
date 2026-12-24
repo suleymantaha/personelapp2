@@ -103,7 +103,10 @@ window.NizamViewOutput = (() => {
 
     root.querySelector('#ro-back').onclick = () => app.back();
     root.querySelector('#ro-monthly-batch').onclick = () => app.go('monthly-batch', { ym: curDate.slice(0, 7) });
-    root.querySelector('#ro-date').onchange = (e) => { curDate = e.target.value; selCurrent = []; selPrev = []; renderOutput(root, app); };
+    root.querySelector('#ro-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selCurrent = []; selPrev = []; renderOutput(root, app);
+    };
     root.querySelector('#ro-tab-cur').onclick = () => { dayTab = 'today'; renderOutput(root, app); };
     root.querySelector('#ro-tab-prev').onclick = () => { dayTab = 'prev'; renderOutput(root, app); };
     root.querySelector('#ro-sel-all-tab').onclick = () => {
@@ -263,7 +266,12 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
-    root.querySelector('#rp-wa').onclick = () => navigator.clipboard?.writeText(ROS.generateWhatsAppText(getOpts())).then(() => app.toast('Panoya kopyalandı.', 'ok'));
+    root.querySelector('#rp-wa').onclick = () => {
+      if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
+      navigator.clipboard.writeText(ROS.generateWhatsAppText(getOpts()))
+        .then(() => app.toast('Panoya kopyalandı.', 'ok'))
+        .catch(() => app.toast('Kopyalanamadı.', 'warn'));
+    };
   }
 
   return { renderOutput };

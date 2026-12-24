@@ -180,7 +180,11 @@ window.NizamViewAnalytics = (() => {
     root.querySelector('#an-go-watch')?.addEventListener('click', () => app.go('watch-roster', { ym: curYm }));
     root.querySelector('#an-xls').onclick = () => { exportAnalyticsExcel(ledger); app.toast('Analiz Excel indirildi.', 'ok'); };
     root.querySelector('#an-pdf').onclick = () => printBriefing(ledger);
-    root.querySelector('#an-ym').onchange = (e) => { curYm = e.target.value; renderAnalytics(root, app); };
+    root.querySelector('#an-ym').onchange = (e) => {
+      if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = curYm; return; }
+      curYm = e.target.value;
+      renderAnalytics(root, app);
+    };
     root.querySelectorAll('[data-sc]').forEach((el) => { el.onclick = () => { scaleFilter = el.dataset.sc; renderAnalytics(root, app); }; });
     root.querySelectorAll('[data-at]').forEach((el) => { el.onclick = () => { activeTab = el.dataset.at; renderAnalytics(root, app); }; });
     root.querySelectorAll('[data-ps]').forEach((el) => { el.onclick = () => { peopleSort = el.dataset.ps; renderAnalytics(root, app); }; });
@@ -227,7 +231,11 @@ window.NizamViewAnalytics = (() => {
         </table></div>
       `;
       root.querySelector('#wr-back').onclick = () => app.back();
-      root.querySelector('#wr-ym').onchange = (e) => { ym = e.target.value; draw(); };
+      root.querySelector('#wr-ym').onchange = (e) => {
+        if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = ym; return; }
+        ym = e.target.value;
+        draw();
+      };
       root.querySelector('#wr-print').onclick = () => {
         const html = `<h3 style="text-align:center">${ym} NÖBET ÇİZELGESİ</h3><table style="width:100%;border-collapse:collapse;font-size:9pt"><thead><tr style="background:#D9D9D9"><th style="border:1px solid #444;padding:4px">Tarih</th>${I18N.WATCH_DUTIES.map((d) => `<th style="border:1px solid #444;padding:4px">${d}</th>`).join('')}</tr></thead><tbody>${dates.map((d) => `<tr><td style="border:1px solid #555;padding:4px">${DOM.fmtDateTr(d)}</td>${I18N.WATCH_DUTIES.map((k) => `<td style="border:1px solid #555;padding:4px">${DOM.esc(byDate.get(d)[k] || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         ROS.printHtml(html, true);

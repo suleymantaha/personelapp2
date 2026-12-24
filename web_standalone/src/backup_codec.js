@@ -56,8 +56,9 @@ window.NizamBackupCodec = (() => {
     }
 
     const t = payload.tables;
-    const ensureList = (k) => (Array.isArray(t[k]) ? t[k] : []);
-    const prefs = (payload.preferences && typeof payload.preferences === 'object') ? payload.preferences : {};
+    const isPlainObj = (item) => Boolean(item && typeof item === 'object' && !Array.isArray(item));
+    const ensureList = (k) => (Array.isArray(t[k]) ? t[k].filter(isPlainObj) : []);
+    const prefs = isPlainObj(payload.preferences) ? payload.preferences : {};
     let temCount = 0;
     if (typeof prefs.temgundrap_documents_v1 === 'string') {
       try {
@@ -79,8 +80,8 @@ window.NizamBackupCodec = (() => {
         aliases: ensureList('aliases'),
         bulkImportHistory: ensureList('bulkImportHistory'),
       },
-      taskTeamRepairAudit: Array.isArray(payload.taskTeamRepairAudit) ? payload.taskTeamRepairAudit : [],
-      sqliteSequences: (payload.sqliteSequences && typeof payload.sqliteSequences === 'object') ? { ...payload.sqliteSequences } : {},
+      taskTeamRepairAudit: Array.isArray(payload.taskTeamRepairAudit) ? payload.taskTeamRepairAudit.filter(isPlainObj) : [],
+      sqliteSequences: isPlainObj(payload.sqliteSequences) ? { ...payload.sqliteSequences } : {},
       preferences: { ...prefs },
     };
 

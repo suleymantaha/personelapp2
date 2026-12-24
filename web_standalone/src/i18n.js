@@ -84,6 +84,27 @@ window.NizamI18n = (() => {
   ];
   const DAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
+  const SUITE = {
+    windowName: 'nizam_app',
+    themeKey: 'birlik_suite_theme',
+    legacyThemeKey: 'nizam_standalone_theme',
+    themes: [
+      { id: 'obsidian', label: 'Obsidyen Koyu', mode: 'dark', sw: 'linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)' },
+      { id: 'tactical', label: 'Taktik Zümrüt', mode: 'dark', sw: 'linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)' },
+      { id: 'light', label: 'Safir Açık', mode: 'light', sw: 'linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)' },
+      { id: 'warm', label: 'Sıcak Kağıt', mode: 'light', sw: 'linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)' },
+    ],
+    links: [
+      { id: 'hub', label: 'Ana Menü', href: './Ana_Menu.html', target: 'birlik_ana_menu' },
+      { id: 'ops', label: 'TEMGÜNDRAP', href: './TEMGUNDRAP.html', target: 'temgundrap' },
+      { id: 'doc', label: 'Tutanak', href: './Matbu_Studio.html', target: 'matbu_studio' },
+    ],
+    backupFresh: 'Yedek Güncel',
+    backupTake: 'Yedek Al',
+    settingsTitle: 'Ayarlar',
+    suiteThemeTitle: 'Birlik Ortak Teması (Tüm Modüllerle Eşzamanlı)',
+  };
+
   const msg = {
     backupInvalidJson: 'Geçersiz JSON dosyası.',
     backupInvalidFormat: 'Desteklenmeyen yedek formatı (nizam-full-backup v2 gerekli).',
@@ -94,9 +115,23 @@ window.NizamI18n = (() => {
     restored: 'Yedek başarıyla geri yüklendi.',
   };
 
+  const DATE_PICKER = {
+    dialogLabel: 'Tarih Seçici',
+    prevMonth: 'Önceki ay',
+    nextMonth: 'Sonraki ay',
+    prevYear: 'Önceki yıl',
+    nextYear: 'Sonraki yıl',
+    prevYears: 'Önceki yıllar',
+    nextYears: 'Sonraki yıllar',
+    yesterday: 'Dün',
+    today: 'Bugün',
+    tomorrow: 'Yarın',
+    clear: 'Temizle',
+  };
+
   return {
     RANKS, DEFAULT_SQUADS, COMMON_UNITS, DUTY_TYPES, ACTIVITY_TEMPLATES, TIME_PRESETS,
     WATCH_DUTIES, OFFICIAL, TEMGUNDRAP_AREAS, TEMGUNDRAP_PURPOSES, TEMGUNDRAP_VEHICLES,
-    TEAM_COLORS_LIGHT, TEAM_COLORS_DARK, MONTHS_TR, DAYS_SHORT, msg,
+    TEAM_COLORS_LIGHT, TEAM_COLORS_DARK, MONTHS_TR, DAYS_SHORT, SUITE, msg, DATE_PICKER,
   };
 })();

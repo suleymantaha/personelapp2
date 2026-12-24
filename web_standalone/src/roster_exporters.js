@@ -3,7 +3,9 @@
   const ROS = window.NizamRoster;
 
   function xmlEsc(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s ?? '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function downloadBlob(content, filename, mime) {
@@ -21,7 +23,7 @@
   // 3) Single-page rosters fit 1x1 automatically; multi-page rosters use FitWidth=1 + explicit RowBreaks without splitting merged labels.
   function buildRosterWorksheetXml(sheetName, opts) {
     const { title, rows, signers, includeSignatures = true, fitSinglePage = true } = opts;
-    const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').slice(0, 31) || 'Liste';
+    const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim().slice(0, 31).replace(/^'+|'+$/g, '').trim() || 'Liste';
     const escName = xmlEsc(safeName.replace(/'/g, "''"));
     const mergeCells = !includeSignatures;
     const sum = ROS.computeRankSummary(rows);
@@ -151,7 +153,7 @@
     const used = new Set();
     const xml = sheets.map((s, idx) => {
       let base = String(s.name || `Liste_${idx + 1}`).replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim() || `Liste_${idx + 1}`;
-      if (base.length > 31) base = base.slice(0, 31).trim();
+      if (base.length > 31) base = base.slice(0, 31).replace(/^'+|'+$/g, '').trim() || `Liste_${idx + 1}`;
       let safe = base, n = 2;
       while (used.has(safe.toUpperCase())) {
         const tag = `_${n++}`;

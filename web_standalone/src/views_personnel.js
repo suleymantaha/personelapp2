@@ -58,7 +58,7 @@ window.NizamViewPersonnel = (() => {
               <div class="member-name">${DOM.esc(p.adSoyad)}</div>
               <div class="member-sub">${DOM.esc(p.rutbe)}</div>
             </div>
-            ${orderingMode ? `
+            ${orderingMode && g.id !== 0 ? `
               <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
               <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
             ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
@@ -93,7 +93,12 @@ window.NizamViewPersonnel = (() => {
     `;
 
     root.querySelector('#pm-back').onclick = () => app.back();
-    root.querySelector('#pm-search-tgl').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) searchQuery = ''; render(root, app); };
+    root.querySelector('#pm-search-tgl').onclick = () => {
+      searchOpen = !searchOpen;
+      if (searchOpen) orderingMode = false;
+      else searchQuery = '';
+      render(root, app);
+    };
     if (searchOpen) {
       const inp = root.querySelector('#pm-search');
       inp.focus();
@@ -123,7 +128,13 @@ window.NizamViewPersonnel = (() => {
           if (name && name.trim()) { ST.addSquad(name.trim()); app.closeModal(); app.toast('Tim eklendi.', 'ok'); render(root, app); }
         };
         box.querySelector('#pa-phone').onclick = () => { app.closeModal(); openBulkPhoneModal(app, () => render(root, app)); };
-        box.querySelector('#pa-order').onclick = () => { orderingMode = true; app.closeModal(); render(root, app); };
+        box.querySelector('#pa-order').onclick = () => {
+          orderingMode = true;
+          searchOpen = false;
+          searchQuery = '';
+          app.closeModal();
+          render(root, app);
+        };
         box.querySelector('#pa-bak').onclick = () => { app.closeModal(); window.NizamModals.openBackup(app); };
       });
     };
@@ -164,6 +175,7 @@ window.NizamViewPersonnel = (() => {
     root.querySelectorAll('[data-p-menu]').forEach((btn) => {
       btn.onclick = () => {
         const p = ST.getPersonMap().get(Number(btn.dataset.pMenu));
+        if (!p) return;
         app.openModal(`${p.rutbe} ${p.adSoyad}`, `
           <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
           <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>

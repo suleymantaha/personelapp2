@@ -1,0 +1,304 @@
+/* Nizam — Modern Custom Date Picker Popover (4-Theme Suite Aware) */
+.mdp-popover {
+  position: fixed;
+  z-index: 99999;
+  width: 304px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong, var(--border));
+  box-shadow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.34),
+    0 4px 14px -4px rgba(0, 0, 0, 0.14),
+    0 0 0 1px var(--border);
+  font-family: inherit;
+  user-select: none;
+  animation: mdp-pop-in 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mdp-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mdp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mdp-title-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.mdp-title-btn:hover,
+.mdp-title-btn:focus-visible {
+  background: var(--surface-hi);
+  border-color: var(--border);
+  outline: none;
+}
+
+.mdp-title-btn svg {
+  opacity: 0.72;
+  transition: transform 0.15s ease;
+}
+
+.mdp-title-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.mdp-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hi);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.mdp-nav-btn:hover,
+.mdp-nav-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-nav-btn:active {
+  transform: scale(0.94);
+}
+
+.mdp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.mdp-weekday {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.mdp-weekday.is-weekend {
+  color: var(--primary);
+  opacity: 0.85;
+}
+
+.mdp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.mdp-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.08s ease;
+}
+
+.mdp-day:hover,
+.mdp-day:focus-visible {
+  background: var(--surface-hi);
+  border-color: var(--border);
+  outline: none;
+}
+
+.mdp-day:active {
+  transform: scale(0.93);
+}
+
+.mdp-day.is-outside {
+  color: var(--muted);
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.mdp-day.is-weekend:not(.is-selected):not(.is-outside) {
+  color: var(--primary);
+}
+
+.mdp-day.is-today:not(.is-selected) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.mdp-day.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg, #ffffff);
+  font-weight: 800;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+.mdp-day.is-disabled {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.mdp-grid-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+
+.mdp-cell-btn {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hi);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-cell-btn:hover,
+.mdp-cell-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-cell-btn.is-current {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.mdp-cell-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg, #ffffff);
+  font-weight: 700;
+}
+
+.mdp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.mdp-quick-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mdp-quick-btn {
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-hi);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-quick-btn:hover,
+.mdp-quick-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-quick-btn.is-primary {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  color: var(--primary);
+}
+
+.mdp-clear-btn {
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-clear-btn:hover,
+.mdp-clear-btn:focus-visible {
+  background: var(--danger-bg);
+  color: var(--danger);
+  outline: none;
+}
+
+input[type="date"] {
+  cursor: pointer;
+}
+
+@media print {
+  .mdp-popover {
+    display: none !important;
+  }
+}

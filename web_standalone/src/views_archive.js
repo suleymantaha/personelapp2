@@ -171,7 +171,10 @@ window.NizamViewArchive = (() => {
     root.querySelector('#ar-today-empty')?.addEventListener('click', () => { curDate = DOM.todayIso(); renderArchive(root, app); });
     root.querySelector('#ar-prev').onclick = () => { curDate = DOM.addDays(curDate, -1); selectedActIds.clear(); renderArchive(root, app); };
     root.querySelector('#ar-next').onclick = () => { curDate = DOM.addDays(curDate, 1); selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-date').onchange = (e) => { curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app); };
+    root.querySelector('#ar-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app);
+    };
     root.querySelector('#ar-daily-batch').onclick = () => app.go('daily-batch', { date: curDate });
     root.querySelector('#ar-merge').onclick = () => app.go('roster-output', { date: curDate });
     root.querySelector('#ar-sel-mode').onclick = () => { selectMode = !selectMode; reorderMode = false; selectedActIds.clear(); renderArchive(root, app); };
@@ -210,6 +213,7 @@ window.NizamViewArchive = (() => {
         e.stopPropagation();
         const actId = Number(btn.dataset.actMenu);
         const act = st.tables.activities.find((a) => a.id === actId);
+        if (!act) return;
         const pend = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'beklemede').length;
         app.openModal(`Kart İşlemleri — ${act.faaliyetAdi}`, `
           <div class="field">

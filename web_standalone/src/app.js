@@ -37,16 +37,26 @@ window.NizamApp = (() => {
     if (onBind) onBind(host.querySelector('#m-body'));
   }
 
+  const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const SAVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
   function renderTopbar() {
+    const suite = window.NizamI18n.SUITE;
     const lastIso = ST.getPref('nizam_last_backup_iso', null);
     const fresh = lastIso && ((Date.now() - new Date(lastIso).getTime()) / 86400000) <= 7;
     const pill = document.getElementById('btn-top-backup');
     if (pill) {
       pill.className = `btn btn-sm ${fresh ? 'btn-ok' : 'btn-warn'}`;
-      pill.textContent = fresh ? '✓ Yedek' : '💾 Yedek Al';
+      pill.innerHTML = `${fresh ? CHECK_SVG : SAVE_SVG}<span>${DOM.esc(fresh ? suite.backupFresh : suite.backupTake)}</span>`;
     }
     const sub = document.getElementById('brand-sub');
     if (sub) sub.textContent = `${DOM.fmtDateTr(DOM.todayIso())} · Yönetici`;
+    const activeSuite = ST.getSuiteTheme();
+    document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+      const active = btn.getAttribute('data-suite-sw') === activeSuite;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   function renderCurrent() {
@@ -77,6 +87,9 @@ window.NizamApp = (() => {
   }
 
   function go(route, params = {}) {
+    if (current.route === 'temgundrap' && route !== 'temgundrap') {
+      window.NizamViewTemgundrap?.reset?.();
+    }
     if (current.route !== route || JSON.stringify(current.params) !== JSON.stringify(params)) {
       historyStack.push(current);
       if (historyStack.length > 30) historyStack.shift();
@@ -86,18 +99,44 @@ window.NizamApp = (() => {
   }
 
   function back() {
-    current = historyStack.pop() || { route: 'dashboard', params: {} };
+    const next = historyStack.pop() || { route: 'dashboard', params: {} };
+    if (current.route === 'temgundrap' && next.route !== 'temgundrap') {
+      window.NizamViewTemgundrap?.reset?.();
+    }
+    current = next;
     renderCurrent();
   }
 
   function boot() {
+    if (!window.name) window.name = window.NizamI18n.SUITE.windowName;
     ST.load();
-    ST.setTheme(ST.getTheme());
+    ST.syncFromSuiteStorage();
     const api = { go, back, refresh: renderCurrent, toast, openModal, closeModal };
     document.getElementById('btn-brand-home')?.addEventListener('click', () => { historyStack.length = 0; go('dashboard'); });
     document.getElementById('btn-top-backup')?.addEventListener('click', () => window.NizamModals.openBackup(api));
     document.getElementById('btn-top-settings')?.addEventListener('click', () => window.NizamModals.openSettings(api));
+    document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ST.setSuiteTheme(btn.getAttribute('data-suite-sw'));
+        renderCurrent();
+      });
+    });
+    const syncExternalTheme = () => {
+      if (ST.syncFromSuiteStorage()) renderCurrent();
+    };
+    window.addEventListener('storage', (e) => {
+      if (e.key === window.NizamI18n.SUITE.themeKey && e.newValue) {
+        ST.setSuiteTheme(e.newValue, { persistSuite: false });
+        renderCurrent();
+      }
+    });
+    window.addEventListener('focus', syncExternalTheme);
+    window.addEventListener('pageshow', syncExternalTheme);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncExternalTheme();
+    });
     window.addEventListener('resize', () => { if (current.route === 'monthly-matrix') renderCurrent(); });
+    if (window.NizamDatePicker) window.NizamDatePicker.init();
     renderCurrent();
   }
 

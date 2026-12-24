@@ -35,18 +35,26 @@ window.NizamStore = (() => {
     };
   }
 
+  const isPlainObject = (item) => Boolean(item && typeof item === 'object' && !Array.isArray(item));
+  const cleanObjectArray = (arr) => (Array.isArray(arr) ? arr.filter(isPlainObject) : []);
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.tables && Array.isArray(parsed.tables.personnel)) {
+        if (parsed && isPlainObject(parsed.tables) && Array.isArray(parsed.tables.personnel)) {
           state = parsed;
-          if (!state.preferences) state.preferences = {};
-          if (!state.tables.reports) state.tables.reports = [];
-          if (!state.tables.membershipHistory) state.tables.membershipHistory = [];
-          if (!state.tables.aliases) state.tables.aliases = [];
-          if (!state.tables.bulkImportHistory) state.tables.bulkImportHistory = [];
+          if (!isPlainObject(state.preferences)) {
+            state.preferences = {};
+          }
+          for (const k of ['users', 'squads', 'personnel', 'activities', 'assignments', 'reports', 'membershipHistory', 'aliases', 'bulkImportHistory']) {
+            state.tables[k] = cleanObjectArray(state.tables[k]);
+          }
+          state.taskTeamRepairAudit = cleanObjectArray(state.taskTeamRepairAudit);
+          if (!isPlainObject(state.sqliteSequences)) {
+            state.sqliteSequences = {};
+          }
           return state;
         }
       }
@@ -117,7 +125,13 @@ window.NizamStore = (() => {
     const p = st.tables.personnel.find((x) => x.id === id);
     if (!p) return null;
     const oldTim = p.timId;
-    Object.assign(p, patch);
+    const nextPatch = { ...patch };
+    if (Object.prototype.hasOwnProperty.call(nextPatch, 'birlik')) {
+      const nextTimId = Object.prototype.hasOwnProperty.call(nextPatch, 'timId') ? nextPatch.timId : p.timId;
+      const sq = nextTimId ? st.tables.squads.find((s) => s.id === nextTimId) : null;
+      nextPatch.birlik = (nextPatch.birlik && nextPatch.birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : 'Asayiş Timi');
+    }
+    Object.assign(p, nextPatch);
     if (oldTim !== p.timId) {
       p.sortOrder = null;
       st.tables.membershipHistory.push({
@@ -283,13 +297,17 @@ window.NizamStore = (() => {
   function setJsonPref(key, obj) { setPref(key, JSON.stringify(obj)); }
 
   function getSigners() {
-    const saved = getJsonPref('roster_signers_v1', null);
-    return I18N.OFFICIAL.defaultSigners.map((def, i) => ({
-      title: def.title,
-      name: saved?.[i]?.name || def.name,
-      rank: saved?.[i]?.rank || def.rank,
-      role: saved?.[i]?.role || def.role,
-    }));
+    const raw = getJsonPref('roster_signers_v1', null);
+    const saved = Array.isArray(raw) ? raw : [];
+    return I18N.OFFICIAL.defaultSigners.map((def, i) => {
+      const item = saved[i] && typeof saved[i] === 'object' ? saved[i] : null;
+      return {
+        title: def.title,
+        name: (item && typeof item.name === 'string' && item.name) || def.name,
+        rank: (item && typeof item.rank === 'string' && item.rank) || def.rank,
+        role: (item && typeof item.role === 'string' && item.role) || def.role,
+      };
+    });
   }
 
   function saveSigners(list) {
@@ -298,22 +316,102 @@ window.NizamStore = (() => {
 
   function getTemgundrapDocs() {
     const docs = getJsonPref('temgundrap_documents_v1', []);
-    return Array.isArray(docs) ? docs : [];
+    if (!Array.isArray(docs)) return [];
+    return docs
+      .filter((d) => d && typeof d === 'object' && !Array.isArray(d))
+      .map((d) => ({
+        ...d,
+        operations: Array.isArray(d.operations)
+          ? d.operations.filter((op) => op && typeof op === 'object' && !Array.isArray(op))
+          : [],
+      }));
   }
   function saveTemgundrapDocs(docs) { setJsonPref('temgundrap_documents_v1', docs); }
 
   function getCardOrder(dateIso) {
     const raw = getPref(`activity_card_order_${dateIso}`, null);
-    if (Array.isArray(raw)) return raw.map(Number);
-    if (typeof raw === 'string') { try { return JSON.parse(raw).map(Number); } catch (_) {} }
+    if (Array.isArray(raw)) return raw.map(Number).filter(Number.isFinite);
+    if (typeof raw === 'string') {
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : [];
+      } catch (_) {}
+    }
     return [];
   }
   function setCardOrder(dateIso, ids) { setPref(`activity_card_order_${dateIso}`, ids.map(String)); }
 
-  function getTheme() { return getPref('app_theme_mode', 'light') === 'dark' ? 'dark' : 'light'; }
+  const SUITE_IDS = new Set((I18N.SUITE?.themes || []).map((t) => t.id));
+  const isSuiteDark = (id) => id === 'obsidian' || id === 'tactical';
+
+  function readStoredSuiteTheme() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(I18N.SUITE.themeKey) || localStorage.getItem(I18N.SUITE.legacyThemeKey);
+      if (raw && SUITE_IDS.has(raw)) return raw;
+    } catch (_) {}
+    return null;
+  }
+
+  function getSuiteTheme() {
+    const stored = readStoredSuiteTheme();
+    if (stored) return stored;
+    const domAttr = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
+    if (domAttr && SUITE_IDS.has(domAttr)) return domAttr;
+    return getPref('app_theme_mode', 'light') === 'dark' ? 'obsidian' : 'light';
+  }
+
+  function applyDomSuiteTheme(suiteId) {
+    if (typeof document === 'undefined') return;
+    document.documentElement?.setAttribute?.('data-theme', suiteId);
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+        const active = btn.getAttribute('data-suite-sw') === suiteId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+  }
+
+  function setSuiteTheme(suiteId, opts = {}) {
+    const safe = SUITE_IDS.has(suiteId) ? suiteId : 'obsidian';
+    const binary = isSuiteDark(safe) ? 'dark' : 'light';
+    if (opts.persistSuite !== false) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(I18N.SUITE.themeKey, safe);
+          localStorage.setItem(I18N.SUITE.legacyThemeKey, safe);
+        }
+      } catch (_) {}
+    }
+    if (opts.persistPref !== false && get().preferences?.app_theme_mode !== binary) {
+      setPref('app_theme_mode', binary);
+    } else if (get().preferences) {
+      get().preferences.app_theme_mode = binary;
+    }
+    applyDomSuiteTheme(safe);
+    return safe;
+  }
+
+  function syncFromSuiteStorage() {
+    const stored = readStoredSuiteTheme();
+    if (stored) {
+      const curDom = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
+      const binary = isSuiteDark(stored) ? 'dark' : 'light';
+      const changed = curDom !== stored || getPref('app_theme_mode', 'light') !== binary;
+      setSuiteTheme(stored, { persistSuite: false });
+      return changed;
+    }
+    setSuiteTheme(getSuiteTheme(), { persistSuite: true });
+    return true;
+  }
+
+  function getTheme() { return isSuiteDark(getSuiteTheme()) ? 'dark' : 'light'; }
   function setTheme(mode) {
-    setPref('app_theme_mode', mode);
-    document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+    if (SUITE_IDS.has(mode)) return setSuiteTheme(mode);
+    const cur = getSuiteTheme();
+    if (mode === 'dark') return setSuiteTheme(isSuiteDark(cur) ? cur : 'obsidian');
+    return setSuiteTheme(!isSuiteDark(cur) ? cur : 'light');
   }
 
   return {
@@ -325,5 +423,6 @@ window.NizamStore = (() => {
     getPref, setPref, getJsonPref, setJsonPref,
     getSigners, saveSigners, getTemgundrapDocs, saveTemgundrapDocs,
     getCardOrder, setCardOrder, getTheme, setTheme,
+    getSuiteTheme, setSuiteTheme, syncFromSuiteStorage,
   };
 })();

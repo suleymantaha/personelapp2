@@ -58,17 +58,24 @@ window.NizamViewTemgundrap = (() => {
   }
 
   function fmtDtg(isoDt) {
-    if (!isoDt || isoDt.length < 16) return isoDt || '';
+    if (!isoDt || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(isoDt))) return isoDt || '';
     const d = isoDt.slice(8, 10), m = Number(isoDt.slice(5, 7)), y = isoDt.slice(2, 4);
     const hh = isoDt.slice(11, 13), mm = isoDt.slice(14, 16);
     return `${d} ${hh}${mm} ${(I18N.MONTHS_TR[m - 1] || '').slice(0, 3).toUpperCase()} ${y}`;
+  }
+
+  function formatVehicles(vehicles) {
+    return (vehicles || [])
+      .map((v) => (typeof v === 'string' ? v.trim() : `${v?.model || ''} ${v?.plate || ''}`.trim()))
+      .filter(Boolean)
+      .join(', ');
   }
 
   function printTemgundrap(doc) {
     const title = `${doc.unitTitle} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`;
     const rows = (doc.operations || []).map((op, i) => {
       const tot = totalStrength(op.strength);
-      const veh = (op.vehicles || []).map((v) => `${v.model} ${v.plate}`).join(', ');
+      const veh = formatVehicles(op.vehicles);
       return `<tr>
         <td style="text-align:center">${i + 1}</td>
         <td>${DOM.esc(op.issuingUnit).replace(/\n/g, '<br/>')}</td>
@@ -76,8 +83,8 @@ window.NizamViewTemgundrap = (() => {
         <td>(${tot}) PERSONEL${veh ? '<br/>' + DOM.esc(veh) : ''}</td>
         <td>${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '')}${op.commander?.phone ? '<br/>' + DOM.esc(op.commander.phone) : ''}</td>
         <td>SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0}<br/>U.J:${op.strength?.specialistGendarmerie || 0} U.Ç:${op.strength?.specialistSergeant || 0}</td>
-        <td style="text-align:center">${fmtDtg(op.startAt)}</td>
-        <td style="text-align:center">${fmtDtg(op.endAt)}</td>
+        <td style="text-align:center">${DOM.esc(fmtDtg(op.startAt))}</td>
+        <td style="text-align:center">${DOM.esc(fmtDtg(op.endAt))}</td>
         <td>${DOM.esc(op.purpose)}</td>
         <td>${DOM.esc(op.description)}</td>
       </tr>`;
@@ -103,31 +110,43 @@ window.NizamViewTemgundrap = (() => {
 
   function exportTemgundrapExcel(doc) {
     const hdr = ['S.NU', 'ÇIKARAN BİRLİK', 'OPERASYON BÖLGESİ', 'KUVVETİ', 'KOMUTAN', 'MEVCUT', 'BAŞLAMA', 'BİTİŞ', 'MAKSAT', 'AÇIKLAMA'];
-    const rXml = (doc.operations || []).map((op, i) => `<Row>
+    const rXml = (doc.operations || []).map((op, i) => {
+      const tot = totalStrength(op.strength);
+      const veh = formatVehicles(op.vehicles);
+      const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
+      const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
+      return `<Row>
       <Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.issuingUnit)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.operationArea)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">(${totalStrength(op.strength)}) PERSONEL</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(`${op.commander?.rank || ''} ${op.commander?.name || ''}`)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(forceText)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(cmdText)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0} UJ:${op.strength?.specialistGendarmerie || 0} UÇ:${op.strength?.specialistSergeant || 0}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${fmtDtg(op.startAt)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${fmtDtg(op.endAt)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.startAt))}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.endAt))}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.purpose)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.description)}</Data></Cell>
-    </Row>`).join('');
+    </Row>`;
+    }).join('');
     const ops = doc.operations || [];
     const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', ops.length + 1, hdr.length, 'R1:R1');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), `TEMGUNDRAP_${doc.date}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
+  function reset() {
+    editingDoc = null;
+  }
+
   function render(root, app, params = {}) {
-    if (params.importDate && !editingDoc) {
+    if (params.importDate) {
+      const importDate = params.importDate;
+      delete params.importDate;
       const def = defaultApprover();
       editingDoc = {
-        id: 'tem_' + Date.now(), date: params.importDate, unitTitle: def.unitTitle,
+        id: 'tem_' + Date.now(), date: importDate, unitTitle: def.unitTitle,
         approverName: def.name, approverRank: def.rank, approverDuty: def.duty,
-        operations: convertActivitiesToOps(ST.get(), params.importDate), isDraft: true,
+        operations: convertActivitiesToOps(ST.get(), importDate), isDraft: true,
         updatedAt: new Date().toISOString(),
       };
     }
@@ -152,7 +171,7 @@ window.NizamViewTemgundrap = (() => {
       </div>
       ${list.map((d) => `<div class="act-card" data-tm-open="${DOM.esc(d.id)}">
         <div>
-          <strong>${DOM.fmtDateTr(d.date)} · ${DOM.esc(d.unitTitle)}</strong>
+          <strong>${DOM.esc(DOM.fmtDateTr(d.date))} · ${DOM.esc(d.unitTitle)}</strong>
           <div class="muted small">${(d.operations || []).length} operasyon · ${d.isDraft !== false ? 'Taslak' : 'Arşiv'}</div>
         </div>
         <div class="row">
@@ -199,7 +218,7 @@ window.NizamViewTemgundrap = (() => {
       <div class="page-hdr">
         <div class="page-hdr-left">
           <button class="btn btn-icon" id="tf-back">←</button>
-          <div><h1 class="page-title">TEMGÜNDRAP Düzenle</h1><div class="page-sub">${DOM.fmtDateTr(doc.date)} · ${doc.operations.length} operasyon</div></div>
+          <div><h1 class="page-title">TEMGÜNDRAP Düzenle</h1><div class="page-sub">${DOM.esc(DOM.fmtDateTr(doc.date))} · ${doc.operations.length} operasyon</div></div>
         </div>
         <div class="page-actions">
           <button class="btn btn-sm btn-ok" id="tf-xls">Excel</button>
@@ -210,7 +229,7 @@ window.NizamViewTemgundrap = (() => {
       <div class="card">
         <div class="grid-2">
           <div class="field"><label>Birlik Başlığı</label><input class="input" id="tf-unit" value="${DOM.esc(doc.unitTitle)}" /></div>
-          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${doc.date}" /></div>
+          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${DOM.esc(doc.date)}" /></div>
         </div>
         <div class="row">
           <button class="btn btn-sm btn-soft" id="tf-import">⚡ Faaliyetlerden İçe Aktar</button>
@@ -228,7 +247,7 @@ window.NizamViewTemgundrap = (() => {
             </div>
           </div>
           <div class="muted small mt-8">
-            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${totalStrength(op.strength)} kişi · ${fmtDtg(op.startAt)} → ${fmtDtg(op.endAt)}
+            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${totalStrength(op.strength)} kişi · ${DOM.esc(fmtDtg(op.startAt))} → ${DOM.esc(fmtDtg(op.endAt))}
           </div>
           <div class="small mt-8">${DOM.esc(op.description)}</div>
         </div>`).join('') || '<div class="empty-state">Henüz operasyon eklenmedi. "Faaliyetlerden İçe Aktar" butonuna tıklayarak bugünkü faaliyetleri otomatik dönüştürebilirsiniz.</div>'}
@@ -250,7 +269,15 @@ window.NizamViewTemgundrap = (() => {
 
     root.querySelector('#tf-back').onclick = () => { editingDoc = null; render(root, app); };
     root.querySelector('#tf-unit').oninput = (e) => { doc.unitTitle = e.target.value; };
-    root.querySelector('#tf-date').onchange = (e) => { doc.date = e.target.value; renderForm(root, app); };
+    root.querySelector('#tf-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = doc.date; return; }
+      doc.date = e.target.value;
+      renderForm(root, app);
+    };
+    root.querySelector('#tf-an').oninput = (e) => { doc.approverName = e.target.value; };
+    root.querySelector('#tf-ar').oninput = (e) => { doc.approverRank = e.target.value; };
+    root.querySelector('#tf-ad').oninput = (e) => { doc.approverDuty = e.target.value; };
+    root.querySelector('#tf-draft').onchange = (e) => { doc.isDraft = e.target.checked; };
     root.querySelector('#tf-import').onclick = () => {
       const ops = convertActivitiesToOps(ST.get(), doc.date);
       if (!ops.length) { app.toast('Bu tarihte onaylı faaliyet bulunamadı.', 'warn'); return; }
@@ -304,8 +331,8 @@ window.NizamViewTemgundrap = (() => {
         <div class="field"><label>UZM.ÇVŞ.</label><input type="number" class="input" id="oe-uc" value="${op.strength?.specialistSergeant || 0}" /></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Başlama</label><input type="datetime-local" class="input" id="oe-st" value="${op.startAt}" /></div>
-        <div class="field"><label>Bitiş</label><input type="datetime-local" class="input" id="oe-en" value="${op.endAt}" /></div>
+        <div class="field"><label>Başlama</label><input type="datetime-local" class="input" id="oe-st" value="${DOM.esc(op.startAt)}" /></div>
+        <div class="field"><label>Bitiş</label><input type="datetime-local" class="input" id="oe-en" value="${DOM.esc(op.endAt)}" /></div>
       </div>
       <div class="field"><label>Açıklama</label><textarea class="textarea" id="oe-desc" style="min-height:70px">${DOM.esc(op.description)}</textarea></div>
       <button class="btn btn-primary btn-block" id="oe-ok">Uygula</button>
@@ -332,5 +359,5 @@ window.NizamViewTemgundrap = (() => {
     });
   }
 
-  return { render };
+  return { render, reset };
 })();

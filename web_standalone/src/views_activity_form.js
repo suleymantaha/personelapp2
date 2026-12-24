@@ -278,7 +278,10 @@ window.NizamViewActivityForm = (() => {
       root.querySelector('#af-clear-sel')?.addEventListener('click', () => { draft.selectedIds.clear(); render(root, app); });
       root.querySelector('#af-next-2').onclick = () => { draft.step = 2; render(root, app); };
     } else if (draft.step === 2) {
-      root.querySelector('#af-date').onchange = (e) => { draft.date = e.target.value; };
+      root.querySelector('#af-date').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = draft.date; return; }
+        draft.date = e.target.value;
+      };
       root.querySelector('#af-common-duty').onchange = (e) => { draft.commonDuty = e.target.value; render(root, app); };
       root.querySelectorAll('[data-tpl]').forEach((el) => {
         el.onclick = () => {

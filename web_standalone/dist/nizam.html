@@ -1,12 +1,39 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light">
+<html lang="tr" data-theme="obsidian">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
   <title>Nizam — Çevrimdışı Tek Dosya Kurum Sürümü</title>
+  <script>
+    (function () {
+      try {
+        if (!window.name) window.name = "nizam_app";
+        var s = localStorage.getItem("birlik_suite_theme") || localStorage.getItem("nizam_standalone_theme");
+        if (s === "obsidian" || s === "tactical" || s === "light" || s === "warm") {
+          document.documentElement.setAttribute("data-theme", s);
+          return;
+        }
+        var raw = localStorage.getItem("nizam_standalone_state_v2") || localStorage.getItem("nizam_standalone_state_v1");
+        if (raw) {
+          var st = JSON.parse(raw);
+          var mode = st && st.preferences && st.preferences.app_theme_mode === "dark" ? "obsidian" : "light";
+          document.documentElement.setAttribute("data-theme", mode);
+          return;
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute(
+        "data-theme",
+        window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "obsidian"
+      );
+    })();
+  </script>
   <style>
 /* Nizam Standalone v2 — Flutter AppTheme 1:1 Light/Dark + Responsive Bento & Print */
 :root {
+  --suite-pad-x: clamp(12px, 1.6vw, 32px);
+  --suite-max-w: 2560px;
+  --suite-gap: clamp(12px, 1vw, 18px);
   --bg: #F5F6FB;
   --bg2: #EEEDF5;
   --surface: #FFFFFF;
@@ -65,13 +92,21 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+html {
+  font-size: clamp(14px, 0.28vw + 11.2px, 18px);
+}
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
-  font-size: clamp(14px, 0.25vw + 12.2px, 17px); line-height: 1.45;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+body {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  font-size: 1rem;
 }
 
 .flag-stripe {
@@ -83,10 +118,13 @@ html, body {
 .topbar {
   position: sticky; top: 0; z-index: 40;
   background: var(--surface); border-bottom: 1px solid var(--border);
-  padding: clamp(10px, 0.85vw, 15px) clamp(12px, 1.8vw, 28px);
+  padding: 0;
+  min-height: 62px;
+  display: flex; align-items: center;
 }
 .topbar-inner {
-  width: 100%; max-width: min(1920px, 94vw); margin: 0 auto;
+  width: min(calc(100% - 2 * var(--suite-pad-x)), var(--suite-max-w));
+  max-width: none; margin: 0 auto; padding: 8px 0;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
 .brand { display: flex; align-items: center; gap: clamp(10px, 0.9vw, 14px); min-width: 0; cursor: pointer; }
@@ -100,8 +138,15 @@ html, body {
 .brand-sub { font-size: clamp(11.5px, 0.72vw, 13.5px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { display: flex; align-items: center; gap: clamp(6px, 0.6vw, 10px); flex-shrink: 0; }
 
-.container { width: 100%; max-width: min(1920px, 94vw); margin: 0 auto; padding: clamp(12px, 1.4vw, 24px) clamp(12px, 1.8vw, 28px) clamp(28px, 3vw, 48px); }
-.container-wide { max-width: min(2200px, 96vw); }
+.container, .container-wide {
+  width: min(calc(100% - 2 * var(--suite-pad-x)), var(--suite-max-w));
+  max-width: none; margin: 0 auto;
+  padding: clamp(14px, 1.2vw, 22px) 0 clamp(18px, 1.5vw, 26px);
+  flex: 1; display: flex; flex-direction: column;
+}
+.dash-shell {
+  flex: 1; display: flex; flex-direction: column; gap: var(--suite-gap);
+}
 
 /* Page header */
 .page-hdr {
@@ -211,13 +256,15 @@ html, body {
 .prop-seg { height: 100%; min-width: 3px; }
 
 .bento-primary {
-  display: grid; grid-template-columns: 1.65fr 1fr; gap: clamp(10px, 1vw, 18px); margin-top: clamp(12px, 1.1vw, 20px);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--suite-gap); flex: 1.15; margin-top: 0; align-items: stretch;
 }
 .hero-card {
+  grid-column: span 2;
   background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
   color: #FFF; border-radius: var(--r-xl); padding: clamp(18px, 1.6vw, 28px);
   cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-  min-height: clamp(134px, 15vh, 210px); box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+  min-height: clamp(148px, 16vh, 220px); box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
   transition: transform 0.12s, box-shadow 0.12s;
 }
 .hero-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34); }
@@ -225,10 +272,16 @@ html, body {
 .hero-title { font-size: clamp(19px, 1.45vw, 27px); font-weight: 800; margin-top: 10px; }
 .hero-sub { font-size: clamp(12.5px, 0.85vw, 15px); opacity: 0.88; margin-top: 4px; }
 
-.quick-stack { display: grid; grid-template-rows: 1fr 1fr; gap: clamp(10px, 1vw, 18px); }
+.quick-stack {
+  grid-column: span 2;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr;
+  gap: var(--suite-gap);
+}
 .quick-card {
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-  padding: clamp(12px, 1.15vw, 20px) clamp(14px, 1.3vw, 22px); cursor: pointer; display: flex; align-items: center; gap: clamp(10px, 0.9vw, 14px);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
+  padding: clamp(16px, 1.4vw, 24px); cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+  gap: clamp(10px, 0.9vw, 14px);
   box-shadow: var(--shadow); transition: border-color 0.12s, transform 0.12s;
 }
 .quick-card:hover { border-color: var(--primary); transform: translateY(-1px); }
@@ -239,11 +292,12 @@ html, body {
 }
 
 .bento-modules {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1vw, 18px); margin-top: clamp(12px, 1.1vw, 20px);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--suite-gap); flex: 1.05; margin-top: 0; align-items: stretch;
 }
 .mod-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
-  padding: clamp(14px, 1.3vw, 22px); min-height: clamp(126px, 13.5vh, 184px);
+  padding: clamp(14px, 1.3vw, 22px); min-height: clamp(134px, 14vh, 190px);
   cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
   gap: clamp(8px, 0.8vw, 14px); box-shadow: var(--shadow);
   transition: border-color 0.12s, transform 0.12s;
@@ -252,7 +306,11 @@ html, body {
 .mod-title { font-size: clamp(14.5px, 1.05vw, 18px); font-weight: 800; }
 .mod-sub { font-size: clamp(12px, 0.78vw, 14px); color: var(--muted); }
 
-.dock-row { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1vw, 18px); margin-top: clamp(12px, 1.1vw, 20px); }
+.dock-row {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--suite-gap); margin-top: 0;
+  min-height: clamp(74px, 8vh, 108px);
+}
 .dock-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
   padding: clamp(12px, 1.15vw, 20px) clamp(14px, 1.3vw, 22px); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
@@ -305,7 +363,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
 table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
 
-.matrix-wrap { overflow: auto; max-height: 70vh; position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.matrix-wrap { overflow: auto; flex: 1; min-height: 360px; max-height: calc(100dvh - 220px); position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 table.mx { border-collapse: separate; border-spacing: 0; font-size: 11.5px; width: max-content; min-width: 100%; }
 table.mx thead th { position: sticky; top: 0; z-index: 4; background: var(--bg2); border-bottom: 2px solid var(--border); }
 table.mx th, table.mx td { border-right: 1px solid rgba(128,136,160,0.16); border-bottom: 1px solid rgba(128,136,160,0.14); text-align: center; height: 40px; }
@@ -412,17 +470,21 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
 .mt-12 { margin-top: 12px; }
 
 /* Responsive */
-@media (max-width: 900px) {
-  .bento-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1079px) {
+  .bento-primary { grid-template-columns: 1fr 1fr; flex: 0; }
+  .hero-card { grid-column: auto; }
+  .quick-stack { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+  .quick-card { flex-direction: row; align-items: center; justify-content: flex-start; }
+  .bento-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 0; }
 }
 @media (max-width: 640px) {
-  .container, .topbar-inner { max-width: 100%; }
-  .container { padding: 10px 10px 28px; }
-  .topbar { padding: 8px 10px; }
+  .container { padding: 10px 0 24px; }
+  .topbar { padding: 0; }
   .duty-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-primary { grid-template-columns: 1fr; }
   .quick-stack { grid-template-rows: auto; grid-template-columns: 1fr 1fr; }
+  .quick-card { flex-direction: column; align-items: flex-start; justify-content: space-between; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .dock-row { grid-template-columns: 1fr 1fr; }
   .dock-card { padding: 10px 11px; }
@@ -432,7 +494,6 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
   .modal-backdrop { align-items: flex-end; padding: 0; }
   .modal-box { border-radius: 20px 20px 0 0; max-height: 92vh; }
   table.mx .mx-sticky { width: 148px; min-width: 148px; max-width: 148px; }
-  .mx-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Official A4 Print */
@@ -444,6 +505,574 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
   @page { margin: 10mm; }
 }
 
+
+/* Birlik Belge Sistemi — Unified 4-Theme Suite Integration & Topbar Chrome */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #edf2f9;
+  --bg2: #e3eaf5;
+  --surface: #ffffff;
+  --surface-hi: #f5f8fd;
+  --topbar-bg: rgba(255, 255, 255, 0.9);
+  --border: #d5dfed;
+  --border-strong: #b8c7dd;
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --glow-a: rgba(99, 102, 241, 0.11);
+  --glow-b: rgba(37, 99, 235, 0.09);
+  --text: #0f172a;
+  --text-sec: #334155;
+  --muted: #64748b;
+  --primary: #4f46e5;
+  --primary-fg: #ffffff;
+  --primary-soft: #e0e7ff;
+  --hero-a: #4f46e5;
+  --hero-b: #3730a3;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --leave: #334155;
+  --leave-bg: #e2e8f0;
+  --shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="obsidian"],
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070b12;
+  --bg2: #0d1320;
+  --surface: #11192a;
+  --surface-hi: #182338;
+  --topbar-bg: rgba(12, 18, 30, 0.88);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(148, 163, 184, 0.3);
+  --grid-line: rgba(148, 163, 184, 0.06);
+  --glow-a: rgba(139, 92, 246, 0.17);
+  --glow-b: rgba(59, 130, 246, 0.14);
+  --text: #f8fafc;
+  --text-sec: #cbd5e1;
+  --muted: #8b9bb4;
+  --primary: #a78bfa;
+  --primary-fg: #1e1b4b;
+  --primary-soft: rgba(139, 92, 246, 0.18);
+  --hero-a: #4c1d95;
+  --hero-b: #1e293b;
+  --ok: #4ade80;
+  --ok-bg: rgba(22, 163, 74, 0.22);
+  --warn: #fcd34d;
+  --warn-bg: rgba(217, 119, 6, 0.22);
+  --danger: #fca5a5;
+  --danger-bg: rgba(220, 38, 38, 0.24);
+  --leave: #e2e8f0;
+  --leave-bg: rgba(100, 116, 139, 0.24);
+  --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="tactical"] {
+  color-scheme: dark;
+  --bg: #060e0e;
+  --bg2: #0c1818;
+  --surface: #0e1d1d;
+  --surface-hi: #142929;
+  --topbar-bg: rgba(10, 21, 21, 0.9);
+  --border: rgba(94, 234, 212, 0.16);
+  --border-strong: rgba(94, 234, 212, 0.3);
+  --grid-line: rgba(94, 234, 212, 0.055);
+  --glow-a: rgba(20, 184, 166, 0.18);
+  --glow-b: rgba(56, 189, 248, 0.12);
+  --text: #f0fdfa;
+  --text-sec: #ccfbf1;
+  --muted: #7fa6a3;
+  --primary: #2dd4bf;
+  --primary-fg: #042f2e;
+  --primary-soft: rgba(20, 184, 166, 0.18);
+  --hero-a: #115e59;
+  --hero-b: #0f2929;
+  --ok: #6ee7b7;
+  --ok-bg: rgba(16, 185, 129, 0.22);
+  --warn: #fcd34d;
+  --warn-bg: rgba(217, 119, 6, 0.22);
+  --danger: #fca5a5;
+  --danger-bg: rgba(220, 38, 38, 0.24);
+  --leave: #ccfbf1;
+  --leave-bg: rgba(45, 212, 191, 0.14);
+  --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="warm"] {
+  color-scheme: light;
+  --bg: #eae4d8;
+  --bg2: #e2dacb;
+  --surface: #fcfaf5;
+  --surface-hi: #f4efe4;
+  --topbar-bg: rgba(252, 250, 245, 0.92);
+  --border: rgba(41, 37, 36, 0.14);
+  --border-strong: rgba(41, 37, 36, 0.26);
+  --grid-line: rgba(41, 37, 36, 0.05);
+  --glow-a: rgba(15, 118, 110, 0.09);
+  --glow-b: rgba(79, 70, 229, 0.08);
+  --text: #1c1917;
+  --text-sec: #44403c;
+  --muted: #78716c;
+  --primary: #0f766e;
+  --primary-fg: #ffffff;
+  --primary-soft: #ccfbf1;
+  --hero-a: #0f766e;
+  --hero-b: #115e59;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --danger: #b91c1c;
+  --danger-bg: #fee2e2;
+  --leave: #44403c;
+  --leave-bg: #e7e5e4;
+  --shadow: 0 12px 28px -10px rgba(41, 37, 36, 0.12), 0 1px 2px rgba(41, 37, 36, 0.05);
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(46rem 26rem at 15% 6%, var(--glow-a), transparent 72%),
+    radial-gradient(44rem 24rem at 85% 8%, var(--glow-b), transparent 72%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+.flag-stripe { display: none; }
+
+.topbar {
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.22);
+}
+
+.brand-emblem {
+  background: linear-gradient(145deg, var(--hero-a), var(--hero-b));
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.suite-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 11px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
+
+.suite-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  font-size: clamp(12px, 0.74vw, 13.5px);
+  font-weight: 700;
+  color: var(--text-sec);
+  text-decoration: none;
+  transition: background-color 0.14s, color 0.14s, border-color 0.14s;
+  white-space: nowrap;
+}
+
+.suite-link:hover {
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.suite-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
+
+.suite-sw-btn,
+.suite-sw-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  background: var(--sw);
+  flex-shrink: 0;
+}
+
+.suite-sw-btn {
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.14s;
+}
+
+.suite-sw-btn:hover { transform: scale(1.14); }
+
+.suite-sw-btn.is-active {
+  border-color: transparent;
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--primary);
+}
+
+.suite-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.suite-theme-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-hi);
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.suite-theme-opt:hover { border-color: var(--primary); }
+.suite-theme-opt.is-active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+@media (max-width: 960px) {
+  .suite-link span { display: none; }
+  .suite-link { padding: 6px 8px; }
+}
+
+@media (max-width: 640px) {
+  .suite-theme-grid { grid-template-columns: 1fr; }
+}
+
+@media print {
+  body {
+    background: #FFF !important;
+    background-image: none !important;
+    color: #000 !important;
+  }
+}
+
+
+/* Nizam — Modern Custom Date Picker Popover (4-Theme Suite Aware) */
+.mdp-popover {
+  position: fixed;
+  z-index: 99999;
+  width: 304px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong, var(--border));
+  box-shadow:
+    0 22px 48px -12px rgba(0, 0, 0, 0.34),
+    0 4px 14px -4px rgba(0, 0, 0, 0.14),
+    0 0 0 1px var(--border);
+  font-family: inherit;
+  user-select: none;
+  animation: mdp-pop-in 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mdp-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mdp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.mdp-title-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.mdp-title-btn:hover,
+.mdp-title-btn:focus-visible {
+  background: var(--surface-hi);
+  border-color: var(--border);
+  outline: none;
+}
+
+.mdp-title-btn svg {
+  opacity: 0.72;
+  transition: transform 0.15s ease;
+}
+
+.mdp-title-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.mdp-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hi);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.mdp-nav-btn:hover,
+.mdp-nav-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-nav-btn:active {
+  transform: scale(0.94);
+}
+
+.mdp-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.mdp-weekday {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.mdp-weekday.is-weekend {
+  color: var(--primary);
+  opacity: 0.85;
+}
+
+.mdp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.mdp-day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 35px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.08s ease;
+}
+
+.mdp-day:hover,
+.mdp-day:focus-visible {
+  background: var(--surface-hi);
+  border-color: var(--border);
+  outline: none;
+}
+
+.mdp-day:active {
+  transform: scale(0.93);
+}
+
+.mdp-day.is-outside {
+  color: var(--muted);
+  opacity: 0.45;
+  font-weight: 500;
+}
+
+.mdp-day.is-weekend:not(.is-selected):not(.is-outside) {
+  color: var(--primary);
+}
+
+.mdp-day.is-today:not(.is-selected) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.mdp-day.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg, #ffffff);
+  font-weight: 800;
+  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+}
+
+.mdp-day.is-disabled {
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.mdp-grid-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+
+.mdp-cell-btn {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hi);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-cell-btn:hover,
+.mdp-cell-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-cell-btn.is-current {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.mdp-cell-btn.is-selected {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg, #ffffff);
+  font-weight: 700;
+}
+
+.mdp-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.mdp-quick-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.mdp-quick-btn {
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-hi);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-quick-btn:hover,
+.mdp-quick-btn:focus-visible {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mdp-quick-btn.is-primary {
+  background: var(--primary-soft);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  color: var(--primary);
+}
+
+.mdp-clear-btn {
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.mdp-clear-btn:hover,
+.mdp-clear-btn:focus-visible {
+  background: var(--danger-bg);
+  color: var(--danger);
+  outline: none;
+}
+
+input[type="date"] {
+  cursor: pointer;
+}
+
+@media print {
+  .mdp-popover {
+    display: none !important;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -451,15 +1080,39 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div class="brand" id="btn-brand-home">
-        <div class="brand-emblem">☾★</div>
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
         <div>
           <div class="brand-title">Nizam</div>
           <div class="brand-sub" id="brand-sub">Yönetici</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-sm btn-warn" id="btn-top-backup">💾 Yedek Al</button>
-        <button class="btn btn-sm btn-icon" id="btn-top-settings" title="Ayarlar">⚙️</button>
+        <nav class="suite-nav" aria-label="Birlik Modül Geçişi">
+          <a class="suite-link" href="./Ana_Menu.html" target="birlik_ana_menu" title="Birlik Ana Menü">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Ana Menü</span>
+          </a>
+          <a class="suite-link" href="./TEMGUNDRAP.html" target="temgundrap" title="TEMGÜNDRAP Operasyon Çizelgesi">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span>TEMGÜNDRAP</span>
+          </a>
+          <a class="suite-link" href="./Matbu_Studio.html" target="matbu_studio" title="Matbu Tutanak ve Tebliğ Stüdyosu">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+            <span>Tutanak</span>
+          </a>
+        </nav>
+        <div class="suite-swatches" role="group" aria-label="Birlik Ortak Tema Seçimi">
+          <button type="button" class="suite-sw-btn" data-suite-sw="obsidian" title="Obsidyen Koyu" aria-label="Obsidyen Koyu" style="--sw:linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="tactical" title="Taktik Zümrüt" aria-label="Taktik Zümrüt" style="--sw:linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="light" title="Safir Açık" aria-label="Safir Açık" style="--sw:linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="warm" title="Sıcak Kağıt" aria-label="Sıcak Kağıt" style="--sw:linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)"></button>
+        </div>
+        <button class="btn btn-sm btn-warn" id="btn-top-backup">Yedek Al</button>
+        <button class="btn btn-sm btn-icon" id="btn-top-settings" title="Ayarlar" aria-label="Ayarlar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -557,6 +1210,27 @@ window.NizamI18n = (() => {
   ];
   const DAYS_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
+  const SUITE = {
+    windowName: 'nizam_app',
+    themeKey: 'birlik_suite_theme',
+    legacyThemeKey: 'nizam_standalone_theme',
+    themes: [
+      { id: 'obsidian', label: 'Obsidyen Koyu', mode: 'dark', sw: 'linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)' },
+      { id: 'tactical', label: 'Taktik Zümrüt', mode: 'dark', sw: 'linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)' },
+      { id: 'light', label: 'Safir Açık', mode: 'light', sw: 'linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)' },
+      { id: 'warm', label: 'Sıcak Kağıt', mode: 'light', sw: 'linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)' },
+    ],
+    links: [
+      { id: 'hub', label: 'Ana Menü', href: './Ana_Menu.html', target: 'birlik_ana_menu' },
+      { id: 'ops', label: 'TEMGÜNDRAP', href: './TEMGUNDRAP.html', target: 'temgundrap' },
+      { id: 'doc', label: 'Tutanak', href: './Matbu_Studio.html', target: 'matbu_studio' },
+    ],
+    backupFresh: 'Yedek Güncel',
+    backupTake: 'Yedek Al',
+    settingsTitle: 'Ayarlar',
+    suiteThemeTitle: 'Birlik Ortak Teması (Tüm Modüllerle Eşzamanlı)',
+  };
+
   const msg = {
     backupInvalidJson: 'Geçersiz JSON dosyası.',
     backupInvalidFormat: 'Desteklenmeyen yedek formatı (nizam-full-backup v2 gerekli).',
@@ -567,10 +1241,24 @@ window.NizamI18n = (() => {
     restored: 'Yedek başarıyla geri yüklendi.',
   };
 
+  const DATE_PICKER = {
+    dialogLabel: 'Tarih Seçici',
+    prevMonth: 'Önceki ay',
+    nextMonth: 'Sonraki ay',
+    prevYear: 'Önceki yıl',
+    nextYear: 'Sonraki yıl',
+    prevYears: 'Önceki yıllar',
+    nextYears: 'Sonraki yıllar',
+    yesterday: 'Dün',
+    today: 'Bugün',
+    tomorrow: 'Yarın',
+    clear: 'Temizle',
+  };
+
   return {
     RANKS, DEFAULT_SQUADS, COMMON_UNITS, DUTY_TYPES, ACTIVITY_TEMPLATES, TIME_PRESETS,
     WATCH_DUTIES, OFFICIAL, TEMGUNDRAP_AREAS, TEMGUNDRAP_PURPOSES, TEMGUNDRAP_VEHICLES,
-    TEAM_COLORS_LIGHT, TEAM_COLORS_DARK, MONTHS_TR, DAYS_SHORT, msg,
+    TEAM_COLORS_LIGHT, TEAM_COLORS_DARK, MONTHS_TR, DAYS_SHORT, SUITE, msg, DATE_PICKER,
   };
 })();
 
@@ -730,8 +1418,9 @@ window.NizamBackupCodec = (() => {
     }
 
     const t = payload.tables;
-    const ensureList = (k) => (Array.isArray(t[k]) ? t[k] : []);
-    const prefs = (payload.preferences && typeof payload.preferences === 'object') ? payload.preferences : {};
+    const isPlainObj = (item) => Boolean(item && typeof item === 'object' && !Array.isArray(item));
+    const ensureList = (k) => (Array.isArray(t[k]) ? t[k].filter(isPlainObj) : []);
+    const prefs = isPlainObj(payload.preferences) ? payload.preferences : {};
     let temCount = 0;
     if (typeof prefs.temgundrap_documents_v1 === 'string') {
       try {
@@ -753,8 +1442,8 @@ window.NizamBackupCodec = (() => {
         aliases: ensureList('aliases'),
         bulkImportHistory: ensureList('bulkImportHistory'),
       },
-      taskTeamRepairAudit: Array.isArray(payload.taskTeamRepairAudit) ? payload.taskTeamRepairAudit : [],
-      sqliteSequences: (payload.sqliteSequences && typeof payload.sqliteSequences === 'object') ? { ...payload.sqliteSequences } : {},
+      taskTeamRepairAudit: Array.isArray(payload.taskTeamRepairAudit) ? payload.taskTeamRepairAudit.filter(isPlainObj) : [],
+      sqliteSequences: isPlainObj(payload.sqliteSequences) ? { ...payload.sqliteSequences } : {},
       preferences: { ...prefs },
     };
 
@@ -1210,18 +1899,26 @@ window.NizamStore = (() => {
     };
   }
 
+  const isPlainObject = (item) => Boolean(item && typeof item === 'object' && !Array.isArray(item));
+  const cleanObjectArray = (arr) => (Array.isArray(arr) ? arr.filter(isPlainObject) : []);
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.tables && Array.isArray(parsed.tables.personnel)) {
+        if (parsed && isPlainObject(parsed.tables) && Array.isArray(parsed.tables.personnel)) {
           state = parsed;
-          if (!state.preferences) state.preferences = {};
-          if (!state.tables.reports) state.tables.reports = [];
-          if (!state.tables.membershipHistory) state.tables.membershipHistory = [];
-          if (!state.tables.aliases) state.tables.aliases = [];
-          if (!state.tables.bulkImportHistory) state.tables.bulkImportHistory = [];
+          if (!isPlainObject(state.preferences)) {
+            state.preferences = {};
+          }
+          for (const k of ['users', 'squads', 'personnel', 'activities', 'assignments', 'reports', 'membershipHistory', 'aliases', 'bulkImportHistory']) {
+            state.tables[k] = cleanObjectArray(state.tables[k]);
+          }
+          state.taskTeamRepairAudit = cleanObjectArray(state.taskTeamRepairAudit);
+          if (!isPlainObject(state.sqliteSequences)) {
+            state.sqliteSequences = {};
+          }
           return state;
         }
       }
@@ -1292,7 +1989,13 @@ window.NizamStore = (() => {
     const p = st.tables.personnel.find((x) => x.id === id);
     if (!p) return null;
     const oldTim = p.timId;
-    Object.assign(p, patch);
+    const nextPatch = { ...patch };
+    if (Object.prototype.hasOwnProperty.call(nextPatch, 'birlik')) {
+      const nextTimId = Object.prototype.hasOwnProperty.call(nextPatch, 'timId') ? nextPatch.timId : p.timId;
+      const sq = nextTimId ? st.tables.squads.find((s) => s.id === nextTimId) : null;
+      nextPatch.birlik = (nextPatch.birlik && nextPatch.birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : 'Asayiş Timi');
+    }
+    Object.assign(p, nextPatch);
     if (oldTim !== p.timId) {
       p.sortOrder = null;
       st.tables.membershipHistory.push({
@@ -1458,13 +2161,17 @@ window.NizamStore = (() => {
   function setJsonPref(key, obj) { setPref(key, JSON.stringify(obj)); }
 
   function getSigners() {
-    const saved = getJsonPref('roster_signers_v1', null);
-    return I18N.OFFICIAL.defaultSigners.map((def, i) => ({
-      title: def.title,
-      name: saved?.[i]?.name || def.name,
-      rank: saved?.[i]?.rank || def.rank,
-      role: saved?.[i]?.role || def.role,
-    }));
+    const raw = getJsonPref('roster_signers_v1', null);
+    const saved = Array.isArray(raw) ? raw : [];
+    return I18N.OFFICIAL.defaultSigners.map((def, i) => {
+      const item = saved[i] && typeof saved[i] === 'object' ? saved[i] : null;
+      return {
+        title: def.title,
+        name: (item && typeof item.name === 'string' && item.name) || def.name,
+        rank: (item && typeof item.rank === 'string' && item.rank) || def.rank,
+        role: (item && typeof item.role === 'string' && item.role) || def.role,
+      };
+    });
   }
 
   function saveSigners(list) {
@@ -1473,22 +2180,102 @@ window.NizamStore = (() => {
 
   function getTemgundrapDocs() {
     const docs = getJsonPref('temgundrap_documents_v1', []);
-    return Array.isArray(docs) ? docs : [];
+    if (!Array.isArray(docs)) return [];
+    return docs
+      .filter((d) => d && typeof d === 'object' && !Array.isArray(d))
+      .map((d) => ({
+        ...d,
+        operations: Array.isArray(d.operations)
+          ? d.operations.filter((op) => op && typeof op === 'object' && !Array.isArray(op))
+          : [],
+      }));
   }
   function saveTemgundrapDocs(docs) { setJsonPref('temgundrap_documents_v1', docs); }
 
   function getCardOrder(dateIso) {
     const raw = getPref(`activity_card_order_${dateIso}`, null);
-    if (Array.isArray(raw)) return raw.map(Number);
-    if (typeof raw === 'string') { try { return JSON.parse(raw).map(Number); } catch (_) {} }
+    if (Array.isArray(raw)) return raw.map(Number).filter(Number.isFinite);
+    if (typeof raw === 'string') {
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : [];
+      } catch (_) {}
+    }
     return [];
   }
   function setCardOrder(dateIso, ids) { setPref(`activity_card_order_${dateIso}`, ids.map(String)); }
 
-  function getTheme() { return getPref('app_theme_mode', 'light') === 'dark' ? 'dark' : 'light'; }
+  const SUITE_IDS = new Set((I18N.SUITE?.themes || []).map((t) => t.id));
+  const isSuiteDark = (id) => id === 'obsidian' || id === 'tactical';
+
+  function readStoredSuiteTheme() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem(I18N.SUITE.themeKey) || localStorage.getItem(I18N.SUITE.legacyThemeKey);
+      if (raw && SUITE_IDS.has(raw)) return raw;
+    } catch (_) {}
+    return null;
+  }
+
+  function getSuiteTheme() {
+    const stored = readStoredSuiteTheme();
+    if (stored) return stored;
+    const domAttr = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
+    if (domAttr && SUITE_IDS.has(domAttr)) return domAttr;
+    return getPref('app_theme_mode', 'light') === 'dark' ? 'obsidian' : 'light';
+  }
+
+  function applyDomSuiteTheme(suiteId) {
+    if (typeof document === 'undefined') return;
+    document.documentElement?.setAttribute?.('data-theme', suiteId);
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+        const active = btn.getAttribute('data-suite-sw') === suiteId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+  }
+
+  function setSuiteTheme(suiteId, opts = {}) {
+    const safe = SUITE_IDS.has(suiteId) ? suiteId : 'obsidian';
+    const binary = isSuiteDark(safe) ? 'dark' : 'light';
+    if (opts.persistSuite !== false) {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(I18N.SUITE.themeKey, safe);
+          localStorage.setItem(I18N.SUITE.legacyThemeKey, safe);
+        }
+      } catch (_) {}
+    }
+    if (opts.persistPref !== false && get().preferences?.app_theme_mode !== binary) {
+      setPref('app_theme_mode', binary);
+    } else if (get().preferences) {
+      get().preferences.app_theme_mode = binary;
+    }
+    applyDomSuiteTheme(safe);
+    return safe;
+  }
+
+  function syncFromSuiteStorage() {
+    const stored = readStoredSuiteTheme();
+    if (stored) {
+      const curDom = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
+      const binary = isSuiteDark(stored) ? 'dark' : 'light';
+      const changed = curDom !== stored || getPref('app_theme_mode', 'light') !== binary;
+      setSuiteTheme(stored, { persistSuite: false });
+      return changed;
+    }
+    setSuiteTheme(getSuiteTheme(), { persistSuite: true });
+    return true;
+  }
+
+  function getTheme() { return isSuiteDark(getSuiteTheme()) ? 'dark' : 'light'; }
   function setTheme(mode) {
-    setPref('app_theme_mode', mode);
-    document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+    if (SUITE_IDS.has(mode)) return setSuiteTheme(mode);
+    const cur = getSuiteTheme();
+    if (mode === 'dark') return setSuiteTheme(isSuiteDark(cur) ? cur : 'obsidian');
+    return setSuiteTheme(!isSuiteDark(cur) ? cur : 'light');
   }
 
   return {
@@ -1500,6 +2287,7 @@ window.NizamStore = (() => {
     getPref, setPref, getJsonPref, setJsonPref,
     getSigners, saveSigners, getTemgundrapDocs, saveTemgundrapDocs,
     getCardOrder, setCardOrder, getTheme, setTheme,
+    getSuiteTheme, setSuiteTheme, syncFromSuiteStorage,
   };
 })();
 
@@ -1510,8 +2298,14 @@ window.NizamMatrix = (() => {
   const DOM = window.NizamDomain;
 
   function daysInMonth(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return 30;
     const [y, m] = ym.split('-').map(Number);
-    return new Date(y, m, 0).getDate();
+    return new Date(Date.UTC(y, m, 0)).getUTCDate();
+  }
+
+  function parseUtcMs(iso) {
+    const [y, m, d] = String(iso || '').slice(0, 10).split('-').map(Number);
+    return Date.UTC(y, m - 1, d);
   }
 
   function codeForDuty(duty, isPending) {
@@ -1632,7 +2426,7 @@ window.NizamMatrix = (() => {
 
     const prevIso = DOM.addDays(startIso, -1);
     const actMap = new Map(state.tables.activities.map((a) => [a.id, a]));
-    const totalDays = Math.max(1, Math.round((new Date(endIso) - new Date(startIso)) / 86400000) + 1);
+    const totalDays = Math.max(1, Math.round((parseUtcMs(endIso) - parseUtcMs(startIso)) / 86400000) + 1);
 
     // Group assignments by (activityId, teamId) to classify team vs individual scale
     const actTeamCounts = new Map();
@@ -1749,7 +2543,7 @@ window.NizamMatrix = (() => {
       const avgX = members.length ? totalX / members.length : 0;
       const near20 = members.filter((m) => m.xDays >= 18).length;
       const lastDate = members.reduce((acc, m) => (!acc || (m.lastDutyDate && m.lastDutyDate > acc)) ? m.lastDutyDate : acc, null);
-      const restDays = lastDate ? Math.max(0, Math.round((new Date(endIso) - new Date(lastDate)) / 86400000)) : 9999;
+      const restDays = lastDate ? Math.max(0, Math.round((parseUtcMs(endIso) - parseUtcMs(lastDate)) / 86400000)) : 9999;
       return { squad: sq, members, count: members.length, totalX, teamX, indivX, avgX, near20, restDays };
     }).filter((t) => t.count > 0);
 
@@ -1806,7 +2600,9 @@ window.NizamRoster = (() => {
   function getPrintPrefs() {
     const st = window.NizamStore;
     if (!st || !st.getJsonPref) return { ...DEFAULT_PRINT_PREFS };
-    return { ...DEFAULT_PRINT_PREFS, ...(st.getJsonPref(PRINT_PREFS_KEY, DEFAULT_PRINT_PREFS) || {}) };
+    const raw = st.getJsonPref(PRINT_PREFS_KEY, null);
+    const safe = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    return { ...DEFAULT_PRINT_PREFS, ...safe };
   }
 
   function savePrintPrefs(patch) {
@@ -2238,7 +3034,9 @@ window.NizamRoster = (() => {
   const ROS = window.NizamRoster;
 
   function xmlEsc(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(s ?? '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function downloadBlob(content, filename, mime) {
@@ -2256,7 +3054,7 @@ window.NizamRoster = (() => {
   // 3) Single-page rosters fit 1x1 automatically; multi-page rosters use FitWidth=1 + explicit RowBreaks without splitting merged labels.
   function buildRosterWorksheetXml(sheetName, opts) {
     const { title, rows, signers, includeSignatures = true, fitSinglePage = true } = opts;
-    const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').slice(0, 31) || 'Liste';
+    const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim().slice(0, 31).replace(/^'+|'+$/g, '').trim() || 'Liste';
     const escName = xmlEsc(safeName.replace(/'/g, "''"));
     const mergeCells = !includeSignatures;
     const sum = ROS.computeRankSummary(rows);
@@ -2386,7 +3184,7 @@ window.NizamRoster = (() => {
     const used = new Set();
     const xml = sheets.map((s, idx) => {
       let base = String(s.name || `Liste_${idx + 1}`).replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim() || `Liste_${idx + 1}`;
-      if (base.length > 31) base = base.slice(0, 31).trim();
+      if (base.length > 31) base = base.slice(0, 31).replace(/^'+|'+$/g, '').trim() || `Liste_${idx + 1}`;
       let safe = base, n = 2;
       while (used.has(safe.toUpperCase())) {
         const tag = `_${n++}`;
@@ -2847,7 +3645,7 @@ window.NizamViewDashboard = (() => {
     const dToday = Number(today.slice(8, 10));
     const dTom = Number(tomorrow.slice(8, 10));
 
-    root.innerHTML = `
+    root.innerHTML = `<div class="dash-shell">
       <section class="card">
         <div class="row-between">
           <div class="seg-bar">
@@ -2976,7 +3774,7 @@ window.NizamViewDashboard = (() => {
           <span class="muted">›</span>
         </div>
       </section>
-    `;
+    </div>`;
 
     root.querySelector('#seg-today').onclick = () => { selectedDayTab = 'today'; render(root, app); };
     root.querySelector('#seg-tom').onclick = () => { selectedDayTab = 'tomorrow'; render(root, app); };
@@ -3336,7 +4134,10 @@ window.NizamViewActivityForm = (() => {
       root.querySelector('#af-clear-sel')?.addEventListener('click', () => { draft.selectedIds.clear(); render(root, app); });
       root.querySelector('#af-next-2').onclick = () => { draft.step = 2; render(root, app); };
     } else if (draft.step === 2) {
-      root.querySelector('#af-date').onchange = (e) => { draft.date = e.target.value; };
+      root.querySelector('#af-date').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = draft.date; return; }
+        draft.date = e.target.value;
+      };
       root.querySelector('#af-common-duty').onchange = (e) => { draft.commonDuty = e.target.value; render(root, app); };
       root.querySelectorAll('[data-tpl]').forEach((el) => {
         el.onclick = () => {
@@ -3581,7 +4382,10 @@ window.NizamViewArchive = (() => {
     root.querySelector('#ar-today-empty')?.addEventListener('click', () => { curDate = DOM.todayIso(); renderArchive(root, app); });
     root.querySelector('#ar-prev').onclick = () => { curDate = DOM.addDays(curDate, -1); selectedActIds.clear(); renderArchive(root, app); };
     root.querySelector('#ar-next').onclick = () => { curDate = DOM.addDays(curDate, 1); selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-date').onchange = (e) => { curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app); };
+    root.querySelector('#ar-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app);
+    };
     root.querySelector('#ar-daily-batch').onclick = () => app.go('daily-batch', { date: curDate });
     root.querySelector('#ar-merge').onclick = () => app.go('roster-output', { date: curDate });
     root.querySelector('#ar-sel-mode').onclick = () => { selectMode = !selectMode; reorderMode = false; selectedActIds.clear(); renderArchive(root, app); };
@@ -3620,6 +4424,7 @@ window.NizamViewArchive = (() => {
         e.stopPropagation();
         const actId = Number(btn.dataset.actMenu);
         const act = st.tables.activities.find((a) => a.id === actId);
+        if (!act) return;
         const pend = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'beklemede').length;
         app.openModal(`Kart İşlemleri — ${act.faaliyetAdi}`, `
           <div class="field">
@@ -3898,7 +4703,10 @@ window.NizamViewOutput = (() => {
 
     root.querySelector('#ro-back').onclick = () => app.back();
     root.querySelector('#ro-monthly-batch').onclick = () => app.go('monthly-batch', { ym: curDate.slice(0, 7) });
-    root.querySelector('#ro-date').onchange = (e) => { curDate = e.target.value; selCurrent = []; selPrev = []; renderOutput(root, app); };
+    root.querySelector('#ro-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selCurrent = []; selPrev = []; renderOutput(root, app);
+    };
     root.querySelector('#ro-tab-cur').onclick = () => { dayTab = 'today'; renderOutput(root, app); };
     root.querySelector('#ro-tab-prev').onclick = () => { dayTab = 'prev'; renderOutput(root, app); };
     root.querySelector('#ro-sel-all-tab').onclick = () => {
@@ -4058,7 +4866,12 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
-    root.querySelector('#rp-wa').onclick = () => navigator.clipboard?.writeText(ROS.generateWhatsAppText(getOpts())).then(() => app.toast('Panoya kopyalandı.', 'ok'));
+    root.querySelector('#rp-wa').onclick = () => {
+      if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
+      navigator.clipboard.writeText(ROS.generateWhatsAppText(getOpts()))
+        .then(() => app.toast('Panoya kopyalandı.', 'ok'))
+        .catch(() => app.toast('Kopyalanamadı.', 'warn'));
+    };
   }
 
   return { renderOutput };
@@ -4155,7 +4968,10 @@ window.NizamViewOutput = (() => {
         </div>
       `;
       root.querySelector('#mb-back').onclick = () => app.back();
-      root.querySelector('#mb-ym').onchange = (e) => { ym = e.target.value; deselectedDays.clear(); draw(); };
+      root.querySelector('#mb-ym').onchange = (e) => {
+        if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = ym; return; }
+        ym = e.target.value; deselectedDays.clear(); draw();
+      };
       root.querySelector('#mb-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
       root.querySelector('#mb-time').oninput = (e) => { timeRange = e.target.value; };
       root.querySelector('#mb-x').onchange = (e) => { applyX = e.target.checked; draw(); };
@@ -4199,7 +5015,11 @@ window.NizamViewOutput = (() => {
     let style = prefs.style;
     let excludeSummary = !prefs.includeSummaryInPrint;
     let fitSingle = prefs.fitSinglePage;
-    const groups = ST.getJsonPref('daily_output_groups_v1', I18N.OFFICIAL.defaultDailyGroups);
+    const rawGroups = ST.getJsonPref('daily_output_groups_v1', null);
+    const validGroups = Array.isArray(rawGroups)
+      ? rawGroups.filter((g) => g && typeof g === 'object' && !Array.isArray(g) && typeof g.name === 'string' && Array.isArray(g.include))
+      : [];
+    const groups = validGroups.length ? validGroups : I18N.OFFICIAL.defaultDailyGroups;
     const disabledGroups = new Set();
 
     const getDates = (s, e) => {
@@ -4283,8 +5103,14 @@ window.NizamViewOutput = (() => {
         </div>
       `;
       root.querySelector('#db-back').onclick = () => app.back();
-      root.querySelector('#db-sdate').onchange = (e) => { startDate = e.target.value; if (endDate < startDate) endDate = startDate; draw(); };
-      root.querySelector('#db-edate').onchange = (e) => { endDate = e.target.value; draw(); };
+      root.querySelector('#db-sdate').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = startDate; return; }
+        startDate = e.target.value; if (endDate < startDate) endDate = startDate; draw();
+      };
+      root.querySelector('#db-edate').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = endDate; return; }
+        endDate = e.target.value; draw();
+      };
       root.querySelector('#db-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
       root.querySelector('#db-time').oninput = (e) => { timeRange = e.target.value; };
       root.querySelector('#db-sig').onchange = (e) => { includeSig = e.target.checked; };
@@ -4380,7 +5206,7 @@ window.NizamViewPersonnel = (() => {
               <div class="member-name">${DOM.esc(p.adSoyad)}</div>
               <div class="member-sub">${DOM.esc(p.rutbe)}</div>
             </div>
-            ${orderingMode ? `
+            ${orderingMode && g.id !== 0 ? `
               <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
               <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
             ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
@@ -4415,7 +5241,12 @@ window.NizamViewPersonnel = (() => {
     `;
 
     root.querySelector('#pm-back').onclick = () => app.back();
-    root.querySelector('#pm-search-tgl').onclick = () => { searchOpen = !searchOpen; if (!searchOpen) searchQuery = ''; render(root, app); };
+    root.querySelector('#pm-search-tgl').onclick = () => {
+      searchOpen = !searchOpen;
+      if (searchOpen) orderingMode = false;
+      else searchQuery = '';
+      render(root, app);
+    };
     if (searchOpen) {
       const inp = root.querySelector('#pm-search');
       inp.focus();
@@ -4445,7 +5276,13 @@ window.NizamViewPersonnel = (() => {
           if (name && name.trim()) { ST.addSquad(name.trim()); app.closeModal(); app.toast('Tim eklendi.', 'ok'); render(root, app); }
         };
         box.querySelector('#pa-phone').onclick = () => { app.closeModal(); openBulkPhoneModal(app, () => render(root, app)); };
-        box.querySelector('#pa-order').onclick = () => { orderingMode = true; app.closeModal(); render(root, app); };
+        box.querySelector('#pa-order').onclick = () => {
+          orderingMode = true;
+          searchOpen = false;
+          searchQuery = '';
+          app.closeModal();
+          render(root, app);
+        };
         box.querySelector('#pa-bak').onclick = () => { app.closeModal(); window.NizamModals.openBackup(app); };
       });
     };
@@ -4486,6 +5323,7 @@ window.NizamViewPersonnel = (() => {
     root.querySelectorAll('[data-p-menu]').forEach((btn) => {
       btn.onclick = () => {
         const p = ST.getPersonMap().get(Number(btn.dataset.pMenu));
+        if (!p) return;
         app.openModal(`${p.rutbe} ${p.adSoyad}`, `
           <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
           <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>
@@ -4615,7 +5453,8 @@ window.NizamViewMatrixX = (() => {
   let expandedXTeams = new Set();
 
   function dowIndex(ym, day) {
-    return (new Date(`${ym}-${String(day).padStart(2, '0')}T00:00:00`).getDay() + 6) % 7;
+    const [y, m] = ym.split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
   }
 
   function cellColors(code) {
@@ -4856,9 +5695,10 @@ window.NizamViewMatrix = (() => {
   let expandedMobilePeople = new Set();
 
   function shiftYm(ym, delta) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
     const [y, m] = ym.split('-').map(Number);
-    const dt = new Date(y, m - 1 + delta, 1);
-    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
   }
 
   function cellColors(code) {
@@ -4870,7 +5710,8 @@ window.NizamViewMatrix = (() => {
   }
 
   function dowIndex(ym, day) {
-    return (new Date(`${ym}-${String(day).padStart(2, '0')}T00:00:00`).getDay() + 6) % 7; // 0=Pzt .. 6=Paz
+    const [y, m] = ym.split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7; // 0=Pzt .. 6=Paz
   }
 
   function openDaySheet(app, person, day, ym, cell, onRefresh) {
@@ -4920,8 +5761,11 @@ window.NizamViewMatrix = (() => {
       box.querySelectorAll('[data-m-cp]').forEach((btn) => {
         btn.onclick = () => {
           const e = entries[Number(btn.dataset.mCp)];
-          const dNum = Number(prompt(`Hangi güne kopyalansın? (1-${MX.daysInMonth(ym)})`, String(Math.min(day + 1, MX.daysInMonth(ym)))));
-          if (!dNum || dNum < 1 || dNum > MX.daysInMonth(ym)) return;
+          const maxDay = MX.daysInMonth(ym);
+          const rawDay = prompt(`Hangi güne kopyalansın? (1-${maxDay})`, String(Math.min(day + 1, maxDay)));
+          if (rawDay == null) return;
+          const dNum = Number(rawDay.trim());
+          if (!Number.isInteger(dNum) || dNum < 1 || dNum > maxDay) return;
           const tIso = `${ym}-${String(dNum).padStart(2, '0')}`;
           const ex = ST.get().tables.activities.find((a) => a.tarih === tIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(e.activityName));
           ST.createActivityWithAssignments({
@@ -5179,7 +6023,11 @@ window.NizamViewMatrix = (() => {
     root.querySelectorAll('[data-kf]').forEach((el) => { el.onclick = () => { kpiFilter = el.dataset.kf; render(root, app); }; });
     root.querySelector('#mx-prev').onclick = () => { curYm = shiftYm(curYm, -1); render(root, app); };
     root.querySelector('#mx-next').onclick = () => { curYm = shiftYm(curYm, 1); render(root, app); };
-    root.querySelector('#mx-ym').onchange = (e) => { curYm = e.target.value; render(root, app); };
+    root.querySelector('#mx-ym').onchange = (e) => {
+      if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = curYm; return; }
+      curYm = e.target.value;
+      render(root, app);
+    };
     root.querySelector('#mx-search').oninput = (e) => { search = e.target.value; render(root, app); root.querySelector('#mx-search').focus(); };
     root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(mx, filteredP); app.toast('Matris Excel indirildi.', 'ok'); };
 
@@ -5397,7 +6245,11 @@ window.NizamViewAnalytics = (() => {
     root.querySelector('#an-go-watch')?.addEventListener('click', () => app.go('watch-roster', { ym: curYm }));
     root.querySelector('#an-xls').onclick = () => { exportAnalyticsExcel(ledger); app.toast('Analiz Excel indirildi.', 'ok'); };
     root.querySelector('#an-pdf').onclick = () => printBriefing(ledger);
-    root.querySelector('#an-ym').onchange = (e) => { curYm = e.target.value; renderAnalytics(root, app); };
+    root.querySelector('#an-ym').onchange = (e) => {
+      if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = curYm; return; }
+      curYm = e.target.value;
+      renderAnalytics(root, app);
+    };
     root.querySelectorAll('[data-sc]').forEach((el) => { el.onclick = () => { scaleFilter = el.dataset.sc; renderAnalytics(root, app); }; });
     root.querySelectorAll('[data-at]').forEach((el) => { el.onclick = () => { activeTab = el.dataset.at; renderAnalytics(root, app); }; });
     root.querySelectorAll('[data-ps]').forEach((el) => { el.onclick = () => { peopleSort = el.dataset.ps; renderAnalytics(root, app); }; });
@@ -5444,7 +6296,11 @@ window.NizamViewAnalytics = (() => {
         </table></div>
       `;
       root.querySelector('#wr-back').onclick = () => app.back();
-      root.querySelector('#wr-ym').onchange = (e) => { ym = e.target.value; draw(); };
+      root.querySelector('#wr-ym').onchange = (e) => {
+        if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = ym; return; }
+        ym = e.target.value;
+        draw();
+      };
       root.querySelector('#wr-print').onclick = () => {
         const html = `<h3 style="text-align:center">${ym} NÖBET ÇİZELGESİ</h3><table style="width:100%;border-collapse:collapse;font-size:9pt"><thead><tr style="background:#D9D9D9"><th style="border:1px solid #444;padding:4px">Tarih</th>${I18N.WATCH_DUTIES.map((d) => `<th style="border:1px solid #444;padding:4px">${d}</th>`).join('')}</tr></thead><tbody>${dates.map((d) => `<tr><td style="border:1px solid #555;padding:4px">${DOM.fmtDateTr(d)}</td>${I18N.WATCH_DUTIES.map((k) => `<td style="border:1px solid #555;padding:4px">${DOM.esc(byDate.get(d)[k] || '-')}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         ROS.printHtml(html, true);
@@ -5518,17 +6374,24 @@ window.NizamViewTemgundrap = (() => {
   }
 
   function fmtDtg(isoDt) {
-    if (!isoDt || isoDt.length < 16) return isoDt || '';
+    if (!isoDt || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(isoDt))) return isoDt || '';
     const d = isoDt.slice(8, 10), m = Number(isoDt.slice(5, 7)), y = isoDt.slice(2, 4);
     const hh = isoDt.slice(11, 13), mm = isoDt.slice(14, 16);
     return `${d} ${hh}${mm} ${(I18N.MONTHS_TR[m - 1] || '').slice(0, 3).toUpperCase()} ${y}`;
+  }
+
+  function formatVehicles(vehicles) {
+    return (vehicles || [])
+      .map((v) => (typeof v === 'string' ? v.trim() : `${v?.model || ''} ${v?.plate || ''}`.trim()))
+      .filter(Boolean)
+      .join(', ');
   }
 
   function printTemgundrap(doc) {
     const title = `${doc.unitTitle} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`;
     const rows = (doc.operations || []).map((op, i) => {
       const tot = totalStrength(op.strength);
-      const veh = (op.vehicles || []).map((v) => `${v.model} ${v.plate}`).join(', ');
+      const veh = formatVehicles(op.vehicles);
       return `<tr>
         <td style="text-align:center">${i + 1}</td>
         <td>${DOM.esc(op.issuingUnit).replace(/\n/g, '<br/>')}</td>
@@ -5536,8 +6399,8 @@ window.NizamViewTemgundrap = (() => {
         <td>(${tot}) PERSONEL${veh ? '<br/>' + DOM.esc(veh) : ''}</td>
         <td>${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '')}${op.commander?.phone ? '<br/>' + DOM.esc(op.commander.phone) : ''}</td>
         <td>SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0}<br/>U.J:${op.strength?.specialistGendarmerie || 0} U.Ç:${op.strength?.specialistSergeant || 0}</td>
-        <td style="text-align:center">${fmtDtg(op.startAt)}</td>
-        <td style="text-align:center">${fmtDtg(op.endAt)}</td>
+        <td style="text-align:center">${DOM.esc(fmtDtg(op.startAt))}</td>
+        <td style="text-align:center">${DOM.esc(fmtDtg(op.endAt))}</td>
         <td>${DOM.esc(op.purpose)}</td>
         <td>${DOM.esc(op.description)}</td>
       </tr>`;
@@ -5563,31 +6426,43 @@ window.NizamViewTemgundrap = (() => {
 
   function exportTemgundrapExcel(doc) {
     const hdr = ['S.NU', 'ÇIKARAN BİRLİK', 'OPERASYON BÖLGESİ', 'KUVVETİ', 'KOMUTAN', 'MEVCUT', 'BAŞLAMA', 'BİTİŞ', 'MAKSAT', 'AÇIKLAMA'];
-    const rXml = (doc.operations || []).map((op, i) => `<Row>
+    const rXml = (doc.operations || []).map((op, i) => {
+      const tot = totalStrength(op.strength);
+      const veh = formatVehicles(op.vehicles);
+      const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
+      const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
+      return `<Row>
       <Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.issuingUnit)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.operationArea)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">(${totalStrength(op.strength)}) PERSONEL</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(`${op.commander?.rank || ''} ${op.commander?.name || ''}`)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(forceText)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(cmdText)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0} UJ:${op.strength?.specialistGendarmerie || 0} UÇ:${op.strength?.specialistSergeant || 0}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${fmtDtg(op.startAt)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${fmtDtg(op.endAt)}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.startAt))}</Data></Cell>
+      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.endAt))}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.purpose)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.description)}</Data></Cell>
-    </Row>`).join('');
+    </Row>`;
+    }).join('');
     const ops = doc.operations || [];
     const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', ops.length + 1, hdr.length, 'R1:R1');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), `TEMGUNDRAP_${doc.date}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
+  function reset() {
+    editingDoc = null;
+  }
+
   function render(root, app, params = {}) {
-    if (params.importDate && !editingDoc) {
+    if (params.importDate) {
+      const importDate = params.importDate;
+      delete params.importDate;
       const def = defaultApprover();
       editingDoc = {
-        id: 'tem_' + Date.now(), date: params.importDate, unitTitle: def.unitTitle,
+        id: 'tem_' + Date.now(), date: importDate, unitTitle: def.unitTitle,
         approverName: def.name, approverRank: def.rank, approverDuty: def.duty,
-        operations: convertActivitiesToOps(ST.get(), params.importDate), isDraft: true,
+        operations: convertActivitiesToOps(ST.get(), importDate), isDraft: true,
         updatedAt: new Date().toISOString(),
       };
     }
@@ -5612,7 +6487,7 @@ window.NizamViewTemgundrap = (() => {
       </div>
       ${list.map((d) => `<div class="act-card" data-tm-open="${DOM.esc(d.id)}">
         <div>
-          <strong>${DOM.fmtDateTr(d.date)} · ${DOM.esc(d.unitTitle)}</strong>
+          <strong>${DOM.esc(DOM.fmtDateTr(d.date))} · ${DOM.esc(d.unitTitle)}</strong>
           <div class="muted small">${(d.operations || []).length} operasyon · ${d.isDraft !== false ? 'Taslak' : 'Arşiv'}</div>
         </div>
         <div class="row">
@@ -5659,7 +6534,7 @@ window.NizamViewTemgundrap = (() => {
       <div class="page-hdr">
         <div class="page-hdr-left">
           <button class="btn btn-icon" id="tf-back">←</button>
-          <div><h1 class="page-title">TEMGÜNDRAP Düzenle</h1><div class="page-sub">${DOM.fmtDateTr(doc.date)} · ${doc.operations.length} operasyon</div></div>
+          <div><h1 class="page-title">TEMGÜNDRAP Düzenle</h1><div class="page-sub">${DOM.esc(DOM.fmtDateTr(doc.date))} · ${doc.operations.length} operasyon</div></div>
         </div>
         <div class="page-actions">
           <button class="btn btn-sm btn-ok" id="tf-xls">Excel</button>
@@ -5670,7 +6545,7 @@ window.NizamViewTemgundrap = (() => {
       <div class="card">
         <div class="grid-2">
           <div class="field"><label>Birlik Başlığı</label><input class="input" id="tf-unit" value="${DOM.esc(doc.unitTitle)}" /></div>
-          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${doc.date}" /></div>
+          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${DOM.esc(doc.date)}" /></div>
         </div>
         <div class="row">
           <button class="btn btn-sm btn-soft" id="tf-import">⚡ Faaliyetlerden İçe Aktar</button>
@@ -5688,7 +6563,7 @@ window.NizamViewTemgundrap = (() => {
             </div>
           </div>
           <div class="muted small mt-8">
-            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${totalStrength(op.strength)} kişi · ${fmtDtg(op.startAt)} → ${fmtDtg(op.endAt)}
+            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${totalStrength(op.strength)} kişi · ${DOM.esc(fmtDtg(op.startAt))} → ${DOM.esc(fmtDtg(op.endAt))}
           </div>
           <div class="small mt-8">${DOM.esc(op.description)}</div>
         </div>`).join('') || '<div class="empty-state">Henüz operasyon eklenmedi. "Faaliyetlerden İçe Aktar" butonuna tıklayarak bugünkü faaliyetleri otomatik dönüştürebilirsiniz.</div>'}
@@ -5710,7 +6585,15 @@ window.NizamViewTemgundrap = (() => {
 
     root.querySelector('#tf-back').onclick = () => { editingDoc = null; render(root, app); };
     root.querySelector('#tf-unit').oninput = (e) => { doc.unitTitle = e.target.value; };
-    root.querySelector('#tf-date').onchange = (e) => { doc.date = e.target.value; renderForm(root, app); };
+    root.querySelector('#tf-date').onchange = (e) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = doc.date; return; }
+      doc.date = e.target.value;
+      renderForm(root, app);
+    };
+    root.querySelector('#tf-an').oninput = (e) => { doc.approverName = e.target.value; };
+    root.querySelector('#tf-ar').oninput = (e) => { doc.approverRank = e.target.value; };
+    root.querySelector('#tf-ad').oninput = (e) => { doc.approverDuty = e.target.value; };
+    root.querySelector('#tf-draft').onchange = (e) => { doc.isDraft = e.target.checked; };
     root.querySelector('#tf-import').onclick = () => {
       const ops = convertActivitiesToOps(ST.get(), doc.date);
       if (!ops.length) { app.toast('Bu tarihte onaylı faaliyet bulunamadı.', 'warn'); return; }
@@ -5764,8 +6647,8 @@ window.NizamViewTemgundrap = (() => {
         <div class="field"><label>UZM.ÇVŞ.</label><input type="number" class="input" id="oe-uc" value="${op.strength?.specialistSergeant || 0}" /></div>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Başlama</label><input type="datetime-local" class="input" id="oe-st" value="${op.startAt}" /></div>
-        <div class="field"><label>Bitiş</label><input type="datetime-local" class="input" id="oe-en" value="${op.endAt}" /></div>
+        <div class="field"><label>Başlama</label><input type="datetime-local" class="input" id="oe-st" value="${DOM.esc(op.startAt)}" /></div>
+        <div class="field"><label>Bitiş</label><input type="datetime-local" class="input" id="oe-en" value="${DOM.esc(op.endAt)}" /></div>
       </div>
       <div class="field"><label>Açıklama</label><textarea class="textarea" id="oe-desc" style="min-height:70px">${DOM.esc(op.description)}</textarea></div>
       <button class="btn btn-primary btn-block" id="oe-ok">Uygula</button>
@@ -5792,7 +6675,7 @@ window.NizamViewTemgundrap = (() => {
     });
   }
 
-  return { render };
+  return { render, reset };
 })();
 
 
@@ -5939,7 +6822,10 @@ window.NizamModals = (() => {
       };
       box.querySelector('#bk-copy').onclick = () => {
         const json = CODEC.exportJson(ST.get());
-        navigator.clipboard?.writeText(json).then(() => app.toast('Yedek panoya kopyalandı.', 'ok'));
+        if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
+        navigator.clipboard.writeText(json)
+          .then(() => app.toast('Yedek panoya kopyalandı.', 'ok'))
+          .catch(() => app.toast('Kopyalanamadı.', 'warn'));
       };
       box.querySelector('#bk-file').onchange = (e) => {
         const f = e.target.files?.[0];
@@ -5953,7 +6839,7 @@ window.NizamModals = (() => {
         if (!parsedBackup) return;
         if (!confirm('Mevcut tarayıcı verileri bu yedek ile değiştirilecek. Onaylıyor musunuz?')) return;
         ST.replaceAll(parsedBackup.state);
-        ST.setTheme(ST.getTheme());
+        ST.syncFromSuiteStorage();
         app.closeModal();
         app.toast('Yedek başarıyla geri yüklendi.', 'ok');
         app.go('dashboard');
@@ -5962,23 +6848,33 @@ window.NizamModals = (() => {
   }
 
   function openSettings(app) {
-    const theme = ST.getTheme();
+    const suiteId = ST.getSuiteTheme();
+    const themes = window.NizamI18n.SUITE.themes;
     app.openModal('Ayarlar', `
       <div class="card">
         <strong>Hesap: admin</strong>
         <div class="muted small">Rol: Birlik Yöneticisi (Admin) · Çevrimdışı Tek Dosya Kurum Sürümü</div>
       </div>
       <div class="card mt-8">
-        <div class="card-title">Uygulama Teması</div>
-        <div class="seg-bar">
-          <button class="seg-btn ${theme === 'light' ? 'active' : ''}" id="st-light">☀️ Açık</button>
-          <button class="seg-btn ${theme === 'dark' ? 'active' : ''}" id="st-dark">🌙 Koyu</button>
+        <div class="card-title">${DOM.esc(window.NizamI18n.SUITE.suiteThemeTitle)}</div>
+        <div class="suite-theme-grid">
+          ${themes.map((t) => `
+            <button type="button" class="suite-theme-opt ${suiteId === t.id ? 'is-active' : ''}" data-st-suite="${DOM.esc(t.id)}">
+              <span class="suite-sw-dot" style="--sw:${DOM.esc(t.sw)}"></span>
+              <span>${DOM.esc(t.label)}</span>
+            </button>
+          `).join('')}
         </div>
       </div>
-      <button class="btn btn-primary btn-block mt-12" id="st-bak">💾 Tam Yedekleme (.nizam v2)</button>
+      <button class="btn btn-primary btn-block mt-12" id="st-bak">Tam Yedekleme (.nizam v2)</button>
     `, (box) => {
-      box.querySelector('#st-light').onclick = () => { ST.setTheme('light'); app.closeModal(); app.refresh(); };
-      box.querySelector('#st-dark').onclick = () => { ST.setTheme('dark'); app.closeModal(); app.refresh(); };
+      box.querySelectorAll('[data-st-suite]').forEach((btn) => {
+        btn.onclick = () => {
+          ST.setSuiteTheme(btn.getAttribute('data-st-suite'));
+          app.closeModal();
+          app.refresh();
+        };
+      });
       box.querySelector('#st-bak').onclick = () => { app.closeModal(); openBackup(app); };
     });
   }
@@ -6017,6 +6913,376 @@ window.NizamModals = (() => {
   }
 
   return { openBulkImport, openBackup, openSettings, renderPendingApprovals };
+})();
+
+
+/* === date_picker.js === */
+// Nizam Standalone v2 — Modern Custom Date Picker Popover
+window.NizamDatePicker = (() => {
+  const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  const CHEV_LEFT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+  const CHEV_RIGHT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+  const CHEV_DOWN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+
+  const MONTH_SHORT_FMT = new Intl.DateTimeFormat('tr-TR', { month: 'short', timeZone: 'UTC' });
+  const MONTHS_ABBR = Array.from({ length: 12 }, (_, m) => {
+    const raw = MONTH_SHORT_FMT.format(new Date(Date.UTC(2026, m, 1)));
+    return raw.charAt(0).toLocaleUpperCase('tr-TR') + raw.slice(1);
+  });
+
+  let popover = null;
+  let activeInput = null;
+  let view = 'days';
+  let viewYear = 2026;
+  let viewMonth = 0;
+  let initialized = false;
+
+  function labels() {
+    return (window.NizamI18n && window.NizamI18n.DATE_PICKER) || {
+      dialogLabel: 'Tarih Seçici',
+      prevMonth: 'Önceki ay',
+      nextMonth: 'Sonraki ay',
+      prevYear: 'Önceki yıl',
+      nextYear: 'Sonraki yıl',
+      prevYears: 'Önceki yıllar',
+      nextYears: 'Sonraki yıllar',
+      yesterday: 'Dün',
+      today: 'Bugün',
+      tomorrow: 'Yarın',
+      clear: 'Temizle',
+    };
+  }
+
+  function monthsFull() {
+    return (window.NizamI18n && window.NizamI18n.MONTHS_TR) || MONTHS_ABBR;
+  }
+
+  function weekdaysShort() {
+    return (window.NizamI18n && window.NizamI18n.DAYS_SHORT) || ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+  }
+
+  function todayIso() {
+    if (window.NizamDomain && typeof window.NizamDomain.todayIso === 'function') {
+      return window.NizamDomain.todayIso();
+    }
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseIso(iso) {
+    const m = ISO_RE.exec(String(iso || '').trim());
+    if (!m) return null;
+    const year = Number(m[1]);
+    const month = Number(m[2]) - 1;
+    const day = Number(m[3]);
+    const d = new Date(Date.UTC(year, month, day));
+    if (d.getUTCFullYear() !== year || d.getUTCMonth() !== month || d.getUTCDate() !== day) return null;
+    return { year, month, day };
+  }
+
+  function toIso(year, month, day) {
+    const d = new Date(Date.UTC(year, month, day));
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(d.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${dd}`;
+  }
+
+  function addDays(iso, delta) {
+    const p = parseIso(iso) || parseIso(todayIso());
+    return toIso(p.year, p.month, p.day + delta);
+  }
+
+  function isOutOfBounds(iso, min, max) {
+    if (min && ISO_RE.test(min) && iso < min) return true;
+    if (max && ISO_RE.test(max) && iso > max) return true;
+    return false;
+  }
+
+  function isDateInput(el) {
+    return (
+      el instanceof HTMLInputElement &&
+      el.type === 'date' &&
+      !el.disabled &&
+      !el.readOnly &&
+      el.dataset.nativeDate !== 'true'
+    );
+  }
+
+  function close() {
+    if (popover) {
+      popover.remove();
+      popover = null;
+    }
+    activeInput = null;
+  }
+
+  function reposition() {
+    if (!popover || !activeInput) return;
+    if (!document.contains(activeInput)) {
+      close();
+      return;
+    }
+    const rect = activeInput.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    const pad = 8;
+    const width = popRect.width || 296;
+    const height = popRect.height || 340;
+
+    let left = rect.left;
+    if (left + width > window.innerWidth - pad) {
+      left = Math.max(pad, window.innerWidth - width - pad);
+    }
+    let top = rect.bottom + 6;
+    if (top + height > window.innerHeight - pad && rect.top - height - 6 >= pad) {
+      top = rect.top - height - 6;
+    }
+    if (top + height > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - height - pad);
+    }
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
+  }
+
+  function shiftMonth(delta) {
+    const d = new Date(Date.UTC(viewYear, viewMonth + delta, 1));
+    viewYear = d.getUTCFullYear();
+    viewMonth = d.getUTCMonth();
+    render();
+  }
+
+  function commitValue(iso, closeAfter) {
+    if (!activeInput) return;
+    if (iso && isOutOfBounds(iso, activeInput.min || '', activeInput.max || '')) return;
+    const changed = activeInput.value !== iso;
+    activeInput.value = iso;
+    if (changed) {
+      activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+      activeInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (closeAfter) {
+      const prev = activeInput;
+      close();
+      if (document.contains(prev)) prev.focus();
+    }
+  }
+
+  function renderDays(selectedIso, todIso, min, max) {
+    const wkHtml = weekdaysShort()
+      .map((lbl, i) => `<div class="mdp-weekday${i >= 5 ? ' is-weekend' : ''}">${lbl}</div>`)
+      .join('');
+    const first = new Date(Date.UTC(viewYear, viewMonth, 1));
+    const offset = (first.getUTCDay() + 6) % 7;
+    const start = new Date(Date.UTC(viewYear, viewMonth, 1 - offset));
+    const cells = [];
+    for (let i = 0; i < 42; i += 1) {
+      const d = new Date(start.getTime() + i * 86400000);
+      const y = d.getUTCFullYear();
+      const m = d.getUTCMonth();
+      const day = d.getUTCDate();
+      const iso = toIso(y, m, day);
+      const cls = ['mdp-day'];
+      if (m !== viewMonth) cls.push('is-outside');
+      if (i % 7 >= 5) cls.push('is-weekend');
+      if (iso === todIso) cls.push('is-today');
+      if (iso === selectedIso) cls.push('is-selected');
+      const disabled = isOutOfBounds(iso, min, max);
+      if (disabled) cls.push('is-disabled');
+      cells.push(`<button type="button" class="${cls.join(' ')}" data-mdp-date="${iso}"${disabled ? ' disabled' : ''}>${day}</button>`);
+    }
+    return `<div class="mdp-weekdays">${wkHtml}</div><div class="mdp-days">${cells.join('')}</div>`;
+  }
+
+  function renderMonths(selectedIso, todIso) {
+    const sel = parseIso(selectedIso);
+    const tod = parseIso(todIso);
+    const cells = MONTHS_ABBR.map((lbl, m) => {
+      const cls = ['mdp-cell-btn'];
+      if (tod && tod.year === viewYear && tod.month === m) cls.push('is-current');
+      if (sel && sel.year === viewYear && sel.month === m) cls.push('is-selected');
+      return `<button type="button" class="${cls.join(' ')}" data-mdp-month="${m}">${lbl}</button>`;
+    }).join('');
+    return `<div class="mdp-grid-panel">${cells}</div>`;
+  }
+
+  function renderYears(selectedIso, todIso) {
+    const sel = parseIso(selectedIso);
+    const tod = parseIso(todIso);
+    const startYear = Math.floor(viewYear / 12) * 12;
+    const cells = Array.from({ length: 12 }, (_, idx) => {
+      const y = startYear + idx;
+      const cls = ['mdp-cell-btn'];
+      if (tod && tod.year === y) cls.push('is-current');
+      if (sel && sel.year === y) cls.push('is-selected');
+      return `<button type="button" class="${cls.join(' ')}" data-mdp-year="${y}">${y}</button>`;
+    }).join('');
+    return `<div class="mdp-grid-panel">${cells}</div>`;
+  }
+
+  function render() {
+    if (!popover || !activeInput) return;
+    const L = labels();
+    const selectedIso = parseIso(activeInput.value) ? activeInput.value : '';
+    const todIso = todayIso();
+    const min = activeInput.min || '';
+    const max = activeInput.max || '';
+
+    const titleText =
+      view === 'days'
+        ? `${monthsFull()[viewMonth]} ${viewYear}`
+        : view === 'months'
+          ? String(viewYear)
+          : `${Math.floor(viewYear / 12) * 12} – ${Math.floor(viewYear / 12) * 12 + 11}`;
+
+    const prevLabel = view === 'days' ? L.prevMonth : view === 'months' ? L.prevYear : L.prevYears;
+    const nextLabel = view === 'days' ? L.nextMonth : view === 'months' ? L.nextYear : L.nextYears;
+    const bodyHtml =
+      view === 'days'
+        ? renderDays(selectedIso, todIso, min, max)
+        : view === 'months'
+          ? renderMonths(selectedIso, todIso)
+          : renderYears(selectedIso, todIso);
+
+    const clearHtml = activeInput.required
+      ? ''
+      : `<button type="button" class="mdp-clear-btn" data-mdp-action="clear">${L.clear}</button>`;
+
+    popover.innerHTML = `
+      <div class="mdp-header">
+        <button type="button" class="mdp-nav-btn" data-mdp-action="prev" aria-label="${prevLabel}">${CHEV_LEFT}</button>
+        <button type="button" class="mdp-title-btn" data-mdp-action="cycle-view" aria-expanded="${view !== 'days'}">
+          <span>${titleText}</span>${CHEV_DOWN}
+        </button>
+        <button type="button" class="mdp-nav-btn" data-mdp-action="next" aria-label="${nextLabel}">${CHEV_RIGHT}</button>
+      </div>
+      ${bodyHtml}
+      <div class="mdp-footer">
+        <div class="mdp-quick-group">
+          <button type="button" class="mdp-quick-btn" data-mdp-quick="-1">${L.yesterday}</button>
+          <button type="button" class="mdp-quick-btn is-primary" data-mdp-quick="0">${L.today}</button>
+          <button type="button" class="mdp-quick-btn" data-mdp-quick="1">${L.tomorrow}</button>
+        </div>
+        ${clearHtml}
+      </div>
+    `;
+
+    popover.onclick = (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.mdpAction;
+      if (action === 'prev') {
+        if (view === 'days') shiftMonth(-1);
+        else { viewYear -= view === 'months' ? 1 : 12; render(); }
+        return;
+      }
+      if (action === 'next') {
+        if (view === 'days') shiftMonth(1);
+        else { viewYear += view === 'months' ? 1 : 12; render(); }
+        return;
+      }
+      if (action === 'cycle-view') {
+        view = view === 'days' ? 'months' : view === 'months' ? 'years' : 'days';
+        render();
+        return;
+      }
+      if (action === 'clear') { commitValue('', true); return; }
+      if (btn.dataset.mdpDate) { commitValue(btn.dataset.mdpDate, true); return; }
+      if (btn.dataset.mdpMonth !== undefined) { viewMonth = Number(btn.dataset.mdpMonth); view = 'days'; render(); return; }
+      if (btn.dataset.mdpYear !== undefined) { viewYear = Number(btn.dataset.mdpYear); view = 'months'; render(); return; }
+      if (btn.dataset.mdpQuick !== undefined) { commitValue(addDays(todIso, Number(btn.dataset.mdpQuick)), true); }
+    };
+    reposition();
+  }
+
+  function open(input) {
+    close();
+    activeInput = input;
+    view = 'days';
+    const parsed = parseIso(input.value) || parseIso(todayIso());
+    viewYear = parsed.year;
+    viewMonth = parsed.month;
+
+    const el = document.createElement('div');
+    el.className = 'mdp-popover';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', labels().dialogLabel);
+    el.dataset.mdpFor = input.id || '';
+    el.addEventListener('mousedown', (ev) => ev.preventDefault());
+
+    const host = input.closest('dialog[open]') || document.body;
+    host.appendChild(el);
+    popover = el;
+    render();
+    reposition();
+    requestAnimationFrame(() => el.classList.add('is-open'));
+  }
+
+  function init() {
+    if (initialized) return;
+    initialized = true;
+
+    document.addEventListener('click', (e) => {
+      if (popover && e.target instanceof Node && popover.contains(e.target)) return;
+      if (isDateInput(e.target)) {
+        e.preventDefault();
+        if (activeInput === e.target && popover) { close(); return; }
+        e.target.focus();
+        open(e.target);
+        return;
+      }
+      if (popover) close();
+    }, true);
+
+    document.addEventListener('keydown', (e) => {
+      if (popover && e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        const prev = activeInput;
+        close();
+        if (prev && document.contains(prev)) prev.focus();
+        return;
+      }
+      if (isDateInput(e.target)) {
+        if (e.key === ' ' || e.key === 'Enter' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) {
+          e.preventDefault();
+          open(e.target);
+          return;
+        }
+      }
+      if (!popover || !activeInput || view !== 'days') return;
+      if (e.target instanceof Node && !popover.contains(e.target)) return;
+
+      const deltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      if (e.key in deltas) {
+        e.preventDefault();
+        const base = parseIso(activeInput.value) ? activeInput.value : todayIso();
+        const next = addDays(base, deltas[e.key]);
+        commitValue(next, false);
+        const p = parseIso(next);
+        if (p) { viewYear = p.year; viewMonth = p.month; render(); }
+      } else if (e.key === 'PageUp') {
+        e.preventDefault(); shiftMonth(-1);
+      } else if (e.key === 'PageDown') {
+        e.preventDefault(); shiftMonth(1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault(); close();
+      }
+    }, true);
+
+    document.addEventListener('input', (e) => {
+      if (!popover || e.target !== activeInput) return;
+      const p = parseIso(activeInput.value);
+      if (p) { viewYear = p.year; viewMonth = p.month; render(); }
+    }, true);
+
+    window.addEventListener('resize', reposition);
+    window.addEventListener('scroll', reposition, true);
+  }
+
+  return { init, open, close };
 })();
 
 
@@ -6060,16 +7326,26 @@ window.NizamApp = (() => {
     if (onBind) onBind(host.querySelector('#m-body'));
   }
 
+  const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const SAVE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
   function renderTopbar() {
+    const suite = window.NizamI18n.SUITE;
     const lastIso = ST.getPref('nizam_last_backup_iso', null);
     const fresh = lastIso && ((Date.now() - new Date(lastIso).getTime()) / 86400000) <= 7;
     const pill = document.getElementById('btn-top-backup');
     if (pill) {
       pill.className = `btn btn-sm ${fresh ? 'btn-ok' : 'btn-warn'}`;
-      pill.textContent = fresh ? '✓ Yedek' : '💾 Yedek Al';
+      pill.innerHTML = `${fresh ? CHECK_SVG : SAVE_SVG}<span>${DOM.esc(fresh ? suite.backupFresh : suite.backupTake)}</span>`;
     }
     const sub = document.getElementById('brand-sub');
     if (sub) sub.textContent = `${DOM.fmtDateTr(DOM.todayIso())} · Yönetici`;
+    const activeSuite = ST.getSuiteTheme();
+    document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+      const active = btn.getAttribute('data-suite-sw') === activeSuite;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
   }
 
   function renderCurrent() {
@@ -6100,6 +7376,9 @@ window.NizamApp = (() => {
   }
 
   function go(route, params = {}) {
+    if (current.route === 'temgundrap' && route !== 'temgundrap') {
+      window.NizamViewTemgundrap?.reset?.();
+    }
     if (current.route !== route || JSON.stringify(current.params) !== JSON.stringify(params)) {
       historyStack.push(current);
       if (historyStack.length > 30) historyStack.shift();
@@ -6109,18 +7388,44 @@ window.NizamApp = (() => {
   }
 
   function back() {
-    current = historyStack.pop() || { route: 'dashboard', params: {} };
+    const next = historyStack.pop() || { route: 'dashboard', params: {} };
+    if (current.route === 'temgundrap' && next.route !== 'temgundrap') {
+      window.NizamViewTemgundrap?.reset?.();
+    }
+    current = next;
     renderCurrent();
   }
 
   function boot() {
+    if (!window.name) window.name = window.NizamI18n.SUITE.windowName;
     ST.load();
-    ST.setTheme(ST.getTheme());
+    ST.syncFromSuiteStorage();
     const api = { go, back, refresh: renderCurrent, toast, openModal, closeModal };
     document.getElementById('btn-brand-home')?.addEventListener('click', () => { historyStack.length = 0; go('dashboard'); });
     document.getElementById('btn-top-backup')?.addEventListener('click', () => window.NizamModals.openBackup(api));
     document.getElementById('btn-top-settings')?.addEventListener('click', () => window.NizamModals.openSettings(api));
+    document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ST.setSuiteTheme(btn.getAttribute('data-suite-sw'));
+        renderCurrent();
+      });
+    });
+    const syncExternalTheme = () => {
+      if (ST.syncFromSuiteStorage()) renderCurrent();
+    };
+    window.addEventListener('storage', (e) => {
+      if (e.key === window.NizamI18n.SUITE.themeKey && e.newValue) {
+        ST.setSuiteTheme(e.newValue, { persistSuite: false });
+        renderCurrent();
+      }
+    });
+    window.addEventListener('focus', syncExternalTheme);
+    window.addEventListener('pageshow', syncExternalTheme);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncExternalTheme();
+    });
     window.addEventListener('resize', () => { if (current.route === 'monthly-matrix') renderCurrent(); });
+    if (window.NizamDatePicker) window.NizamDatePicker.init();
     renderCurrent();
   }
 

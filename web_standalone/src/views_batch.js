@@ -87,7 +87,10 @@
         </div>
       `;
       root.querySelector('#mb-back').onclick = () => app.back();
-      root.querySelector('#mb-ym').onchange = (e) => { ym = e.target.value; deselectedDays.clear(); draw(); };
+      root.querySelector('#mb-ym').onchange = (e) => {
+        if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = ym; return; }
+        ym = e.target.value; deselectedDays.clear(); draw();
+      };
       root.querySelector('#mb-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
       root.querySelector('#mb-time').oninput = (e) => { timeRange = e.target.value; };
       root.querySelector('#mb-x').onchange = (e) => { applyX = e.target.checked; draw(); };
@@ -131,7 +134,11 @@
     let style = prefs.style;
     let excludeSummary = !prefs.includeSummaryInPrint;
     let fitSingle = prefs.fitSinglePage;
-    const groups = ST.getJsonPref('daily_output_groups_v1', I18N.OFFICIAL.defaultDailyGroups);
+    const rawGroups = ST.getJsonPref('daily_output_groups_v1', null);
+    const validGroups = Array.isArray(rawGroups)
+      ? rawGroups.filter((g) => g && typeof g === 'object' && !Array.isArray(g) && typeof g.name === 'string' && Array.isArray(g.include))
+      : [];
+    const groups = validGroups.length ? validGroups : I18N.OFFICIAL.defaultDailyGroups;
     const disabledGroups = new Set();
 
     const getDates = (s, e) => {
@@ -215,8 +222,14 @@
         </div>
       `;
       root.querySelector('#db-back').onclick = () => app.back();
-      root.querySelector('#db-sdate').onchange = (e) => { startDate = e.target.value; if (endDate < startDate) endDate = startDate; draw(); };
-      root.querySelector('#db-edate').onchange = (e) => { endDate = e.target.value; draw(); };
+      root.querySelector('#db-sdate').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = startDate; return; }
+        startDate = e.target.value; if (endDate < startDate) endDate = startDate; draw();
+      };
+      root.querySelector('#db-edate').onchange = (e) => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = endDate; return; }
+        endDate = e.target.value; draw();
+      };
       root.querySelector('#db-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
       root.querySelector('#db-time').oninput = (e) => { timeRange = e.target.value; };
       root.querySelector('#db-sig').onchange = (e) => { includeSig = e.target.checked; };

@@ -13,7 +13,9 @@ window.NizamRoster = (() => {
   function getPrintPrefs() {
     const st = window.NizamStore;
     if (!st || !st.getJsonPref) return { ...DEFAULT_PRINT_PREFS };
-    return { ...DEFAULT_PRINT_PREFS, ...(st.getJsonPref(PRINT_PREFS_KEY, DEFAULT_PRINT_PREFS) || {}) };
+    const raw = st.getJsonPref(PRINT_PREFS_KEY, null);
+    const safe = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    return { ...DEFAULT_PRINT_PREFS, ...safe };
   }
 
   function savePrintPrefs(patch) {
