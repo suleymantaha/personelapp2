@@ -24,8 +24,14 @@ class MonthlyBatchFileWriter {
     String? pickerConfirmLabel,
     String? folderName,
   }) async {
-    if (files.isEmpty || kIsWeb) return null;
+    if (files.isEmpty) return null;
     final safeSubFolder = p.basename(folderName ?? 'Birlesik_Cikti_$yearMonth');
+
+    if (kIsWeb) {
+      final zipBytes = MonthlyBatchRosterExporter.buildZipBytes(files);
+      final saved = await saveRosterToDevice('$safeSubFolder.zip', zipBytes);
+      return saved.name;
+    }
 
     if (supportsDirectoryPicker) {
       final selected = await getDirectoryPath(

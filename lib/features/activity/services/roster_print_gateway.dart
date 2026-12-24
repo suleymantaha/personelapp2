@@ -27,7 +27,7 @@ class RosterPrintGateway {
       throw StateError('Cannot print a PDF without pages.');
     }
 
-    if (_android ?? defaultTargetPlatform == TargetPlatform.android) {
+    if (_android ?? (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)) {
       try {
         await _channel.invokeMethod<void>('printPdf', {
           'name': name,
