@@ -1771,10 +1771,30 @@ window.NizamMatrix = (() => {
 
 
 /* === roster_engine.js === */
-// Nizam Standalone v2 — Official Roster Engine (Exact Flutter PDF/Print Pagination, Vertical Block Merge, Excel MergeDown, PNG, WhatsApp)
+// Nizam Standalone v2 — Official Roster Engine (Rows, Pagination, Single & Batch A4 Print, WhatsApp)
 window.NizamRoster = (() => {
   const I18N = window.NizamI18n;
   const DOM = window.NizamDomain;
+
+  const PRINT_PREFS_KEY = 'roster_print_prefs_v1';
+  const DEFAULT_PRINT_PREFS = {
+    style: 'verticalBlock',
+    includeSummaryInPrint: false, // Flutter Print_Area rule: trailing info/summary rows excluded from print
+    includeFooterInfo: false,     // Clean official sheet without "Nizam ile hazırlandı" clutter
+    fitSinglePage: true,          // Auto-fit up to ~40 rows onto 1 A4 page (no 1-2 row spillover)
+  };
+
+  function getPrintPrefs() {
+    const st = window.NizamStore;
+    if (!st || !st.getJsonPref) return { ...DEFAULT_PRINT_PREFS };
+    return { ...DEFAULT_PRINT_PREFS, ...(st.getJsonPref(PRINT_PREFS_KEY, DEFAULT_PRINT_PREFS) || {}) };
+  }
+
+  function savePrintPrefs(patch) {
+    const next = { ...getPrintPrefs(), ...patch };
+    window.NizamStore?.setJsonPref?.(PRINT_PREFS_KEY, next);
+    return next;
+  }
 
   function formatOfficialTitle(dateIso, timeRange) {
     const tr = timeRange && timeRange.trim() ? ` (${timeRange.trim()} SAATLERİ ARASI)` : '';
@@ -1865,26 +1885,28 @@ window.NizamRoster = (() => {
     return lines;
   }
 
-  function downloadBlob(content, filename, mime) {
-    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-  }
-
-  // Exact Flutter pdf_roster_pagination.dart page chunking so merged blocks never split across pages without labels
-  function paginateRows(rows, includeSignatures) {
-    if (!rows.length) return [[]];
+  // Exact Flutter pdf_roster_pagination.dart + excel_xlsx_pagination.dart chunking
+  function paginateRows(rows, { includeSignatures = false, includeSummaryInPrint = false, fitSinglePage = true } = {}) {
+    if (!rows.length) return { pages: [[]], compact: false, breaks: [] };
+    const closingReserve = includeSignatures ? 7 : (includeSummaryInPrint ? 8 : 0);
+    const singlePageCap = fitSinglePage ? (44 - closingReserve) : (38 - closingReserve);
     const maxPerPage = 44;
-    const closingReserve = includeSignatures ? 7 : 8;
     const minTail = 5;
     const closingKeep = includeSignatures && rows.length > 1 ? 2 : 1;
 
-    if (rows.length <= maxPerPage - closingReserve) return [rows];
+    if (rows.length <= singlePageCap) {
+      return { pages: [rows], compact: rows.length > 34 - closingReserve, breaks: [] };
+    }
+
+    const unitBlocks = computeBlocks(rows, sameUnit);
+    const dutyBlocks = computeBlocks(rows, sameDuty);
+    const insideMerge = new Set();
+    for (let i = 1; i < rows.length; i++) {
+      if (unitBlocks[i].first < i || (isSpecialDuty(rows[i]) && dutyBlocks[i].first < i)) insideMerge.add(i);
+    }
 
     const pages = [];
+    const breaks = [];
     let start = 0;
     while (start < rows.length) {
       const rem = rows.length - start;
@@ -1892,24 +1914,32 @@ window.NizamRoster = (() => {
         pages.push(rows.slice(start));
         break;
       }
-      const stop = rows.length - closingKeep;
+      const stop = Math.max(start + 1, rows.length - closingKeep);
       let end = Math.min(start + maxPerPage, stop);
-      // Avoid tiny final page (<5 rows): rebalance last two pages
+
+      // Prefer breaking on a unit/duty block boundary within last 6 rows
+      for (let cand = end; cand >= Math.max(start + 15, end - 6); cand--) {
+        if (!insideMerge.has(cand)) { end = cand; break; }
+      }
+
+      // Avoid tiny final page (<5 rows): rebalance last two pages cleanly
       if (rows.length - end < minTail && rem <= (maxPerPage * 2 - closingReserve)) {
         const split = start + Math.ceil(rem / 2);
         if (split - start <= maxPerPage && (rows.length - split) <= maxPerPage - closingReserve) {
           pages.push(rows.slice(start, split));
+          breaks.push(split);
           pages.push(rows.slice(split));
           break;
         }
       }
       pages.push(rows.slice(start, end));
+      breaks.push(end);
       start = end;
     }
-    return pages;
+    return { pages, compact: true, breaks };
   }
 
-  function buildPageTableHtml(pageRows, { style, mergeGroups }) {
+  function buildPageTableHtml(pageRows, { style, mergeGroups, compact }) {
     const unitBlocks = computeBlocks(pageRows, sameUnit);
     const dutyBlocks = computeBlocks(pageRows, sameDuty);
 
@@ -1946,7 +1976,7 @@ window.NizamRoster = (() => {
       </tr>`;
     }
 
-    return `<table class="rp-tbl">
+    return `<table class="rp-tbl ${compact ? 'rp-compact' : ''}">
       <thead>
         <tr>
           <th style="width:7%;">S. NU</th>
@@ -1960,64 +1990,88 @@ window.NizamRoster = (() => {
     </table>`;
   }
 
-  function buildPrintHtml({ title, rows, signers, style = 'verticalBlock', includeSignatures = true, dateIso = '' }) {
-    // Exact Flutter rule: pdf_roster_pagination.dart:40 -> mergeCells: signers == null
+  const PRINT_CSS = `<style>
+    .rp-page{font-family:Roboto,Arial,sans-serif;color:#000;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;min-height:262mm;page-break-inside:avoid;}
+    .rp-break{page-break-after:always;break-after:page;}
+    .rp-title{background:#E0E0E0;border:0.8px solid #333;padding:4px 8px;text-align:center;font-weight:700;font-size:10pt;margin-bottom:4px;}
+    .rp-tbl{width:100%;border-collapse:collapse;font-size:8.6pt;border:0.6px solid #333;}
+    .rp-tbl th{background:#D9D9D9;font-weight:700;font-size:8.8pt;border:0.6px solid #333;padding:2.5px 4px;text-align:center;}
+    .rp-tbl td{border:0.6px solid #333;padding:1.5px 4px;vertical-align:middle;line-height:1.22;}
+    .rp-tbl.rp-compact{font-size:8pt;}
+    .rp-tbl.rp-compact td{padding:1px 3.5px;line-height:1.15;}
+    .rp-foot{display:flex;justify-content:space-between;font-size:7.8pt;color:#555;padding-top:3px;}
+  </style>`;
+
+  function buildRosterPagesHtml(opts, isLastItem = true) {
+    const prefs = getPrintPrefs();
+    const {
+      title, rows, signers,
+      style = prefs.style,
+      includeSignatures = false,
+      includeSummaryInPrint = prefs.includeSummaryInPrint,
+      includeFooterInfo = prefs.includeFooterInfo,
+      fitSinglePage = prefs.fitSinglePage,
+      dateIso = '',
+    } = opts;
+    // Exact Flutter rule: verticalBlock merges BİRLİĞİ & HAZIR KITA/GÜLÜŞKÜR when unsigned
     const mergeGroups = !includeSignatures && style === 'verticalBlock';
-    const pages = paginateRows(rows, includeSignatures);
+    const { pages, compact } = paginateRows(rows, { includeSignatures, includeSummaryInPrint, fitSinglePage });
     const totalPages = pages.length;
 
     let closingHtml = '';
     if (includeSignatures && signers && signers.length >= 2) {
-      closingHtml = `<div style="display:flex;justify-content:space-between;margin-top:16px;">
-        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:9pt;line-height:1.3;">
+      closingHtml = `<div style="display:flex;justify-content:space-between;margin-top:14px;">
+        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:8.8pt;line-height:1.28;">
           <div style="font-weight:700;">${DOM.esc(s.title)}</div>
-          <div style="height:24px;"></div>
+          <div style="height:22px;"></div>
           <div style="font-weight:700;">${DOM.esc(s.name)}</div>
           <div>${DOM.esc(s.rank)}</div>
           <div>${DOM.esc(s.role)}</div>
         </div>`).join('')}
       </div>`;
-    } else {
+    } else if (!includeSignatures && includeSummaryInPrint) {
       const sum = computeRankSummary(rows);
       const boxes = [
         { label: 'HAZIR KITA', lines: formatBucketLines(sum.hazirKita) },
         { label: 'GÜLÜŞKÜR', lines: formatBucketLines(sum.guluskur) },
         { label: 'Diğer Tüm Personel', lines: formatBucketLines(sum.diger) },
       ];
-      closingHtml = `<div style="margin-top:10px;">
-        <div style="font-size:9pt;font-weight:700;margin-bottom:4px;">Rütbe İcmali</div>
+      closingHtml = `<div style="margin-top:8px;">
+        <div style="font-size:8.8pt;font-weight:700;margin-bottom:3px;">Rütbe İcmali</div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          ${boxes.map((b) => `<div style="border:0.8px solid #333;font-size:8.5pt;">
-            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:3px 4px;border-bottom:0.8px solid #333;">${b.label}</div>
-            <div style="padding:4px 6px;line-height:1.35;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:2px;' : ''}">${l}</div>`).join('')}</div>
+          ${boxes.map((b) => `<div style="border:0.8px solid #333;font-size:8pt;">
+            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:2.5px 4px;border-bottom:0.8px solid #333;">${b.label}</div>
+            <div style="padding:3px 5px;line-height:1.3;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:2px;' : ''}">${l}</div>`).join('')}</div>
           </div>`).join('')}
         </div>
       </div>`;
     }
 
-    const pagesHtml = pages.map((pageRows, pIdx) => {
-      const isLast = pIdx === totalPages - 1;
-      return `<div class="rp-page" style="${isLast ? '' : 'page-break-after:always;'}">
+    return pages.map((pageRows, pIdx) => {
+      const isVeryLast = isLastItem && pIdx === totalPages - 1;
+      const isLastOfDoc = pIdx === totalPages - 1;
+      return `<div class="rp-page${isVeryLast ? '' : ' rp-break'}">
         <div>
           <div class="rp-title">${DOM.esc(title)}</div>
-          ${buildPageTableHtml(pageRows, { style, mergeGroups })}
-          ${isLast ? closingHtml : ''}
+          ${buildPageTableHtml(pageRows, { style, mergeGroups, compact })}
+          ${isLastOfDoc ? closingHtml : ''}
         </div>
         <div class="rp-foot">
-          <span>${includeSignatures ? '' : 'Nizam ile hazırlandı'}</span>
+          <span>${includeFooterInfo && !includeSignatures ? 'Nizam ile hazırlandı' : ''}</span>
           <span>Sayfa ${pIdx + 1} / ${totalPages}${dateIso ? ' · ' + DOM.fmtDateTr(dateIso) : ''}</span>
         </div>
       </div>`;
     }).join('');
+  }
 
-    return `<style>
-      .rp-page{font-family:Roboto,Arial,sans-serif;color:#000;min-height:268mm;display:flex;flex-direction:column;justify-content:space-between;}
-      .rp-title{background:#E0E0E0;border:0.8px solid #333;padding:5px 8px;text-align:center;font-weight:700;font-size:10.5pt;margin-bottom:5px;}
-      .rp-tbl{width:100%;border-collapse:collapse;font-size:8.8pt;border:0.6px solid #333;}
-      .rp-tbl th{background:#D9D9D9;font-weight:700;font-size:9pt;border:0.6px solid #333;padding:3px 4px;text-align:center;}
-      .rp-tbl td{border:0.6px solid #333;padding:1.5px 4px;vertical-align:middle;line-height:1.25;}
-      .rp-foot{display:flex;justify-content:space-between;font-size:8pt;color:#555;padding-top:4px;}
-    </style>${pagesHtml}`;
+  function buildPrintHtml(opts) {
+    return PRINT_CSS + buildRosterPagesHtml(opts, true);
+  }
+
+  function buildBatchPrintHtml(items) {
+    const valid = (items || []).filter((it) => it && it.rows && it.rows.length > 0);
+    if (!valid.length) return '';
+    return PRINT_CSS + valid.map((it, idx) => buildRosterPagesHtml(it, idx === valid.length - 1)).join('');
   }
 
   function printHtml(html, landscape = false) {
@@ -2027,33 +2081,107 @@ window.NizamRoster = (() => {
       host.id = 'print-host';
       document.body.appendChild(host);
     }
-    const pageRule = landscape ? '<style>@page{size:A4 landscape;margin:8mm;}</style>' : '<style>@page{size:A4 portrait;margin:7mm 8mm;}</style>';
+    const pageRule = landscape
+      ? '<style>@page{size:A4 landscape;margin:7mm;}</style>'
+      : '<style>@page{size:A4 portrait;margin:6mm 7mm;}</style>';
     host.innerHTML = pageRule + html;
     window.print();
   }
 
   function printOfficialRoster(opts) { printHtml(buildPrintHtml(opts), false); }
+  function printBatchRosters(items) {
+    const html = buildBatchPrintHtml(items);
+    if (html) printHtml(html, false);
+  }
+
+  function generateWhatsAppText({ title, rows }) {
+    const padR = (s, n) => String(s || '').padEnd(n, ' ');
+    return [
+      '==============================================', title,
+      '==============================================',
+      'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER',
+      '----------------------------------------------------------------------',
+      ...rows.map((r) => `${padR(r.sNu, 4)} | ${padR(r.birligi, 16)} | ${padR(r.rutbe, 12)} | ${padR(r.adSoyad, 21)} | ${r.diger || ''}`),
+      '==============================================',
+    ].join('\n');
+  }
+
+  return {
+    getPrintPrefs, savePrintPrefs,
+    formatOfficialTitle, buildRosterRows, computeBlocks,
+    isSpecialDuty, sameUnit, sameDuty, computeRankSummary, formatBucketLines,
+    paginateRows, buildPrintHtml, buildBatchPrintHtml,
+    printHtml, printOfficialRoster, printBatchRosters, generateWhatsAppText,
+  };
+})();
+
+
+/* === roster_exporters.js === */
+// Nizam Standalone v2 — Excel SpreadsheetML (with Print_Area excluding summary rows, Print_Titles, PageBreaks) & Canvas PNG Exporters
+(() => {
+  const ROS = window.NizamRoster;
 
   function xmlEsc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function buildRosterWorksheetXml(sheetName, { title, rows, signers, includeSignatures = true }) {
-    const safeName = sheetName.replace(/[\\/*?:[\]]/g, '_').slice(0, 31) || 'Liste';
+  function downloadBlob(content, filename, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  // Exact Flutter excel_xlsx_military_generator + excel_xlsx_support rules:
+  // 1) Print_Area covers ONLY rows 1..lastPrintRow (table + optional signatures) — trailing 3-box summary is NEVER printed!
+  // 2) Print_Titles repeats R1:R2 on every printed page.
+  // 3) Single-page rosters fit 1x1 automatically; multi-page rosters use FitWidth=1 + explicit RowBreaks without splitting merged labels.
+  function buildRosterWorksheetXml(sheetName, opts) {
+    const { title, rows, signers, includeSignatures = true, fitSinglePage = true } = opts;
+    const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').slice(0, 31) || 'Liste';
+    const escName = xmlEsc(safeName.replace(/'/g, "''"));
     const mergeCells = !includeSignatures;
-    const unitBlocks = computeBlocks(rows, sameUnit);
-    const dutyBlocks = computeBlocks(rows, sameDuty);
-    const sum = computeRankSummary(rows);
+    const sum = ROS.computeRankSummary(rows);
+
+    const { pages, compact, breaks } = ROS.paginateRows(rows, {
+      includeSignatures,
+      includeSummaryInPrint: false, // Excel NEVER prints summary rows
+      fitSinglePage,
+    });
+    const breakSet = new Set(breaks);
+
+    // Split vertical merge blocks at page breaks so every printed page repeats the unit/duty label cleanly
+    const sameUnitNoBreak = (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameUnit(a, b);
+    const sameDutyNoBreak = (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameDuty(a, b);
+
+    const computeSplitBlocks = (pred) => {
+      const blocks = new Array(rows.length);
+      for (let first = 0; first < rows.length;) {
+        let last = first;
+        while (last + 1 < rows.length && pred(rows[first], rows[last + 1], last + 1)) last++;
+        const b = { first, last };
+        for (let i = first; i <= last; i++) blocks[i] = b;
+        first = last + 1;
+      }
+      return blocks;
+    };
+
+    const unitBlocks = computeSplitBlocks(sameUnitNoBreak);
+    const dutyBlocks = computeSplitBlocks(sameDutyNoBreak);
+    const rowH = compact ? 15.5 : 17.5;
 
     let rXml = `<Row ss:Height="30"><Cell ss:MergeAcross="4" ss:StyleID="title"><Data ss:Type="String">${xmlEsc(title)}</Data></Cell></Row>`;
     rXml += `<Row ss:Height="22">${['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'].map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>`;
+    let rowCount = 2;
 
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i];
       const uBlk = unitBlocks[i];
       const dBlk = dutyBlocks[i];
       const uSpan = mergeCells && uBlk.last > uBlk.first;
-      const dSpan = mergeCells && isSpecialDuty(r) && dBlk.last > dBlk.first;
+      const dSpan = mergeCells && ROS.isSpecialDuty(r) && dBlk.last > dBlk.first;
 
       let c2 = '';
       if (!uSpan || i === uBlk.first) {
@@ -2063,34 +2191,51 @@ window.NizamRoster = (() => {
       let c5 = '';
       if (!dSpan || i === dBlk.first) {
         const md = dSpan ? ` ss:MergeDown="${dBlk.last - dBlk.first}"` : '';
-        const sid = isSpecialDuty(r) ? 'cellCB' : 'cell';
+        const sid = ROS.isSpecialDuty(r) ? 'cellCB' : 'cell';
         c5 = `<Cell ss:Index="5"${md} ss:StyleID="${sid}"><Data ss:Type="String">${xmlEsc(r.diger || '')}</Data></Cell>`;
       }
-      rXml += `<Row ss:Height="17">
+      rXml += `<Row ss:Height="${rowH}">
         <Cell ss:Index="1" ss:StyleID="cellC"><Data ss:Type="Number">${r.sNu}</Data></Cell>
         ${c2}
         <Cell ss:Index="3" ss:StyleID="cellC"><Data ss:Type="String">${xmlEsc(r.rutbe)}</Data></Cell>
         <Cell ss:Index="4" ss:StyleID="cellB"><Data ss:Type="String">${xmlEsc(r.adSoyad)}</Data></Cell>
         ${c5}
       </Row>`;
+      rowCount++;
     }
 
     if (includeSignatures && signers && signers.length >= 2) {
       rXml += `<Row ss:Height="14"></Row>`;
-      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].title)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].title)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="18"><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].title)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].title)}</Data></Cell></Row>`;
       rXml += `<Row ss:Height="24"></Row>`;
-      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].name)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].name)}</Data></Cell></Row>`;
-      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].rank)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].rank)}</Data></Cell></Row>`;
-      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].role)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].role)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="18"><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].name)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].name)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="17"><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].rank)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].rank)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="17"><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].role)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].role)}</Data></Cell></Row>`;
+      rowCount += 6;
     }
-    rXml += `<Row ss:Height="12"></Row>`;
-    rXml += `<Row><Cell ss:StyleID="hdr"><Data ss:Type="String">HAZIR KITA</Data></Cell><Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.hazirKita).join(' | '))}</Data></Cell><Cell ss:StyleID="hdr"><Data ss:Type="String">GÜLÜŞKÜR</Data></Cell><Cell ss:MergeAcross="1" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.guluskur).join(' | '))}</Data></Cell></Row>`;
-    rXml += `<Row><Cell ss:StyleID="hdr"><Data ss:Type="String">DİĞER PERSONEL</Data></Cell><Cell ss:MergeAcross="3" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.diger).join(' | '))}</Data></Cell></Row>`;
 
-    return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Names><NamedRange ss:Name="Print_Titles" ss:RefersTo="='${xmlEsc(safeName)}'!R1:R2"/></Names><Table>
+    // Print_Area ends right here — BEFORE the on-screen 3-box summary info rows!
+    const lastPrintRow = rowCount;
+
+    // On-screen reference summary rows (strictly outside Print_Area)
+    rXml += `<Row ss:Height="12"></Row>`;
+    rXml += `<Row ss:Height="20"><Cell ss:StyleID="hdr"><Data ss:Type="String">HAZIR KITA</Data></Cell><Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(ROS.formatBucketLines(sum.hazirKita).join(' | '))}</Data></Cell><Cell ss:StyleID="hdr"><Data ss:Type="String">GÜLÜŞKÜR</Data></Cell><Cell ss:MergeAcross="1" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(ROS.formatBucketLines(sum.guluskur).join(' | '))}</Data></Cell></Row>`;
+    rXml += `<Row ss:Height="20"><Cell ss:StyleID="hdr"><Data ss:Type="String">DİĞER PERSONEL</Data></Cell><Cell ss:MergeAcross="3" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(ROS.formatBucketLines(sum.diger).join(' | '))}</Data></Cell></Row>`;
+
+    const isSinglePage = pages.length <= 1;
+    const printXml = isSinglePage
+      ? '<FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>1</FitHeight></Print>'
+      : '<FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>';
+
+    // Excel RowBreak uses 0-based row index of the first row on the next page (2 header rows + data index)
+    const breaksXml = breaks.length
+      ? `<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel"><RowBreaks>${breaks.map((b) => `<RowBreak><Row>${b + 2}</Row></RowBreak>`).join('')}</RowBreaks></PageBreaks>`
+      : '';
+
+    return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Names><NamedRange ss:Name="Print_Area" ss:RefersTo="='${escName}'!R1C1:R${lastPrintRow}C5"/><NamedRange ss:Name="Print_Titles" ss:RefersTo="='${escName}'!R1:R2"/></Names><Table>
       <Column ss:Width="38"/><Column ss:Width="118"/><Column ss:Width="90"/><Column ss:Width="188"/><Column ss:Width="112"/>
       ${rXml}
-    </Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout x:Orientation="Portrait" x:CenterHorizontal="1"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></PageSetup><FitToPage/><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print></WorksheetOptions></Worksheet>`;
+    </Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DoNotDisplayGridlines/><PageSetup><Layout x:Orientation="Portrait" x:CenterHorizontal="1"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></PageSetup>${printXml}</WorksheetOptions>${breaksXml}</Worksheet>`;
   }
 
   function wrapSpreadsheetXml(worksheetsXml) {
@@ -2108,21 +2253,44 @@ window.NizamRoster = (() => {
 </Styles>${worksheetsXml}</Workbook>`;
   }
 
+  function buildLandscapePrintBlock(sheetName, lastRow, lastCol, repeatRows = 'R1:R1') {
+    const esc = xmlEsc(String(sheetName).replace(/'/g, "''"));
+    return {
+      names: `<Names><NamedRange ss:Name="Print_Area" ss:RefersTo="='${esc}'!R1C1:R${lastRow}C${lastCol}"/><NamedRange ss:Name="Print_Titles" ss:RefersTo="='${esc}'!${repeatRows}"/></Names>`,
+      options: `<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DoNotDisplayGridlines/><PageSetup><Layout x:Orientation="Landscape" x:CenterHorizontal="1"/><PageMargins x:Bottom="0.3" x:Left="0.25" x:Right="0.25" x:Top="0.3"/></PageSetup><FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print></WorksheetOptions>`,
+    };
+  }
+
   function exportOfficialExcel(opts, filename) {
     downloadBlob(wrapSpreadsheetXml(buildRosterWorksheetXml('Personel Listesi', opts)), filename || 'Nizam_Liste.xls', 'application/vnd.ms-excel;charset=utf-8');
   }
 
   function exportMultiSheetRosterExcel(sheets, filename) {
-    downloadBlob(wrapSpreadsheetXml(sheets.map((s) => buildRosterWorksheetXml(s.name, s)).join('')), filename || 'Birlesik_Listeler.xls', 'application/vnd.ms-excel;charset=utf-8');
+    const used = new Set();
+    const xml = sheets.map((s, idx) => {
+      let base = String(s.name || `Liste_${idx + 1}`).replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim() || `Liste_${idx + 1}`;
+      if (base.length > 31) base = base.slice(0, 31).trim();
+      let safe = base, n = 2;
+      while (used.has(safe.toUpperCase())) {
+        const tag = `_${n++}`;
+        safe = `${base.slice(0, 31 - tag.length).trim()}${tag}`;
+      }
+      used.add(safe.toUpperCase());
+      return buildRosterWorksheetXml(safe, s);
+    }).join('');
+    downloadBlob(wrapSpreadsheetXml(xml), filename || 'Birlesik_Listeler.xls', 'application/vnd.ms-excel;charset=utf-8');
   }
 
-  function exportOfficialPng({ title, rows, signers, includeSignatures = true }, filename) {
+  function exportOfficialPng(opts, filename) {
+    const prefs = ROS.getPrintPrefs();
+    const { title, rows, signers, includeSignatures = true, includeSummaryInPrint = prefs.includeSummaryInPrint } = opts;
     const mergeCells = !includeSignatures;
-    const unitBlocks = computeBlocks(rows, sameUnit);
-    const dutyBlocks = computeBlocks(rows, sameDuty);
+    const unitBlocks = ROS.computeBlocks(rows, ROS.sameUnit);
+    const dutyBlocks = ROS.computeBlocks(rows, ROS.sameDuty);
     const W = 1120, pad = 32, rowH = 30, hdrH = 34, titleH = 58;
-    const sum = computeRankSummary(rows);
-    const H = Math.min(pad * 2 + titleH + hdrH + rows.length * rowH + (includeSignatures ? 130 : 0) + 148, 16000);
+    const sum = ROS.computeRankSummary(rows);
+    const showSum = !includeSignatures && includeSummaryInPrint;
+    const H = Math.min(pad * 2 + titleH + hdrH + rows.length * rowH + (includeSignatures ? 130 : 0) + (showSum ? 132 : 12), 16000);
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
@@ -2151,7 +2319,6 @@ window.NizamRoster = (() => {
       const ry = dataTop + idx * rowH;
       if (ry + rowH > H - 20) return;
       ctx.strokeStyle = '#555'; ctx.lineWidth = 0.8;
-      // Col 0, 2, 3 always per row
       [0, 2, 3].forEach((ci) => {
         ctx.strokeRect(colX[ci], ry, cols[ci], rowH);
         ctx.fillStyle = '#000';
@@ -2160,7 +2327,6 @@ window.NizamRoster = (() => {
         const txt = ci === 0 ? String(r.sNu) : ci === 2 ? r.rutbe : r.adSoyad;
         ctx.fillText(txt.slice(0, 40), ci === 3 ? colX[ci] + 8 : colX[ci] + cols[ci] / 2, ry + rowH / 2);
       });
-      // Col 1 (BİRLİĞİ)
       const ub = unitBlocks[idx];
       if (!mergeCells || idx === ub.first) {
         const bh = mergeCells ? (ub.last - ub.first + 1) * rowH : rowH;
@@ -2168,9 +2334,8 @@ window.NizamRoster = (() => {
         ctx.fillStyle = '#000'; ctx.font = 'bold 12.5px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(r.birligi.slice(0, 24), colX[1] + cols[1] / 2, ry + bh / 2);
       }
-      // Col 4 (DİĞER)
       const db = dutyBlocks[idx];
-      const sp = isSpecialDuty(r);
+      const sp = ROS.isSpecialDuty(r);
       if (!mergeCells || !sp || idx === db.first) {
         const bh = (mergeCells && sp) ? (db.last - db.first + 1) * rowH : rowH;
         ctx.strokeRect(colX[4], ry, cols[4], bh);
@@ -2192,46 +2357,31 @@ window.NizamRoster = (() => {
         ctx.font = '12.5px Roboto, Arial, sans-serif';
         ctx.fillText(s.rank, cx, y + 66); ctx.fillText(s.role, cx, y + 84);
       });
-      y += 108;
+    } else if (showSum) {
+      y += 12;
+      const boxW = (W - pad * 2 - 20) / 3;
+      [
+        { label: 'HAZIR KITA', lines: ROS.formatBucketLines(sum.hazirKita) },
+        { label: 'GÜLÜŞKÜR', lines: ROS.formatBucketLines(sum.guluskur) },
+        { label: 'Diğer Tüm Personel', lines: ROS.formatBucketLines(sum.diger) },
+      ].forEach((b, i) => {
+        const bx = pad + i * (boxW + 10);
+        ctx.strokeStyle = '#555'; ctx.strokeRect(bx, y, boxW, 110);
+        ctx.fillStyle = '#EFEFEF'; ctx.fillRect(bx, y, boxW, 24); ctx.strokeRect(bx, y, boxW, 24);
+        ctx.fillStyle = '#000'; ctx.font = 'bold 12px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(b.label, bx + boxW / 2, y + 12);
+        ctx.font = '11.5px Roboto, Arial, sans-serif'; ctx.textAlign = 'left';
+        b.lines.slice(0, 5).forEach((l, li) => ctx.fillText(l, bx + 10, y + 38 + li * 15));
+      });
     }
-
-    y += 12;
-    const boxW = (W - pad * 2 - 20) / 3;
-    [
-      { label: 'HAZIR KITA', lines: formatBucketLines(sum.hazirKita) },
-      { label: 'GÜLÜŞKÜR', lines: formatBucketLines(sum.guluskur) },
-      { label: 'Diğer Tüm Personel', lines: formatBucketLines(sum.diger) },
-    ].forEach((b, i) => {
-      const bx = pad + i * (boxW + 10);
-      ctx.strokeStyle = '#555'; ctx.strokeRect(bx, y, boxW, 110);
-      ctx.fillStyle = '#EFEFEF'; ctx.fillRect(bx, y, boxW, 24); ctx.strokeRect(bx, y, boxW, 24);
-      ctx.fillStyle = '#000'; ctx.font = 'bold 12px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(b.label, bx + boxW / 2, y + 12);
-      ctx.font = '11.5px Roboto, Arial, sans-serif'; ctx.textAlign = 'left';
-      b.lines.slice(0, 5).forEach((l, li) => ctx.fillText(l, bx + 10, y + 38 + li * 15));
-    });
 
     c.toBlob((blob) => { if (blob) downloadBlob(blob, filename || 'Nizam_Liste.png', 'image/png'); }, 'image/png');
   }
 
-  function generateWhatsAppText({ title, rows }) {
-    const padR = (s, n) => String(s || '').padEnd(n, ' ');
-    return [
-      '==============================================', title,
-      '==============================================',
-      'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER',
-      '----------------------------------------------------------------------',
-      ...rows.map((r) => `${padR(r.sNu, 4)} | ${padR(r.birligi, 16)} | ${padR(r.rutbe, 12)} | ${padR(r.adSoyad, 21)} | ${r.diger || ''}`),
-      '==============================================',
-    ].join('\n');
-  }
-
-  return {
-    formatOfficialTitle, buildRosterRows, computeRankSummary, formatBucketLines,
-    downloadBlob, buildPrintHtml, printHtml, printOfficialRoster,
-    exportOfficialExcel, exportMultiSheetRosterExcel, exportOfficialPng,
-    generateWhatsAppText, xmlEsc, wrapSpreadsheetXml,
-  };
+  Object.assign(ROS, {
+    xmlEsc, downloadBlob, wrapSpreadsheetXml, buildRosterWorksheetXml,
+    buildLandscapePrintBlock, exportOfficialExcel, exportMultiSheetRosterExcel, exportOfficialPng,
+  });
 })();
 
 
@@ -3163,11 +3313,8 @@ window.NizamViewArchive = (() => {
   }
 
   function openExportSheet(app, actIds, dateIso, label) {
-    const st = ST.get();
     const signers = ST.getSigners();
-    let timeRange = '';
-    let style = 'verticalBlock';
-    let includeSig = true;
+    const prefs = ROS.getPrintPrefs();
 
     app.openModal(`Çıktı Al — ${label}`, `
       <div class="field">
@@ -3181,17 +3328,21 @@ window.NizamViewArchive = (() => {
       <div class="grid-2">
         <div class="field"><label>A4 Yazdırma Stili</label>
           <select class="select" id="exp-style">
-            <option value="verticalBlock">Stil 1: Dikey Blok Mimarisi</option>
-            <option value="smartPageChunk">Stil 2: Akıllı Sayfa Kırılımı</option>
-            <option value="headerBand">Stil 3: Askeri Şerit Başlık</option>
+            <option value="verticalBlock" ${prefs.style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok Mimarisi</option>
+            <option value="smartPageChunk" ${prefs.style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+            <option value="headerBand" ${prefs.style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
           </select>
         </div>
         <div class="field"><label>Alt Blok</label>
           <select class="select" id="exp-sig">
-            <option value="0" selected>Rütbe İcmal Kutuları (Dikey Birleştirme)</option>
+            <option value="0" selected>İmzasız (Dikey Birleştirme)</option>
             <option value="1">İmzalar (TANZİM / TASDİK · Tam Çizgili)</option>
           </select>
         </div>
+      </div>
+      <div class="card" style="padding:10px;margin-bottom:10px">
+        <label class="row small" style="cursor:pointer"><input type="checkbox" id="exp-no-sum" ${!prefs.includeSummaryInPrint ? 'checked' : ''} /> Çıktı sonu bilgi/icmal satırlarını yazdırma dışı tut (Excel Print_Area dahil)</label>
+        <label class="row small mt-8" style="cursor:pointer"><input type="checkbox" id="exp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Uygun listeleri tek A4 sayfasına otomatik sığdır</label>
       </div>
       <div class="grid-2 mt-8">
         <button class="btn btn-primary" id="exp-print">🖨️ Yazdır / PDF</button>
@@ -3203,14 +3354,20 @@ window.NizamViewArchive = (() => {
       const tInp = box.querySelector('#exp-time');
       box.querySelectorAll('[data-tp]').forEach((el) => { el.onclick = () => { tInp.value = el.dataset.tp; }; });
       const getOpts = () => {
-        timeRange = tInp.value.trim();
-        style = box.querySelector('#exp-style').value;
-        includeSig = box.querySelector('#exp-sig').value === '1';
+        const timeRange = tInp.value.trim();
+        const style = box.querySelector('#exp-style').value;
+        const includeSig = box.querySelector('#exp-sig').value === '1';
+        const includeSummaryInPrint = !box.querySelector('#exp-no-sum').checked;
+        const fitSinglePage = box.querySelector('#exp-fit1').checked;
+        ROS.savePrintPrefs({ style, includeSummaryInPrint, fitSinglePage });
         const rows = ROS.buildRosterRows(ST.get(), actIds, { combinedUnit: false });
-        return { title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers, style, includeSignatures: includeSig, dateIso };
+        return {
+          title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers,
+          style, includeSignatures: includeSig, includeSummaryInPrint, fitSinglePage, dateIso,
+        };
       };
       box.querySelector('#exp-print').onclick = () => { app.closeModal(); ROS.printOfficialRoster(getOpts()); };
-      box.querySelector('#exp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.xls`); app.toast('Excel indirildi.', 'ok'); };
+      box.querySelector('#exp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
       box.querySelector('#exp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.png`); app.toast('PNG indirildi.', 'ok'); };
       box.querySelector('#exp-wa').onclick = () => {
         const txt = ROS.generateWhatsAppText(getOpts());
@@ -3519,7 +3676,7 @@ window.NizamViewArchive = (() => {
 
 
 /* === views_output.js === */
-// Nizam Standalone v2 — Output Center (2-Day Merge, 20-X Rule, Signers) + Monthly & Daily Batch
+// Nizam Standalone v2 — Output Center (2-Day Merge, 20-X Rule, Signers, Print Preferences)
 window.NizamViewOutput = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
@@ -3534,7 +3691,7 @@ window.NizamViewOutput = (() => {
   let previewMode = false;
   let ruleApplied = false;
   let timeRange = '';
-  let printStyle = 'verticalBlock';
+  let includeSig = true;
 
   function renderOutput(root, app, params = {}) {
     if (params.date && params.date !== curDate) {
@@ -3546,7 +3703,6 @@ window.NizamViewOutput = (() => {
     const curActs = st.tables.activities.filter((a) => a.tarih === curDate);
     const prevActs = st.tables.activities.filter((a) => a.tarih === prevDate);
 
-    // Clean stale selections
     selCurrent = selCurrent.filter((id) => curActs.some((a) => a.id === id));
     selPrev = selPrev.filter((id) => prevActs.some((a) => a.id === id));
     const allSelectedIds = [...selCurrent, ...selPrev];
@@ -3647,11 +3803,11 @@ window.NizamViewOutput = (() => {
 
   function renderPreview(root, app, actIds) {
     const st = ST.get();
+    const prefs = ROS.getPrintPrefs();
     const baseRows = ROS.buildRosterRows(st, actIds, { combinedUnit: true, rankOrdered: true });
     const ruleRes = MX.applyRosterMatrixXRule(st, curDate, baseRows, true);
     const activeRows = ruleApplied ? ruleRes.included : baseRows;
     const signers = ST.getSigners();
-    const title = ROS.formatOfficialTitle(curDate, timeRange);
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -3702,13 +3858,18 @@ window.NizamViewOutput = (() => {
           </div>
           <div class="field"><label>A4 Yazdırma Stili</label>
             <select class="select" id="rp-style">
-              <option value="verticalBlock" ${printStyle === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
-              <option value="smartPageChunk" ${printStyle === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
-              <option value="headerBand" ${printStyle === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
+              <option value="verticalBlock" ${prefs.style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
+              <option value="smartPageChunk" ${prefs.style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+              <option value="headerBand" ${prefs.style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
             </select>
           </div>
         </div>
-        <div class="grid-4 mt-8">
+        <div class="row mt-8" style="gap:14px">
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-sig" ${includeSig ? 'checked' : ''} /> İmza Bloğu</label>
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-nosum" ${!prefs.includeSummaryInPrint ? 'checked' : ''} /> Bilgi/İcmal Yazdırma Dışı (Print_Area)</label>
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
+        </div>
+        <div class="grid-4 mt-12">
           <button class="btn btn-primary" id="rp-print">🖨️ Yazdır / PDF</button>
           <button class="btn btn-ok" id="rp-xls">📊 Excel (.xls)</button>
           <button class="btn btn-soft" id="rp-png">🖼️ Tek PNG</button>
@@ -3731,7 +3892,10 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-toggle-rule').onclick = () => { ruleApplied = !ruleApplied; renderPreview(root, app, actIds); };
     root.querySelector('#rp-time').oninput = (e) => { timeRange = e.target.value; };
     root.querySelectorAll('[data-rtp]').forEach((el) => { el.onclick = () => { timeRange = el.dataset.rtp; renderPreview(root, app, actIds); }; });
-    root.querySelector('#rp-style').onchange = (e) => { printStyle = e.target.value; };
+    root.querySelector('#rp-style').onchange = (e) => { ROS.savePrintPrefs({ style: e.target.value }); };
+    root.querySelector('#rp-sig').onchange = (e) => { includeSig = e.target.checked; };
+    root.querySelector('#rp-nosum').onchange = (e) => { ROS.savePrintPrefs({ includeSummaryInPrint: !e.target.checked }); };
+    root.querySelector('#rp-fit1').onchange = (e) => { ROS.savePrintPrefs({ fitSinglePage: e.target.checked }); };
 
     root.querySelector('#rp-show-excl')?.addEventListener('click', () => {
       app.openModal(`Hariç Tutulan Personeller (${ruleRes.excluded.length})`, ruleRes.excluded.length
@@ -3766,16 +3930,44 @@ window.NizamViewOutput = (() => {
       });
     };
 
-    const getOpts = () => ({ title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers, style: printStyle, includeSignatures: true, dateIso: curDate });
+    const getOpts = () => {
+      const p = ROS.getPrintPrefs();
+      return {
+        title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers,
+        style: p.style, includeSignatures: includeSig,
+        includeSummaryInPrint: p.includeSummaryInPrint, fitSinglePage: p.fitSinglePage, dateIso: curDate,
+      };
+    };
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
-    root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi.', 'ok'); };
+    root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
     root.querySelector('#rp-wa').onclick = () => navigator.clipboard?.writeText(ROS.generateWhatsAppText(getOpts())).then(() => app.toast('Panoya kopyalandı.', 'ok'));
   }
 
+  return { renderOutput };
+})();
+
+
+/* === views_batch.js === */
+// Nizam Standalone v2 — Monthly Batch & Daily Range Batch Print/Excel Views (Zero Blank Pages, Managed Print_Area)
+(() => {
+  const DOM = window.NizamDomain;
+  const ST = window.NizamStore;
+  const MX = window.NizamMatrix;
+  const ROS = window.NizamRoster;
+  const I18N = window.NizamI18n;
+
   function renderMonthlyBatch(root, app, params = {}) {
     let ym = params.ym || DOM.todayIso().slice(0, 7);
     let applyX = true;
+    let includeSig = true;
+    let timeRange = '';
+    const prefs = ROS.getPrintPrefs();
+    let style = prefs.style;
+    let excludeSummary = !prefs.includeSummaryInPrint;
+    let fitSingle = prefs.fitSinglePage;
+    const deselectedDays = new Set();
+
     const draw = () => {
       const st = ST.get();
       const totalDays = MX.daysInMonth(ym);
@@ -3796,106 +3988,217 @@ window.NizamViewOutput = (() => {
         }
         plans.push({ day: d, dIso, rows, excl, cards: ids.length });
       }
+      const chosen = plans.filter((p) => !deselectedDays.has(p.day));
 
       root.innerHTML = `
         <div class="page-hdr">
           <div class="page-hdr-left">
             <button class="btn btn-icon" id="mb-back">←</button>
-            <div><h1 class="page-title">Ay Sonu Toplu Çıktı</h1><div class="page-sub">${ym} · ${plans.length} aktif gün</div></div>
+            <div><h1 class="page-title">Ay Sonu Toplu Çıktı</h1><div class="page-sub">${ym} · ${chosen.length}/${plans.length} gün seçili</div></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" id="mb-all">Tümünü Seç</button>
+            <button class="btn btn-sm" id="mb-none">Temizle</button>
           </div>
         </div>
-        <div class="card row-between">
-          <div class="row">
-            <input type="month" class="input" id="mb-ym" value="${ym}" style="width:auto" />
-            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-x" ${applyX ? 'checked' : ''} /> 20 Gün X Sınırı Uygula</label>
+        <div class="card">
+          <div class="grid-3">
+            <div class="field"><label>Ay</label><input type="month" class="input" id="mb-ym" value="${ym}" /></div>
+            <div class="field"><label>A4 Yazdırma Stili</label>
+              <select class="select" id="mb-style">
+                <option value="verticalBlock" ${style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
+                <option value="smartPageChunk" ${style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+                <option value="headerBand" ${style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
+              </select>
+            </div>
+            <div class="field"><label>Saat Aralığı (Opsiyonel)</label><input class="input" id="mb-time" value="${DOM.esc(timeRange)}" placeholder="06.00-08.00" /></div>
           </div>
-          <div class="row">
-            <button class="btn btn-ok" id="mb-xls" ${!plans.length ? 'disabled' : ''}>📊 Tek Çok-Sekmeli Excel</button>
-            <button class="btn btn-primary" id="mb-print" ${!plans.length ? 'disabled' : ''}>🖨️ Tümünü Yazdır</button>
+          <div class="row mt-8" style="gap:14px">
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-x" ${applyX ? 'checked' : ''} /> 20-X Sınırı</label>
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-sig" ${includeSig ? 'checked' : ''} /> İmza Bloğu</label>
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-nosum" ${excludeSummary ? 'checked' : ''} /> Bilgi/İcmal Yazdırma Dışı</label>
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-fit1" ${fitSingle ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
+          </div>
+          <div class="row mt-12">
+            <button class="btn btn-ok" id="mb-xls" ${!chosen.length ? 'disabled' : ''}>📊 Çok-Sekmeli Excel (${chosen.length})</button>
+            <button class="btn btn-primary" id="mb-print" ${!chosen.length ? 'disabled' : ''}>🖨️ Seçili Günleri Yazdır (${chosen.length})</button>
           </div>
         </div>
         <div class="card mt-8">
-          ${plans.map((p) => `<div class="member-row">
-            <div class="member-no">${String(p.day).padStart(2, '0')}</div>
-            <div class="member-info"><strong>${DOM.fmtDateTr(p.dIso)}</strong> · ${p.cards} kart</div>
-            <span class="badge badge-ok">${p.rows.length} kişi</span>
-            ${p.excl ? `<span class="badge badge-danger">${p.excl} hariç</span>` : ''}
-          </div>`).join('') || '<div class="empty-state">Bu ayda kayıtlı faaliyet yok.</div>'}
+          ${plans.map((p) => {
+            const on = !deselectedDays.has(p.day);
+            return `<div class="member-row" data-mb-day="${p.day}" style="cursor:pointer">
+              <input type="checkbox" ${on ? 'checked' : ''} style="width:17px;height:17px" />
+              <div class="member-no">${String(p.day).padStart(2, '0')}</div>
+              <div class="member-info"><strong>${DOM.fmtDateTr(p.dIso)}</strong> · ${p.cards} kart</div>
+              <span class="badge badge-ok">${p.rows.length} kişi</span>
+              ${p.excl ? `<span class="badge badge-danger">${p.excl} hariç</span>` : ''}
+            </div>`;
+          }).join('') || '<div class="empty-state">Bu ayda kayıtlı faaliyet yok.</div>'}
         </div>
       `;
       root.querySelector('#mb-back').onclick = () => app.back();
-      root.querySelector('#mb-ym').onchange = (e) => { ym = e.target.value; draw(); };
+      root.querySelector('#mb-ym').onchange = (e) => { ym = e.target.value; deselectedDays.clear(); draw(); };
+      root.querySelector('#mb-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
+      root.querySelector('#mb-time').oninput = (e) => { timeRange = e.target.value; };
       root.querySelector('#mb-x').onchange = (e) => { applyX = e.target.checked; draw(); };
+      root.querySelector('#mb-sig').onchange = (e) => { includeSig = e.target.checked; };
+      root.querySelector('#mb-nosum').onchange = (e) => { excludeSummary = e.target.checked; ROS.savePrintPrefs({ includeSummaryInPrint: !excludeSummary }); };
+      root.querySelector('#mb-fit1').onchange = (e) => { fitSingle = e.target.checked; ROS.savePrintPrefs({ fitSinglePage: fitSingle }); };
+      root.querySelector('#mb-all').onclick = () => { deselectedDays.clear(); draw(); };
+      root.querySelector('#mb-none').onclick = () => { plans.forEach((p) => deselectedDays.add(p.day)); draw(); };
+      root.querySelectorAll('[data-mb-day]').forEach((el) => {
+        el.onclick = () => {
+          const d = Number(el.dataset.mbDay);
+          if (deselectedDays.has(d)) deselectedDays.delete(d); else deselectedDays.add(d);
+          draw();
+        };
+      });
       root.querySelector('#mb-xls').onclick = () => {
-        ROS.exportMultiSheetRosterExcel(plans.map((p) => ({
+        ROS.exportMultiSheetRosterExcel(chosen.map((p) => ({
           name: String(p.day).padStart(2, '0'),
-          title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, includeSignatures: true,
+          title: ROS.formatOfficialTitle(p.dIso, timeRange),
+          rows: p.rows, signers, includeSignatures: includeSig, fitSinglePage: fitSingle,
         })), `${ym}_Birlesik_Listeler.xls`);
-        app.toast(`${plans.length} sekmeli Excel indirildi.`, 'ok');
+        app.toast(`${chosen.length} sekmeli Excel indirildi (Print_Area ayarlı).`, 'ok');
       };
       root.querySelector('#mb-print').onclick = () => {
-        const html = plans.map((p) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, style: 'smartPageChunk', includeSignatures: true, dateIso: p.dIso })}</div>`).join('');
-        ROS.printHtml(html, false);
+        ROS.printBatchRosters(chosen.map((p) => ({
+          title: ROS.formatOfficialTitle(p.dIso, timeRange),
+          rows: p.rows, signers, style, includeSignatures: includeSig,
+          includeSummaryInPrint: !excludeSummary, fitSinglePage: fitSingle, dateIso: p.dIso,
+        })));
       };
     };
     draw();
   }
 
   function renderDailyBatch(root, app, params = {}) {
-    let date = params.date || DOM.todayIso();
+    let startDate = params.date || DOM.todayIso();
+    let endDate = startDate;
+    let timeRange = '';
+    let includeSig = false; // Flutter DailyBatchRosterService default: unsigned vertical block
+    const prefs = ROS.getPrintPrefs();
+    let style = prefs.style;
+    let excludeSummary = !prefs.includeSummaryInPrint;
+    let fitSingle = prefs.fitSinglePage;
     const groups = ST.getJsonPref('daily_output_groups_v1', I18N.OFFICIAL.defaultDailyGroups);
+    const disabledGroups = new Set();
+
+    const getDates = (s, e) => {
+      const a = s <= e ? s : e, b = s <= e ? e : s;
+      const out = [];
+      for (let cur = a, guard = 0; cur <= b && guard < 31; cur = DOM.addDays(cur, 1), guard++) out.push(cur);
+      return out;
+    };
+
     const draw = () => {
       const st = ST.get();
       const signers = ST.getSigners();
-      const acts = st.tables.activities.filter((a) => a.tarih === date);
-      const matched = groups.map((g) => {
-        const gActs = acts.filter((a) => {
-          const u = DOM.upperTr(a.faaliyetAdi);
-          const inc = g.include.some((k) => u.includes(k));
-          const exc = (g.exclude || []).some((k) => u.includes(k));
-          return inc && !exc;
+      const dates = getDates(startDate, endDate);
+      const isSingleDay = dates.length === 1;
+
+      const items = [];
+      const groupSummary = groups.map((g, gi) => {
+        let totalPeople = 0, activeDays = 0;
+        dates.forEach((dIso) => {
+          const acts = st.tables.activities.filter((a) => a.tarih === dIso);
+          const gActs = acts.filter((a) => {
+            const u = DOM.upperTr(a.faaliyetAdi);
+            return g.include.some((k) => u.includes(k)) && !(g.exclude || []).some((k) => u.includes(k));
+          });
+          const rows = ROS.buildRosterRows(st, gActs.map((a) => a.id), { combinedUnit: false });
+          if (rows.length) {
+            totalPeople += rows.length;
+            activeDays++;
+            if (!disabledGroups.has(gi)) {
+              const sheetName = isSingleDay ? g.name : `${dIso.slice(8, 10)}.${dIso.slice(5, 7)}_${g.name}`;
+              items.push({ sheetName, groupName: g.name, dateIso: dIso, rows });
+            }
+          }
         });
-        const rows = ROS.buildRosterRows(st, gActs.map((a) => a.id), { combinedUnit: false });
-        return { group: g, acts: gActs, rows };
+        return { gi, group: g, totalPeople, activeDays };
       });
 
       root.innerHTML = `
         <div class="page-hdr">
           <div class="page-hdr-left">
             <button class="btn btn-icon" id="db-back">←</button>
-            <div><h1 class="page-title">Günlük Toplu Çıktı</h1><div class="page-sub">${DOM.fmtDateTr(date)}</div></div>
+            <div><h1 class="page-title">Günlük Toplu Çıktı</h1><div class="page-sub">${isSingleDay ? DOM.fmtDateTr(dates[0]) : `${DOM.fmtDateTr(dates[0])} – ${DOM.fmtDateTr(dates[dates.length - 1])}`} · ${items.length} liste hazır</div></div>
           </div>
-          <input type="date" class="input" id="db-date" value="${date}" style="width:auto" />
         </div>
-        ${matched.map((m) => `<div class="card">
-          <div class="row-between">
-            <div><strong>${DOM.esc(m.group.name)}</strong><div class="muted small">${m.acts.map((a) => a.faaliyetAdi).join(', ') || 'Eşleşen kart yok'}</div></div>
-            <span class="pill">${m.rows.length} kişi</span>
+        <div class="card">
+          <div class="grid-3">
+            <div class="field"><label>Başlangıç Tarihi</label><input type="date" class="input" id="db-sdate" value="${startDate}" /></div>
+            <div class="field"><label>Bitiş Tarihi</label><input type="date" class="input" id="db-edate" value="${endDate}" /></div>
+            <div class="field"><label>A4 Yazdırma Stili</label>
+              <select class="select" id="db-style">
+                <option value="verticalBlock" ${style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
+                <option value="smartPageChunk" ${style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+                <option value="headerBand" ${style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
+              </select>
+            </div>
           </div>
-        </div>`).join('')}
+          <div class="row mt-8" style="gap:14px">
+            <input class="input" id="db-time" value="${DOM.esc(timeRange)}" placeholder="Saat aralığı (opsiyonel)" style="max-width:210px" />
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="db-sig" ${includeSig ? 'checked' : ''} /> İmza Bloğu</label>
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="db-nosum" ${excludeSummary ? 'checked' : ''} /> Bilgi/İcmal Yazdırma Dışı</label>
+            <label class="row small" style="cursor:pointer"><input type="checkbox" id="db-fit1" ${fitSingle ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
+          </div>
+        </div>
+        <div class="mt-8">
+          ${groupSummary.map((m) => {
+            const on = !disabledGroups.has(m.gi);
+            return `<div class="card" data-db-grp="${m.gi}" style="cursor:pointer;opacity:${on ? 1 : .55}">
+              <div class="row-between">
+                <div class="row">
+                  <input type="checkbox" ${on ? 'checked' : ''} style="width:18px;height:18px" />
+                  <div><strong>${DOM.esc(m.group.name)}</strong><div class="muted small">${m.activeDays ? `${m.activeDays} gün eşleşti` : 'Eşleşen kart yok'}</div></div>
+                </div>
+                <span class="pill">${m.totalPeople} kişi</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
         <div class="card mt-8 row">
-          <button class="btn btn-ok" id="db-xls" ${matched.every((m) => !m.rows.length) ? 'disabled' : ''}>📊 Gruplu Tek Excel (.xls)</button>
-          <button class="btn btn-primary" id="db-print" ${matched.every((m) => !m.rows.length) ? 'disabled' : ''}>🖨️ Gruplu Yazdır</button>
+          <button class="btn btn-ok" id="db-xls" ${!items.length ? 'disabled' : ''}>📊 Gruplu Tek Excel (${items.length} sekme)</button>
+          <button class="btn btn-primary" id="db-print" ${!items.length ? 'disabled' : ''}>🖨️ Tek Seferde Yazdır (${items.length} liste)</button>
         </div>
       `;
       root.querySelector('#db-back').onclick = () => app.back();
-      root.querySelector('#db-date').onchange = (e) => { date = e.target.value; draw(); };
+      root.querySelector('#db-sdate').onchange = (e) => { startDate = e.target.value; if (endDate < startDate) endDate = startDate; draw(); };
+      root.querySelector('#db-edate').onchange = (e) => { endDate = e.target.value; draw(); };
+      root.querySelector('#db-style').onchange = (e) => { style = e.target.value; ROS.savePrintPrefs({ style }); };
+      root.querySelector('#db-time').oninput = (e) => { timeRange = e.target.value; };
+      root.querySelector('#db-sig').onchange = (e) => { includeSig = e.target.checked; };
+      root.querySelector('#db-nosum').onchange = (e) => { excludeSummary = e.target.checked; ROS.savePrintPrefs({ includeSummaryInPrint: !excludeSummary }); };
+      root.querySelector('#db-fit1').onchange = (e) => { fitSingle = e.target.checked; ROS.savePrintPrefs({ fitSinglePage: fitSingle }); };
+      root.querySelectorAll('[data-db-grp]').forEach((el) => {
+        el.onclick = () => {
+          const gi = Number(el.dataset.dbGrp);
+          if (disabledGroups.has(gi)) disabledGroups.delete(gi); else disabledGroups.add(gi);
+          draw();
+        };
+      });
       root.querySelector('#db-xls').onclick = () => {
-        const sheets = matched.filter((m) => m.rows.length).map((m) => ({
-          name: m.group.name, title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, includeSignatures: false,
-        }));
-        ROS.exportMultiSheetRosterExcel(sheets, `Gunluk_Toplu_${date}.xls`);
-        app.toast('Gruplu Excel indirildi.', 'ok');
+        ROS.exportMultiSheetRosterExcel(items.map((it) => ({
+          name: it.sheetName, title: ROS.formatOfficialTitle(it.dateIso, timeRange),
+          rows: it.rows, signers, includeSignatures: includeSig, fitSinglePage: fitSingle,
+        })), `Gunluk_Toplu_${startDate}${isSingleDay ? '' : '_' + endDate}.xls`);
+        app.toast(`${items.length} sekmeli Excel indirildi (Print_Area ayarlı).`, 'ok');
       };
       root.querySelector('#db-print').onclick = () => {
-        const html = matched.filter((m) => m.rows.length).map((m) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, style: 'verticalBlock', includeSignatures: false, dateIso: date })}</div>`).join('');
-        ROS.printHtml(html, false);
+        ROS.printBatchRosters(items.map((it) => ({
+          title: ROS.formatOfficialTitle(it.dateIso, timeRange),
+          rows: it.rows, signers, style, includeSignatures: includeSig,
+          includeSummaryInPrint: !excludeSummary, fitSinglePage: fitSingle, dateIso: it.dateIso,
+        })));
       };
     };
     draw();
   }
 
-  return { renderOutput, renderMonthlyBatch, renderDailyBatch };
+  Object.assign(window.NizamViewOutput, { renderMonthlyBatch, renderDailyBatch });
 })();
 
 
@@ -4536,8 +4839,9 @@ window.NizamViewMatrix = (() => {
       }).join('');
       rowsXml += `<Row ss:Height="18"><Cell ss:StyleID="mxE"><Data ss:Type="Number">${idx + 1}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>${dayCells}<Cell ss:StyleID="mxX"><Data ss:Type="Number">${mx.xTotals.get(p.id) || 0}</Data></Cell></Row>`;
     });
+    const pb = ROS.buildLandscapePrintBlock('Aylık Faaliyet Matrisi', people.length + 1, mx.totalDays + 4, 'R1:R1');
     const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Styles>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
   <Style ss:ID="mxHdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4A5D36" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
   <Style ss:ID="mxTxt"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
   <Style ss:ID="mxE"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
@@ -4545,7 +4849,7 @@ window.NizamViewMatrix = (() => {
   <Style ss:ID="mxL"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#E0E0E0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
   <Style ss:ID="mxR"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFCDD2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
   <Style ss:ID="mxB"><Font ss:FontName="Calibri" ss:Size="10"/><Interior ss:Color="#FFF9C4" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-</Styles><Worksheet ss:Name="Aylık Faaliyet Matrisi"><Table><Column ss:Width="34"/><Column ss:Width="88"/><Column ss:Width="150"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="26"/>').join('')}<Column ss:Width="54"/>${rowsXml}</Table></Worksheet></Workbook>`;
+</Styles><Worksheet ss:Name="Aylık Faaliyet Matrisi">${pb.names}<Table><Column ss:Width="34"/><Column ss:Width="88"/><Column ss:Width="150"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="26"/>').join('')}<Column ss:Width="54"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
     ROS.downloadBlob(xml, `Faaliyet_Matrisi_${mx.ym.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
@@ -5154,7 +5458,9 @@ window.NizamViewTemgundrap = (() => {
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.purpose)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.description)}</Data></Cell>
     </Row>`).join('');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP"><Table><Row>${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table></Worksheet>`;
+    const ops = doc.operations || [];
+    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', ops.length + 1, hdr.length, 'R1:R1');
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), `TEMGUNDRAP_${doc.date}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 

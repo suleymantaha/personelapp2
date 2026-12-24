@@ -1,4 +1,4 @@
-// Nizam Standalone v2 — Output Center (2-Day Merge, 20-X Rule, Signers) + Monthly & Daily Batch
+// Nizam Standalone v2 — Output Center (2-Day Merge, 20-X Rule, Signers, Print Preferences)
 window.NizamViewOutput = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
@@ -13,7 +13,7 @@ window.NizamViewOutput = (() => {
   let previewMode = false;
   let ruleApplied = false;
   let timeRange = '';
-  let printStyle = 'verticalBlock';
+  let includeSig = true;
 
   function renderOutput(root, app, params = {}) {
     if (params.date && params.date !== curDate) {
@@ -25,7 +25,6 @@ window.NizamViewOutput = (() => {
     const curActs = st.tables.activities.filter((a) => a.tarih === curDate);
     const prevActs = st.tables.activities.filter((a) => a.tarih === prevDate);
 
-    // Clean stale selections
     selCurrent = selCurrent.filter((id) => curActs.some((a) => a.id === id));
     selPrev = selPrev.filter((id) => prevActs.some((a) => a.id === id));
     const allSelectedIds = [...selCurrent, ...selPrev];
@@ -126,11 +125,11 @@ window.NizamViewOutput = (() => {
 
   function renderPreview(root, app, actIds) {
     const st = ST.get();
+    const prefs = ROS.getPrintPrefs();
     const baseRows = ROS.buildRosterRows(st, actIds, { combinedUnit: true, rankOrdered: true });
     const ruleRes = MX.applyRosterMatrixXRule(st, curDate, baseRows, true);
     const activeRows = ruleApplied ? ruleRes.included : baseRows;
     const signers = ST.getSigners();
-    const title = ROS.formatOfficialTitle(curDate, timeRange);
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -181,13 +180,18 @@ window.NizamViewOutput = (() => {
           </div>
           <div class="field"><label>A4 Yazdırma Stili</label>
             <select class="select" id="rp-style">
-              <option value="verticalBlock" ${printStyle === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
-              <option value="smartPageChunk" ${printStyle === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
-              <option value="headerBand" ${printStyle === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
+              <option value="verticalBlock" ${prefs.style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
+              <option value="smartPageChunk" ${prefs.style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+              <option value="headerBand" ${prefs.style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
             </select>
           </div>
         </div>
-        <div class="grid-4 mt-8">
+        <div class="row mt-8" style="gap:14px">
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-sig" ${includeSig ? 'checked' : ''} /> İmza Bloğu</label>
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-nosum" ${!prefs.includeSummaryInPrint ? 'checked' : ''} /> Bilgi/İcmal Yazdırma Dışı (Print_Area)</label>
+          <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
+        </div>
+        <div class="grid-4 mt-12">
           <button class="btn btn-primary" id="rp-print">🖨️ Yazdır / PDF</button>
           <button class="btn btn-ok" id="rp-xls">📊 Excel (.xls)</button>
           <button class="btn btn-soft" id="rp-png">🖼️ Tek PNG</button>
@@ -210,7 +214,10 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-toggle-rule').onclick = () => { ruleApplied = !ruleApplied; renderPreview(root, app, actIds); };
     root.querySelector('#rp-time').oninput = (e) => { timeRange = e.target.value; };
     root.querySelectorAll('[data-rtp]').forEach((el) => { el.onclick = () => { timeRange = el.dataset.rtp; renderPreview(root, app, actIds); }; });
-    root.querySelector('#rp-style').onchange = (e) => { printStyle = e.target.value; };
+    root.querySelector('#rp-style').onchange = (e) => { ROS.savePrintPrefs({ style: e.target.value }); };
+    root.querySelector('#rp-sig').onchange = (e) => { includeSig = e.target.checked; };
+    root.querySelector('#rp-nosum').onchange = (e) => { ROS.savePrintPrefs({ includeSummaryInPrint: !e.target.checked }); };
+    root.querySelector('#rp-fit1').onchange = (e) => { ROS.savePrintPrefs({ fitSinglePage: e.target.checked }); };
 
     root.querySelector('#rp-show-excl')?.addEventListener('click', () => {
       app.openModal(`Hariç Tutulan Personeller (${ruleRes.excluded.length})`, ruleRes.excluded.length
@@ -245,134 +252,19 @@ window.NizamViewOutput = (() => {
       });
     };
 
-    const getOpts = () => ({ title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers, style: printStyle, includeSignatures: true, dateIso: curDate });
+    const getOpts = () => {
+      const p = ROS.getPrintPrefs();
+      return {
+        title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers,
+        style: p.style, includeSignatures: includeSig,
+        includeSummaryInPrint: p.includeSummaryInPrint, fitSinglePage: p.fitSinglePage, dateIso: curDate,
+      };
+    };
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
-    root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi.', 'ok'); };
+    root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
     root.querySelector('#rp-wa').onclick = () => navigator.clipboard?.writeText(ROS.generateWhatsAppText(getOpts())).then(() => app.toast('Panoya kopyalandı.', 'ok'));
   }
 
-  function renderMonthlyBatch(root, app, params = {}) {
-    let ym = params.ym || DOM.todayIso().slice(0, 7);
-    let applyX = true;
-    const draw = () => {
-      const st = ST.get();
-      const totalDays = MX.daysInMonth(ym);
-      const signers = ST.getSigners();
-      const plans = [];
-      for (let d = 1; d <= totalDays; d++) {
-        const dIso = `${ym}-${String(d).padStart(2, '0')}`;
-        const prevIso = DOM.addDays(dIso, -1);
-        const curActs = st.tables.activities.filter((a) => a.tarih === dIso);
-        const prevActs = st.tables.activities.filter((a) => a.tarih === prevIso && !DOM.normKey(a.faaliyetAdi).includes('KULE') && (DOM.normKey(a.faaliyetAdi).includes('NOBET') || DOM.normKey(a.faaliyetAdi).includes('HAZIR') || DOM.normKey(a.faaliyetAdi).includes('GULUSKUR')));
-        const ids = [...curActs.map((a) => a.id), ...prevActs.map((a) => a.id)];
-        if (!ids.length) continue;
-        let rows = ROS.buildRosterRows(st, ids, { combinedUnit: true, rankOrdered: true });
-        let excl = 0;
-        if (applyX) {
-          const r = MX.applyRosterMatrixXRule(st, dIso, rows, true);
-          rows = r.included; excl = r.excluded.length;
-        }
-        plans.push({ day: d, dIso, rows, excl, cards: ids.length });
-      }
-
-      root.innerHTML = `
-        <div class="page-hdr">
-          <div class="page-hdr-left">
-            <button class="btn btn-icon" id="mb-back">←</button>
-            <div><h1 class="page-title">Ay Sonu Toplu Çıktı</h1><div class="page-sub">${ym} · ${plans.length} aktif gün</div></div>
-          </div>
-        </div>
-        <div class="card row-between">
-          <div class="row">
-            <input type="month" class="input" id="mb-ym" value="${ym}" style="width:auto" />
-            <label class="row small" style="cursor:pointer"><input type="checkbox" id="mb-x" ${applyX ? 'checked' : ''} /> 20 Gün X Sınırı Uygula</label>
-          </div>
-          <div class="row">
-            <button class="btn btn-ok" id="mb-xls" ${!plans.length ? 'disabled' : ''}>📊 Tek Çok-Sekmeli Excel</button>
-            <button class="btn btn-primary" id="mb-print" ${!plans.length ? 'disabled' : ''}>🖨️ Tümünü Yazdır</button>
-          </div>
-        </div>
-        <div class="card mt-8">
-          ${plans.map((p) => `<div class="member-row">
-            <div class="member-no">${String(p.day).padStart(2, '0')}</div>
-            <div class="member-info"><strong>${DOM.fmtDateTr(p.dIso)}</strong> · ${p.cards} kart</div>
-            <span class="badge badge-ok">${p.rows.length} kişi</span>
-            ${p.excl ? `<span class="badge badge-danger">${p.excl} hariç</span>` : ''}
-          </div>`).join('') || '<div class="empty-state">Bu ayda kayıtlı faaliyet yok.</div>'}
-        </div>
-      `;
-      root.querySelector('#mb-back').onclick = () => app.back();
-      root.querySelector('#mb-ym').onchange = (e) => { ym = e.target.value; draw(); };
-      root.querySelector('#mb-x').onchange = (e) => { applyX = e.target.checked; draw(); };
-      root.querySelector('#mb-xls').onclick = () => {
-        ROS.exportMultiSheetRosterExcel(plans.map((p) => ({
-          name: String(p.day).padStart(2, '0'),
-          title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, includeSignatures: true,
-        })), `${ym}_Birlesik_Listeler.xls`);
-        app.toast(`${plans.length} sekmeli Excel indirildi.`, 'ok');
-      };
-      root.querySelector('#mb-print').onclick = () => {
-        const html = plans.map((p) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(p.dIso, ''), rows: p.rows, signers, style: 'smartPageChunk', includeSignatures: true, dateIso: p.dIso })}</div>`).join('');
-        ROS.printHtml(html, false);
-      };
-    };
-    draw();
-  }
-
-  function renderDailyBatch(root, app, params = {}) {
-    let date = params.date || DOM.todayIso();
-    const groups = ST.getJsonPref('daily_output_groups_v1', I18N.OFFICIAL.defaultDailyGroups);
-    const draw = () => {
-      const st = ST.get();
-      const signers = ST.getSigners();
-      const acts = st.tables.activities.filter((a) => a.tarih === date);
-      const matched = groups.map((g) => {
-        const gActs = acts.filter((a) => {
-          const u = DOM.upperTr(a.faaliyetAdi);
-          const inc = g.include.some((k) => u.includes(k));
-          const exc = (g.exclude || []).some((k) => u.includes(k));
-          return inc && !exc;
-        });
-        const rows = ROS.buildRosterRows(st, gActs.map((a) => a.id), { combinedUnit: false });
-        return { group: g, acts: gActs, rows };
-      });
-
-      root.innerHTML = `
-        <div class="page-hdr">
-          <div class="page-hdr-left">
-            <button class="btn btn-icon" id="db-back">←</button>
-            <div><h1 class="page-title">Günlük Toplu Çıktı</h1><div class="page-sub">${DOM.fmtDateTr(date)}</div></div>
-          </div>
-          <input type="date" class="input" id="db-date" value="${date}" style="width:auto" />
-        </div>
-        ${matched.map((m) => `<div class="card">
-          <div class="row-between">
-            <div><strong>${DOM.esc(m.group.name)}</strong><div class="muted small">${m.acts.map((a) => a.faaliyetAdi).join(', ') || 'Eşleşen kart yok'}</div></div>
-            <span class="pill">${m.rows.length} kişi</span>
-          </div>
-        </div>`).join('')}
-        <div class="card mt-8 row">
-          <button class="btn btn-ok" id="db-xls" ${matched.every((m) => !m.rows.length) ? 'disabled' : ''}>📊 Gruplu Tek Excel (.xls)</button>
-          <button class="btn btn-primary" id="db-print" ${matched.every((m) => !m.rows.length) ? 'disabled' : ''}>🖨️ Gruplu Yazdır</button>
-        </div>
-      `;
-      root.querySelector('#db-back').onclick = () => app.back();
-      root.querySelector('#db-date').onchange = (e) => { date = e.target.value; draw(); };
-      root.querySelector('#db-xls').onclick = () => {
-        const sheets = matched.filter((m) => m.rows.length).map((m) => ({
-          name: m.group.name, title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, includeSignatures: false,
-        }));
-        ROS.exportMultiSheetRosterExcel(sheets, `Gunluk_Toplu_${date}.xls`);
-        app.toast('Gruplu Excel indirildi.', 'ok');
-      };
-      root.querySelector('#db-print').onclick = () => {
-        const html = matched.filter((m) => m.rows.length).map((m) => `<div style="page-break-after:always">${ROS.buildPrintHtml({ title: ROS.formatOfficialTitle(date, ''), rows: m.rows, signers, style: 'verticalBlock', includeSignatures: false, dateIso: date })}</div>`).join('');
-        ROS.printHtml(html, false);
-      };
-    };
-    draw();
-  }
-
-  return { renderOutput, renderMonthlyBatch, renderDailyBatch };
+  return { renderOutput };
 })();

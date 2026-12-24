@@ -20,11 +20,8 @@ window.NizamViewArchive = (() => {
   }
 
   function openExportSheet(app, actIds, dateIso, label) {
-    const st = ST.get();
     const signers = ST.getSigners();
-    let timeRange = '';
-    let style = 'verticalBlock';
-    let includeSig = true;
+    const prefs = ROS.getPrintPrefs();
 
     app.openModal(`Çıktı Al — ${label}`, `
       <div class="field">
@@ -38,17 +35,21 @@ window.NizamViewArchive = (() => {
       <div class="grid-2">
         <div class="field"><label>A4 Yazdırma Stili</label>
           <select class="select" id="exp-style">
-            <option value="verticalBlock">Stil 1: Dikey Blok Mimarisi</option>
-            <option value="smartPageChunk">Stil 2: Akıllı Sayfa Kırılımı</option>
-            <option value="headerBand">Stil 3: Askeri Şerit Başlık</option>
+            <option value="verticalBlock" ${prefs.style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok Mimarisi</option>
+            <option value="smartPageChunk" ${prefs.style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
+            <option value="headerBand" ${prefs.style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
           </select>
         </div>
         <div class="field"><label>Alt Blok</label>
           <select class="select" id="exp-sig">
-            <option value="0" selected>Rütbe İcmal Kutuları (Dikey Birleştirme)</option>
+            <option value="0" selected>İmzasız (Dikey Birleştirme)</option>
             <option value="1">İmzalar (TANZİM / TASDİK · Tam Çizgili)</option>
           </select>
         </div>
+      </div>
+      <div class="card" style="padding:10px;margin-bottom:10px">
+        <label class="row small" style="cursor:pointer"><input type="checkbox" id="exp-no-sum" ${!prefs.includeSummaryInPrint ? 'checked' : ''} /> Çıktı sonu bilgi/icmal satırlarını yazdırma dışı tut (Excel Print_Area dahil)</label>
+        <label class="row small mt-8" style="cursor:pointer"><input type="checkbox" id="exp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Uygun listeleri tek A4 sayfasına otomatik sığdır</label>
       </div>
       <div class="grid-2 mt-8">
         <button class="btn btn-primary" id="exp-print">🖨️ Yazdır / PDF</button>
@@ -60,14 +61,20 @@ window.NizamViewArchive = (() => {
       const tInp = box.querySelector('#exp-time');
       box.querySelectorAll('[data-tp]').forEach((el) => { el.onclick = () => { tInp.value = el.dataset.tp; }; });
       const getOpts = () => {
-        timeRange = tInp.value.trim();
-        style = box.querySelector('#exp-style').value;
-        includeSig = box.querySelector('#exp-sig').value === '1';
+        const timeRange = tInp.value.trim();
+        const style = box.querySelector('#exp-style').value;
+        const includeSig = box.querySelector('#exp-sig').value === '1';
+        const includeSummaryInPrint = !box.querySelector('#exp-no-sum').checked;
+        const fitSinglePage = box.querySelector('#exp-fit1').checked;
+        ROS.savePrintPrefs({ style, includeSummaryInPrint, fitSinglePage });
         const rows = ROS.buildRosterRows(ST.get(), actIds, { combinedUnit: false });
-        return { title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers, style, includeSignatures: includeSig, dateIso };
+        return {
+          title: ROS.formatOfficialTitle(dateIso, timeRange), rows, signers,
+          style, includeSignatures: includeSig, includeSummaryInPrint, fitSinglePage, dateIso,
+        };
       };
       box.querySelector('#exp-print').onclick = () => { app.closeModal(); ROS.printOfficialRoster(getOpts()); };
-      box.querySelector('#exp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.xls`); app.toast('Excel indirildi.', 'ok'); };
+      box.querySelector('#exp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
       box.querySelector('#exp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `${label.replace(/\s+/g, '_')}_${dateIso}.png`); app.toast('PNG indirildi.', 'ok'); };
       box.querySelector('#exp-wa').onclick = () => {
         const txt = ROS.generateWhatsAppText(getOpts());

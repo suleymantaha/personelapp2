@@ -115,7 +115,9 @@ window.NizamViewTemgundrap = (() => {
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.purpose)}</Data></Cell>
       <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.description)}</Data></Cell>
     </Row>`).join('');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP"><Table><Row>${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table></Worksheet>`;
+    const ops = doc.operations || [];
+    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', ops.length + 1, hdr.length, 'R1:R1');
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), `TEMGUNDRAP_${doc.date}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
