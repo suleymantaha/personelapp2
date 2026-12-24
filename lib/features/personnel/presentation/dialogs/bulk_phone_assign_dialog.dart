@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
@@ -279,7 +280,7 @@ class _BulkPhoneAssignDialogState extends ConsumerState<BulkPhoneAssignDialog> {
                         ),
                         OutlinedButton.icon(
                           key: const Key('bulk-phone-from-contacts'),
-                          onPressed: busy ? null : _loadFromContacts,
+                          onPressed: busy || kIsWeb ? null : _loadFromContacts,
                           icon: const Icon(Icons.contacts_outlined),
                           label: Text(l10n.personnelBulkPhoneContactsAction),
                         ),

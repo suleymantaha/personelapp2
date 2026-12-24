@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:excel/excel.dart';
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:personelapp2/features/personnel/domain/bulk_phone_assign_models.dart';
 import 'package:personelapp2/features/personnel/domain/bulk_phone_assign_service.dart';
@@ -41,6 +42,7 @@ class DeviceBulkPhoneSourceLoader implements BulkPhoneSourceLoader {
 
   @override
   Future<List<BulkPhoneSourceEntry>?> loadFromContacts() async {
+    if (kIsWeb) return null;
     final granted = await FlutterContacts.requestPermission(readonly: true);
     if (!granted) return null;
 
