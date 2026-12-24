@@ -19,6 +19,7 @@ const JS_ORDER = [
   'views_archive.js',
   'views_output.js',
   'views_personnel.js',
+  'views_matrix_x.js',
   'views_matrix.js',
   'views_analytics.js',
   'views_temgundrap.js',

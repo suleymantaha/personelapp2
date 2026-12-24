@@ -165,25 +165,9 @@ window.NizamViewMatrix = (() => {
 
     let contentHtml = '';
     if (activeTab === 'x') {
-      const sorted = [...filteredP].sort((a, b) => (mx.xTotals.get(b.id) || 0) - (mx.xTotals.get(a.id) || 0));
-      const sqMap = ST.getSquadMap();
-      contentHtml = `<div class="card">
-        <div class="card-title">Çarpı (X) Takibi — ${curYm} (${sorted.length} Kişi)</div>
-        ${sorted.map((p, i) => {
-          const x = mx.xTotals.get(p.id) || 0;
-          const pct = Math.min(100, Math.round((x / 20) * 100));
-          const col = x >= 20 ? 'var(--danger)' : (x >= 18 ? 'var(--warn)' : 'var(--ok)');
-          return `<div class="member-row">
-            <div class="member-no">${i + 1}.</div>
-            <div class="member-info">
-              <div class="member-name">${DOM.esc(p.adSoyad)}</div>
-              <div class="member-sub">${DOM.esc(p.rutbe)} · ${DOM.esc(sqMap.get(p.timId)?.timAdi || 'Tim Dışı')}</div>
-              <div class="mx-prog" style="max-width:220px"><div style="width:${pct}%;background:${col}"></div></div>
-            </div>
-            <span class="badge ${x >= 20 ? 'badge-danger' : x >= 18 ? 'badge-warn' : 'badge-ok'}">${x} / 20 X</span>
-          </div>`;
-        }).join('') || '<div class="empty-state">Kayıt yok.</div>'}
-      </div>`;
+      contentHtml = window.NizamViewMatrixX.renderXTab({
+        root, app, curYm, filteredP, groups, q, kpiFilter, onRefresh: () => render(root, app),
+      });
     } else {
       const daysArr = Array.from({ length: mx.totalDays }, (_, i) => i + 1);
       const dayMeta = daysArr.map((d) => {
@@ -285,7 +269,9 @@ window.NizamViewMatrix = (() => {
       }).join('') || '<div class="empty-state">Filtreye uyan personel bulunamadı.</div>';
     }
 
-    const allOpen = groups.length > 0 && groups.every((g) => expandedTeams.has(g.id));
+    const allOpen = activeTab === 'x'
+      ? window.NizamViewMatrixX.isAllOpen(groups)
+      : (groups.length > 0 && groups.every((g) => expandedTeams.has(g.id)));
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -294,7 +280,7 @@ window.NizamViewMatrix = (() => {
           <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub">${curYm} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
         </div>
         <div class="page-actions">
-          ${!isMobile && activeTab === 'grid' ? `<button class="btn btn-sm" id="mx-toggle-all">${allOpen ? 'Tümünü Kapat' : 'Tümünü Aç'}</button>` : ''}
+          <button class="btn btn-sm" id="mx-toggle-all">${allOpen ? 'Tümünü Kapat' : 'Tümünü Aç'}</button>
           <button class="btn btn-sm btn-ok" id="mx-xls">📊 Excel (.xls)</button>
         </div>
       </div>
@@ -344,7 +330,9 @@ window.NizamViewMatrix = (() => {
     root.querySelector('#mx-mode-duty')?.addEventListener('click', () => { cellMode = 'duty'; render(root, app); });
     root.querySelector('#mx-compact')?.addEventListener('click', () => { compactMode = !compactMode; render(root, app); });
     root.querySelector('#mx-toggle-all')?.addEventListener('click', () => {
-      if (allOpen) expandedTeams.clear(); else groups.forEach((g) => expandedTeams.add(g.id));
+      if (activeTab === 'x') window.NizamViewMatrixX.toggleAll(groups);
+      else if (allOpen) expandedTeams.clear();
+      else groups.forEach((g) => expandedTeams.add(g.id));
       render(root, app);
     });
     root.querySelectorAll('[data-kf]').forEach((el) => { el.onclick = () => { kpiFilter = el.dataset.kf; render(root, app); }; });
@@ -368,6 +356,9 @@ window.NizamViewMatrix = (() => {
         render(root, app);
       };
     });
+    if (activeTab === 'x') {
+      window.NizamViewMatrixX.bindXTab({ root, app, curYm, groups, onRefresh: () => render(root, app) });
+    }
     root.querySelectorAll('[data-mx-cell]').forEach((el) => {
       el.onclick = () => {
         const [pid, day] = el.dataset.mxCell.split(':').map(Number);
@@ -378,5 +369,5 @@ window.NizamViewMatrix = (() => {
     });
   }
 
-  return { render };
+  return { render, openDaySheet };
 })();

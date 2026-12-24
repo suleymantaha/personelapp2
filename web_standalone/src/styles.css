@@ -327,6 +327,25 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
 .mx-kpi:hover, .mx-kpi.active { border-color: var(--primary); background: var(--primary-soft); }
 .mx-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 11.5px; color: var(--muted); }
 .mx-leg-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+.x-pcard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; margin: 8px 10px; cursor: pointer; transition: border-color 0.12s, background 0.12s;
+}
+.x-pcard:hover { border-color: var(--primary); background: var(--surface-hi); }
+.x-pcard.near20 { border-color: rgba(239, 83, 80, 0.55); }
+.x-ribbon {
+  height: 22px; border-radius: 7px; overflow: hidden; display: flex;
+  background: var(--bg2); margin-top: 8px; gap: 1px;
+}
+.x-rib-seg {
+  display: flex; align-items: center; justify-content: center;
+  color: #FFF; font-size: 10px; font-weight: 800; padding: 0 3px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.x-leg-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px;
+  border-radius: 8px; font-size: 11.5px; font-weight: 700; border: 1px solid transparent;
+}
 
 /* Mobile 7-col calendar */
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 8px; }
