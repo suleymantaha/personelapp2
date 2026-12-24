@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nizam — Çevrimdışı Kurum Sürümü</title>
+  <style>
+:root {
+  --bg: #F5F6FB;
+  --surface: #FFFFFF;
+  --surface-alt: #EEF1F8;
+  --border: #DCE1EE;
+  --text: #161925;
+  --muted: #5C6478;
+  --primary: #5048C8;
+  --primary-hover: #3F37B0;
+  --primary-soft: #EBE9FA;
+  --success: #16803C;
+  --success-soft: #E5F6EB;
+  --warning: #B45309;
+  --warning-soft: #FEF3C7;
+  --danger: #C81E1E;
+  --danger-soft: #FEE2E2;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 10px rgba(22, 25, 37, 0.05);
+}
+
+[data-theme="dark"] {
+  --bg: #101218;
+  --surface: #181B24;
+  --surface-alt: #212634;
+  --border: #2C3346;
+  --text: #EEF1F8;
+  --muted: #9AA3B8;
+  --primary: #7B74F0;
+  --primary-hover: #6760E0;
+  --primary-soft: rgba(123, 116, 240, 0.16);
+  --success: #4ADE80;
+  --success-soft: rgba(74, 222, 128, 0.14);
+  --warning: #FBBF24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 14px; line-height: 1.45;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 20px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-badge {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: #C8102E; color: #FFF; font-weight: 800; font-size: 16px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand-title { font-size: 17px; font-weight: 700; line-height: 1.15; }
+.brand-sub { font-size: 12px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.container { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+}
+.bento-hero {
+  background: linear-gradient(135deg, #4338CA 0%, #5048C8 55%, #3730A3 100%);
+  color: #FFF; border: none; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 165px;
+  transition: transform .12s ease;
+}
+.bento-hero:hover, .bento-card:hover { transform: translateY(-1px); }
+.bento-grid-top { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+.bento-grid-main { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+.bento-card {
+  cursor: pointer; text-align: left; display: flex; flex-direction: column;
+  justify-content: space-between; min-height: 132px; transition: transform .12s ease;
+}
+.bento-title { font-weight: 700; font-size: 15px; margin-top: 10px; }
+.bento-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bento-hero .bento-sub { color: rgba(255, 255, 255, 0.85); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+  font-weight: 600; font-size: 13px; transition: background .12s ease;
+}
+.btn:hover { background: var(--surface-alt); }
+.btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.btn-warning { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--surface-alt); color: var(--text);
+}
+.pill-primary { background: var(--primary-soft); color: var(--primary); }
+.pill-success { background: var(--success-soft); color: var(--success); }
+.pill-warning { background: var(--warning-soft); color: var(--warning); }
+.pill-danger { background: var(--danger-soft); color: var(--danger); }
+
+.input, select.input, textarea.input {
+  width: 100%; padding: 8px 11px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface);
+}
+.input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.mt-12 { margin-top: 12px; }
+.mb-12 { margin-bottom: 12px; }
+.muted { color: var(--muted); font-size: 12px; }
+
+.tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface-alt); border-radius: 10px; }
+.tab-btn { border: none; background: transparent; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+.tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: var(--shadow); }
+
+.accordion { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.accordion-head {
+  width: 100%; border: none; background: var(--surface); padding: 12px 14px;
+  display: flex; align-items: center; justify-content: space-between; font-weight: 700;
+}
+.accordion-head:hover { background: var(--surface-alt); }
+.accordion-body { border-top: 1px solid var(--border); padding: 10px 14px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: var(--surface-alt); font-weight: 700; font-size: 12px; white-space: nowrap; }
+.matrix-table th, .matrix-table td { padding: 4px 5px; text-align: center; font-size: 11px; border-right: 1px solid var(--border); }
+.matrix-table td.sticky-name, .matrix-table th.sticky-name {
+  position: sticky; left: 0; background: var(--surface); text-align: left;
+  min-width: 185px; z-index: 2; padding: 5px 8px;
+}
+.matrix-table th.sticky-name { background: var(--surface-alt); z-index: 3; }
+.mcell {
+  min-width: 28px; height: 26px; border: none; border-radius: 6px;
+  background: transparent; font-weight: 700; font-size: 11px; padding: 0 3px;
+}
+.mcell:hover { outline: 1px solid var(--primary); }
+.mc-X { background: #E0E7FF; color: #312E81; }
+.mc-N { background: #FEF3C7; color: #92400E; }
+.mc-I { background: #DCFCE7; color: #166534; }
+.mc-R { background: #FEE2E2; color: #991B1B; }
+[data-theme="dark"] .mc-X { background: rgba(123,116,240,.35); color: #E0E7FF; }
+[data-theme="dark"] .mc-N { background: rgba(251,191,36,.28); color: #FDE68A; }
+[data-theme="dark"] .mc-I { background: rgba(74,222,128,.24); color: #BBF7D0; }
+[data-theme="dark"] .mc-R { background: rgba(248,113,113,.28); color: #FECACA; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(10, 12, 20, 0.55);
+  display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+}
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; padding: 18px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+}
+.toast-host { position: fixed; top: 16px; right: 16px; z-index: 90; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+  padding: 10px 14px; border-radius: var(--radius-sm); box-shadow: var(--shadow); max-width: 360px; font-weight: 600;
+}
+.toast.ok { border-left-color: var(--success); }
+.toast.warn { border-left-color: var(--warning); }
+.toast.err { border-left-color: var(--danger); }
+
+.print-only { display: none; }
+
+@media (max-width: 900px) {
+  .bento-grid-top { grid-template-columns: 1fr; }
+  .bento-grid-main { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .bento-grid-main, .grid-2 { grid-template-columns: 1fr; }
+  .container { padding: 12px 12px 56px; }
+}
+@media print {
+  body { background: #FFF !important; color: #000 !important; }
+  .no-print, .topbar, .toast-host, .modal-backdrop { display: none !important; }
+  .print-only { display: block !important; }
+  .container { max-width: none; padding: 0; }
+  .card { border: none; box-shadow: none; padding: 0; }
+  table { border: 1px solid #222; }
+  th, td { border: 1px solid #444 !important; color: #000 !important; background: #FFF !important; }
+  th { background: #E9EDF5 !important; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand" id="btn-brand-home" style="cursor:pointer">
+      <div class="brand-badge">☪</div>
+      <div>
+        <div class="brand-title">Nizam</div>
+        <div class="brand-sub">Çevrimdışı Tek Dosya Kurum Sürümü</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-warning btn-sm" id="btn-top-backup">💾 Yedek Al / Yükle</button>
+      <button class="btn btn-sm" id="btn-theme">🌙 Koyu Tema</button>
+    </div>
+  </header>
+
+  <main class="container no-print" id="app-root"></main>
+  <div id="modal-host" class="no-print"></div>
+  <div id="toast-host" class="toast-host no-print"></div>
+
+  <script>
+/* === i18n.js === */
+window.NizamI18n = {
+  appTitle: 'Nizam',
+  appSubtitle: 'Çevrimdışı Tek Dosya Kurum Sürümü',
+  navHome: 'Ana Sayfa',
+  navPersonnel: 'Personel & Tim',
+  navActivities: 'Faaliyet Çizelgesi',
+  navMatrix: 'Aylık Matris & 20-X',
+  navAnalytics: 'Tim Görev Analizi',
+  navBackup: 'Yedek Al / Yükle',
+  themeToggle: 'Tema',
+  todayLabel: 'Bugün',
+  tomorrowLabel: 'Yarın',
+  ranks: [
+    'J.Alb.', 'J.Yb.', 'J.Bnb.', 'J.Yzb.', 'J.Ütğm.', 'J.Tğm.', 'J.Astğm.',
+    'J.Asb.Kd.Bçvş.', 'J.Asb.Bçvş.', 'J.Asb.Kd.Üçvş.', 'J.Asb.Üçvş.',
+    'J.Asb.Kd.Çvş.', 'J.Asb.Çvş.', 'Uzm.J.', 'J.Uzm.Çvş.', 'J.Söz.Er', 'J.Er',
+  ],
+  defaultSquads: [
+    'K.H', "1'inci Bl. K.H", '1-B Timi', '2-B Timi', '3-B Timi', '4-B Timi',
+    "2'nci Bl. K.H", '5-B Timi', '6-B Timi', '7-B Timi', '8-B Timi',
+    "3'üncü Bl. K.H", '9-B Timi', '10-B Timi', '11-B Timi', '12-B Timi', 'METİ Timi',
+  ],
+  dutyTypes: [
+    { code: 'GÖREVLİ', short: 'X', cls: 'mc-X', countsX: true },
+    { code: 'NÖBETÇİ', short: 'N', cls: 'mc-N', countsX: true },
+    { code: 'İZİNLİ', short: 'İ', cls: 'mc-I', countsX: false },
+    { code: 'İSTİRAHATLİ', short: 'İST', cls: 'mc-I', countsX: false },
+    { code: 'RAPORLU', short: 'R', cls: 'mc-R', countsX: false },
+    { code: 'SEVK', short: 'S', cls: 'mc-R', countsX: false },
+  ],
+  monthsTr: [
+    'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
+  ],
+  msg: {
+    saved: 'Kaydedildi.',
+    deleted: 'Silindi.',
+    rankRequired: 'Lütfen rütbe seçiniz.',
+    nameRequired: 'Lütfen ad soyad giriniz.',
+    activityNameRequired: 'Lütfen faaliyet adı giriniz.',
+    selectAtLeastOne: 'En az 1 personel seçmelisiniz.',
+    backupExported: '.nizam yedek dosyası indirildi.',
+    backupValidated: 'Yedek SHA-256 ile doğrulandı ve geri yüklemeye hazır.',
+    backupRestored: 'Tam yedek başarıyla geri yüklendi.',
+    backupInvalidFormat: 'Desteklenmeyen .nizam yedek formatı veya sürümü.',
+    backupChecksumError: 'Yedek bütünlük doğrulaması (SHA-256) başarısız.',
+    backupInvalidJson: 'Geçersiz JSON / .nizam dosyası.',
+    excelDownloaded: 'Excel dosyası indirildi.',
+    storageWarning: 'Tarayıcı depolama alanı kısıtlı; değişikliklerinizi .nizam yedeği alarak saklayın.',
+  },
+};
+
+
+/* === sha256.js === */
+// Pure JS UTF-8 SHA-256 + canonical JSON serializer matching Dart AppBackupCodec.
+// Required because crypto.subtle is unavailable on file:// origins.
+window.NizamCrypto = (() => {
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]);
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function utf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    const out = [];
+    for (let i = 0; i < str.length; i++) {
+      let c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        const c2 = str.charCodeAt(++i);
+        const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return new Uint8Array(out);
+  }
+
+  function sha256Hex(str) {
+    const msg = utf8Bytes(str);
+    const bitLenHi = Math.floor((msg.length * 8) / 0x100000000);
+    const bitLenLo = (msg.length * 8) >>> 0;
+    const padLen = ((msg.length + 9 + 63) & ~63);
+    const buf = new Uint8Array(padLen);
+    buf.set(msg);
+    buf[msg.length] = 0x80;
+    const view = new DataView(buf.buffer);
+    view.setUint32(padLen - 8, bitLenHi, false);
+    view.setUint32(padLen - 4, bitLenLo, false);
+
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const w = new Uint32Array(64);
+
+    for (let off = 0; off < padLen; off += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4, false);
+      for (let i = 16; i < 64; i++) {
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let i = 0; i < 64; i++) {
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map((v) => v.toString(16).padStart(8, '0')).join('');
+  }
+
+  // Matches Dart AppBackupCodec._canonicalize (UTF-16 code unit key sort, identical to JS default sort)
+  function canonicalize(val) {
+    if (Array.isArray(val)) return val.map(canonicalize);
+    if (val && typeof val === 'object') {
+      const sorted = {};
+      Object.keys(val).sort().forEach((k) => { sorted[k] = canonicalize(val[k]); });
+      return sorted;
+    }
+    return val;
+  }
+
+  function canonicalChecksum(payload) {
+    return sha256Hex(JSON.stringify(canonicalize(payload)));
+  }
+
+  function legacyChecksum(payload) {
+    return sha256Hex(JSON.stringify(payload));
+  }
+
+  return { sha256Hex, canonicalize, canonicalChecksum, legacyChecksum };
+})();
+
+
+/* === backup_codec.js === */
+// Lossless .nizam (format: nizam-full-backup, version: 2) codec matching Dart AppBackupCodec.
+window.NizamBackupCodec = (() => {
+  const FORMAT = 'nizam-full-backup';
+  const VERSION = 2;
+  const SEQ_MAP = {
+    kullanici_table: 'users',
+    tim_table: 'squads',
+    personel_table: 'personnel',
+    gunluk_faaliyet_table: 'activities',
+    faaliyet_personel_atama_table: 'assignments',
+    rapor_kayit_table: 'reports',
+    tim_uyelik_gecmisi_table: 'membershipHistory',
+    personel_isim_takma_ad_table: 'aliases',
+    toplu_aktarim_gecmisi_table: 'bulkImportHistory',
+    task_team_repair_audit: 'taskTeamRepairAudit',
+  };
+
+  function sanitizeInput(raw) {
+    let s = String(raw || '').trim();
+    if (s.startsWith('\uFEFF')) s = s.slice(1).trim();
+    if (s.startsWith('```')) {
+      const lines = s.split('\n');
+      if (lines.length >= 2 && lines[lines.length - 1].trim() === '```') {
+        s = lines.slice(1, -1).join('\n').trim();
+      }
+    }
+    if (s.startsWith('"') && s.endsWith('"') && s.length > 2) {
+      try {
+        const unescaped = JSON.parse(s);
+        if (typeof unescaped === 'string') s = unescaped.trim();
+      } catch (_) {}
+    }
+    return s;
+  }
+
+  function parseAndValidate(rawInput) {
+    const msg = window.NizamI18n.msg;
+    let decoded;
+    try {
+      decoded = JSON.parse(sanitizeInput(rawInput));
+    } catch (_) {
+      throw new Error(msg.backupInvalidJson);
+    }
+    if (!decoded || typeof decoded !== 'object' || decoded.format !== FORMAT || decoded.version !== VERSION) {
+      throw new Error(msg.backupInvalidFormat);
+    }
+    const payload = decoded.payload;
+    if (!payload || typeof payload !== 'object' || !payload.tables || typeof payload.tables !== 'object') {
+      throw new Error(msg.backupInvalidFormat);
+    }
+    const expected = decoded.checksum;
+    const canon = window.NizamCrypto.canonicalChecksum(payload);
+    const legacy = window.NizamCrypto.legacyChecksum(payload);
+    if (expected !== canon && expected !== legacy) {
+      throw new Error(msg.backupChecksumError);
+    }
+
+    const t = payload.tables;
+    const ensureList = (k) => (Array.isArray(t[k]) ? t[k] : []);
+    const prefs = (payload.preferences && typeof payload.preferences === 'object') ? payload.preferences : {};
+    let temCount = 0;
+    if (typeof prefs.temgundrap_documents_v1 === 'string') {
+      try {
+        const docs = JSON.parse(prefs.temgundrap_documents_v1);
+        if (Array.isArray(docs)) temCount = docs.length;
+      } catch (_) {}
+    }
+
+    const state = {
+      databaseSchemaVersion: typeof payload.databaseSchemaVersion === 'number' ? payload.databaseSchemaVersion : 7,
+      tables: {
+        users: ensureList('users'),
+        squads: ensureList('squads'),
+        personnel: ensureList('personnel').map((p) => ({ aktif: true, isDemo: false, ...p })),
+        activities: ensureList('activities'),
+        assignments: ensureList('assignments'),
+        reports: ensureList('reports'),
+        membershipHistory: ensureList('membershipHistory'),
+        aliases: ensureList('aliases'),
+        bulkImportHistory: ensureList('bulkImportHistory'),
+      },
+      taskTeamRepairAudit: Array.isArray(payload.taskTeamRepairAudit) ? payload.taskTeamRepairAudit : [],
+      sqliteSequences: (payload.sqliteSequences && typeof payload.sqliteSequences === 'object') ? { ...payload.sqliteSequences } : {},
+      preferences: { ...prefs },
+    };
+
+    return {
+      state,
+      preview: {
+        exportedAt: decoded.exportedAt || '',
+        personnelCount: state.tables.personnel.length,
+        squadCount: state.tables.squads.length,
+        activityCount: state.tables.activities.length,
+        assignmentCount: state.tables.assignments.length,
+        temgundrapCount: temCount,
+      },
+    };
+  }
+
+  function buildSequences(state) {
+    const seq = { ...(state.sqliteSequences || {}) };
+    for (const [sqlTable, key] of Object.entries(SEQ_MAP)) {
+      const rows = key === 'taskTeamRepairAudit'
+        ? (state.taskTeamRepairAudit || [])
+        : ((state.tables && state.tables[key]) || []);
+      let maxId = typeof seq[sqlTable] === 'number' ? seq[sqlTable] : 0;
+      for (const r of rows) {
+        if (r && typeof r.id === 'number' && r.id > maxId) maxId = r.id;
+      }
+      if (maxId > 0) seq[sqlTable] = maxId;
+    }
+    return seq;
+  }
+
+  function exportJson(state) {
+    const squadIds = new Set(state.tables.squads.map((s) => s.id));
+    const userIds = new Set(state.tables.users.map((u) => u.id));
+    const personnelIds = new Set(state.tables.personnel.map((p) => p.id));
+    const activityIds = new Set(state.tables.activities.map((a) => a.id));
+
+    const payload = {
+      databaseSchemaVersion: state.databaseSchemaVersion || 7,
+      tables: {
+        users: state.tables.users.map((u) => ({ ...u, timId: u.timId != null && squadIds.has(u.timId) ? u.timId : null })),
+        squads: state.tables.squads.map((s) => ({ ...s, timKomutaniId: s.timKomutaniId != null && userIds.has(s.timKomutaniId) ? s.timKomutaniId : null })),
+        personnel: state.tables.personnel.map((p) => ({
+          sortOrder: p.sortOrder ?? null,
+          aktif: p.aktif !== false,
+          isDemo: Boolean(p.isDemo),
+          id: p.id,
+          adSoyad: p.adSoyad,
+          rutbe: p.rutbe,
+          birlik: p.birlik || '',
+          telefon: p.telefon ?? null,
+          timId: p.timId != null && squadIds.has(p.timId) ? p.timId : null,
+          kayitTarihi: p.kayitTarihi || new Date().toISOString().slice(0, 10),
+        })),
+        activities: state.tables.activities.map((a) => ({
+          id: a.id,
+          faaliyetAdi: a.faaliyetAdi,
+          tarih: a.tarih,
+          olusturanKullanici: a.olusturanKullanici || 'admin',
+          olusturmaTarihi: a.olusturmaTarihi || new Date().toISOString(),
+        })),
+        assignments: state.tables.assignments
+          .filter((a) => personnelIds.has(a.personelId) && activityIds.has(a.faaliyetId))
+          .map((a) => ({
+            gorevTimId: a.gorevTimId != null && squadIds.has(a.gorevTimId) ? a.gorevTimId : null,
+            gorevTimAdi: a.gorevTimAdi ?? null,
+            id: a.id,
+            faaliyetId: a.faaliyetId,
+            personelId: a.personelId,
+            gorevVeyaIzin: a.gorevVeyaIzin || 'GÖREVLİ',
+            durum: a.durum || 'onaylandi',
+            aciklama: a.aciklama ?? null,
+          })),
+        reports: (state.tables.reports || []).filter((r) => personnelIds.has(r.personelId)),
+        membershipHistory: (state.tables.membershipHistory || []).filter((m) => personnelIds.has(m.personelId)),
+        aliases: (state.tables.aliases || []).filter((al) => personnelIds.has(al.personelId)),
+        bulkImportHistory: state.tables.bulkImportHistory || [],
+      },
+      taskTeamRepairAudit: state.taskTeamRepairAudit || [],
+      sqliteSequences: buildSequences(state),
+      preferences: state.preferences || {},
+    };
+
+    const envelope = {
+      format: FORMAT,
+      version: VERSION,
+      exportedAt: new Date().toISOString(),
+      checksum: window.NizamCrypto.canonicalChecksum(payload),
+      payload,
+    };
+    return JSON.stringify(envelope, null, 2);
+  }
+
+  function makeBackupFilename() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `Nizam_Yedek_${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}.nizam`;
+  }
+
+  return { parseAndValidate, exportJson, makeBackupFilename };
+})();
+
+
+/* === store.js === */
+// Persistent state store with localStorage (works on file://) + seed & domain helpers.
+window.NizamStore = (() => {
+  const STORAGE_KEY = 'nizam_standalone_state_v1';
+  const THEME_KEY = 'nizam_standalone_theme';
+  let state = null;
+  let storageOk = true;
+  const listeners = new Set();
+
+  function todayIso(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  function createSeedState() {
+    const nowIso = new Date().toISOString();
+    return {
+      databaseSchemaVersion: 7,
+      tables: {
+        users: [{ id: 1, kullaniciAdi: 'admin', sifre: '', rol: 'yönetici', timId: null }],
+        squads: window.NizamI18n.defaultSquads.map((name, idx) => ({
+          sortOrder: idx + 1,
+          id: idx + 1,
+          timAdi: name,
+          timKomutaniId: null,
+          olusturmaTarihi: nowIso,
+        })),
+        personnel: [],
+        activities: [],
+        assignments: [],
+        reports: [],
+        membershipHistory: [],
+        aliases: [],
+        bulkImportHistory: [],
+      },
+      taskTeamRepairAudit: [],
+      sqliteSequences: {},
+      preferences: {},
+    };
+  }
+
+  function load() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.tables && Array.isArray(parsed.tables.personnel)) {
+          state = parsed;
+          return state;
+        }
+      }
+    } catch (_) {
+      storageOk = false;
+    }
+    state = createSeedState();
+    save();
+    return state;
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      storageOk = true;
+    } catch (_) {
+      storageOk = false;
+    }
+    listeners.forEach((fn) => fn(state));
+  }
+
+  function nextId(tableKey) {
+    const rows = state.tables[tableKey] || [];
+    const maxRow = rows.reduce((m, r) => (typeof r.id === 'number' && r.id > m ? r.id : m), 0);
+    return maxRow + 1;
+  }
+
+  function rankWeight(rutbe) {
+    const idx = window.NizamI18n.ranks.indexOf((rutbe || '').trim());
+    return idx >= 0 ? (idx + 1) * 10 : 300;
+  }
+
+  function sortPersonnel(list) {
+    return [...list].sort((a, b) => {
+      const wa = rankWeight(a.rutbe);
+      const wb = rankWeight(b.rutbe);
+      if (wa !== wb) return wa - wb;
+      return (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr');
+    });
+  }
+
+  function dutyInfo(code) {
+    return window.NizamI18n.dutyTypes.find((d) => d.code === code) || window.NizamI18n.dutyTypes[0];
+  }
+
+  function getState() { return state || load(); }
+  function isStorageOk() { return storageOk; }
+  function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+  function replaceState(newState) {
+    state = newState;
+    if (state.preferences && state.preferences.app_theme_mode) {
+      setTheme(state.preferences.app_theme_mode === 'dark' ? 'dark' : 'light');
+    }
+    save();
+  }
+
+  function getTheme() {
+    try { return window.localStorage.getItem(THEME_KEY) || 'light'; } catch (_) { return 'light'; }
+  }
+
+  function setTheme(mode) {
+    const normalized = mode === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', normalized);
+    try { window.localStorage.setItem(THEME_KEY, normalized); } catch (_) {}
+    if (state) {
+      state.preferences = state.preferences || {};
+      state.preferences.app_theme_mode = normalized;
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+  }
+
+  function addPersonnel(data) {
+    const item = {
+      sortOrder: null,
+      aktif: true,
+      isDemo: false,
+      id: nextId('personnel'),
+      adSoyad: data.adSoyad.trim(),
+      rutbe: data.rutbe.trim(),
+      birlik: (data.birlik || '').trim(),
+      telefon: data.telefon ? data.telefon.trim() : null,
+      timId: data.timId ? Number(data.timId) : null,
+      kayitTarihi: todayIso(),
+    };
+    state.tables.personnel.push(item);
+    save();
+    return item;
+  }
+
+  function updatePersonnel(id, patch) {
+    const idx = state.tables.personnel.findIndex((p) => p.id === id);
+    if (idx < 0) return;
+    state.tables.personnel[idx] = { ...state.tables.personnel[idx], ...patch };
+    save();
+  }
+
+  function deletePersonnel(id) {
+    state.tables.personnel = state.tables.personnel.filter((p) => p.id !== id);
+    state.tables.assignments = state.tables.assignments.filter((a) => a.personelId !== id);
+    save();
+  }
+
+  function addSquad(name) {
+    const item = {
+      sortOrder: state.tables.squads.length + 1,
+      id: nextId('squads'),
+      timAdi: name.trim(),
+      timKomutaniId: null,
+      olusturmaTarihi: new Date().toISOString(),
+    };
+    state.tables.squads.push(item);
+    save();
+    return item;
+  }
+
+  function saveActivity(activityData, assignmentList) {
+    let actId = activityData.id;
+    if (actId) {
+      const idx = state.tables.activities.findIndex((a) => a.id === actId);
+      if (idx >= 0) {
+        state.tables.activities[idx] = { ...state.tables.activities[idx], faaliyetAdi: activityData.faaliyetAdi, tarih: activityData.tarih };
+      }
+      state.tables.assignments = state.tables.assignments.filter((a) => a.faaliyetId !== actId);
+    } else {
+      actId = nextId('activities');
+      state.tables.activities.push({
+        id: actId,
+        faaliyetAdi: activityData.faaliyetAdi.trim(),
+        tarih: activityData.tarih,
+        olusturanKullanici: 'admin',
+        olusturmaTarihi: new Date().toISOString(),
+      });
+    }
+    const squadMap = new Map(state.tables.squads.map((s) => [s.id, s.timAdi]));
+    const personMap = new Map(state.tables.personnel.map((p) => [p.id, p]));
+    let nextAsgId = nextId('assignments');
+    for (const row of assignmentList) {
+      const p = personMap.get(row.personelId);
+      const tId = p ? p.timId : null;
+      state.tables.assignments.push({
+        gorevTimId: tId,
+        gorevTimAdi: tId != null ? (squadMap.get(tId) || null) : null,
+        id: nextAsgId++,
+        faaliyetId: actId,
+        personelId: row.personelId,
+        gorevVeyaIzin: row.gorevVeyaIzin || 'GÖREVLİ',
+        durum: 'onaylandi',
+        aciklama: row.aciklama ? row.aciklama.trim() : null,
+      });
+    }
+    save();
+    return actId;
+  }
+
+  function deleteActivity(id) {
+    state.tables.activities = state.tables.activities.filter((a) => a.id !== id);
+    state.tables.assignments = state.tables.assignments.filter((a) => a.faaliyetId !== id);
+    save();
+  }
+
+  function setMatrixCell(personelId, isoDate, dutyCode) {
+    const dayActs = state.tables.activities.filter((a) => a.tarih === isoDate);
+    const dayActIds = new Set(dayActs.map((a) => a.id));
+    state.tables.assignments = state.tables.assignments.filter(
+      (a) => !(a.personelId === personelId && dayActIds.has(a.faaliyetId)),
+    );
+    if (!dutyCode) {
+      save();
+      return;
+    }
+    let target = dayActs.find((a) => a.faaliyetAdi === 'Matris Kaydı') || dayActs[0];
+    if (!target) {
+      target = {
+        id: nextId('activities'),
+        faaliyetAdi: 'Matris Kaydı',
+        tarih: isoDate,
+        olusturanKullanici: 'admin',
+        olusturmaTarihi: new Date().toISOString(),
+      };
+      state.tables.activities.push(target);
+    }
+    const person = state.tables.personnel.find((p) => p.id === personelId);
+    const squad = person && person.timId != null ? state.tables.squads.find((s) => s.id === person.timId) : null;
+    state.tables.assignments.push({
+      gorevTimId: squad ? squad.id : null,
+      gorevTimAdi: squad ? squad.timAdi : null,
+      id: nextId('assignments'),
+      faaliyetId: target.id,
+      personelId,
+      gorevVeyaIzin: dutyCode,
+      durum: 'onaylandi',
+      aciklama: null,
+    });
+    save();
+  }
+
+  return {
+    load, getState, save, replaceState, subscribe, isStorageOk, todayIso,
+    rankWeight, sortPersonnel, dutyInfo, getTheme, setTheme,
+    addPersonnel, updatePersonnel, deletePersonnel, addSquad,
+    saveActivity, deleteActivity, setMatrixCell,
+  };
+})();
+
+
+/* === exporters.js === */
+// Offline client-side exporters: Excel SpreadsheetML (.xls), .nizam download, and A4 Print.
+window.NizamExporters = (() => {
+  function escXml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function downloadText(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function cell(val, style = 'Cell', type = 'String') {
+    const safe = type === 'Number' ? String(Number(val) || 0) : escXml(val);
+    return `<Cell ss:StyleID="${style}"><Data ss:Type="${type}">${safe}</Data></Cell>`;
+  }
+
+  function wrapWorkbook(sheetName, colWidths, rowsXml) {
+    const cols = colWidths.map((w) => `<Column ss:Width="${w}"/>`).join('');
+    return `<?xml version="1.0" encoding="utf-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#1F2937"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Interior ss:Color="#E5EAF6" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Interior ss:Color="#DCE3F2" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="Cell"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="Center"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+ </Styles>
+ <Worksheet ss:Name="${escXml(sheetName.slice(0, 31))}">
+  <Table>${cols}${rowsXml}</Table>
+ </Worksheet>
+</Workbook>`;
+  }
+
+  function exportActivityExcel(activity, assignments, state) {
+    const pMap = new Map(state.tables.personnel.map((p) => [p.id, p]));
+    const sMap = new Map(state.tables.squads.map((s) => [s.id, s.timAdi]));
+    const enriched = assignments
+      .map((a) => ({ a, p: pMap.get(a.personelId) }))
+      .filter((x) => x.p)
+      .sort((x, y) => window.NizamStore.rankWeight(x.p.rutbe) - window.NizamStore.rankWeight(y.p.rutbe));
+
+    const title = `${activity.tarih} - ${activity.faaliyetAdi} PERSONEL LİSTESİ`;
+    let rows = `<Row ss:Height="26"><Cell ss:MergeAcross="5" ss:StyleID="Title"><Data ss:Type="String">${escXml(title)}</Data></Cell></Row>`;
+    rows += `<Row ss:Height="22">${['S.NU', 'TİM / BİRLİK', 'RÜTBE', 'ADI SOYADI', 'GÖREV / DURUM', 'AÇIKLAMA'].map((h) => cell(h, 'Header')).join('')}</Row>`;
+    enriched.forEach(({ a, p }, i) => {
+      const unit = a.gorevTimAdi || (p.timId != null ? sMap.get(p.timId) : '') || p.birlik || '';
+      rows += `<Row ss:Height="20">${cell(i + 1, 'Center', 'Number')}${cell(unit)}${cell(p.rutbe)}${cell(p.adSoyad)}${cell(a.gorevVeyaIzin, 'Center')}${cell(a.aciklama || '')}</Row>`;
+    });
+    const xml = wrapWorkbook('Faaliyet', [38, 120, 95, 165, 95, 160], rows);
+    const safeName = activity.faaliyetAdi.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ_-]+/g, '_');
+    downloadText(`Faaliyet_${activity.tarih}_${safeName}.xls`, xml, 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function exportMatrixExcel(year, month, personnel, matrixMap, state) {
+    const days = new Date(year, month, 0).getDate();
+    const sMap = new Map(state.tables.squads.map((s) => [s.id, s.timAdi]));
+    const mName = window.NizamI18n.monthsTr[month - 1];
+    let rows = `<Row ss:Height="26"><Cell ss:MergeAcross="${days + 3}" ss:StyleID="Title"><Data ss:Type="String">${escXml(`AYLIK FAALİYET MATRİSİ - ${mName.toUpperCase()} ${year}`)}</Data></Cell></Row>`;
+    let header = cell('S.NU', 'Header') + cell('TİM', 'Header') + cell('RÜTBE / AD SOYAD', 'Header');
+    for (let d = 1; d <= days; d++) header += cell(d, 'Header', 'Number');
+    header += cell('TOP. X', 'Header');
+    rows += `<Row ss:Height="22">${header}</Row>`;
+
+    personnel.forEach((p, i) => {
+      const pDays = matrixMap.get(p.id) || new Map();
+      let xCount = 0;
+      let r = cell(i + 1, 'Center', 'Number')
+        + cell(p.timId != null ? (sMap.get(p.timId) || '') : 'Timsiz')
+        + cell(`${p.rutbe} ${p.adSoyad}`);
+      for (let d = 1; d <= days; d++) {
+        const code = pDays.get(d);
+        if (code) {
+          const info = window.NizamStore.dutyInfo(code);
+          if (info.countsX) xCount++;
+          r += cell(info.short, 'Center');
+        } else {
+          r += cell('-', 'Center');
+        }
+      }
+      r += cell(xCount, 'Center', 'Number');
+      rows += `<Row ss:Height="19">${r}</Row>`;
+    });
+
+    const widths = [34, 90, 175, ...Array(days).fill(24), 48];
+    const xml = wrapWorkbook(`Matris_${year}_${String(month).padStart(2, '0')}`, widths, rows);
+    downloadText(`Faaliyet_Matrisi_${year}_${String(month).padStart(2, '0')}.xls`, xml, 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function printHtml(title, bodyHtml) {
+    let host = document.getElementById('print-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'print-host';
+      host.className = 'print-only';
+      document.body.appendChild(host);
+    }
+    host.innerHTML = `<h2 style="text-align:center;margin:0 0 12px">${title}</h2>${bodyHtml}`;
+    window.print();
+  }
+
+  return { downloadText, exportActivityExcel, exportMatrixExcel, printHtml };
+})();
+
+
+/* === views_dashboard.js === */
+window.NizamViews = window.NizamViews || {};
+
+window.NizamViews.dashboard = (root, app) => {
+  const st = window.NizamStore.getState();
+  const today = window.NizamStore.todayIso(0);
+  const tomorrow = window.NizamStore.todayIso(1);
+  const activePersonnel = st.tables.personnel.filter((p) => p.aktif !== false);
+  const todayActs = st.tables.activities.filter((a) => a.tarih === today);
+  const tomorrowActs = st.tables.activities.filter((a) => a.tarih === tomorrow);
+  const todayActIds = new Set(todayActs.map((a) => a.id));
+  const assignedToday = new Set(st.tables.assignments.filter((a) => todayActIds.has(a.faaliyetId)).map((a) => a.personelId));
+
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const ymPrefix = `${y}-${String(m).padStart(2, '0')}-`;
+  const monthActIds = new Set(st.tables.activities.filter((a) => (a.tarih || '').startsWith(ymPrefix)).map((a) => a.id));
+  const xByPerson = new Map();
+  for (const a of st.tables.assignments) {
+    if (!monthActIds.has(a.faaliyetId)) continue;
+    if (window.NizamStore.dutyInfo(a.gorevVeyaIzin).countsX) {
+      xByPerson.set(a.personelId, (xByPerson.get(a.personelId) || 0) + 1);
+    }
+  }
+  const near20X = [...xByPerson.values()].filter((v) => v >= 18).length;
+
+  root.innerHTML = `
+    <div class="card mb-12">
+      <div class="row-between">
+        <div class="row">
+          <span class="pill pill-primary">Bugün · ${app.esc(today)} (${todayActs.length} Kart)</span>
+          <span class="pill">Yarın · ${app.esc(tomorrow)} (${tomorrowActs.length} Kart)</span>
+        </div>
+        <div class="row">
+          <span class="pill pill-success">${activePersonnel.length} Mevcut</span>
+          <span class="pill">${assignedToday.size} Atanmış</span>
+          ${near20X > 0 ? `<span class="pill pill-warning">${near20X} kişi 18+ X</span>` : ''}
+        </div>
+      </div>
+      ${!window.NizamStore.isStorageOk() ? `<p class="muted mt-12" style="color:var(--warning)">⚠ ${app.esc(window.NizamI18n.msg.storageWarning)}</p>` : ''}
+    </div>
+
+    <div class="bento-grid-top">
+      <button class="card bento-hero" data-nav="activities">
+        <div class="row-between">
+          <span class="pill" style="background:rgba(255,255,255,.2);color:#FFF">📋 Günlük Operasyon</span>
+          <span class="pill" style="background:rgba(255,255,255,.2);color:#FFF">${todayActs.length} Kart</span>
+        </div>
+        <div>
+          <div class="bento-title" style="font-size:20px">Faaliyet Çizelgesi & Arşivi</div>
+          <div class="bento-sub">Günlük görev kartı gir, düzenle, A4 yazdır veya Excel indir</div>
+        </div>
+      </button>
+
+      <div class="stack">
+        <button class="card bento-card" style="min-height:76px" data-nav="personnel">
+          <div class="row-between">
+            <div>
+              <div class="bento-title" style="margin:0">Personel & Timler</div>
+              <div class="bento-sub">${activePersonnel.length} Personel · ${st.tables.squads.length} Tim</div>
+            </div>
+            <span class="pill pill-primary">Yönet →</span>
+          </div>
+        </button>
+        <button class="card bento-card" style="min-height:76px" data-nav="backup">
+          <div class="row-between">
+            <div>
+              <div class="bento-title" style="margin:0">.nizam Tam Yedek Al / Yükle</div>
+              <div class="bento-sub">Telefon ↔ Kurum PC SHA-256 uyumlu kayıpsız aktarım</div>
+            </div>
+            <span class="pill pill-warning">Aktar →</span>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="bento-grid-main">
+      <button class="card bento-card" data-nav="matrix">
+        <div class="row-between"><span class="pill pill-primary">📅 Matris</span><span class="pill">${window.NizamI18n.monthsTr[m - 1]}</span></div>
+        <div>
+          <div class="bento-title">Aylık Matris & 20-X</div>
+          <div class="bento-sub">1–31 gün hücre düzenleme, 20-X takibi ve Excel</div>
+        </div>
+      </button>
+
+      <button class="card bento-card" data-nav="analytics">
+        <div class="row-between"><span class="pill pill-success">📊 Analiz</span><span class="pill">${st.tables.squads.length} Tim</span></div>
+        <div>
+          <div class="bento-title">Tim Görev Analizi</div>
+          <div class="bento-sub">Dönem bazlı tim yükü, X ortalaması ve sıradaki tim</div>
+        </div>
+      </button>
+
+      <div class="card bento-card" style="cursor:default">
+        <div class="row-between"><span class="pill">🔒 Çevrimdışı</span><span class="pill pill-success">file://</span></div>
+        <div>
+          <div class="bento-title">Sıfır Kurulum & İnternetsiz</div>
+          <div class="bento-sub">Tüm veriler yerel tarayıcıda; dışa aktarım tek tık</div>
+        </div>
+      </div>
+
+      <div class="card bento-card" style="cursor:default">
+        <div class="row-between"><span class="pill">ℹ Mobil Senkron</span></div>
+        <div>
+          <div class="bento-title">Kayıpsız .nizam Uyumlu</div>
+          <div class="bento-sub">TEMGÜNDRAP, rapor ve takma adlar yedekte korunur</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelectorAll('[data-nav]').forEach((el) => {
+    el.addEventListener('click', () => app.navigate(el.getAttribute('data-nav')));
+  });
+};
+
+
+/* === views_personnel.js === */
+window.NizamViews = window.NizamViews || {};
+
+window.NizamViews.personnel = (root, app) => {
+  const st = window.NizamStore.getState();
+  const query = (app.ui.personnelSearch || '').trim().toLowerCase();
+  const openTeams = app.ui.openTeams || new Set();
+  app.ui.openTeams = openTeams;
+
+  const all = window.NizamStore.sortPersonnel(st.tables.personnel.filter((p) => p.aktif !== false));
+  const filtered = query
+    ? all.filter((p) => `${p.rutbe} ${p.adSoyad} ${p.birlik || ''} ${p.telefon || ''}`.toLowerCase().includes(query))
+    : all;
+
+  const groups = st.tables.squads.map((sq) => ({
+    id: sq.id,
+    name: sq.timAdi,
+    members: filtered.filter((p) => p.timId === sq.id),
+  }));
+  const unassigned = filtered.filter((p) => p.timId == null || !st.tables.squads.some((s) => s.id === p.timId));
+  if (unassigned.length > 0) {
+    groups.push({ id: -1, name: 'Bağımsız / Tim Dışı', members: unassigned });
+  }
+
+  root.innerHTML = `
+    <div class="row-between mb-12">
+      <div class="row">
+        <button class="btn" data-back>← Ana Sayfa</button>
+        <h2 style="margin:0">Personel ve Timler <span class="pill pill-primary">${all.length} Kişi</span></h2>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-add-squad">+ Yeni Tim</button>
+        <button class="btn" id="btn-bulk-add">📋 Metinden Toplu Ekle</button>
+        <button class="btn btn-primary" id="btn-add-person">+ Personel Ekle</button>
+      </div>
+    </div>
+
+    <div class="card mb-12">
+      <input class="input" id="inp-person-search" placeholder="Ad soyad, rütbe, birlik veya telefon ara..." value="${app.esc(app.ui.personnelSearch || '')}" />
+    </div>
+
+    <div class="stack">
+      ${groups.map((g) => {
+        const isOpen = openTeams.has(g.id) || (query.length > 0 && g.members.length > 0);
+        return `
+          <div class="accordion">
+            <button class="accordion-head" data-toggle-team="${g.id}">
+              <span>${app.esc(g.name)}</span>
+              <span class="pill ${g.members.length ? 'pill-primary' : ''}">${g.members.length} personel ${isOpen ? '▲' : '▼'}</span>
+            </button>
+            ${isOpen ? `
+              <div class="accordion-body">
+                ${g.members.length === 0 ? '<div class="muted">Bu timde kayıtlı personel yok.</div>' : `
+                  <div class="table-wrap">
+                    <table>
+                      <thead><tr><th>#</th><th>Rütbe</th><th>Ad Soyad</th><th>Birlik</th><th>Telefon</th><th>İşlem</th></tr></thead>
+                      <tbody>
+                        ${g.members.map((p, idx) => `
+                          <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${app.esc(p.rutbe)}</strong></td>
+                            <td>${app.esc(p.adSoyad)}</td>
+                            <td>${app.esc(p.birlik || '-')}</td>
+                            <td>${app.esc(p.telefon || '-')}</td>
+                            <td>
+                              <button class="btn btn-sm" data-edit-person="${p.id}">Düzenle</button>
+                              <button class="btn btn-sm btn-danger" data-del-person="${p.id}">Sil</button>
+                            </td>
+                          </tr>
+                        `).join('')}
+                      </tbody>
+                    </table>
+                  </div>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  root.querySelector('[data-back]').addEventListener('click', () => app.navigate('dashboard'));
+  const searchEl = root.querySelector('#inp-person-search');
+  searchEl.addEventListener('input', (e) => {
+    app.ui.personnelSearch = e.target.value;
+    app.render();
+    const next = document.getElementById('inp-person-search');
+    if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+  });
+
+  root.querySelectorAll('[data-toggle-team]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-toggle-team'));
+      if (openTeams.has(id)) openTeams.delete(id);
+      else openTeams.add(id);
+      app.render();
+    });
+  });
+
+  root.querySelector('#btn-add-person').addEventListener('click', () => openPersonModal(app, null));
+  root.querySelector('#btn-add-squad').addEventListener('click', () => openSquadModal(app));
+  root.querySelector('#btn-bulk-add').addEventListener('click', () => openBulkAddModal(app));
+
+  root.querySelectorAll('[data-edit-person]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-edit-person'));
+      const p = st.tables.personnel.find((x) => x.id === id);
+      if (p) openPersonModal(app, p);
+    });
+  });
+  root.querySelectorAll('[data-del-person]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-del-person'));
+      window.NizamStore.deletePersonnel(id);
+      app.toast(window.NizamI18n.msg.deleted, 'ok');
+      app.render();
+    });
+  });
+
+  function openPersonModal(appRef, person) {
+    const squads = window.NizamStore.getState().tables.squads;
+    appRef.openModal(person ? 'Personel Düzenle' : 'Yeni Personel Ekle', `
+      <div class="field"><label>Ad Soyad *</label><input class="input" id="f-ad" value="${appRef.esc(person?.adSoyad || '')}" /></div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Rütbe *</label>
+          <select class="input" id="f-rutbe">
+            <option value="">Rütbe Seçiniz</option>
+            ${window.NizamI18n.ranks.map((r) => `<option value="${appRef.esc(r)}" ${person?.rutbe === r ? 'selected' : ''}>${appRef.esc(r)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Bağlı Olduğu Tim</label>
+          <select class="input" id="f-tim">
+            <option value="">Bağımsız / Tim Dışı</option>
+            ${squads.map((s) => `<option value="${s.id}" ${person?.timId === s.id ? 'selected' : ''}>${appRef.esc(s.timAdi)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Birlik / Bölük</label><input class="input" id="f-birlik" value="${appRef.esc(person?.birlik || '')}" /></div>
+        <div class="field"><label>Telefon</label><input class="input" id="f-tel" value="${appRef.esc(person?.telefon || '')}" /></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn" data-close-modal>İptal</button>
+        <button class="btn btn-primary" id="btn-save-person">Kaydet</button>
+      </div>
+    `, (modal) => {
+      modal.querySelector('#btn-save-person').addEventListener('click', () => {
+        const adSoyad = modal.querySelector('#f-ad').value.trim();
+        const rutbe = modal.querySelector('#f-rutbe').value.trim();
+        const timVal = modal.querySelector('#f-tim').value;
+        const birlik = modal.querySelector('#f-birlik').value.trim();
+        const telefon = modal.querySelector('#f-tel').value.trim();
+        if (!adSoyad) return appRef.toast(window.NizamI18n.msg.nameRequired, 'warn');
+        if (!rutbe) return appRef.toast(window.NizamI18n.msg.rankRequired, 'warn');
+        const timId = timVal ? Number(timVal) : null;
+        if (person) {
+          window.NizamStore.updatePersonnel(person.id, { adSoyad, rutbe, timId, birlik, telefon: telefon || null });
+        } else {
+          window.NizamStore.addPersonnel({ adSoyad, rutbe, timId, birlik, telefon: telefon || null });
+        }
+        if (timId != null) openTeams.add(timId);
+        appRef.closeModal();
+        appRef.toast(window.NizamI18n.msg.saved, 'ok');
+        appRef.render();
+      });
+    });
+  }
+
+  function openSquadModal(appRef) {
+    appRef.openModal('Yeni Tim Oluştur', `
+      <div class="field"><label>Tim Adı *</label><input class="input" id="f-sq-name" placeholder="Örn: 13-B Timi" /></div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" data-close-modal>İptal</button>
+        <button class="btn btn-primary" id="btn-save-sq">Ekle</button>
+      </div>
+    `, (modal) => {
+      modal.querySelector('#btn-save-sq').addEventListener('click', () => {
+        const name = modal.querySelector('#f-sq-name').value.trim();
+        if (!name) return appRef.toast('Tim adı boş olamaz.', 'warn');
+        window.NizamStore.addSquad(name);
+        appRef.closeModal();
+        appRef.toast(window.NizamI18n.msg.saved, 'ok');
+        appRef.render();
+      });
+    });
+  }
+
+  function openBulkAddModal(appRef) {
+    const squads = window.NizamStore.getState().tables.squads;
+    appRef.openModal('Metinden Toplu Personel Ekle', `
+      <div class="field">
+        <label>Hedef Tim</label>
+        <select class="input" id="f-bulk-tim">
+          <option value="">Bağımsız / Tim Dışı</option>
+          ${squads.map((s) => `<option value="${s.id}">${appRef.esc(s.timAdi)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label>Her satıra bir personel (Rütbe Ad Soyad veya sadece Ad Soyad)</label>
+        <textarea class="input" id="f-bulk-txt" rows="7" placeholder="J.Asb.Üçvş. Ahmet Yılmaz&#10;J.Uzm.Çvş. Mehmet Kaya"></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" data-close-modal>İptal</button>
+        <button class="btn btn-primary" id="btn-run-bulk">Toplu Ekle</button>
+      </div>
+    `, (modal) => {
+      modal.querySelector('#btn-run-bulk').addEventListener('click', () => {
+        const timVal = modal.querySelector('#f-bulk-tim').value;
+        const timId = timVal ? Number(timVal) : null;
+        const lines = modal.querySelector('#f-bulk-txt').value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        let added = 0;
+        for (const line of lines) {
+          const matchedRank = window.NizamI18n.ranks.find((r) => line.startsWith(r + ' '));
+          const rutbe = matchedRank || 'J.Uzm.Çvş.';
+          const adSoyad = matchedRank ? line.slice(matchedRank.length).trim() : line;
+          if (!adSoyad) continue;
+          window.NizamStore.addPersonnel({ adSoyad, rutbe, timId, birlik: '' });
+          added++;
+        }
+        if (timId != null && added > 0) openTeams.add(timId);
+        appRef.closeModal();
+        appRef.toast(`${added} personel eklendi.`, added ? 'ok' : 'warn');
+        appRef.render();
+      });
+    });
+  }
+};
+
+
+/* === views_activities.js === */
+window.NizamViews = window.NizamViews || {};
+
+window.NizamViews.activities = (root, app) => {
+  const st = window.NizamStore.getState();
+  const date = app.ui.activityDate || window.NizamStore.todayIso();
+  app.ui.activityDate = date;
+
+  const dayActs = st.tables.activities.filter((a) => a.tarih === date);
+  const pMap = new Map(st.tables.personnel.map((p) => [p.id, p]));
+  const sMap = new Map(st.tables.squads.map((s) => [s.id, s.timAdi]));
+
+  root.innerHTML = `
+    <div class="row-between mb-12">
+      <div class="row">
+        <button class="btn" data-back>← Ana Sayfa</button>
+        <h2 style="margin:0">Faaliyet Çizelgesi</h2>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" id="btn-prev-day">◀</button>
+        <input class="input" style="width:155px" type="date" id="inp-act-date" value="${app.esc(date)}" />
+        <button class="btn btn-sm" id="btn-next-day">▶</button>
+        <button class="btn btn-primary" id="btn-new-act">+ Yeni Faaliyet</button>
+      </div>
+    </div>
+
+    ${dayActs.length === 0 ? `
+      <div class="card" style="text-align:center;padding:32px">
+        <div style="font-size:16px;font-weight:700">${app.esc(date)} tarihine ait faaliyet kartı yok.</div>
+        <div class="muted mt-12">Yeni faaliyet ekleyip personel görevlendirmesi yapabilirsiniz.</div>
+      </div>
+    ` : `
+      <div class="stack">
+        ${dayActs.map((act) => {
+          const asgs = st.tables.assignments.filter((a) => a.faaliyetId === act.id);
+          return `
+            <div class="card">
+              <div class="row-between mb-12">
+                <div>
+                  <strong style="font-size:16px">${app.esc(act.faaliyetAdi)}</strong>
+                  <span class="pill pill-primary" style="margin-left:8px">${asgs.length} Personel</span>
+                </div>
+                <div class="row">
+                  <button class="btn btn-sm" data-print-act="${act.id}">🖨 A4 Yazdır</button>
+                  <button class="btn btn-sm" data-xls-act="${act.id}">📊 Excel (.xls)</button>
+                  <button class="btn btn-sm" data-edit-act="${act.id}">Düzenle</button>
+                  <button class="btn btn-sm btn-danger" data-del-act="${act.id}">Sil</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>#</th><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Durum</th><th>Açıklama</th></tr></thead>
+                  <tbody>
+                    ${asgs.map((a, idx) => {
+                      const p = pMap.get(a.personelId);
+                      const info = window.NizamStore.dutyInfo(a.gorevVeyaIzin);
+                      const unit = a.gorevTimAdi || (p && p.timId != null ? sMap.get(p.timId) : '') || '-';
+                      return `<tr>
+                        <td>${idx + 1}</td>
+                        <td>${app.esc(unit)}</td>
+                        <td><strong>${app.esc(p ? p.rutbe : '-')}</strong></td>
+                        <td>${app.esc(p ? p.adSoyad : `#${a.personelId}`)}</td>
+                        <td><span class="pill ${info.cls}">${app.esc(a.gorevVeyaIzin)}</span></td>
+                        <td>${app.esc(a.aciklama || '-')}</td>
+                      </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `}
+  `;
+
+  root.querySelector('[data-back]').addEventListener('click', () => app.navigate('dashboard'));
+  root.querySelector('#inp-act-date').addEventListener('change', (e) => {
+    app.ui.activityDate = e.target.value;
+    app.render();
+  });
+  const shiftDay = (delta) => {
+    const d = new Date(`${date}T12:00:00`);
+    d.setDate(d.getDate() + delta);
+    app.ui.activityDate = d.toISOString().slice(0, 10);
+    app.render();
+  };
+  root.querySelector('#btn-prev-day').addEventListener('click', () => shiftDay(-1));
+  root.querySelector('#btn-next-day').addEventListener('click', () => shiftDay(1));
+  root.querySelector('#btn-new-act').addEventListener('click', () => openActivityModal(app, null, date));
+
+  root.querySelectorAll('[data-edit-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-edit-act'));
+      const act = st.tables.activities.find((a) => a.id === id);
+      if (act) openActivityModal(app, act, act.tarih);
+    });
+  });
+  root.querySelectorAll('[data-del-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.NizamStore.deleteActivity(Number(btn.getAttribute('data-del-act')));
+      app.toast(window.NizamI18n.msg.deleted, 'ok');
+      app.render();
+    });
+  });
+  root.querySelectorAll('[data-xls-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-xls-act'));
+      const act = st.tables.activities.find((a) => a.id === id);
+      const asgs = st.tables.assignments.filter((a) => a.faaliyetId === id);
+      if (act) {
+        window.NizamExporters.exportActivityExcel(act, asgs, st);
+        app.toast(window.NizamI18n.msg.excelDownloaded, 'ok');
+      }
+    });
+  });
+  root.querySelectorAll('[data-print-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = Number(btn.getAttribute('data-print-act'));
+      const act = st.tables.activities.find((a) => a.id === id);
+      const asgs = st.tables.assignments.filter((a) => a.faaliyetId === id);
+      if (!act) return;
+      const rows = asgs.map((a, idx) => {
+        const p = pMap.get(a.personelId);
+        const unit = a.gorevTimAdi || (p && p.timId != null ? sMap.get(p.timId) : '') || '';
+        return `<tr><td>${idx + 1}</td><td>${app.esc(unit)}</td><td>${app.esc(p?.rutbe || '')}</td><td>${app.esc(p?.adSoyad || '')}</td><td>${app.esc(a.gorevVeyaIzin)}</td><td>${app.esc(a.aciklama || '')}</td></tr>`;
+      }).join('');
+      window.NizamExporters.printHtml(
+        `${app.esc(act.tarih)} · ${app.esc(act.faaliyetAdi)} PERSONEL LİSTESİ`,
+        `<table><thead><tr><th>S.NU</th><th>TİM</th><th>RÜTBE</th><th>ADI SOYADI</th><th>GÖREV</th><th>AÇIKLAMA</th></tr></thead><tbody>${rows}</tbody></table>`,
+      );
+    });
+  });
+
+  function openActivityModal(appRef, existing, targetDate) {
+    const cur = window.NizamStore.getState();
+    const people = window.NizamStore.sortPersonnel(cur.tables.personnel.filter((p) => p.aktif !== false));
+    const existingAsgs = existing ? cur.tables.assignments.filter((a) => a.faaliyetId === existing.id) : [];
+    const selectedSet = new Set(existingAsgs.map((a) => a.personelId));
+    const defaultDuty = existingAsgs[0]?.gorevVeyaIzin || 'GÖREVLİ';
+    const defaultNote = existingAsgs[0]?.aciklama || '';
+
+    appRef.openModal(existing ? 'Faaliyet Düzenle' : 'Yeni Faaliyet Kartı', `
+      <div class="grid-2">
+        <div class="field"><label>Faaliyet Adı *</label><input class="input" id="fa-ad" value="${appRef.esc(existing?.faaliyetAdi || '')}" placeholder="Örn: Heybet / Devriye" /></div>
+        <div class="field"><label>Tarih</label><input class="input" type="date" id="fa-tarih" value="${appRef.esc(targetDate)}" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Ortak Görev / İzin Türü</label>
+          <select class="input" id="fa-gorev">
+            ${window.NizamI18n.dutyTypes.map((d) => `<option value="${d.code}" ${defaultDuty === d.code ? 'selected' : ''}>${d.code}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Açıklama (İsteğe bağlı)</label><input class="input" id="fa-not" value="${appRef.esc(defaultNote)}" /></div>
+      </div>
+      <div class="field">
+        <div class="row-between mb-12">
+          <label style="margin:0">Personel Seçimi (${people.length} kişi)</label>
+          <button class="btn btn-sm" type="button" id="fa-sel-all">Tümünü Seç / Bırak</button>
+        </div>
+        <div style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;padding:8px">
+          ${people.length === 0 ? '<div class="muted">Önce Personel & Tim ekranından personel ekleyin.</div>' : people.map((p) => `
+            <label style="display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer">
+              <input type="checkbox" class="fa-chk" value="${p.id}" ${selectedSet.has(p.id) ? 'checked' : ''} />
+              <span><strong>${appRef.esc(p.rutbe)}</strong> ${appRef.esc(p.adSoyad)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end">
+        <button class="btn" data-close-modal>İptal</button>
+        <button class="btn btn-primary" id="btn-save-act">Kaydet</button>
+      </div>
+    `, (modal) => {
+      modal.querySelector('#fa-sel-all').addEventListener('click', () => {
+        const boxes = [...modal.querySelectorAll('.fa-chk')];
+        const allChecked = boxes.length > 0 && boxes.every((b) => b.checked);
+        boxes.forEach((b) => { b.checked = !allChecked; });
+      });
+      modal.querySelector('#btn-save-act').addEventListener('click', () => {
+        const faaliyetAdi = modal.querySelector('#fa-ad').value.trim();
+        const tarih = modal.querySelector('#fa-tarih').value;
+        const gorevVeyaIzin = modal.querySelector('#fa-gorev').value;
+        const aciklama = modal.querySelector('#fa-not').value.trim();
+        const chosen = [...modal.querySelectorAll('.fa-chk:checked')].map((b) => Number(b.value));
+        if (!faaliyetAdi) return appRef.toast(window.NizamI18n.msg.activityNameRequired, 'warn');
+        if (!chosen.length) return appRef.toast(window.NizamI18n.msg.selectAtLeastOne, 'warn');
+        window.NizamStore.saveActivity(
+          { id: existing?.id, faaliyetAdi, tarih },
+          chosen.map((personelId) => ({ personelId, gorevVeyaIzin, aciklama })),
+        );
+        appRef.ui.activityDate = tarih;
+        appRef.closeModal();
+        appRef.toast(window.NizamI18n.msg.saved, 'ok');
+        appRef.render();
+      });
+    });
+  }
+};
+
+
+/* === views_matrix.js === */
+window.NizamViews = window.NizamViews || {};
+
+window.NizamViews.matrix = (root, app) => {
+  const st = window.NizamStore.getState();
+  const now = new Date();
+  const year = app.ui.matrixYear || now.getFullYear();
+  const month = app.ui.matrixMonth || (now.getMonth() + 1);
+  const subTab = app.ui.matrixTab || 'matrix';
+  app.ui.matrixYear = year;
+  app.ui.matrixMonth = month;
+
+  const days = new Date(year, month, 0).getDate();
+  const ym = `${year}-${String(month).padStart(2, '0')}`;
+  const personnel = window.NizamStore.sortPersonnel(st.tables.personnel.filter((p) => p.aktif !== false));
+  const sMap = new Map(st.tables.squads.map((s) => [s.id, s.timAdi]));
+
+  // Build personId -> Map(day -> dutyCode)
+  const actDateMap = new Map();
+  for (const a of st.tables.activities) {
+    if ((a.tarih || '').startsWith(`${ym}-`)) {
+      const day = Number(a.tarih.slice(8, 10));
+      if (day >= 1 && day <= days) actDateMap.set(a.id, day);
+    }
+  }
+  const matrixMap = new Map();
+  for (const asg of st.tables.assignments) {
+    const day = actDateMap.get(asg.faaliyetId);
+    if (!day) continue;
+    if (!matrixMap.has(asg.personelId)) matrixMap.set(asg.personelId, new Map());
+    matrixMap.get(asg.personelId).set(day, asg.gorevVeyaIzin);
+  }
+
+  const dayHeaders = Array.from({ length: days }, (_, i) => `<th>${i + 1}</th>`).join('');
+  const mLabel = `${window.NizamI18n.monthsTr[month - 1]} ${year}`;
+
+  root.innerHTML = `
+    <div class="row-between mb-12">
+      <div class="row">
+        <button class="btn" data-back>← Ana Sayfa</button>
+        <h2 style="margin:0">Aylık Matris & 20-X</h2>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" id="btn-prev-m">◀</button>
+        <span class="pill pill-primary">${app.esc(mLabel)}</span>
+        <button class="btn btn-sm" id="btn-next-m">▶</button>
+        <button class="btn btn-sm" id="btn-print-matrix">🖨 Yazdır</button>
+        <button class="btn btn-primary btn-sm" id="btn-xls-matrix" ${personnel.length ? '' : 'disabled'}>📊 Excel (.xls)</button>
+      </div>
+    </div>
+
+    <div class="row-between mb-12">
+      <div class="tabs">
+        <button class="tab-btn ${subTab === 'matrix' ? 'active' : ''}" data-mtab="matrix">Matris</button>
+        <button class="tab-btn ${subTab === 'x20' ? 'active' : ''}" data-mtab="x20">Çarpı (20-X) Takibi</button>
+      </div>
+      <span class="muted">Hücreye tıklayarak hızlı görev/izin atayabilirsiniz.</span>
+    </div>
+
+    ${personnel.length === 0 ? `<div class="card">Gösterilecek kayıtlı personel bulunmuyor.</div>` : subTab === 'matrix' ? `
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead><tr><th class="sticky-name">Personel</th>${dayHeaders}<th>X</th></tr></thead>
+          <tbody>
+            ${personnel.map((p) => {
+              const pDays = matrixMap.get(p.id) || new Map();
+              let xCount = 0;
+              const cells = Array.from({ length: days }, (_, idx) => {
+                const d = idx + 1;
+                const code = pDays.get(d);
+                const info = code ? window.NizamStore.dutyInfo(code) : null;
+                if (info && info.countsX) xCount++;
+                return `<td><button class="mcell ${info ? info.cls : ''}" data-cell="${p.id}:${d}">${info ? info.short : '-'}</button></td>`;
+              }).join('');
+              const xCls = xCount >= 20 ? 'pill-danger' : xCount >= 18 ? 'pill-warning' : 'pill-primary';
+              return `<tr>
+                <td class="sticky-name"><strong>${app.esc(p.rutbe)}</strong> ${app.esc(p.adSoyad)}<div class="muted">${app.esc(p.timId != null ? (sMap.get(p.timId) || '') : 'Timsiz')}</div></td>
+                ${cells}
+                <td><span class="pill ${xCls}">${xCount}</span></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : render20XSummary(personnel, matrixMap, sMap, app)}
+  `;
+
+  root.querySelector('[data-back]').addEventListener('click', () => app.navigate('dashboard'));
+  const shiftMonth = (delta) => {
+    const d = new Date(year, month - 1 + delta, 1);
+    app.ui.matrixYear = d.getFullYear();
+    app.ui.matrixMonth = d.getMonth() + 1;
+    app.render();
+  };
+  root.querySelector('#btn-prev-m').addEventListener('click', () => shiftMonth(-1));
+  root.querySelector('#btn-next-m').addEventListener('click', () => shiftMonth(1));
+  root.querySelectorAll('[data-mtab]').forEach((b) => b.addEventListener('click', () => {
+    app.ui.matrixTab = b.getAttribute('data-mtab');
+    app.render();
+  }));
+  root.querySelector('#btn-xls-matrix').addEventListener('click', () => {
+    window.NizamExporters.exportMatrixExcel(year, month, personnel, matrixMap, st);
+    app.toast(window.NizamI18n.msg.excelDownloaded, 'ok');
+  });
+  root.querySelector('#btn-print-matrix').addEventListener('click', () => {
+    const tbl = root.querySelector('.table-wrap');
+    if (tbl) window.NizamExporters.printHtml(`AYLIK FAALİYET MATRİSİ · ${app.esc(mLabel)}`, tbl.innerHTML);
+  });
+
+  root.querySelectorAll('[data-cell]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const [pid, day] = btn.getAttribute('data-cell').split(':').map(Number);
+      const iso = `${ym}-${String(day).padStart(2, '0')}`;
+      const p = personnel.find((x) => x.id === pid);
+      const current = matrixMap.get(pid)?.get(day) || '';
+      app.openModal(`${p ? `${p.rutbe} ${p.adSoyad}` : ''} · ${iso}`, `
+        <div class="stack">
+          ${window.NizamI18n.dutyTypes.map((d) => `
+            <button class="btn ${current === d.code ? 'btn-primary' : ''}" data-pick-duty="${d.code}">${d.short} — ${d.code}</button>
+          `).join('')}
+          <button class="btn btn-danger" data-pick-duty="">Temizle (-)</button>
+        </div>
+      `, (modal) => {
+        modal.querySelectorAll('[data-pick-duty]').forEach((b) => {
+          b.addEventListener('click', () => {
+            window.NizamStore.setMatrixCell(pid, iso, b.getAttribute('data-pick-duty'));
+            app.closeModal();
+            app.render();
+          });
+        });
+      });
+    });
+  });
+
+  function render20XSummary(list, mMap, squadMap, appRef) {
+    const rows = list.map((p) => {
+      const pDays = mMap.get(p.id) || new Map();
+      let x = 0;
+      pDays.forEach((code) => { if (window.NizamStore.dutyInfo(code).countsX) x++; });
+      return { p, x, team: p.timId != null ? (squadMap.get(p.timId) || '') : 'Timsiz' };
+    }).sort((a, b) => b.x - a.x);
+    return `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Toplam X</th><th>Durum</th></tr></thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <td>${appRef.esc(r.team)}</td>
+                <td><strong>${appRef.esc(r.p.rutbe)}</strong></td>
+                <td>${appRef.esc(r.p.adSoyad)}</td>
+                <td><strong>${r.x}</strong></td>
+                <td>${r.x >= 20 ? '<span class="pill pill-danger">20-X Sınırı</span>' : r.x >= 18 ? '<span class="pill pill-warning">Yakın</span>' : '<span class="pill pill-success">Uygun</span>'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+};
+
+window.NizamViews.analytics = (root, app) => {
+  const st = window.NizamStore.getState();
+  const now = new Date();
+  const year = app.ui.matrixYear || now.getFullYear();
+  const month = app.ui.matrixMonth || (now.getMonth() + 1);
+  const ym = `${year}-${String(month).padStart(2, '0')}`;
+  const mActIds = new Set(st.tables.activities.filter((a) => (a.tarih || '').startsWith(`${ym}-`)).map((a) => a.id));
+
+  const teamRows = st.tables.squads.map((sq) => {
+    const members = st.tables.personnel.filter((p) => p.aktif !== false && p.timId === sq.id);
+    const memberIds = new Set(members.map((m) => m.id));
+    let totalX = 0;
+    for (const a of st.tables.assignments) {
+      if (!mActIds.has(a.faaliyetId) || !memberIds.has(a.personelId)) continue;
+      if (window.NizamStore.dutyInfo(a.gorevVeyaIzin).countsX) totalX++;
+    }
+    const avg = members.length ? (totalX / members.length) : 0;
+    return { sq, count: members.length, totalX, avg };
+  });
+
+  const activeTeams = teamRows.filter((t) => t.count > 0).sort((a, b) => a.avg - b.avg);
+  const nextTeam = activeTeams[0];
+
+  root.innerHTML = `
+    <div class="row-between mb-12">
+      <div class="row">
+        <button class="btn" data-back>← Ana Sayfa</button>
+        <h2 style="margin:0">Tim Görev Analizi · ${app.esc(window.NizamI18n.monthsTr[month - 1])} ${year}</h2>
+      </div>
+    </div>
+    ${nextTeam ? `<div class="card mb-12"><span class="pill pill-success">Sıradaki Tim Önerisi</span> <strong style="margin-left:8px">${app.esc(nextTeam.sq.timAdi)}</strong> (${nextTeam.avg.toFixed(1)} ort. X)</div>` : ''}
+    <div class="grid-2">
+      ${teamRows.map((t) => `
+        <div class="card">
+          <div class="row-between">
+            <strong>${app.esc(t.sq.timAdi)}</strong>
+            <span class="pill pill-primary">${t.avg.toFixed(1)} X ort.</span>
+          </div>
+          <div class="muted mt-12">${t.count} aktif personel · Toplam ${t.totalX} X görev</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  root.querySelector('[data-back]').addEventListener('click', () => app.navigate('dashboard'));
+};
+
+
+/* === views_backup.js === */
+window.NizamViews = window.NizamViews || {};
+
+window.NizamViews.backup = (root, app) => {
+  const st = window.NizamStore.getState();
+  const pending = app.ui.pendingBackup || null;
+
+  root.innerHTML = `
+    <div class="row-between mb-12">
+      <div class="row">
+        <button class="btn" data-back>← Ana Sayfa</button>
+        <h2 style="margin:0">.nizam Tam Yedekleme ve Geri Yükleme</h2>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0">1. Yedek Al (.nizam İndir)</h3>
+        <p class="muted">Telefonunuzdaki Nizam uygulamasıyla %100 uyumlu, SHA-256 doğrulamalı tam yedek dosyası üretir.</p>
+        <div class="row mb-12">
+          <span class="pill pill-primary">${st.tables.personnel.length} Personel</span>
+          <span class="pill">${st.tables.squads.length} Tim</span>
+          <span class="pill">${st.tables.activities.length} Faaliyet</span>
+          <span class="pill">${st.tables.assignments.length} Atama</span>
+        </div>
+        <button class="btn btn-primary" id="btn-export-nizam">⬇ Tam Yedeği İndir (.nizam)</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">2. Yedekten Geri Yükle (.nizam Seç)</h3>
+        <p class="muted">Telefondan veya başka bilgisayardan aldığınız .nizam / .json dosyasını seçin; SHA-256 doğrulandıktan sonra onayınızla yüklenir.</p>
+        <input type="file" id="inp-nizam-file" accept=".nizam,.json,application/json" style="display:none" />
+        <button class="btn" id="btn-pick-nizam">📂 Yedek Dosyası Seç</button>
+
+        ${pending ? `
+          <div class="card mt-12" style="background:var(--success-soft);border-color:var(--success)">
+            <div style="font-weight:700;color:var(--success)">✓ ${app.esc(window.NizamI18n.msg.backupValidated)}</div>
+            <div class="muted mt-12">
+              Tarih: ${app.esc(pending.preview.exportedAt || '-')}<br/>
+              Personel: <strong>${pending.preview.personnelCount}</strong> · Tim: <strong>${pending.preview.squadCount}</strong> · Faaliyet: <strong>${pending.preview.activityCount}</strong> · Atama: <strong>${pending.preview.assignmentCount}</strong>
+              ${pending.preview.temgundrapCount ? ` · TEMGÜNDRAP: <strong>${pending.preview.temgundrapCount}</strong>` : ''}
+            </div>
+            <div class="row mt-12">
+              <button class="btn btn-primary" id="btn-confirm-restore">Onayla ve Geri Yükle</button>
+              <button class="btn" id="btn-cancel-restore">Vazgeç</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+
+  root.querySelector('[data-back]').addEventListener('click', () => app.navigate('dashboard'));
+
+  root.querySelector('#btn-export-nizam').addEventListener('click', () => {
+    const json = window.NizamBackupCodec.exportJson(window.NizamStore.getState());
+    const name = window.NizamBackupCodec.makeBackupFilename();
+    window.NizamExporters.downloadText(name, json, 'application/json;charset=utf-8');
+    app.toast(window.NizamI18n.msg.backupExported, 'ok');
+  });
+
+  const fileInput = root.querySelector('#inp-nizam-file');
+  root.querySelector('#btn-pick-nizam').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = window.NizamBackupCodec.parseAndValidate(String(reader.result || ''));
+        app.ui.pendingBackup = parsed;
+        app.toast(window.NizamI18n.msg.backupValidated, 'ok');
+        app.render();
+      } catch (err) {
+        app.ui.pendingBackup = null;
+        app.toast(err.message || window.NizamI18n.msg.backupInvalidJson, 'err');
+        app.render();
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  if (pending) {
+    root.querySelector('#btn-confirm-restore').addEventListener('click', () => {
+      window.NizamStore.replaceState(pending.state);
+      app.ui.pendingBackup = null;
+      app.toast(window.NizamI18n.msg.backupRestored, 'ok');
+      app.navigate('dashboard');
+    });
+    root.querySelector('#btn-cancel-restore').addEventListener('click', () => {
+      app.ui.pendingBackup = null;
+      app.render();
+    });
+  }
+};
+
+
+/* === app.js === */
+window.NizamApp = (() => {
+  const ui = {};
+  let currentRoute = 'dashboard';
+
+  function esc(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function toast(text, type = 'info') {
+    const host = document.getElementById('toast-host');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = text;
+    host.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+
+  function closeModal() {
+    const host = document.getElementById('modal-host');
+    if (host) host.innerHTML = '';
+  }
+
+  function openModal(title, bodyHtml, onBind) {
+    const host = document.getElementById('modal-host');
+    if (!host) return;
+    host.innerHTML = `
+      <div class="modal-backdrop" id="modal-backdrop">
+        <div class="modal" role="dialog" aria-modal="true">
+          <div class="row-between mb-12">
+            <h3 style="margin:0">${esc(title)}</h3>
+            <button class="btn btn-sm" data-close-modal>✕</button>
+          </div>
+          ${bodyHtml}
+        </div>
+      </div>
+    `;
+    const modal = host.querySelector('.modal');
+    host.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', closeModal));
+    host.querySelector('#modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+    if (onBind) onBind(modal);
+  }
+
+  function navigate(route) {
+    currentRoute = window.NizamViews[route] ? route : 'dashboard';
+    render();
+  }
+
+  function render() {
+    const root = document.getElementById('app-root');
+    if (!root) return;
+    const themeBtn = document.getElementById('btn-theme');
+    if (themeBtn) {
+      themeBtn.textContent = window.NizamStore.getTheme() === 'dark' ? '☀ Açık Tema' : '🌙 Koyu Tema';
+    }
+    const view = window.NizamViews[currentRoute] || window.NizamViews.dashboard;
+    view(root, api);
+  }
+
+  function init() {
+    window.NizamStore.load();
+    window.NizamStore.setTheme(window.NizamStore.getTheme());
+    document.getElementById('btn-brand-home')?.addEventListener('click', () => navigate('dashboard'));
+    document.getElementById('btn-top-backup')?.addEventListener('click', () => navigate('backup'));
+    document.getElementById('btn-theme')?.addEventListener('click', () => {
+      const next = window.NizamStore.getTheme() === 'dark' ? 'light' : 'dark';
+      window.NizamStore.setTheme(next);
+      render();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    render();
+  }
+
+  const api = { ui, esc, toast, openModal, closeModal, navigate, render, init };
+  return api;
+})();
+
+document.addEventListener('DOMContentLoaded', () => window.NizamApp.init());
+
+  </script>
+</body>
+</html>
