@@ -9,16 +9,20 @@ const JS_ORDER = [
   'i18n.js',
   'sha256.js',
   'backup_codec.js',
+  'domain_rules.js',
   'store.js',
-  'exporters.js',
+  'matrix_engine.js',
   'roster_engine.js',
+  'bulk_parser.js',
   'views_dashboard.js',
-  'views_personnel.js',
-  'views_activities.js',
+  'views_activity_form.js',
+  'views_archive.js',
   'views_output.js',
-  'views_bulk_text.js',
+  'views_personnel.js',
   'views_matrix.js',
-  'views_backup.js',
+  'views_analytics.js',
+  'views_temgundrap.js',
+  'views_modals.js',
   'app.js',
 ];
 
@@ -29,33 +33,37 @@ const scripts = JS_ORDER.map((file) => {
 }).join('\n\n');
 
 const html = `<!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nizam — Çevrimdışı Kurum Sürümü</title>
+  <title>Nizam — Çevrimdışı Tek Dosya Kurum Sürümü</title>
   <style>
 ${css}
   </style>
 </head>
 <body>
+  <div class="flag-stripe no-print"></div>
   <header class="topbar no-print">
-    <div class="brand" id="btn-brand-home" style="cursor:pointer">
-      <div class="brand-badge">☪</div>
-      <div>
-        <div class="brand-title">Nizam</div>
-        <div class="brand-sub">Çevrimdışı Tek Dosya Kurum Sürümü</div>
+    <div class="topbar-inner">
+      <div class="brand" id="btn-brand-home">
+        <div class="brand-emblem">☾★</div>
+        <div>
+          <div class="brand-title">Nizam</div>
+          <div class="brand-sub" id="brand-sub">Yönetici</div>
+        </div>
       </div>
-    </div>
-    <div class="top-actions">
-      <button class="btn btn-warning btn-sm" id="btn-top-backup">💾 Yedek Al / Yükle</button>
-      <button class="btn btn-sm" id="btn-theme">🌙 Koyu Tema</button>
+      <div class="top-actions">
+        <button class="btn btn-sm btn-warn" id="btn-top-backup">💾 Yedek Al</button>
+        <button class="btn btn-sm btn-icon" id="btn-top-settings" title="Ayarlar">⚙️</button>
+      </div>
     </div>
   </header>
 
   <main class="container no-print" id="app-root"></main>
   <div id="modal-host" class="no-print"></div>
   <div id="toast-host" class="toast-host no-print"></div>
+  <div id="print-host"></div>
 
   <script>
 ${scripts}

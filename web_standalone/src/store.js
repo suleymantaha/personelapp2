@@ -1,31 +1,23 @@
-// Persistent state store with localStorage (works on file://) + seed & domain helpers.
+// Nizam Standalone v2 — Persistent Local Store (100% .nizam v2 schema & preferences parity)
 window.NizamStore = (() => {
-  const STORAGE_KEY = 'nizam_standalone_state_v1';
-  const THEME_KEY = 'nizam_standalone_theme';
+  const STORAGE_KEY = 'nizam_standalone_state_v2';
+  const LEGACY_KEY = 'nizam_standalone_state_v1';
+  const I18N = window.NizamI18n;
+  const DOM = window.NizamDomain;
+
   let state = null;
-  let storageOk = true;
   const listeners = new Set();
 
-  function todayIso(offsetDays = 0) {
-    const d = new Date();
-    d.setDate(d.getDate() + offsetDays);
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  }
-
-  function createSeedState() {
-    const nowIso = new Date().toISOString();
+  function createInitialState() {
+    const now = new Date().toISOString();
+    const squads = I18N.DEFAULT_SQUADS.map((timAdi, i) => ({
+      id: i + 1, sortOrder: i, timAdi, timKomutaniId: null, olusturmaTarihi: now,
+    }));
     return {
       databaseSchemaVersion: 7,
       tables: {
         users: [{ id: 1, kullaniciAdi: 'admin', sifre: '', rol: 'yönetici', timId: null }],
-        squads: window.NizamI18n.defaultSquads.map((name, idx) => ({
-          sortOrder: idx + 1,
-          id: idx + 1,
-          timAdi: name,
-          timKomutaniId: null,
-          olusturmaTarihi: nowIso,
-        })),
+        squads,
         personnel: [],
         activities: [],
         assignments: [],
@@ -35,250 +27,303 @@ window.NizamStore = (() => {
         bulkImportHistory: [],
       },
       taskTeamRepairAudit: [],
-      sqliteSequences: {},
-      preferences: {},
+      sqliteSequences: { kullanici_table: 1, tim_table: squads.length },
+      preferences: {
+        app_theme_mode: 'light',
+        roster_signers_v1: JSON.stringify(I18N.OFFICIAL.defaultSigners.map(({ name, rank, role }) => ({ name, rank, role }))),
+      },
     };
   }
 
   function load() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.tables && Array.isArray(parsed.tables.personnel)) {
           state = parsed;
+          if (!state.preferences) state.preferences = {};
+          if (!state.tables.reports) state.tables.reports = [];
+          if (!state.tables.membershipHistory) state.tables.membershipHistory = [];
+          if (!state.tables.aliases) state.tables.aliases = [];
+          if (!state.tables.bulkImportHistory) state.tables.bulkImportHistory = [];
           return state;
         }
       }
-    } catch (_) {
-      storageOk = false;
-    }
-    state = createSeedState();
+    } catch (_) {}
+    state = createInitialState();
     save();
     return state;
   }
 
   function save() {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      storageOk = true;
-    } catch (_) {
-      storageOk = false;
-    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     listeners.forEach((fn) => fn(state));
   }
 
-  function nextId(tableKey) {
-    const rows = state.tables[tableKey] || [];
-    const maxRow = rows.reduce((m, r) => (typeof r.id === 'number' && r.id > m ? r.id : m), 0);
-    return maxRow + 1;
-  }
-
-  function rankWeight(rutbe) {
-    const idx = window.NizamI18n.ranks.indexOf((rutbe || '').trim());
-    return idx >= 0 ? (idx + 1) * 10 : 300;
-  }
-
-  function sortPersonnel(list) {
-    return [...list].sort((a, b) => {
-      const wa = rankWeight(a.rutbe);
-      const wb = rankWeight(b.rutbe);
-      if (wa !== wb) return wa - wb;
-      return (a.adSoyad || '').localeCompare(b.adSoyad || '', 'tr');
-    });
-  }
-
-  function dutyInfo(code) {
-    const raw = (code || '').trim();
-    const found = window.NizamI18n.dutyTypes.find((d) => d.code === raw);
-    if (found) return found;
-    const up = raw.toUpperCase().replace(/İ/g, 'I').replace(/Ş/g, 'S');
-    const isLeave = up.includes('IZIN') || up.includes('ISTIRAHAT') || up.includes('RAPOR') || up.includes('SEVK');
-    return { code: raw || 'GÖREVLİ', short: isLeave ? 'İ' : 'X', cls: isLeave ? 'mc-I' : 'mc-X', countsX: !isLeave };
-  }
-
-  function getSigners() {
-    const prefs = (getState().preferences) || {};
-    if (typeof prefs.roster_signers_v1 === 'string') {
-      try {
-        const arr = JSON.parse(prefs.roster_signers_v1);
-        if (Array.isArray(arr) && arr.length === 2) {
-          return [
-            { title: 'TANZİM EDEN', name: arr[0].name || '', rank: arr[0].rank || '', role: arr[0].role || '' },
-            { title: 'TASDİK EDEN', name: arr[1].name || '', rank: arr[1].rank || '', role: arr[1].role || '' },
-          ];
-        }
-      } catch (_) {}
-    }
-    return window.NizamI18n.defaultSigners.map((s) => ({ ...s }));
-  }
-
-  function setSigners(signers) {
-    const st = getState();
-    st.preferences = st.preferences || {};
-    st.preferences.roster_signers_v1 = JSON.stringify(
-      signers.slice(0, 2).map((s) => ({ name: s.name || '', rank: s.rank || '', role: s.role || '' })),
-    );
-    save();
-  }
-
-  function getState() { return state || load(); }
-  function isStorageOk() { return storageOk; }
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+  function get() { return state || load(); }
 
-  function replaceState(newState) {
+  function nextId(tableKey) {
+    const list = get().tables[tableKey] || [];
+    let max = 0;
+    for (const r of list) if (r && typeof r.id === 'number' && r.id > max) max = r.id;
+    return max + 1;
+  }
+
+  function getActivePersonnel() {
+    return get().tables.personnel.filter((p) => p.aktif !== false && !p.isDemo);
+  }
+
+  function getSquadMap() {
+    return new Map(get().tables.squads.map((s) => [s.id, s]));
+  }
+
+  function getPersonMap() {
+    return new Map(get().tables.personnel.map((p) => [p.id, p]));
+  }
+
+  function replaceAll(newState) {
     state = newState;
-    if (state.preferences && state.preferences.app_theme_mode) {
-      setTheme(state.preferences.app_theme_mode === 'dark' ? 'dark' : 'light');
-    }
     save();
   }
 
-  function getTheme() {
-    try { return window.localStorage.getItem(THEME_KEY) || 'light'; } catch (_) { return 'light'; }
-  }
-
-  function setTheme(mode) {
-    const normalized = mode === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', normalized);
-    try { window.localStorage.setItem(THEME_KEY, normalized); } catch (_) {}
-    if (state) {
-      state.preferences = state.preferences || {};
-      state.preferences.app_theme_mode = normalized;
-      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
-    }
-  }
-
-  function addPersonnel(data) {
-    const item = {
-      sortOrder: null,
-      aktif: true,
-      isDemo: false,
-      id: nextId('personnel'),
-      adSoyad: data.adSoyad.trim(),
-      rutbe: data.rutbe.trim(),
-      birlik: (data.birlik || '').trim(),
-      telefon: data.telefon ? data.telefon.trim() : null,
-      timId: data.timId ? Number(data.timId) : null,
-      kayitTarihi: todayIso(),
+  // Personnel CRUD
+  function addPersonnel({ adSoyad, rutbe, birlik, telefon, timId }) {
+    const st = get();
+    const id = nextId('personnel');
+    const today = DOM.todayIso();
+    const sq = timId ? st.tables.squads.find((s) => s.id === timId) : null;
+    const p = {
+      id, sortOrder: null, aktif: true, isDemo: false,
+      adSoyad: adSoyad.trim(),
+      rutbe: DOM.normalizeRank(rutbe),
+      birlik: (birlik && birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : 'Asayiş Timi'),
+      telefon: telefon && telefon.trim() ? telefon.trim() : null,
+      timId: timId ?? null,
+      kayitTarihi: today,
     };
-    state.tables.personnel.push(item);
+    st.tables.personnel.push(p);
+    st.tables.membershipHistory.push({
+      id: nextId('membershipHistory'), personelId: id, timId: p.timId,
+      tarih: today, islem: p.timId == null ? 'çıkarıldı' : 'eklendi',
+    });
     save();
-    return item;
+    return p;
   }
 
   function updatePersonnel(id, patch) {
-    const idx = state.tables.personnel.findIndex((p) => p.id === id);
-    if (idx < 0) return;
-    state.tables.personnel[idx] = { ...state.tables.personnel[idx], ...patch };
-    save();
-  }
-
-  function deletePersonnel(id) {
-    state.tables.personnel = state.tables.personnel.filter((p) => p.id !== id);
-    state.tables.assignments = state.tables.assignments.filter((a) => a.personelId !== id);
-    save();
-  }
-
-  function addSquad(name) {
-    const item = {
-      sortOrder: state.tables.squads.length + 1,
-      id: nextId('squads'),
-      timAdi: name.trim(),
-      timKomutaniId: null,
-      olusturmaTarihi: new Date().toISOString(),
-    };
-    state.tables.squads.push(item);
-    save();
-    return item;
-  }
-
-  function saveActivity(activityData, assignmentList) {
-    let actId = activityData.id;
-    if (actId) {
-      const idx = state.tables.activities.findIndex((a) => a.id === actId);
-      if (idx >= 0) {
-        state.tables.activities[idx] = { ...state.tables.activities[idx], faaliyetAdi: activityData.faaliyetAdi, tarih: activityData.tarih };
-      }
-      state.tables.assignments = state.tables.assignments.filter((a) => a.faaliyetId !== actId);
-    } else {
-      actId = nextId('activities');
-      state.tables.activities.push({
-        id: actId,
-        faaliyetAdi: activityData.faaliyetAdi.trim(),
-        tarih: activityData.tarih,
-        olusturanKullanici: 'admin',
-        olusturmaTarihi: new Date().toISOString(),
+    const st = get();
+    const p = st.tables.personnel.find((x) => x.id === id);
+    if (!p) return null;
+    const oldTim = p.timId;
+    Object.assign(p, patch);
+    if (oldTim !== p.timId) {
+      p.sortOrder = null;
+      st.tables.membershipHistory.push({
+        id: nextId('membershipHistory'), personelId: id, timId: p.timId,
+        tarih: DOM.todayIso(), islem: p.timId == null ? 'çıkarıldı' : 'eklendi',
       });
     }
-    const squadMap = new Map(state.tables.squads.map((s) => [s.id, s.timAdi]));
-    const personMap = new Map(state.tables.personnel.map((p) => [p.id, p]));
-    let nextAsgId = nextId('assignments');
-    for (const row of assignmentList) {
-      const p = personMap.get(row.personelId);
-      const tId = p ? p.timId : null;
-      state.tables.assignments.push({
-        gorevTimId: tId,
-        gorevTimAdi: tId != null ? (squadMap.get(tId) || null) : null,
-        id: nextAsgId++,
-        faaliyetId: actId,
-        personelId: row.personelId,
-        gorevVeyaIzin: row.gorevVeyaIzin || 'GÖREVLİ',
-        durum: 'onaylandi',
-        aciklama: row.aciklama ? row.aciklama.trim() : null,
+    save();
+    return p;
+  }
+
+  function deactivatePersonnel(id) {
+    const st = get();
+    const p = st.tables.personnel.find((x) => x.id === id);
+    if (!p) return;
+    p.aktif = false;
+    if (p.timId != null) {
+      st.tables.membershipHistory.push({
+        id: nextId('membershipHistory'), personelId: id, timId: p.timId,
+        tarih: DOM.todayIso(), islem: 'çıkarıldı',
       });
+    }
+    save();
+  }
+
+  function addSquad(timAdi) {
+    const st = get();
+    const sq = {
+      id: nextId('squads'), sortOrder: st.tables.squads.length,
+      timAdi: timAdi.trim(), timKomutaniId: null, olusturmaTarihi: new Date().toISOString(),
+    };
+    st.tables.squads.push(sq);
+    save();
+    return sq;
+  }
+
+  function saveDisplayOrder(squadIds, personnelOrderBySquad) {
+    const st = get();
+    squadIds.forEach((id, idx) => {
+      const s = st.tables.squads.find((x) => x.id === id);
+      if (s) s.sortOrder = idx;
+    });
+    for (const ids of Object.values(personnelOrderBySquad)) {
+      ids.forEach((pid, idx) => {
+        const p = st.tables.personnel.find((x) => x.id === pid);
+        if (p) p.sortOrder = idx;
+      });
+    }
+    save();
+  }
+
+  // Activities & Assignments
+  function createActivityWithAssignments({ faaliyetAdi, tarih, items, mergeIntoId = null }) {
+    const st = get();
+    const sqMap = getSquadMap();
+    const pMap = getPersonMap();
+    let actId = mergeIntoId;
+    if (actId == null) {
+      actId = nextId('activities');
+      st.tables.activities.push({
+        id: actId, faaliyetAdi: faaliyetAdi.trim(), tarih,
+        olusturanKullanici: 'admin', olusturmaTarihi: new Date().toISOString(),
+      });
+    }
+    for (const it of items) {
+      const existing = st.tables.assignments.find((a) => a.faaliyetId === actId && a.personelId === it.personelId);
+      if (existing) {
+        existing.gorevVeyaIzin = it.gorevVeyaIzin;
+        existing.aciklama = it.aciklama ?? existing.aciklama;
+        existing.durum = it.durum || 'onaylandi';
+      } else {
+        const p = pMap.get(it.personelId);
+        const tid = it.gorevTimId !== undefined ? it.gorevTimId : (p?.timId ?? null);
+        st.tables.assignments.push({
+          id: nextId('assignments'), faaliyetId: actId, personelId: it.personelId,
+          gorevTimId: tid, gorevTimAdi: tid ? (sqMap.get(tid)?.timAdi ?? null) : null,
+          gorevVeyaIzin: it.gorevVeyaIzin || 'GÖREVLİ',
+          durum: it.durum || 'onaylandi',
+          aciklama: it.aciklama ?? null,
+        });
+      }
     }
     save();
     return actId;
   }
 
-  function deleteActivity(id) {
-    state.tables.activities = state.tables.activities.filter((a) => a.id !== id);
-    state.tables.assignments = state.tables.assignments.filter((a) => a.faaliyetId !== id);
+  function updateActivity(actId, patch) {
+    const act = get().tables.activities.find((a) => a.id === actId);
+    if (!act) return;
+    Object.assign(act, patch);
     save();
   }
 
-  function setMatrixCell(personelId, isoDate, dutyCode) {
-    const dayActs = state.tables.activities.filter((a) => a.tarih === isoDate);
-    const dayActIds = new Set(dayActs.map((a) => a.id));
-    state.tables.assignments = state.tables.assignments.filter(
-      (a) => !(a.personelId === personelId && dayActIds.has(a.faaliyetId)),
-    );
-    if (!dutyCode) {
-      save();
-      return;
-    }
-    let target = dayActs.find((a) => a.faaliyetAdi === 'Matris Kaydı') || dayActs[0];
-    if (!target) {
-      target = {
-        id: nextId('activities'),
-        faaliyetAdi: 'Matris Kaydı',
-        tarih: isoDate,
-        olusturanKullanici: 'admin',
-        olusturmaTarihi: new Date().toISOString(),
-      };
-      state.tables.activities.push(target);
-    }
-    const person = state.tables.personnel.find((p) => p.id === personelId);
-    const squad = person && person.timId != null ? state.tables.squads.find((s) => s.id === person.timId) : null;
-    state.tables.assignments.push({
-      gorevTimId: squad ? squad.id : null,
-      gorevTimAdi: squad ? squad.timAdi : null,
-      id: nextId('assignments'),
-      faaliyetId: target.id,
-      personelId,
-      gorevVeyaIzin: dutyCode,
-      durum: 'onaylandi',
-      aciklama: null,
+  function copyActivityToDate(actId, targetDate) {
+    const st = get();
+    const act = st.tables.activities.find((a) => a.id === actId);
+    if (!act) return null;
+    const asgs = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum !== 'reddedildi');
+    return createActivityWithAssignments({
+      faaliyetAdi: act.faaliyetAdi, tarih: targetDate,
+      items: asgs.map((a) => ({
+        personelId: a.personelId, gorevTimId: a.gorevTimId,
+        gorevVeyaIzin: a.gorevVeyaIzin, aciklama: a.aciklama, durum: 'onaylandi',
+      })),
+    });
+  }
+
+  function deleteActivity(actId) {
+    const st = get();
+    st.tables.activities = st.tables.activities.filter((a) => a.id !== actId);
+    st.tables.assignments = st.tables.assignments.filter((a) => a.faaliyetId !== actId);
+    save();
+  }
+
+  function updateAssignment(asgId, patch) {
+    const a = get().tables.assignments.find((x) => x.id === asgId);
+    if (!a) return;
+    Object.assign(a, patch);
+    save();
+  }
+
+  function deleteAssignment(asgId) {
+    const st = get();
+    st.tables.assignments = st.tables.assignments.filter((a) => a.id !== asgId);
+    save();
+  }
+
+  function approveAllForActivity(actId) {
+    const st = get();
+    st.tables.assignments.forEach((a) => { if (a.faaliyetId === actId && a.durum === 'beklemede') a.durum = 'onaylandi'; });
+    save();
+  }
+
+  function learnAlias(rawName, personelId) {
+    const st = get();
+    const norm = DOM.normalizeTr(rawName);
+    if (!norm) return;
+    const ex = st.tables.aliases.find((x) => x.normalizeTakmaAd === norm);
+    if (ex) { ex.personelId = personelId; ex.gorunenTakmaAd = rawName; }
+    else st.tables.aliases.push({
+      id: nextId('aliases'), normalizeTakmaAd: norm, gorunenTakmaAd: rawName,
+      personelId, kayitTarihi: new Date().toISOString(),
     });
     save();
   }
 
+  // Preferences helpers
+  function getPref(key, fallback = null) {
+    const v = get().preferences?.[key];
+    return v === undefined ? fallback : v;
+  }
+  function setPref(key, val) {
+    get().preferences[key] = val;
+    save();
+  }
+  function getJsonPref(key, fallback) {
+    try {
+      const raw = getPref(key);
+      if (typeof raw === 'string') return JSON.parse(raw);
+    } catch (_) {}
+    return fallback;
+  }
+  function setJsonPref(key, obj) { setPref(key, JSON.stringify(obj)); }
+
+  function getSigners() {
+    const saved = getJsonPref('roster_signers_v1', null);
+    return I18N.OFFICIAL.defaultSigners.map((def, i) => ({
+      title: def.title,
+      name: saved?.[i]?.name || def.name,
+      rank: saved?.[i]?.rank || def.rank,
+      role: saved?.[i]?.role || def.role,
+    }));
+  }
+
+  function saveSigners(list) {
+    setJsonPref('roster_signers_v1', list.map(({ name, rank, role }) => ({ name, rank, role })));
+  }
+
+  function getTemgundrapDocs() {
+    const docs = getJsonPref('temgundrap_documents_v1', []);
+    return Array.isArray(docs) ? docs : [];
+  }
+  function saveTemgundrapDocs(docs) { setJsonPref('temgundrap_documents_v1', docs); }
+
+  function getCardOrder(dateIso) {
+    const raw = getPref(`activity_card_order_${dateIso}`, null);
+    if (Array.isArray(raw)) return raw.map(Number);
+    if (typeof raw === 'string') { try { return JSON.parse(raw).map(Number); } catch (_) {} }
+    return [];
+  }
+  function setCardOrder(dateIso, ids) { setPref(`activity_card_order_${dateIso}`, ids.map(String)); }
+
+  function getTheme() { return getPref('app_theme_mode', 'light') === 'dark' ? 'dark' : 'light'; }
+  function setTheme(mode) {
+    setPref('app_theme_mode', mode);
+    document.documentElement.setAttribute('data-theme', mode === 'dark' ? 'dark' : 'light');
+  }
+
   return {
-    load, getState, save, replaceState, subscribe, isStorageOk, todayIso,
-    rankWeight, sortPersonnel, dutyInfo, getTheme, setTheme,
-    getSigners, setSigners,
-    addPersonnel, updatePersonnel, deletePersonnel, addSquad,
-    saveActivity, deleteActivity, setMatrixCell,
+    load, get, save, subscribe, replaceAll, nextId,
+    getActivePersonnel, getSquadMap, getPersonMap,
+    addPersonnel, updatePersonnel, deactivatePersonnel, addSquad, saveDisplayOrder,
+    createActivityWithAssignments, updateActivity, copyActivityToDate, deleteActivity,
+    updateAssignment, deleteAssignment, approveAllForActivity, learnAlias,
+    getPref, setPref, getJsonPref, setJsonPref,
+    getSigners, saveSigners, getTemgundrapDocs, saveTemgundrapDocs,
+    getCardOrder, setCardOrder, getTheme, setTheme,
   };
 })();

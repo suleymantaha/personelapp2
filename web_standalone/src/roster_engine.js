@@ -1,306 +1,348 @@
-// Official Nizam Roster Engine: 2-day merge, 20-X filter, rank summary, 3 A4 print styles, Excel, Canvas PNG & WhatsApp text.
+// Nizam Standalone v2 — Official Roster Engine (3 A4 Print Styles, Multi-Sheet Excel, Canvas PNG, WhatsApp)
 window.NizamRoster = (() => {
-  function fmtTrDate(iso) {
-    const p = String(iso || '').split('T')[0].split('-');
-    return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : iso;
+  const I18N = window.NizamI18n;
+  const DOM = window.NizamDomain;
+
+  function formatOfficialTitle(dateIso, timeRange) {
+    const tr = timeRange && timeRange.trim() ? ` (${timeRange.trim()} SAATLERİ ARASI)` : '';
+    return `${I18N.OFFICIAL.unitName} ${DOM.fmtDateTr(dateIso)} TARİHİ${tr} ${I18N.OFFICIAL.defaultActivityName} PERSONEL İSİM LİSTESİ`;
   }
 
-  function formatOfficialTitle(isoDate, timeRange) {
-    const t = (timeRange || '').trim();
-    const timePart = t ? ` (${t} SAATLERİ ARASI)` : '';
-    return `${window.NizamI18n.unitName} ${fmtTrDate(isoDate)} TARİHİ${timePart} ${window.NizamI18n.defaultActivityTitle} PERSONEL İSİM LİSTESİ`;
-  }
-
-  function countMonthlyXUpTo(state, targetIso) {
-    const ym = targetIso.slice(0, 7);
-    const actIds = new Set(
-      state.tables.activities
-        .filter((a) => (a.tarih || '').startsWith(`${ym}-`) && a.tarih <= targetIso)
-        .map((a) => a.id),
-    );
-    const map = new Map();
-    for (const asg of state.tables.assignments) {
-      if (!actIds.has(asg.faaliyetId)) continue;
-      if (window.NizamStore.dutyInfo(asg.gorevVeyaIzin).countsX) {
-        map.set(asg.personelId, (map.get(asg.personelId) || 0) + 1);
-      }
-    }
-    return map;
-  }
-
-  function buildRosterRows(state, selectedActivityIds, targetIso, { apply20X = false, rankOrdered = false } = {}) {
-    const idSet = new Set(selectedActivityIds);
+  function buildRosterRows(state, activityIds, { combinedUnit = false, rankOrdered = false } = {}) {
+    const sqMap = new Map(state.tables.squads.map((s) => [s.id, s]));
     const pMap = new Map(state.tables.personnel.map((p) => [p.id, p]));
-    const sMap = new Map(state.tables.squads.map((s) => [s.id, s.timAdi]));
-    const xMap = countMonthlyXUpTo(state, targetIso);
+    const seen = new Set();
+    const rows = [];
 
-    const byPerson = new Map();
-    for (const asg of state.tables.assignments) {
-      if (!idSet.has(asg.faaliyetId)) continue;
-      const p = pMap.get(asg.personelId);
-      if (!p || byPerson.has(p.id)) continue;
-      const teamName = asg.gorevTimAdi || (p.timId != null ? sMap.get(p.timId) : '') || '';
-      const xCount = xMap.get(p.id) || 0;
-      byPerson.set(p.id, {
-        person: p,
-        teamName,
-        unit: p.birlik || window.NizamI18n.defaultMemberUnit,
-        duty: asg.gorevVeyaIzin || 'GÖREVLİ',
-        note: asg.aciklama || '',
-        xCount,
-      });
-    }
-
-    const allRows = [...byPerson.values()];
-    const excluded = apply20X ? allRows.filter((r) => r.xCount > 20) : [];
-    const included = apply20X ? allRows.filter((r) => r.xCount <= 20) : allRows;
-
-    included.sort((a, b) => {
-      if (!rankOrdered) {
-        const ta = a.teamName || 'ZZZ';
-        const tb = b.teamName || 'ZZZ';
-        if (ta !== tb) return ta.localeCompare(tb, 'tr');
+    for (const actId of activityIds) {
+      const asgs = state.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'onaylandi');
+      const ordered = DOM.orderAssignmentsForExport(asgs, sqMap, pMap);
+      for (const a of ordered) {
+        if (seen.has(a.personelId)) continue;
+        seen.add(a.personelId);
+        const p = pMap.get(a.personelId);
+        if (!p) continue;
+        const sqName = a.gorevTimAdi || sqMap.get(a.gorevTimId)?.timAdi || sqMap.get(p.timId)?.timAdi || '';
+        const groupCode = DOM.getDutyGroupCode(a.gorevVeyaIzin);
+        rows.push({
+          sNu: rows.length + 1,
+          personelId: p.id,
+          birligi: combinedUnit ? I18N.OFFICIAL.defaultMemberUnit : DOM.getRosterBirlikName(a.gorevVeyaIzin, sqName, p.birlik),
+          rutbe: p.rutbe,
+          adSoyad: p.adSoyad,
+          diger: combinedUnit ? '' : DOM.getDigerCellText(a.gorevVeyaIzin, a.aciklama),
+          duty: a.gorevVeyaIzin,
+          groupCode,
+        });
       }
-      const wa = window.NizamStore.rankWeight(a.person.rutbe);
-      const wb = window.NizamStore.rankWeight(b.person.rutbe);
-      if (wa !== wb) return wa - wb;
-      return (a.person.adSoyad || '').localeCompare(b.person.adSoyad || '', 'tr');
-    });
-
-    return { included, excluded };
-  }
-
-  function rankGroup(rutbe) {
-    const w = window.NizamStore.rankWeight(rutbe);
-    if (w <= 70) return 'SB';
-    if (w <= 130) return 'ASB';
-    if ((rutbe || '').includes('Uzm.J')) return 'UZMJ';
-    if ((rutbe || '').includes('Uzm')) return 'UZMERB';
-    return 'ER';
-  }
-
-  function calcRankSummary(rows) {
-    const buckets = {
-      hazir: { SB: 0, ASB: 0, UZMJ: 0, UZMERB: 0, ER: 0, total: 0 },
-      guluskur: { SB: 0, ASB: 0, UZMJ: 0, UZMERB: 0, ER: 0, total: 0 },
-      other: { SB: 0, ASB: 0, UZMJ: 0, UZMERB: 0, ER: 0, total: 0 },
-    };
-    for (const r of rows) {
-      const up = (r.duty || '').toUpperCase().replace(/İ/g, 'I').replace(/Ş/g, 'S');
-      const b = up.includes('HAZIR KITA') ? buckets.hazir : up.includes('GULUSKUR') ? buckets.guluskur : buckets.other;
-      b[rankGroup(r.person.rutbe)]++;
-      b.total++;
     }
-    const fmt = (b) => [
-      b.SB ? `SB. ${b.SB}` : '',
-      b.ASB ? `ASB. ${b.ASB}` : '',
-      b.UZMJ ? `UZM.J. ${b.UZMJ}` : '',
-      b.UZMERB ? `UZM.ERB. ${b.UZMERB}` : '',
-      b.ER ? `ER ${b.ER}` : '',
-    ].filter(Boolean).join(', ');
+    if (rankOrdered) {
+      rows.sort((a, b) => DOM.getRankWeight(a.rutbe) - DOM.getRankWeight(b.rutbe));
+      rows.forEach((r, i) => { r.sNu = i + 1; });
+    }
+    return rows;
+  }
+
+  function bucketCounts(list) {
+    const c = { sb: 0, asb: 0, uzmj: 0, uzmc: 0, er: 0, total: list.length };
+    for (const r of list) {
+      const w = DOM.getRankWeight(r.rutbe);
+      if (w <= 70) c.sb++;
+      else if (w <= 130) c.asb++;
+      else if (w === 140) c.uzmj++;
+      else if (w === 150) c.uzmc++;
+      else c.er++;
+    }
+    return c;
+  }
+
+  function computeRankSummary(rows) {
     return {
-      hazirText: fmt(buckets.hazir), hazirTotal: buckets.hazir.total,
-      guluskurText: fmt(buckets.guluskur), guluskurTotal: buckets.guluskur.total,
-      otherText: fmt(buckets.other), otherTotal: buckets.other.total,
+      hazirKita: bucketCounts(rows.filter((r) => r.groupCode === 'HAZIR_KITA')),
+      guluskur: bucketCounts(rows.filter((r) => r.groupCode === 'GULUSKUR')),
+      diger: bucketCounts(rows.filter((r) => r.groupCode !== 'HAZIR_KITA' && r.groupCode !== 'GULUSKUR')),
     };
   }
 
-  function buildOfficialHtml(rows, isoDate, { timeRange = '', style = 2, signers = null } = {}) {
-    const esc = window.NizamApp.esc;
-    const sig = signers || window.NizamStore.getSigners();
-    const title = formatOfficialTitle(isoDate, timeRange);
-    const sum = calcRankSummary(rows);
-
-    let lastTeam = null;
-    const bodyRows = rows.map((r, i) => {
-      let band = '';
-      if (style === 3 && r.teamName && r.teamName !== lastTeam) {
-        lastTeam = r.teamName;
-        band = `<tr><td colspan="5" style="background:#E5E7EB !important;font-weight:700;text-align:left;padding:5px 8px">${esc(r.teamName)}</td></tr>`;
-      }
-      const otherCol = style === 1
-        ? [r.duty, r.note].filter(Boolean).join(' · ')
-        : (r.note || (r.duty !== 'GÖREVLİ' ? r.duty : ''));
-      return `${band}<tr>
-        <td style="text-align:center;width:44px">${i + 1}</td>
-        <td><strong>${esc(r.unit)}</strong></td>
-        <td style="text-align:center">${esc(r.person.rutbe)}</td>
-        <td>${esc(r.person.adSoyad)}</td>
-        <td>${esc(otherCol)}</td>
-      </tr>`;
-    }).join('');
-
-    return `
-      <div style="font-family:Calibri,Arial,sans-serif;color:#111">
-        <div style="background:#E8EEF6;border:1px solid #8A99B0;padding:10px 12px;text-align:center;font-weight:700;font-size:13pt;margin-bottom:8px;color:#1E3A5F">${esc(title)}</div>
-        <table style="width:100%;border-collapse:collapse;font-size:10pt">
-          <thead>
-            <tr>
-              <th style="width:44px;text-align:center">S. NU</th>
-              <th>BİRLİĞİ</th>
-              <th style="text-align:center">RÜTBE</th>
-              <th>ADI SOYADI</th>
-              <th>DİĞER</th>
-            </tr>
-          </thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
-        <table style="width:100%;border:none;margin-top:24px;margin-bottom:18px">
-          <tr>
-            <td style="border:none !important;width:50%;text-align:center;vertical-align:top">
-              <div style="font-weight:700;margin-bottom:28px">${esc(sig[0].title)}</div>
-              <div style="font-weight:700">${esc(sig[0].name)}</div>
-              <div>${esc(sig[0].rank)}</div>
-              <div>${esc(sig[0].role)}</div>
-            </td>
-            <td style="border:none !important;width:50%;text-align:center;vertical-align:top">
-              <div style="font-weight:700;margin-bottom:28px">${esc(sig[1].title)}</div>
-              <div style="font-weight:700">${esc(sig[1].name)}</div>
-              <div>${esc(sig[1].rank)}</div>
-              <div>${esc(sig[1].role)}</div>
-            </td>
-          </tr>
-        </table>
-        <table style="width:100%;border-collapse:collapse;font-size:9.5pt">
-          <thead>
-            <tr><th>Hazır Kıta</th><th>Gülüşkür</th><th>Diğer Tüm Personel</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>${esc(sum.hazirText)}</td><td>${esc(sum.guluskurText)}</td><td>${esc(sum.otherText)}</td></tr>
-            <tr><td><strong>Toplam ${sum.hazirTotal}</strong></td><td><strong>Toplam ${sum.guluskurTotal}</strong></td><td><strong>Toplam ${sum.otherTotal}</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-    `;
+  function formatBucketLines(c) {
+    const lines = [];
+    if (c.sb) lines.push(`SB. ${c.sb}`);
+    if (c.asb) lines.push(`ASB. ${c.asb}`);
+    if (c.uzmj) lines.push(`UZM.J. ${c.uzmj}`);
+    if (c.uzmc) lines.push(`J.UZM.ÇVŞ. ${c.uzmc}`);
+    if (c.er) lines.push(`ER/SÖZ.ER ${c.er}`);
+    lines.push(`Toplam ${c.total}`);
+    return lines;
   }
 
-  function exportOfficialExcel(rows, isoDate, { timeRange = '', signers = null } = {}) {
-    const sig = signers || window.NizamStore.getSigners();
-    const title = formatOfficialTitle(isoDate, timeRange);
-    const sum = calcRankSummary(rows);
-    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const c = (v, s = 'Cell', t = 'String') => `<Cell ss:StyleID="${s}"><Data ss:Type="${t}">${t === 'Number' ? (Number(v) || 0) : esc(v)}</Data></Cell>`;
-    let xmlRows = `<Row ss:Height="28"><Cell ss:MergeAcross="4" ss:StyleID="Title"><Data ss:Type="String">${esc(title)}</Data></Cell></Row>`;
-    xmlRows += `<Row ss:Height="22">${['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'].map((h) => c(h, 'Header')).join('')}</Row>`;
-    rows.forEach((r, i) => {
-      const other = [r.duty !== 'GÖREVLİ' ? r.duty : '', r.note].filter(Boolean).join(' · ');
-      xmlRows += `<Row ss:Height="20">${c(i + 1, 'Center', 'Number')}${c(r.unit)}${c(r.person.rutbe, 'Center')}${c(r.person.adSoyad)}${c(other)}</Row>`;
-    });
-    xmlRows += `<Row ss:Height="14"></Row>`;
-    xmlRows += `<Row ss:Height="20">${c(sig[0].title, 'Center')}${c('')}${c('')}${c(sig[1].title, 'Center')}${c('')}</Row>`;
-    xmlRows += `<Row ss:Height="20">${c(sig[0].name, 'Center')}${c('')}${c('')}${c(sig[1].name, 'Center')}${c('')}</Row>`;
-    xmlRows += `<Row ss:Height="18">${c(sig[0].rank, 'Center')}${c('')}${c('')}${c(sig[1].rank, 'Center')}${c('')}</Row>`;
-    xmlRows += `<Row ss:Height="18">${c(sig[0].role, 'Center')}${c('')}${c('')}${c(sig[1].role, 'Center')}${c('')}</Row>`;
-    xmlRows += `<Row ss:Height="14"></Row>`;
-    xmlRows += `<Row ss:Height="20">${c('Hazır Kıta', 'Header')}${c('Gülüşkür', 'Header')}<Cell ss:MergeAcross="2" ss:StyleID="Header"><Data ss:Type="String">Diğer Tüm Personel</Data></Cell></Row>`;
-    xmlRows += `<Row ss:Height="20">${c(sum.hazirText)}${c(sum.guluskurText)}<Cell ss:MergeAcross="2" ss:StyleID="Cell"><Data ss:Type="String">${esc(sum.otherText)}</Data></Cell></Row>`;
-    xmlRows += `<Row ss:Height="20">${c(`Toplam ${sum.hazirTotal}`)}${c(`Toplam ${sum.guluskurTotal}`)}<Cell ss:MergeAcross="2" ss:StyleID="Cell"><Data ss:Type="String">Toplam ${sum.otherTotal}</Data></Cell></Row>`;
-
-    const workbook = `<?xml version="1.0" encoding="utf-8"?><?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
- <Styles>
-  <Style ss:ID="Title"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#1E3A5F"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Interior ss:Color="#E8EEF6" ss:Pattern="Solid"/></Style>
-  <Style ss:ID="Header"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Interior ss:Color="#DCE3F2" ss:Pattern="Solid"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="Cell"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="Center"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
- </Styles>
- <Worksheet ss:Name="Personel_Listesi"><Table><Column ss:Width="40"/><Column ss:Width="150"/><Column ss:Width="105"/><Column ss:Width="180"/><Column ss:Width="150"/>${xmlRows}</Table></Worksheet>
-</Workbook>`;
-    window.NizamExporters.downloadText(`Seçilen_Kartlar_${isoDate}.xls`, workbook, 'application/vnd.ms-excel;charset=utf-8');
-  }
-
-  function exportLongPng(rows, isoDate, { timeRange = '', signers = null } = {}) {
-    const sig = signers || window.NizamStore.getSigners();
-    const title = formatOfficialTitle(isoDate, timeRange);
-    const sum = calcRankSummary(rows);
-    const W = 1200, pad = 28, rowH = 34;
-    const H = 120 + (rows.length + 1) * rowH + 170 + 115;
-    const canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
-
-    // Title banner
-    ctx.fillStyle = '#E8EEF6'; ctx.fillRect(pad, pad, W - pad * 2, 68);
-    ctx.fillStyle = '#1E3A5F'; ctx.font = 'bold 19px "Segoe UI", Arial, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(title.slice(0, 78), W / 2, pad + 30);
-    if (title.length > 78) ctx.fillText(title.slice(78), W / 2, pad + 54);
-
-    // Table
-    const cols = [65, 250, 175, 360, W - pad * 2 - 850];
-    const headers = ['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'];
-    let y = pad + 78;
-    const drawRow = (vals, isHead = false) => {
-      let x = pad;
-      for (let i = 0; i < cols.length; i++) {
-        ctx.fillStyle = isHead ? '#DCE3F2' : '#FFFFFF';
-        ctx.fillRect(x, y, cols[i], rowH);
-        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
-        ctx.strokeRect(x, y, cols[i], rowH);
-        ctx.fillStyle = '#111827';
-        ctx.font = (isHead || i === 1) ? 'bold 14px "Segoe UI", Arial, sans-serif' : '14px "Segoe UI", Arial, sans-serif';
-        ctx.textAlign = (isHead || i === 0 || i === 2) ? 'center' : 'left';
-        const tx = (isHead || i === 0 || i === 2) ? x + cols[i] / 2 : x + 10;
-        ctx.fillText(String(vals[i] || '').slice(0, 34), tx, y + 22);
-        x += cols[i];
-      }
-      y += rowH;
-    };
-    drawRow(headers, true);
-    rows.forEach((r, i) => {
-      const other = [r.duty !== 'GÖREVLİ' ? r.duty : '', r.note].filter(Boolean).join(' · ');
-      drawRow([i + 1, r.unit, r.person.rutbe, r.person.adSoyad, other], false);
-    });
-
-    // Signatures
-    y += 34;
-    ctx.fillStyle = '#111827'; ctx.textAlign = 'center';
-    [sig[0], sig[1]].forEach((s, idx) => {
-      const cx = idx === 0 ? W * 0.25 : W * 0.75;
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif'; ctx.fillText(s.title, cx, y);
-      ctx.font = 'bold 14px "Segoe UI", Arial, sans-serif'; ctx.fillText(s.name, cx, y + 48);
-      ctx.font = '14px "Segoe UI", Arial, sans-serif'; ctx.fillText(s.rank, cx, y + 70);
-      ctx.fillText(s.role, cx, y + 92);
-    });
-
-    // Summary table
-    y += 126;
-    const sw = (W - pad * 2) / 3;
-    const sHeaders = ['Hazır Kıta', 'Gülüşkür', 'Diğer Tüm Personel'];
-    const sTexts = [sum.hazirText, sum.guluskurText, sum.otherText];
-    const sTotals = [`Toplam ${sum.hazirTotal}`, `Toplam ${sum.guluskurTotal}`, `Toplam ${sum.otherTotal}`];
-    [sHeaders, sTexts, sTotals].forEach((arr, rIdx) => {
-      for (let i = 0; i < 3; i++) {
-        const x = pad + i * sw;
-        ctx.fillStyle = rIdx === 0 ? '#E2E8F0' : '#FFFFFF';
-        ctx.fillRect(x, y, sw, 30);
-        ctx.strokeStyle = '#334155'; ctx.strokeRect(x, y, sw, 30);
-        ctx.fillStyle = '#111827';
-        ctx.font = rIdx === 0 ? 'bold 14px "Segoe UI", Arial, sans-serif' : '14px "Segoe UI", Arial, sans-serif';
-        ctx.textAlign = rIdx === 0 ? 'center' : 'left';
-        ctx.fillText(arr[i] || '', rIdx === 0 ? x + sw / 2 : x + 10, y + 20);
-      }
-      y += 30;
-    });
-
+  function downloadBlob(content, filename, mime) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
-    a.download = `Seçilen_Kartlar_${isoDate}.png`;
+    a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  function buildWhatsAppText(rows, isoDate, timeRange) {
-    const lines = [formatOfficialTitle(isoDate, timeRange), ''];
-    rows.forEach((r, i) => {
-      const note = [r.duty !== 'GÖREVLİ' ? r.duty : '', r.note].filter(Boolean).join(' - ');
-      lines.push(`${i + 1}. ${r.person.rutbe} ${r.person.adSoyad}${note ? ` (${note})` : ''}`);
+  function buildPrintHtml({ title, rows, signers, style = 'verticalBlock', includeSignatures = true }) {
+    const mergeBlocks = style === 'verticalBlock' && !includeSignatures;
+    let bodyHtml = '';
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const prev = rows[i - 1];
+      const next = rows[i + 1];
+      const samePrev = prev && prev.groupCode === r.groupCode && prev.birligi === r.birligi;
+      const sameNext = next && next.groupCode === r.groupCode && next.birligi === r.birligi;
+      const isBandStart = style === 'headerBand' && !samePrev;
+      const boldBirlik = style !== 'smartPageChunk' ? 'font-weight:700;' : '';
+      const rowBg = isBandStart ? 'background:#E6E6E6;' : '';
+
+      let birlikCell = DOM.esc(r.birligi);
+      let birlikBorder = '';
+      if (mergeBlocks) {
+        let start = i; while (start > 0 && rows[start - 1].groupCode === r.groupCode && rows[start - 1].birligi === r.birligi) start--;
+        let end = i; while (end < rows.length - 1 && rows[end + 1].groupCode === r.groupCode && rows[end + 1].birligi === r.birligi) end++;
+        const mid = Math.floor((start + end) / 2);
+        birlikCell = i === mid ? DOM.esc(r.birligi) : '';
+        if (sameNext) birlikBorder += 'border-bottom:none;';
+        if (samePrev) birlikBorder += 'border-top:none;';
+      }
+
+      bodyHtml += `<tr style="${rowBg}">
+        <td style="text-align:center;">${r.sNu}</td>
+        <td style="${boldBirlik}${birlikBorder}">${birlikCell}</td>
+        <td>${DOM.esc(r.rutbe)}</td>
+        <td>${DOM.esc(r.adSoyad)}</td>
+        <td>${DOM.esc(r.diger || '')}</td>
+      </tr>`;
+    }
+
+    let footerHtml = '';
+    if (includeSignatures && signers && signers.length >= 2) {
+      footerHtml = `<div style="display:flex;justify-content:space-between;margin-top:22px;page-break-inside:avoid;">
+        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:10pt;line-height:1.35;">
+          <div style="font-weight:700;">${DOM.esc(s.title)}</div>
+          <div style="height:26px;"></div>
+          <div style="font-weight:700;">${DOM.esc(s.name)}</div>
+          <div>${DOM.esc(s.rank)}</div>
+          <div>${DOM.esc(s.role)}</div>
+        </div>`).join('')}
+      </div>`;
+    } else {
+      const sum = computeRankSummary(rows);
+      const boxes = [
+        { label: 'HAZIR KITA', lines: formatBucketLines(sum.hazirKita) },
+        { label: 'GÜLÜŞKÜR', lines: formatBucketLines(sum.guluskur) },
+        { label: 'Diğer Tüm Personel', lines: formatBucketLines(sum.diger) },
+      ];
+      footerHtml = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;page-break-inside:avoid;">
+        ${boxes.map((b) => `<div style="border:1px solid #444;padding:6px 8px;font-size:9pt;">
+          <div style="font-weight:700;border-bottom:1px solid #999;padding-bottom:3px;margin-bottom:4px;">${b.label}</div>
+          ${b.lines.map((l) => `<div>${l}</div>`).join('')}
+        </div>`).join('')}
+      </div>`;
+    }
+
+    return `<div style="font-family:Roboto,Arial,sans-serif;color:#000;font-size:9.5pt;">
+      <div style="background:#E8EEF5;border:1px solid #333;padding:8px 10px;text-align:center;font-weight:700;font-size:11pt;margin-bottom:6px;color:#1B365D;">
+        ${DOM.esc(title)}
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:9pt;">
+        <thead>
+          <tr style="background:#D9D9D9;font-weight:700;">
+            <th style="width:7%;border:1px solid #444;padding:4px;">S. NU</th>
+            <th style="width:20%;border:1px solid #444;padding:4px;">BİRLİĞİ</th>
+            <th style="width:15%;border:1px solid #444;padding:4px;">RÜTBE</th>
+            <th style="width:37%;border:1px solid #444;padding:4px;">ADI SOYADI</th>
+            <th style="width:21%;border:1px solid #444;padding:4px;">DİĞER</th>
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
+      <style>#print-host td{border:1px solid #555;padding:3px 5px;vertical-align:middle;}</style>
+      ${footerHtml}
+    </div>`;
+  }
+
+  function printHtml(html, landscape = false) {
+    let host = document.getElementById('print-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'print-host';
+      document.body.appendChild(host);
+    }
+    const pageRule = landscape ? '<style>@page{size:A4 landscape;margin:8mm;}</style>' : '<style>@page{size:A4 portrait;margin:8mm;}</style>';
+    host.innerHTML = pageRule + html;
+    window.print();
+  }
+
+  function printOfficialRoster(opts) {
+    printHtml(buildPrintHtml(opts), false);
+  }
+
+  function xmlEsc(s) {
+    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function buildRosterWorksheetXml(sheetName, { title, rows, signers, includeSignatures = true }) {
+    const safeName = sheetName.replace(/[\\/*?:[\]]/g, '_').slice(0, 31) || 'Liste';
+    const sum = computeRankSummary(rows);
+    let rXml = `<Row ss:Height="28"><Cell ss:MergeAcross="4" ss:StyleID="title"><Data ss:Type="String">${xmlEsc(title)}</Data></Cell></Row>`;
+    rXml += `<Row ss:Height="20">${['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'].map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>`;
+    for (const r of rows) {
+      rXml += `<Row ss:Height="17">
+        <Cell ss:StyleID="cellC"><Data ss:Type="Number">${r.sNu}</Data></Cell>
+        <Cell ss:StyleID="cellB"><Data ss:Type="String">${xmlEsc(r.birligi)}</Data></Cell>
+        <Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(r.rutbe)}</Data></Cell>
+        <Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(r.adSoyad)}</Data></Cell>
+        <Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(r.diger || '')}</Data></Cell>
+      </Row>`;
+    }
+    if (includeSignatures && signers && signers.length >= 2) {
+      rXml += `<Row ss:Height="14"></Row>`;
+      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].title)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].title)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="24"></Row>`;
+      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[0].name)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${xmlEsc(signers[1].name)}</Data></Cell></Row>`;
+      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].rank)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].rank)}</Data></Cell></Row>`;
+      rXml += `<Row><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[0].role)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${xmlEsc(signers[1].role)}</Data></Cell></Row>`;
+    }
+    rXml += `<Row ss:Height="12"></Row>`;
+    rXml += `<Row><Cell ss:StyleID="hdr"><Data ss:Type="String">HAZIR KITA</Data></Cell><Cell ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.hazirKita).join(' | '))}</Data></Cell><Cell ss:StyleID="hdr"><Data ss:Type="String">GÜLÜŞKÜR</Data></Cell><Cell ss:MergeAcross="1" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.guluskur).join(' | '))}</Data></Cell></Row>`;
+    rXml += `<Row><Cell ss:StyleID="hdr"><Data ss:Type="String">DİĞER PERSONEL</Data></Cell><Cell ss:MergeAcross="3" ss:StyleID="cell"><Data ss:Type="String">${xmlEsc(formatBucketLines(sum.diger).join(' | '))}</Data></Cell></Row>`;
+
+    return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Table>
+      <Column ss:Width="38"/><Column ss:Width="120"/><Column ss:Width="92"/><Column ss:Width="185"/><Column ss:Width="110"/>
+      ${rXml}
+    </Table></Worksheet>`;
+  }
+
+  function wrapSpreadsheetXml(worksheetsXml) {
+    return `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<Styles>
+  <Style ss:ID="title"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="hdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="cell"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="cellB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="cellC"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="sigB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+  <Style ss:ID="sig"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
+</Styles>${worksheetsXml}</Workbook>`;
+  }
+
+  function exportOfficialExcel(opts, filename) {
+    const xml = wrapSpreadsheetXml(buildRosterWorksheetXml('Personel Listesi', opts));
+    downloadBlob(xml, filename || 'Nizam_Liste.xls', 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function exportMultiSheetRosterExcel(sheets, filename) {
+    const xml = wrapSpreadsheetXml(sheets.map((s) => buildRosterWorksheetXml(s.name, s)).join(''));
+    downloadBlob(xml, filename || 'Birlesik_Listeler.xls', 'application/vnd.ms-excel;charset=utf-8');
+  }
+
+  function exportOfficialPng({ title, rows, signers, includeSignatures = true }, filename) {
+    const W = 1120, pad = 32, rowH = 30, hdrH = 34, titleH = 58;
+    const sum = computeRankSummary(rows);
+    const sigH = includeSignatures ? 130 : 0;
+    const sumH = 128;
+    const H = pad * 2 + titleH + hdrH + rows.length * rowH + sigH + sumH + 24;
+    const c = document.createElement('canvas');
+    c.width = W; c.height = Math.min(H, 16000);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, c.height);
+
+    const cols = [64, 210, 165, 395, W - pad * 2 - 64 - 210 - 165 - 395];
+    let y = pad;
+
+    ctx.fillStyle = '#E8EEF5'; ctx.fillRect(pad, y, W - pad * 2, titleH);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; ctx.strokeRect(pad, y, W - pad * 2, titleH);
+    ctx.fillStyle = '#1B365D'; ctx.font = 'bold 17px Roboto, Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(title.slice(0, 92), W / 2, y + titleH / 2);
+    y += titleH;
+
+    const headers = ['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'];
+    let x = pad;
+    headers.forEach((h, i) => {
+      ctx.fillStyle = '#D9D9D9'; ctx.fillRect(x, y, cols[i], hdrH);
+      ctx.strokeRect(x, y, cols[i], hdrH);
+      ctx.fillStyle = '#000'; ctx.font = 'bold 13px Roboto, Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText(h, x + cols[i] / 2, y + hdrH / 2);
+      x += cols[i];
     });
-    lines.push('', `Toplam: ${rows.length} personel`);
+    y += hdrH;
+
+    rows.forEach((r, idx) => {
+      if (y + rowH > c.height - 20) return;
+      const vals = [String(r.sNu), r.birligi, r.rutbe, r.adSoyad, r.diger || ''];
+      x = pad;
+      vals.forEach((v, i) => {
+        ctx.fillStyle = idx % 2 ? '#FAFAFA' : '#FFFFFF';
+        ctx.fillRect(x, y, cols[i], rowH);
+        ctx.strokeStyle = '#666'; ctx.lineWidth = 0.8; ctx.strokeRect(x, y, cols[i], rowH);
+        ctx.fillStyle = '#000';
+        ctx.font = i === 1 ? 'bold 12.5px Roboto, Arial, sans-serif' : '12.5px Roboto, Arial, sans-serif';
+        ctx.textAlign = i === 0 ? 'center' : 'left';
+        ctx.fillText(v.slice(0, 42), i === 0 ? x + cols[i] / 2 : x + 8, y + rowH / 2);
+        x += cols[i];
+      });
+      y += rowH;
+    });
+
+    if (includeSignatures && signers && signers.length >= 2) {
+      y += 22;
+      [0, 1].forEach((idx) => {
+        const s = signers[idx];
+        const cx = idx === 0 ? pad + 210 : W - pad - 210;
+        ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+        ctx.font = 'bold 13px Roboto, Arial, sans-serif'; ctx.fillText(s.title, cx, y);
+        ctx.fillText(s.name, cx, y + 48);
+        ctx.font = '12.5px Roboto, Arial, sans-serif';
+        ctx.fillText(s.rank, cx, y + 66);
+        ctx.fillText(s.role, cx, y + 84);
+      });
+      y += 108;
+    }
+
+    y += 12;
+    const boxW = (W - pad * 2 - 20) / 3;
+    const boxes = [
+      { label: 'HAZIR KITA', lines: formatBucketLines(sum.hazirKita) },
+      { label: 'GÜLÜŞKÜR', lines: formatBucketLines(sum.guluskur) },
+      { label: 'Diğer Tüm Personel', lines: formatBucketLines(sum.diger) },
+    ];
+    boxes.forEach((b, i) => {
+      const bx = pad + i * (boxW + 10);
+      ctx.strokeStyle = '#555'; ctx.strokeRect(bx, y, boxW, 110);
+      ctx.fillStyle = '#EFEFEF'; ctx.fillRect(bx, y, boxW, 24);
+      ctx.strokeRect(bx, y, boxW, 24);
+      ctx.fillStyle = '#000'; ctx.font = 'bold 12px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.label, bx + boxW / 2, y + 12);
+      ctx.font = '11.5px Roboto, Arial, sans-serif'; ctx.textAlign = 'left';
+      b.lines.slice(0, 5).forEach((l, li) => ctx.fillText(l, bx + 10, y + 38 + li * 15));
+    });
+
+    c.toBlob((blob) => { if (blob) downloadBlob(blob, filename || 'Nizam_Liste.png', 'image/png'); }, 'image/png');
+  }
+
+  function generateWhatsAppText({ title, rows }) {
+    const padR = (s, n) => String(s || '').padEnd(n, ' ');
+    const lines = [
+      '==============================================',
+      title,
+      '==============================================',
+      'S.NU | BİRLİĞİ          | RÜTBE        | ADI SOYADI            | DİĞER',
+      '----------------------------------------------------------------------',
+      ...rows.map((r) => `${padR(r.sNu, 4)} | ${padR(r.birligi, 16)} | ${padR(r.rutbe, 12)} | ${padR(r.adSoyad, 21)} | ${r.diger || ''}`),
+      '==============================================',
+    ];
     return lines.join('\n');
   }
 
   return {
-    fmtTrDate, formatOfficialTitle, countMonthlyXUpTo, buildRosterRows,
-    calcRankSummary, buildOfficialHtml, exportOfficialExcel, exportLongPng, buildWhatsAppText,
+    formatOfficialTitle, buildRosterRows, computeRankSummary, formatBucketLines,
+    downloadBlob, buildPrintHtml, printHtml, printOfficialRoster,
+    exportOfficialExcel, exportMultiSheetRosterExcel, exportOfficialPng,
+    generateWhatsAppText, xmlEsc, wrapSpreadsheetXml,
   };
 })();

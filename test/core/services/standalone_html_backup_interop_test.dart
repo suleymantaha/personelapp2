@@ -17,6 +17,7 @@ void main() {
         eval(fs.readFileSync('web_standalone/src/i18n.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/sha256.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/backup_codec.js', 'utf8'));
+        eval(fs.readFileSync('web_standalone/src/domain_rules.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/store.js', 'utf8'));
         window.NizamStore.load();
         const p = window.NizamStore.addPersonnel({
@@ -26,11 +27,12 @@ void main() {
           birlik: '1-B Timi',
           telefon: '05321112233',
         });
-        window.NizamStore.saveActivity(
-          { faaliyetAdi: 'Görev İzleme Örneği', tarih: '2026-12-24' },
-          [{ personelId: p.id, gorevVeyaIzin: 'GÖREVLİ', aciklama: 'Türkçe not: ğüşöçıİĞÜŞÖÇ' }],
-        );
-        const json = window.NizamBackupCodec.exportJson(window.NizamStore.getState());
+        window.NizamStore.createActivityWithAssignments({
+          faaliyetAdi: 'Görev İzleme Örneği',
+          tarih: '2026-12-24',
+          items: [{ personelId: p.id, gorevVeyaIzin: 'GÖREVLİ', aciklama: 'Türkçe not: ğüşöçıİĞÜŞÖÇ' }],
+        });
+        const json = window.NizamBackupCodec.exportJson(window.NizamStore.get());
         process.stdout.write(json);
         '''
       ],
