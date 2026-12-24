@@ -10,16 +10,18 @@ window.NizamViews.activities = (root, app) => {
   const sMap = new Map(st.tables.squads.map((s) => [s.id, s.timAdi]));
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Faaliyet Çizelgesi</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Faaliyet Çizelgesi</h2>
       </div>
-      <div class="row">
-        <button class="btn btn-sm" id="btn-prev-day">◀</button>
-        <input class="input" style="width:155px" type="date" id="inp-act-date" value="${app.esc(date)}" />
-        <button class="btn btn-sm" id="btn-next-day">▶</button>
-        <button class="btn btn-primary" id="btn-new-act">+ Yeni Faaliyet</button>
+      <div class="page-actions">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="btn-prev-day">◀</button>
+          <input class="input date-input" type="date" id="inp-act-date" value="${app.esc(date)}" />
+          <button class="btn btn-sm" id="btn-next-day">▶</button>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-new-act">+ Yeni Faaliyet</button>
       </div>
     </div>
 
@@ -35,18 +37,18 @@ window.NizamViews.activities = (root, app) => {
           return `
             <div class="card">
               <div class="row-between mb-12">
-                <div>
-                  <strong style="font-size:16px">${app.esc(act.faaliyetAdi)}</strong>
-                  <span class="pill pill-primary" style="margin-left:8px">${asgs.length} Personel</span>
+                <div class="row" style="gap:8px">
+                  <strong style="font-size:15.5px">${app.esc(act.faaliyetAdi)}</strong>
+                  <span class="pill pill-primary">${asgs.length} Personel</span>
                 </div>
-                <div class="row">
+                <div class="action-grid">
                   <button class="btn btn-sm" data-print-act="${act.id}">🖨 A4 Yazdır</button>
                   <button class="btn btn-sm" data-xls-act="${act.id}">📊 Excel (.xls)</button>
                   <button class="btn btn-sm" data-edit-act="${act.id}">Düzenle</button>
                   <button class="btn btn-sm btn-danger" data-del-act="${act.id}">Sil</button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap desktop-table">
                 <table>
                   <thead><tr><th>#</th><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Durum</th><th>Açıklama</th></tr></thead>
                   <tbody>
@@ -65,6 +67,20 @@ window.NizamViews.activities = (root, app) => {
                     }).join('')}
                   </tbody>
                 </table>
+              </div>
+              <div class="mobile-cards">
+                ${asgs.map((a, idx) => {
+                  const p = pMap.get(a.personelId);
+                  const info = window.NizamStore.dutyInfo(a.gorevVeyaIzin);
+                  const unit = a.gorevTimAdi || (p && p.timId != null ? sMap.get(p.timId) : '') || '-';
+                  return `<div class="mcard">
+                    <div class="mcard-top">
+                      <div class="mcard-name">${idx + 1}. ${app.esc(p ? `${p.rutbe} ${p.adSoyad}` : `#${a.personelId}`)}</div>
+                      <span class="pill ${info.cls}">${app.esc(a.gorevVeyaIzin)}</span>
+                    </div>
+                    <div class="mcard-meta">${app.esc(unit)}${a.aciklama ? ` · ${app.esc(a.aciklama)}` : ''}</div>
+                  </div>`;
+                }).join('')}
               </div>
             </div>
           `;

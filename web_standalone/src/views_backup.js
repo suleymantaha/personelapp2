@@ -5,10 +5,10 @@ window.NizamViews.backup = (root, app) => {
   const pending = app.ui.pendingBackup || null;
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">.nizam Tam Yedekleme ve Geri Yükleme</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>.nizam Tam Yedekleme ve Geri Yükleme</h2>
       </div>
     </div>
 
@@ -22,14 +22,14 @@ window.NizamViews.backup = (root, app) => {
           <span class="pill">${st.tables.activities.length} Faaliyet</span>
           <span class="pill">${st.tables.assignments.length} Atama</span>
         </div>
-        <button class="btn btn-primary" id="btn-export-nizam">⬇ Tam Yedeği İndir (.nizam)</button>
+        <button class="btn btn-primary backup-btn" id="btn-export-nizam">⬇ Tam Yedeği İndir (.nizam)</button>
       </div>
 
       <div class="card">
         <h3 style="margin-top:0">2. Yedekten Geri Yükle (.nizam Seç)</h3>
         <p class="muted">Telefondan veya başka bilgisayardan aldığınız .nizam / .json dosyasını seçin; SHA-256 doğrulandıktan sonra onayınızla yüklenir.</p>
         <input type="file" id="inp-nizam-file" accept=".nizam,.json,application/json" style="display:none" />
-        <button class="btn" id="btn-pick-nizam">📂 Yedek Dosyası Seç</button>
+        <button class="btn backup-btn" id="btn-pick-nizam">📂 Yedek Dosyası Seç</button>
 
         ${pending ? `
           <div class="card mt-12" style="background:var(--success-soft);border-color:var(--success)">

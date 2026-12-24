@@ -34,15 +34,17 @@ window.NizamViews.matrix = (root, app) => {
   const mLabel = `${window.NizamI18n.monthsTr[month - 1]} ${year}`;
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Aylık Matris & 20-X</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Aylık Matris & 20-X</h2>
       </div>
-      <div class="row">
-        <button class="btn btn-sm" id="btn-prev-m">◀</button>
-        <span class="pill pill-primary">${app.esc(mLabel)}</span>
-        <button class="btn btn-sm" id="btn-next-m">▶</button>
+      <div class="page-actions">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="btn-prev-m">◀</button>
+          <span class="pill pill-primary month-pill">${app.esc(mLabel)}</span>
+          <button class="btn btn-sm" id="btn-next-m">▶</button>
+        </div>
         <button class="btn btn-sm" id="btn-print-matrix">🖨 Yazdır</button>
         <button class="btn btn-primary btn-sm" id="btn-xls-matrix" ${personnel.length ? '' : 'disabled'}>📊 Excel (.xls)</button>
       </div>
@@ -138,8 +140,9 @@ window.NizamViews.matrix = (root, app) => {
       pDays.forEach((code) => { if (window.NizamStore.dutyInfo(code).countsX) x++; });
       return { p, x, team: p.timId != null ? (squadMap.get(p.timId) || '') : 'Timsiz' };
     }).sort((a, b) => b.x - a.x);
+    const badge = (x) => x >= 20 ? '<span class="pill pill-danger">20-X Sınırı</span>' : x >= 18 ? '<span class="pill pill-warning">Yakın</span>' : '<span class="pill pill-success">Uygun</span>';
     return `
-      <div class="table-wrap">
+      <div class="table-wrap desktop-table">
         <table>
           <thead><tr><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Toplam X</th><th>Durum</th></tr></thead>
           <tbody>
@@ -149,11 +152,24 @@ window.NizamViews.matrix = (root, app) => {
                 <td><strong>${appRef.esc(r.p.rutbe)}</strong></td>
                 <td>${appRef.esc(r.p.adSoyad)}</td>
                 <td><strong>${r.x}</strong></td>
-                <td>${r.x >= 20 ? '<span class="pill pill-danger">20-X Sınırı</span>' : r.x >= 18 ? '<span class="pill pill-warning">Yakın</span>' : '<span class="pill pill-success">Uygun</span>'}</td>
+                <td>${badge(r.x)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
+      </div>
+      <div class="mobile-cards">
+        ${rows.map((r) => `
+          <div class="mcard">
+            <div class="mcard-top">
+              <div>
+                <div class="mcard-name">${appRef.esc(r.p.rutbe)} ${appRef.esc(r.p.adSoyad)}</div>
+                <div class="mcard-meta">${appRef.esc(r.team)} · <strong>${r.x} X</strong></div>
+              </div>
+              ${badge(r.x)}
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   }
@@ -183,10 +199,10 @@ window.NizamViews.analytics = (root, app) => {
   const nextTeam = activeTeams[0];
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Tim Görev Analizi · ${app.esc(window.NizamI18n.monthsTr[month - 1])} ${year}</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Tim Görev Analizi · ${app.esc(window.NizamI18n.monthsTr[month - 1])} ${year}</h2>
       </div>
     </div>
     ${nextTeam ? `<div class="card mb-12"><span class="pill pill-success">Sıradaki Tim Önerisi</span> <strong style="margin-left:8px">${app.esc(nextTeam.sq.timAdi)}</strong> (${nextTeam.avg.toFixed(1)} ort. X)</div>` : ''}

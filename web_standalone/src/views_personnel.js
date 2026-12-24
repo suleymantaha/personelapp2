@@ -22,15 +22,15 @@ window.NizamViews.personnel = (root, app) => {
   }
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Personel ve Timler <span class="pill pill-primary">${all.length} Kişi</span></h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Personel ve Timler <span class="pill pill-primary">${all.length} Kişi</span></h2>
       </div>
-      <div class="row">
-        <button class="btn" id="btn-add-squad">+ Yeni Tim</button>
-        <button class="btn" id="btn-bulk-add">📋 Metinden Toplu Ekle</button>
-        <button class="btn btn-primary" id="btn-add-person">+ Personel Ekle</button>
+      <div class="page-actions">
+        <button class="btn btn-sm" id="btn-add-squad">+ Yeni Tim</button>
+        <button class="btn btn-sm" id="btn-bulk-add">📋 Toplu Ekle</button>
+        <button class="btn btn-primary btn-full" id="btn-add-person">+ Personel Ekle</button>
       </div>
     </div>
 
@@ -50,7 +50,7 @@ window.NizamViews.personnel = (root, app) => {
             ${isOpen ? `
               <div class="accordion-body">
                 ${g.members.length === 0 ? '<div class="muted">Bu timde kayıtlı personel yok.</div>' : `
-                  <div class="table-wrap">
+                  <div class="table-wrap desktop-table">
                     <table>
                       <thead><tr><th>#</th><th>Rütbe</th><th>Ad Soyad</th><th>Birlik</th><th>Telefon</th><th>İşlem</th></tr></thead>
                       <tbody>
@@ -69,6 +69,22 @@ window.NizamViews.personnel = (root, app) => {
                         `).join('')}
                       </tbody>
                     </table>
+                  </div>
+                  <div class="mobile-cards">
+                    ${g.members.map((p, idx) => `
+                      <div class="mcard">
+                        <div class="mcard-top">
+                          <div>
+                            <div class="mcard-name">${idx + 1}. ${app.esc(p.rutbe)} ${app.esc(p.adSoyad)}</div>
+                            <div class="mcard-meta">${app.esc(p.birlik || 'Birlik belirtilmedi')}${p.telefon ? ` · ${app.esc(p.telefon)}` : ''}</div>
+                          </div>
+                        </div>
+                        <div class="mcard-actions">
+                          <button class="btn btn-sm" data-edit-person="${p.id}">Düzenle</button>
+                          <button class="btn btn-sm btn-danger" data-del-person="${p.id}">Sil</button>
+                        </div>
+                      </div>
+                    `).join('')}
                   </div>
                 `}
               </div>

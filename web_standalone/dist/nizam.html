@@ -47,7 +47,7 @@
 
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; padding: 0;
+  margin: 0; padding: 0; overflow-x: hidden;
   background: var(--bg); color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
   font-size: 14px; line-height: 1.45;
@@ -61,15 +61,34 @@ button { cursor: pointer; }
   padding: 12px 20px; background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-badge {
   width: 36px; height: 36px; border-radius: 10px;
   background: #C8102E; color: #FFF; font-weight: 800; font-size: 16px;
   display: grid; place-items: center; flex-shrink: 0;
 }
 .brand-title { font-size: 17px; font-weight: 700; line-height: 1.15; }
-.brand-sub { font-size: 12px; color: var(--muted); }
-.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.page-head-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.page-head-title h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+.page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.action-grid { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.date-nav { display: flex; align-items: center; gap: 6px; }
+.date-input { width: 155px; }
+
+.desktop-table { display: block; }
+.mobile-cards { display: none; }
+.mcard {
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; background: var(--surface);
+}
+.mcard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mcard-name { font-weight: 700; font-size: 13.5px; line-height: 1.3; word-break: break-word; }
+.mcard-meta { color: var(--muted); font-size: 12px; margin-top: 3px; word-break: break-word; }
+.mcard-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 
 .container { max-width: 1240px; margin: 0 auto; padding: 18px 20px 64px; }
 .card {
@@ -193,9 +212,40 @@ th { background: var(--surface-alt); font-weight: 700; font-size: 12px; white-sp
   .bento-grid-top { grid-template-columns: 1fr; }
   .bento-grid-main { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .bento-grid-main, .grid-2 { grid-template-columns: 1fr; }
   .container { padding: 12px 12px 56px; }
+  .card { padding: 13px; }
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .brand-badge { width: 32px; height: 32px; font-size: 14px; border-radius: 8px; }
+  .brand-title { font-size: 16px; }
+  .brand-sub { display: none; }
+  .top-actions { gap: 6px; }
+  .top-actions .btn-sm { padding: 6px 9px; font-size: 12px; min-height: 36px; white-space: nowrap; }
+  .btn { min-height: 38px; }
+  .btn-sm { min-height: 34px; }
+  .input, select.input, textarea.input { font-size: 16px; min-height: 40px; }
+  .page-head { flex-direction: column; align-items: stretch; }
+  .page-head-title h2 { font-size: 17px; }
+  .page-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .page-actions .btn-full { grid-column: 1 / -1; }
+  .page-actions .date-nav { grid-column: 1 / -1; width: 100%; }
+  .date-nav .date-input, .date-nav .month-pill { flex: 1; width: auto; justify-content: center; text-align: center; }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+  .desktop-table { display: none; }
+  .mobile-cards { display: flex; flex-direction: column; gap: 8px; }
+  .accordion-body { padding: 10px; }
+  .tabs { width: 100%; }
+  .tab-btn { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
+  .matrix-table td.sticky-name, .matrix-table th.sticky-name {
+    min-width: 118px; max-width: 126px; padding: 4px 6px; font-size: 10.5px; line-height: 1.25;
+  }
+  .mcell { min-width: 30px; height: 30px; font-size: 11px; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { max-width: none; border-radius: 16px 16px 0 0; max-height: 92vh; padding: 16px 14px 20px; }
+  .toast-host { left: 12px; right: 12px; top: 10px; }
+  .toast { max-width: none; font-size: 13px; }
+  .backup-btn { width: 100%; }
 }
 @media print {
   body { background: #FFF !important; color: #000 !important; }
@@ -1080,15 +1130,15 @@ window.NizamViews.personnel = (root, app) => {
   }
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Personel ve Timler <span class="pill pill-primary">${all.length} Kişi</span></h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Personel ve Timler <span class="pill pill-primary">${all.length} Kişi</span></h2>
       </div>
-      <div class="row">
-        <button class="btn" id="btn-add-squad">+ Yeni Tim</button>
-        <button class="btn" id="btn-bulk-add">📋 Metinden Toplu Ekle</button>
-        <button class="btn btn-primary" id="btn-add-person">+ Personel Ekle</button>
+      <div class="page-actions">
+        <button class="btn btn-sm" id="btn-add-squad">+ Yeni Tim</button>
+        <button class="btn btn-sm" id="btn-bulk-add">📋 Toplu Ekle</button>
+        <button class="btn btn-primary btn-full" id="btn-add-person">+ Personel Ekle</button>
       </div>
     </div>
 
@@ -1108,7 +1158,7 @@ window.NizamViews.personnel = (root, app) => {
             ${isOpen ? `
               <div class="accordion-body">
                 ${g.members.length === 0 ? '<div class="muted">Bu timde kayıtlı personel yok.</div>' : `
-                  <div class="table-wrap">
+                  <div class="table-wrap desktop-table">
                     <table>
                       <thead><tr><th>#</th><th>Rütbe</th><th>Ad Soyad</th><th>Birlik</th><th>Telefon</th><th>İşlem</th></tr></thead>
                       <tbody>
@@ -1127,6 +1177,22 @@ window.NizamViews.personnel = (root, app) => {
                         `).join('')}
                       </tbody>
                     </table>
+                  </div>
+                  <div class="mobile-cards">
+                    ${g.members.map((p, idx) => `
+                      <div class="mcard">
+                        <div class="mcard-top">
+                          <div>
+                            <div class="mcard-name">${idx + 1}. ${app.esc(p.rutbe)} ${app.esc(p.adSoyad)}</div>
+                            <div class="mcard-meta">${app.esc(p.birlik || 'Birlik belirtilmedi')}${p.telefon ? ` · ${app.esc(p.telefon)}` : ''}</div>
+                          </div>
+                        </div>
+                        <div class="mcard-actions">
+                          <button class="btn btn-sm" data-edit-person="${p.id}">Düzenle</button>
+                          <button class="btn btn-sm btn-danger" data-del-person="${p.id}">Sil</button>
+                        </div>
+                      </div>
+                    `).join('')}
                   </div>
                 `}
               </div>
@@ -1300,16 +1366,18 @@ window.NizamViews.activities = (root, app) => {
   const sMap = new Map(st.tables.squads.map((s) => [s.id, s.timAdi]));
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Faaliyet Çizelgesi</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Faaliyet Çizelgesi</h2>
       </div>
-      <div class="row">
-        <button class="btn btn-sm" id="btn-prev-day">◀</button>
-        <input class="input" style="width:155px" type="date" id="inp-act-date" value="${app.esc(date)}" />
-        <button class="btn btn-sm" id="btn-next-day">▶</button>
-        <button class="btn btn-primary" id="btn-new-act">+ Yeni Faaliyet</button>
+      <div class="page-actions">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="btn-prev-day">◀</button>
+          <input class="input date-input" type="date" id="inp-act-date" value="${app.esc(date)}" />
+          <button class="btn btn-sm" id="btn-next-day">▶</button>
+        </div>
+        <button class="btn btn-primary btn-full" id="btn-new-act">+ Yeni Faaliyet</button>
       </div>
     </div>
 
@@ -1325,18 +1393,18 @@ window.NizamViews.activities = (root, app) => {
           return `
             <div class="card">
               <div class="row-between mb-12">
-                <div>
-                  <strong style="font-size:16px">${app.esc(act.faaliyetAdi)}</strong>
-                  <span class="pill pill-primary" style="margin-left:8px">${asgs.length} Personel</span>
+                <div class="row" style="gap:8px">
+                  <strong style="font-size:15.5px">${app.esc(act.faaliyetAdi)}</strong>
+                  <span class="pill pill-primary">${asgs.length} Personel</span>
                 </div>
-                <div class="row">
+                <div class="action-grid">
                   <button class="btn btn-sm" data-print-act="${act.id}">🖨 A4 Yazdır</button>
                   <button class="btn btn-sm" data-xls-act="${act.id}">📊 Excel (.xls)</button>
                   <button class="btn btn-sm" data-edit-act="${act.id}">Düzenle</button>
                   <button class="btn btn-sm btn-danger" data-del-act="${act.id}">Sil</button>
                 </div>
               </div>
-              <div class="table-wrap">
+              <div class="table-wrap desktop-table">
                 <table>
                   <thead><tr><th>#</th><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Durum</th><th>Açıklama</th></tr></thead>
                   <tbody>
@@ -1355,6 +1423,20 @@ window.NizamViews.activities = (root, app) => {
                     }).join('')}
                   </tbody>
                 </table>
+              </div>
+              <div class="mobile-cards">
+                ${asgs.map((a, idx) => {
+                  const p = pMap.get(a.personelId);
+                  const info = window.NizamStore.dutyInfo(a.gorevVeyaIzin);
+                  const unit = a.gorevTimAdi || (p && p.timId != null ? sMap.get(p.timId) : '') || '-';
+                  return `<div class="mcard">
+                    <div class="mcard-top">
+                      <div class="mcard-name">${idx + 1}. ${app.esc(p ? `${p.rutbe} ${p.adSoyad}` : `#${a.personelId}`)}</div>
+                      <span class="pill ${info.cls}">${app.esc(a.gorevVeyaIzin)}</span>
+                    </div>
+                    <div class="mcard-meta">${app.esc(unit)}${a.aciklama ? ` · ${app.esc(a.aciklama)}` : ''}</div>
+                  </div>`;
+                }).join('')}
               </div>
             </div>
           `;
@@ -1526,15 +1608,17 @@ window.NizamViews.matrix = (root, app) => {
   const mLabel = `${window.NizamI18n.monthsTr[month - 1]} ${year}`;
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Aylık Matris & 20-X</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Aylık Matris & 20-X</h2>
       </div>
-      <div class="row">
-        <button class="btn btn-sm" id="btn-prev-m">◀</button>
-        <span class="pill pill-primary">${app.esc(mLabel)}</span>
-        <button class="btn btn-sm" id="btn-next-m">▶</button>
+      <div class="page-actions">
+        <div class="date-nav">
+          <button class="btn btn-sm" id="btn-prev-m">◀</button>
+          <span class="pill pill-primary month-pill">${app.esc(mLabel)}</span>
+          <button class="btn btn-sm" id="btn-next-m">▶</button>
+        </div>
         <button class="btn btn-sm" id="btn-print-matrix">🖨 Yazdır</button>
         <button class="btn btn-primary btn-sm" id="btn-xls-matrix" ${personnel.length ? '' : 'disabled'}>📊 Excel (.xls)</button>
       </div>
@@ -1630,8 +1714,9 @@ window.NizamViews.matrix = (root, app) => {
       pDays.forEach((code) => { if (window.NizamStore.dutyInfo(code).countsX) x++; });
       return { p, x, team: p.timId != null ? (squadMap.get(p.timId) || '') : 'Timsiz' };
     }).sort((a, b) => b.x - a.x);
+    const badge = (x) => x >= 20 ? '<span class="pill pill-danger">20-X Sınırı</span>' : x >= 18 ? '<span class="pill pill-warning">Yakın</span>' : '<span class="pill pill-success">Uygun</span>';
     return `
-      <div class="table-wrap">
+      <div class="table-wrap desktop-table">
         <table>
           <thead><tr><th>Tim</th><th>Rütbe</th><th>Ad Soyad</th><th>Toplam X</th><th>Durum</th></tr></thead>
           <tbody>
@@ -1641,11 +1726,24 @@ window.NizamViews.matrix = (root, app) => {
                 <td><strong>${appRef.esc(r.p.rutbe)}</strong></td>
                 <td>${appRef.esc(r.p.adSoyad)}</td>
                 <td><strong>${r.x}</strong></td>
-                <td>${r.x >= 20 ? '<span class="pill pill-danger">20-X Sınırı</span>' : r.x >= 18 ? '<span class="pill pill-warning">Yakın</span>' : '<span class="pill pill-success">Uygun</span>'}</td>
+                <td>${badge(r.x)}</td>
               </tr>
             `).join('')}
           </tbody>
         </table>
+      </div>
+      <div class="mobile-cards">
+        ${rows.map((r) => `
+          <div class="mcard">
+            <div class="mcard-top">
+              <div>
+                <div class="mcard-name">${appRef.esc(r.p.rutbe)} ${appRef.esc(r.p.adSoyad)}</div>
+                <div class="mcard-meta">${appRef.esc(r.team)} · <strong>${r.x} X</strong></div>
+              </div>
+              ${badge(r.x)}
+            </div>
+          </div>
+        `).join('')}
       </div>
     `;
   }
@@ -1675,10 +1773,10 @@ window.NizamViews.analytics = (root, app) => {
   const nextTeam = activeTeams[0];
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">Tim Görev Analizi · ${app.esc(window.NizamI18n.monthsTr[month - 1])} ${year}</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>Tim Görev Analizi · ${app.esc(window.NizamI18n.monthsTr[month - 1])} ${year}</h2>
       </div>
     </div>
     ${nextTeam ? `<div class="card mb-12"><span class="pill pill-success">Sıradaki Tim Önerisi</span> <strong style="margin-left:8px">${app.esc(nextTeam.sq.timAdi)}</strong> (${nextTeam.avg.toFixed(1)} ort. X)</div>` : ''}
@@ -1706,10 +1804,10 @@ window.NizamViews.backup = (root, app) => {
   const pending = app.ui.pendingBackup || null;
 
   root.innerHTML = `
-    <div class="row-between mb-12">
-      <div class="row">
-        <button class="btn" data-back>← Ana Sayfa</button>
-        <h2 style="margin:0">.nizam Tam Yedekleme ve Geri Yükleme</h2>
+    <div class="page-head">
+      <div class="page-head-title">
+        <button class="btn btn-sm" data-back>← Ana Sayfa</button>
+        <h2>.nizam Tam Yedekleme ve Geri Yükleme</h2>
       </div>
     </div>
 
@@ -1723,14 +1821,14 @@ window.NizamViews.backup = (root, app) => {
           <span class="pill">${st.tables.activities.length} Faaliyet</span>
           <span class="pill">${st.tables.assignments.length} Atama</span>
         </div>
-        <button class="btn btn-primary" id="btn-export-nizam">⬇ Tam Yedeği İndir (.nizam)</button>
+        <button class="btn btn-primary backup-btn" id="btn-export-nizam">⬇ Tam Yedeği İndir (.nizam)</button>
       </div>
 
       <div class="card">
         <h3 style="margin-top:0">2. Yedekten Geri Yükle (.nizam Seç)</h3>
         <p class="muted">Telefondan veya başka bilgisayardan aldığınız .nizam / .json dosyasını seçin; SHA-256 doğrulandıktan sonra onayınızla yüklenir.</p>
         <input type="file" id="inp-nizam-file" accept=".nizam,.json,application/json" style="display:none" />
-        <button class="btn" id="btn-pick-nizam">📂 Yedek Dosyası Seç</button>
+        <button class="btn backup-btn" id="btn-pick-nizam">📂 Yedek Dosyası Seç</button>
 
         ${pending ? `
           <div class="card mt-12" style="background:var(--success-soft);border-color:var(--success)">
