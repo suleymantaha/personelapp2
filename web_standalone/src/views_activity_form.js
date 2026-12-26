@@ -40,6 +40,82 @@ window.NizamViewActivityForm = (() => {
     return draft.commonDuty;
   }
 
+  function computeStep1Groups(activeP, squads, sqMap) {
+    const q = DOM.normalizeTr(draft.search);
+    const filtered = activeP.filter((p) => {
+      if (draft.filter === 'selected' && !draft.selectedIds.has(p.id)) return false;
+      if (draft.filter === 'unselected' && draft.selectedIds.has(p.id)) return false;
+      if (draft.filter === 'unassigned' && p.timId != null) return false;
+      if (!q) return true;
+      const sqName = sqMap.get(p.timId)?.timAdi || '';
+      return DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${sqName} ${p.birlik}`).includes(q);
+    });
+
+    const groups = [];
+    squads.forEach((sq) => {
+      const mems = filtered.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
+      if (mems.length) groups.push({ key: String(sq.id), name: sq.timAdi, mems });
+    });
+    const noSq = filtered.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
+    if (noSq.length) groups.push({ key: 'none', name: 'Boşta / Tim Dışı', mems: noSq });
+    return { q, groups };
+  }
+
+  function buildStep1GroupsHtml(groups, q) {
+    return groups.map((g) => {
+      const selCount = g.mems.filter((m) => draft.selectedIds.has(m.id)).length;
+      const allSel = selCount === g.mems.length;
+      const someSel = selCount > 0 && !allSel;
+      const open = q.length > 0 || draft.expandedSquads.has(g.key);
+      return `<div class="acc-card">
+        <div class="acc-hdr" data-toggle-sq="${g.key}">
+          <div class="row">
+            <input type="checkbox" data-sq-chk="${g.key}" ${allSel ? 'checked' : ''} data-indet="${someSel ? '1' : '0'}" style="width:18px;height:18px;cursor:pointer" />
+            <strong>${DOM.esc(g.name)}</strong>
+            <span class="pill">${selCount}/${g.mems.length}</span>
+          </div>
+          <span class="muted">${open ? '▲' : '▼'}</span>
+        </div>
+        ${open ? `<div class="acc-body">
+          ${g.mems.map((m) => `<label class="member-row" style="cursor:pointer">
+            <input type="checkbox" data-p-chk="${m.id}" ${draft.selectedIds.has(m.id) ? 'checked' : ''} style="width:18px;height:18px" />
+            <div class="member-info">
+              <div class="member-name">${DOM.esc(m.adSoyad)}</div>
+              <div class="member-sub">${DOM.esc(m.rutbe)}</div>
+            </div>
+          </label>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }).join('') || `<div class="empty-state">Personel bulunamadı. Önce Personel & Tim ekranından personel ekleyin veya .nizam yedeği yükleyin.</div>`;
+  }
+
+  function bindStep1GroupsEvents(root, app, activeP) {
+    root.querySelectorAll('input[data-indet="1"]').forEach((el) => { el.indeterminate = true; });
+    root.querySelectorAll('[data-toggle-sq]').forEach((el) => {
+      el.onclick = (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const k = el.dataset.toggleSq;
+        if (draft.expandedSquads.has(k)) draft.expandedSquads.delete(k); else draft.expandedSquads.add(k);
+        render(root, app);
+      };
+    });
+    root.querySelectorAll('[data-sq-chk]').forEach((el) => {
+      el.onchange = () => {
+        const k = el.dataset.sqChk;
+        const mems = activeP.filter((p) => (k === 'none' ? p.timId == null : String(p.timId) === k));
+        mems.forEach((m) => { if (el.checked) draft.selectedIds.add(m.id); else draft.selectedIds.delete(m.id); });
+        render(root, app);
+      };
+    });
+    root.querySelectorAll('[data-p-chk]').forEach((el) => {
+      el.onchange = () => {
+        const id = Number(el.dataset.pChk);
+        if (el.checked) draft.selectedIds.add(id); else draft.selectedIds.delete(id);
+        render(root, app);
+      };
+    });
+  }
+
   function render(root, app, params = {}) {
     if (!draft || params._fresh) initDraft(params);
     const st = ST.get();
@@ -48,56 +124,15 @@ window.NizamViewActivityForm = (() => {
     const sqMap = ST.getSquadMap();
 
     const stepBadge = `<div class="chip-row">
-      <span class="chip ${draft.step === 1 ? 'active' : ''}">1. Personel (${draft.selectedIds.size})</span>
-      <span class="chip ${draft.step === 2 ? 'active' : ''}">2. Görev & Detay</span>
-      <span class="chip ${draft.step === 3 ? 'active' : ''}">3. Çakışma & Kayıt</span>
+      <span class="chip ${draft.step === 1 ? 'active' : ''}" style="cursor:default">1. Personel (${draft.selectedIds.size})</span>
+      <span class="chip ${draft.step === 2 ? 'active' : ''}" style="cursor:default">2. Görev & Detay</span>
+      <span class="chip ${draft.step === 3 ? 'active' : ''}" style="cursor:default">3. Çakışma & Kayıt</span>
     </div>`;
 
     let body = '';
     if (draft.step === 1) {
-      const q = DOM.normalizeTr(draft.search);
-      const filtered = activeP.filter((p) => {
-        if (draft.filter === 'selected' && !draft.selectedIds.has(p.id)) return false;
-        if (draft.filter === 'unselected' && draft.selectedIds.has(p.id)) return false;
-        if (draft.filter === 'unassigned' && p.timId != null) return false;
-        if (!q) return true;
-        const sqName = sqMap.get(p.timId)?.timAdi || '';
-        return DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${sqName} ${p.birlik}`).includes(q);
-      });
-
-      const groups = [];
-      squads.forEach((sq) => {
-        const mems = filtered.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
-        if (mems.length) groups.push({ key: String(sq.id), name: sq.timAdi, mems });
-      });
-      const noSq = filtered.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
-      if (noSq.length) groups.push({ key: 'none', name: 'Boşta / Tim Dışı', mems: noSq });
-
-      const groupsHtml = groups.map((g) => {
-        const selCount = g.mems.filter((m) => draft.selectedIds.has(m.id)).length;
-        const allSel = selCount === g.mems.length;
-        const someSel = selCount > 0 && !allSel;
-        const open = q.length > 0 || draft.expandedSquads.has(g.key);
-        return `<div class="acc-card">
-          <div class="acc-hdr" data-toggle-sq="${g.key}">
-            <div class="row">
-              <input type="checkbox" data-sq-chk="${g.key}" ${allSel ? 'checked' : ''} data-indet="${someSel ? '1' : '0'}" style="width:18px;height:18px;cursor:pointer" />
-              <strong>${DOM.esc(g.name)}</strong>
-              <span class="pill">${selCount}/${g.mems.length}</span>
-            </div>
-            <span class="muted">${open ? '▲' : '▼'}</span>
-          </div>
-          ${open ? `<div class="acc-body">
-            ${g.mems.map((m) => `<label class="member-row" style="cursor:pointer">
-              <input type="checkbox" data-p-chk="${m.id}" ${draft.selectedIds.has(m.id) ? 'checked' : ''} style="width:18px;height:18px" />
-              <div class="member-info">
-                <div class="member-name">${DOM.esc(m.adSoyad)}</div>
-                <div class="member-sub">${DOM.esc(m.rutbe)}</div>
-              </div>
-            </label>`).join('')}
-          </div>` : ''}
-        </div>`;
-      }).join('') || `<div class="empty-state">Personel bulunamadı. Önce Personel & Tim ekranından personel ekleyin veya .nizam yedeği yükleyin.</div>`;
+      const { q, groups } = computeStep1Groups(activeP, squads, sqMap);
+      const groupsHtml = buildStep1GroupsHtml(groups, q);
 
       body = `
         <div class="card">
@@ -112,7 +147,7 @@ window.NizamViewActivityForm = (() => {
             <span class="chip ${draft.filter === 'unassigned' ? 'active' : ''}" data-flt="unassigned">Timsiz</span>
           </div>
         </div>
-        <div class="mt-12">${groupsHtml}</div>
+        <div class="mt-12" id="af-groups">${groupsHtml}</div>
         <div class="card mt-12 row-between" style="position:sticky;bottom:8px;z-index:20">
           <strong>${draft.selectedIds.size} kişi seçili</strong>
           <div class="row">
@@ -123,7 +158,6 @@ window.NizamViewActivityForm = (() => {
       `;
     } else if (draft.step === 2) {
       const selPeople = activeP.filter((p) => draft.selectedIds.has(p.id)).sort(DOM.comparePersonnelWithinTeam);
-      const dutyOptions = I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}">${DOM.esc(d.key)}</option>`).join('');
       const bySquad = new Map();
       selPeople.forEach((p) => {
         const k = p.timId == null ? 'none' : String(p.timId);
@@ -247,34 +281,19 @@ window.NizamViewActivityForm = (() => {
     root.querySelector('#af-back-home').onclick = () => app.back();
 
     if (draft.step === 1) {
-      root.querySelectorAll('input[data-indet="1"]').forEach((el) => { el.indeterminate = true; });
       const sInput = root.querySelector('#af-search');
-      sInput.oninput = (e) => { draft.search = e.target.value; render(root, app); root.querySelector('#af-search').focus(); };
+      sInput.oninput = (e) => {
+        draft.search = e.target.value;
+        const { q: nextQ, groups: nextGroups } = computeStep1Groups(activeP, squads, sqMap);
+        const groupsEl = root.querySelector('#af-groups');
+        if (groupsEl) {
+          groupsEl.innerHTML = buildStep1GroupsHtml(nextGroups, nextQ);
+          bindStep1GroupsEvents(root, app, activeP);
+        }
+      };
       root.querySelector('#af-bulk-btn').onclick = () => window.NizamModals.openBulkImport(app, draft.date);
       root.querySelectorAll('[data-flt]').forEach((el) => { el.onclick = () => { draft.filter = el.dataset.flt; render(root, app); }; });
-      root.querySelectorAll('[data-toggle-sq]').forEach((el) => {
-        el.onclick = (e) => {
-          if (e.target.tagName === 'INPUT') return;
-          const k = el.dataset.toggleSq;
-          if (draft.expandedSquads.has(k)) draft.expandedSquads.delete(k); else draft.expandedSquads.add(k);
-          render(root, app);
-        };
-      });
-      root.querySelectorAll('[data-sq-chk]').forEach((el) => {
-        el.onchange = () => {
-          const k = el.dataset.sqChk;
-          const mems = activeP.filter((p) => (k === 'none' ? p.timId == null : String(p.timId) === k));
-          mems.forEach((m) => { if (el.checked) draft.selectedIds.add(m.id); else draft.selectedIds.delete(m.id); });
-          render(root, app);
-        };
-      });
-      root.querySelectorAll('[data-p-chk]').forEach((el) => {
-        el.onchange = () => {
-          const id = Number(el.dataset.pChk);
-          if (el.checked) draft.selectedIds.add(id); else draft.selectedIds.delete(id);
-          render(root, app);
-        };
-      });
+      bindStep1GroupsEvents(root, app, activeP);
       root.querySelector('#af-clear-sel')?.addEventListener('click', () => { draft.selectedIds.clear(); render(root, app); });
       root.querySelector('#af-next-2').onclick = () => { draft.step = 2; render(root, app); };
     } else if (draft.step === 2) {

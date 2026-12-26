@@ -1558,12 +1558,16 @@ window.NizamDomain = (() => {
       .replace(/İ/g, 'I').replace(/ı/g, 'i').replace(/Ş/g, 'S').replace(/ş/g, 's')
       .replace(/Ğ/g, 'G').replace(/ğ/g, 'g').replace(/Ü/g, 'U').replace(/ü/g, 'u')
       .replace(/Ö/g, 'O').replace(/ö/g, 'o').replace(/Ç/g, 'C').replace(/ç/g, 'c')
-      .replace(/\u0307/g, '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/\s+/g, ' ').trim();
   }
 
   function upperTr(s) {
-    return String(s || '').replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+    return String(s || '')
+      .normalize('NFC')
+      .replace(/i\u0307?/g, 'İ').replace(/ı/g, 'I')
+      .toUpperCase();
   }
 
   function normKey(s) {
@@ -3899,6 +3903,82 @@ window.NizamViewActivityForm = (() => {
     return draft.commonDuty;
   }
 
+  function computeStep1Groups(activeP, squads, sqMap) {
+    const q = DOM.normalizeTr(draft.search);
+    const filtered = activeP.filter((p) => {
+      if (draft.filter === 'selected' && !draft.selectedIds.has(p.id)) return false;
+      if (draft.filter === 'unselected' && draft.selectedIds.has(p.id)) return false;
+      if (draft.filter === 'unassigned' && p.timId != null) return false;
+      if (!q) return true;
+      const sqName = sqMap.get(p.timId)?.timAdi || '';
+      return DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${sqName} ${p.birlik}`).includes(q);
+    });
+
+    const groups = [];
+    squads.forEach((sq) => {
+      const mems = filtered.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
+      if (mems.length) groups.push({ key: String(sq.id), name: sq.timAdi, mems });
+    });
+    const noSq = filtered.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
+    if (noSq.length) groups.push({ key: 'none', name: 'Boşta / Tim Dışı', mems: noSq });
+    return { q, groups };
+  }
+
+  function buildStep1GroupsHtml(groups, q) {
+    return groups.map((g) => {
+      const selCount = g.mems.filter((m) => draft.selectedIds.has(m.id)).length;
+      const allSel = selCount === g.mems.length;
+      const someSel = selCount > 0 && !allSel;
+      const open = q.length > 0 || draft.expandedSquads.has(g.key);
+      return `<div class="acc-card">
+        <div class="acc-hdr" data-toggle-sq="${g.key}">
+          <div class="row">
+            <input type="checkbox" data-sq-chk="${g.key}" ${allSel ? 'checked' : ''} data-indet="${someSel ? '1' : '0'}" style="width:18px;height:18px;cursor:pointer" />
+            <strong>${DOM.esc(g.name)}</strong>
+            <span class="pill">${selCount}/${g.mems.length}</span>
+          </div>
+          <span class="muted">${open ? '▲' : '▼'}</span>
+        </div>
+        ${open ? `<div class="acc-body">
+          ${g.mems.map((m) => `<label class="member-row" style="cursor:pointer">
+            <input type="checkbox" data-p-chk="${m.id}" ${draft.selectedIds.has(m.id) ? 'checked' : ''} style="width:18px;height:18px" />
+            <div class="member-info">
+              <div class="member-name">${DOM.esc(m.adSoyad)}</div>
+              <div class="member-sub">${DOM.esc(m.rutbe)}</div>
+            </div>
+          </label>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }).join('') || `<div class="empty-state">Personel bulunamadı. Önce Personel & Tim ekranından personel ekleyin veya .nizam yedeği yükleyin.</div>`;
+  }
+
+  function bindStep1GroupsEvents(root, app, activeP) {
+    root.querySelectorAll('input[data-indet="1"]').forEach((el) => { el.indeterminate = true; });
+    root.querySelectorAll('[data-toggle-sq]').forEach((el) => {
+      el.onclick = (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        const k = el.dataset.toggleSq;
+        if (draft.expandedSquads.has(k)) draft.expandedSquads.delete(k); else draft.expandedSquads.add(k);
+        render(root, app);
+      };
+    });
+    root.querySelectorAll('[data-sq-chk]').forEach((el) => {
+      el.onchange = () => {
+        const k = el.dataset.sqChk;
+        const mems = activeP.filter((p) => (k === 'none' ? p.timId == null : String(p.timId) === k));
+        mems.forEach((m) => { if (el.checked) draft.selectedIds.add(m.id); else draft.selectedIds.delete(m.id); });
+        render(root, app);
+      };
+    });
+    root.querySelectorAll('[data-p-chk]').forEach((el) => {
+      el.onchange = () => {
+        const id = Number(el.dataset.pChk);
+        if (el.checked) draft.selectedIds.add(id); else draft.selectedIds.delete(id);
+        render(root, app);
+      };
+    });
+  }
+
   function render(root, app, params = {}) {
     if (!draft || params._fresh) initDraft(params);
     const st = ST.get();
@@ -3907,56 +3987,15 @@ window.NizamViewActivityForm = (() => {
     const sqMap = ST.getSquadMap();
 
     const stepBadge = `<div class="chip-row">
-      <span class="chip ${draft.step === 1 ? 'active' : ''}">1. Personel (${draft.selectedIds.size})</span>
-      <span class="chip ${draft.step === 2 ? 'active' : ''}">2. Görev & Detay</span>
-      <span class="chip ${draft.step === 3 ? 'active' : ''}">3. Çakışma & Kayıt</span>
+      <span class="chip ${draft.step === 1 ? 'active' : ''}" style="cursor:default">1. Personel (${draft.selectedIds.size})</span>
+      <span class="chip ${draft.step === 2 ? 'active' : ''}" style="cursor:default">2. Görev & Detay</span>
+      <span class="chip ${draft.step === 3 ? 'active' : ''}" style="cursor:default">3. Çakışma & Kayıt</span>
     </div>`;
 
     let body = '';
     if (draft.step === 1) {
-      const q = DOM.normalizeTr(draft.search);
-      const filtered = activeP.filter((p) => {
-        if (draft.filter === 'selected' && !draft.selectedIds.has(p.id)) return false;
-        if (draft.filter === 'unselected' && draft.selectedIds.has(p.id)) return false;
-        if (draft.filter === 'unassigned' && p.timId != null) return false;
-        if (!q) return true;
-        const sqName = sqMap.get(p.timId)?.timAdi || '';
-        return DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${sqName} ${p.birlik}`).includes(q);
-      });
-
-      const groups = [];
-      squads.forEach((sq) => {
-        const mems = filtered.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
-        if (mems.length) groups.push({ key: String(sq.id), name: sq.timAdi, mems });
-      });
-      const noSq = filtered.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
-      if (noSq.length) groups.push({ key: 'none', name: 'Boşta / Tim Dışı', mems: noSq });
-
-      const groupsHtml = groups.map((g) => {
-        const selCount = g.mems.filter((m) => draft.selectedIds.has(m.id)).length;
-        const allSel = selCount === g.mems.length;
-        const someSel = selCount > 0 && !allSel;
-        const open = q.length > 0 || draft.expandedSquads.has(g.key);
-        return `<div class="acc-card">
-          <div class="acc-hdr" data-toggle-sq="${g.key}">
-            <div class="row">
-              <input type="checkbox" data-sq-chk="${g.key}" ${allSel ? 'checked' : ''} data-indet="${someSel ? '1' : '0'}" style="width:18px;height:18px;cursor:pointer" />
-              <strong>${DOM.esc(g.name)}</strong>
-              <span class="pill">${selCount}/${g.mems.length}</span>
-            </div>
-            <span class="muted">${open ? '▲' : '▼'}</span>
-          </div>
-          ${open ? `<div class="acc-body">
-            ${g.mems.map((m) => `<label class="member-row" style="cursor:pointer">
-              <input type="checkbox" data-p-chk="${m.id}" ${draft.selectedIds.has(m.id) ? 'checked' : ''} style="width:18px;height:18px" />
-              <div class="member-info">
-                <div class="member-name">${DOM.esc(m.adSoyad)}</div>
-                <div class="member-sub">${DOM.esc(m.rutbe)}</div>
-              </div>
-            </label>`).join('')}
-          </div>` : ''}
-        </div>`;
-      }).join('') || `<div class="empty-state">Personel bulunamadı. Önce Personel & Tim ekranından personel ekleyin veya .nizam yedeği yükleyin.</div>`;
+      const { q, groups } = computeStep1Groups(activeP, squads, sqMap);
+      const groupsHtml = buildStep1GroupsHtml(groups, q);
 
       body = `
         <div class="card">
@@ -3971,7 +4010,7 @@ window.NizamViewActivityForm = (() => {
             <span class="chip ${draft.filter === 'unassigned' ? 'active' : ''}" data-flt="unassigned">Timsiz</span>
           </div>
         </div>
-        <div class="mt-12">${groupsHtml}</div>
+        <div class="mt-12" id="af-groups">${groupsHtml}</div>
         <div class="card mt-12 row-between" style="position:sticky;bottom:8px;z-index:20">
           <strong>${draft.selectedIds.size} kişi seçili</strong>
           <div class="row">
@@ -3982,7 +4021,6 @@ window.NizamViewActivityForm = (() => {
       `;
     } else if (draft.step === 2) {
       const selPeople = activeP.filter((p) => draft.selectedIds.has(p.id)).sort(DOM.comparePersonnelWithinTeam);
-      const dutyOptions = I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}">${DOM.esc(d.key)}</option>`).join('');
       const bySquad = new Map();
       selPeople.forEach((p) => {
         const k = p.timId == null ? 'none' : String(p.timId);
@@ -4106,34 +4144,19 @@ window.NizamViewActivityForm = (() => {
     root.querySelector('#af-back-home').onclick = () => app.back();
 
     if (draft.step === 1) {
-      root.querySelectorAll('input[data-indet="1"]').forEach((el) => { el.indeterminate = true; });
       const sInput = root.querySelector('#af-search');
-      sInput.oninput = (e) => { draft.search = e.target.value; render(root, app); root.querySelector('#af-search').focus(); };
+      sInput.oninput = (e) => {
+        draft.search = e.target.value;
+        const { q: nextQ, groups: nextGroups } = computeStep1Groups(activeP, squads, sqMap);
+        const groupsEl = root.querySelector('#af-groups');
+        if (groupsEl) {
+          groupsEl.innerHTML = buildStep1GroupsHtml(nextGroups, nextQ);
+          bindStep1GroupsEvents(root, app, activeP);
+        }
+      };
       root.querySelector('#af-bulk-btn').onclick = () => window.NizamModals.openBulkImport(app, draft.date);
       root.querySelectorAll('[data-flt]').forEach((el) => { el.onclick = () => { draft.filter = el.dataset.flt; render(root, app); }; });
-      root.querySelectorAll('[data-toggle-sq]').forEach((el) => {
-        el.onclick = (e) => {
-          if (e.target.tagName === 'INPUT') return;
-          const k = el.dataset.toggleSq;
-          if (draft.expandedSquads.has(k)) draft.expandedSquads.delete(k); else draft.expandedSquads.add(k);
-          render(root, app);
-        };
-      });
-      root.querySelectorAll('[data-sq-chk]').forEach((el) => {
-        el.onchange = () => {
-          const k = el.dataset.sqChk;
-          const mems = activeP.filter((p) => (k === 'none' ? p.timId == null : String(p.timId) === k));
-          mems.forEach((m) => { if (el.checked) draft.selectedIds.add(m.id); else draft.selectedIds.delete(m.id); });
-          render(root, app);
-        };
-      });
-      root.querySelectorAll('[data-p-chk]').forEach((el) => {
-        el.onchange = () => {
-          const id = Number(el.dataset.pChk);
-          if (el.checked) draft.selectedIds.add(id); else draft.selectedIds.delete(id);
-          render(root, app);
-        };
-      });
+      bindStep1GroupsEvents(root, app, activeP);
       root.querySelector('#af-clear-sel')?.addEventListener('click', () => { draft.selectedIds.clear(); render(root, app); });
       root.querySelector('#af-next-2').onclick = () => { draft.step = 2; render(root, app); };
     } else if (draft.step === 2) {
@@ -5250,240 +5273,15 @@ window.NizamViewOutput = (() => {
 })();
 
 
-/* === views_personnel.js === */
-// Nizam Standalone v2 — Personnel & Squads (Flutter PersonnelManagementScreen 1:1)
-window.NizamViewPersonnel = (() => {
+/* === views_personnel_modals.js === */
+// Nizam Standalone v2 — Personnel Modals (Leave/Report, Person Form, Bulk Import, Bulk Phone)
+window.NizamViewPersonnelModals = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const I18N = window.NizamI18n;
   const BP = window.NizamBulkParser;
 
-  let searchOpen = false;
-  let searchQuery = '';
-  let expandedSquads = new Set();
-  let orderingMode = false;
-
   const LEAVE_TYPES = ['İZİNLİ', 'İSTİRAHATLİ', 'RAPORLU', 'SEVK'];
-
-  function getTodayLeaveMap(st, today) {
-    const map = new Map();
-    const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
-    for (const asg of st.tables.assignments) {
-      if (asg.durum === 'reddedildi' || DOM.isOperationalDuty(asg.gorevVeyaIzin)) continue;
-      const act = actMap.get(asg.faaliyetId);
-      if (!act) continue;
-      if (DOM.coveredDates(act.tarih, asg.gorevVeyaIzin).includes(today)) {
-        map.set(asg.personelId, { type: asg.gorevVeyaIzin, note: asg.aciklama || '' });
-      }
-    }
-    for (const rep of (st.tables.reports || [])) {
-      if (rep.raporBaslangic <= today && rep.raporBitis >= today) {
-        map.set(rep.personelId, {
-          type: rep.raporTuru || 'RAPORLU',
-          note: rep.aciklama || '',
-          report: rep,
-        });
-      }
-    }
-    return map;
-  }
-
-  function render(root, app) {
-    const st = ST.get();
-    const today = DOM.todayIso();
-    const leaveMap = getTodayLeaveMap(st, today);
-    const activeP = ST.getActivePersonnel();
-    const squads = DOM.orderDisplaySquads(st.tables.squads);
-    const isDark = ST.getTheme() === 'dark';
-    const pal = isDark ? I18N.TEAM_COLORS_DARK : I18N.TEAM_COLORS_LIGHT;
-
-    const q = DOM.normalizeTr(searchQuery);
-    const groups = [];
-    squads.forEach((sq, idx) => {
-      const sqMatch = q && DOM.normalizeTr(sq.timAdi).includes(q);
-      const mems = activeP.filter((p) => p.timId === sq.id && (!q || sqMatch || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${p.birlik}`).includes(q)))
-        .sort(DOM.comparePersonnelWithinTeam);
-      if (!q || sqMatch || mems.length) {
-        groups.push({ id: sq.id, name: sq.timAdi, color: pal[Math.abs(sq.id) % pal.length], mems, sqIndex: idx });
-      }
-    });
-    const unassigned = activeP.filter((p) => p.timId == null && (!q || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${p.birlik}`).includes(q)))
-      .sort(DOM.comparePersonnelWithinTeam);
-    if (unassigned.length) groups.push({ id: 0, name: 'Boşta / Kadro Dışı Personeller', color: pal[0], mems: unassigned, sqIndex: -1 });
-
-    const visibleTotal = groups.reduce((s, g) => s + g.mems.length, 0);
-
-    const listHtml = groups.map((g) => {
-      const open = Boolean(q) || expandedSquads.has(g.id);
-      return `<div class="acc-card" style="border-color:${g.color}88">
-        <div class="acc-hdr" data-sq-hdr="${g.id}" style="background:${g.color}16">
-          <div class="row">
-            <span style="color:${g.color};font-size:18px">🛡️</span>
-            <div>
-              <strong>${DOM.esc(g.name)}</strong>
-              <div class="muted small">${g.mems.length} personel</div>
-            </div>
-          </div>
-          <div class="row">
-            ${orderingMode && g.id !== 0 ? `
-              <button class="btn btn-sm btn-icon" data-sq-up="${g.sqIndex}" ${g.sqIndex === 0 ? 'disabled' : ''}>↑</button>
-              <button class="btn btn-sm btn-icon" data-sq-dn="${g.sqIndex}" ${g.sqIndex === squads.length - 1 ? 'disabled' : ''}>↓</button>
-            ` : `<span class="muted">${open ? '▲' : '▼'}</span>`}
-          </div>
-        </div>
-        ${open ? `<div class="acc-body">
-          ${g.mems.map((p, i) => {
-            const lv = leaveMap.get(p.id);
-            const lvBadge = lv
-              ? `<span class="badge ${lv.type === 'RAPORLU' || lv.type === 'SEVK' ? 'badge-danger' : 'badge-leave'}" title="${DOM.esc(lv.note || lv.type)}">${DOM.esc(lv.type)}</span>`
-              : '';
-            return `<div class="member-row">
-            <div class="member-no">${i + 1}.</div>
-            <div class="member-info">
-              <div class="member-name">${DOM.esc(p.adSoyad)}</div>
-              <div class="member-sub">${DOM.esc(p.rutbe)}</div>
-            </div>
-            ${lvBadge}
-            ${orderingMode && g.id !== 0 ? `
-              <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
-              <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
-            ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
-          </div>`;
-          }).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
-        </div>` : ''}
-      </div>`;
-    }).join('') || `<div class="empty-state">Kriterlere uygun personel bulunamadı.</div>`;
-
-    root.innerHTML = `
-      <div class="page-hdr">
-        <div class="page-hdr-left">
-          <button class="btn btn-icon" id="pm-back">←</button>
-          <div>
-            <h1 class="page-title">Personel ve Timler</h1>
-            <div class="page-sub">Personel Listesi (${visibleTotal} Kişi)</div>
-          </div>
-        </div>
-        <div class="page-actions">
-          <button class="btn btn-sm btn-icon" id="pm-search-tgl">${searchOpen ? '✕' : '🔍'}</button>
-          <button class="btn btn-sm btn-primary" id="pm-add">+ Personel</button>
-          <button class="btn btn-sm" id="pm-actions">⋮ İşlemler</button>
-        </div>
-      </div>
-
-      ${searchOpen ? `<div class="card mb-8"><input class="input" id="pm-search" placeholder="Personel, rütbe veya tim ara..." value="${DOM.esc(searchQuery)}" /></div>` : ''}
-      ${orderingMode ? `<div class="card row-between" style="background:var(--primary-soft)">
-        <strong>Sıralama Düzenleme Modu</strong>
-        <button class="btn btn-sm btn-primary" id="pm-order-done">Sıralamayı Bitir</button>
-      </div>` : ''}
-
-      <div class="mt-8">${listHtml}</div>
-    `;
-
-    root.querySelector('#pm-back').onclick = () => app.back();
-    root.querySelector('#pm-search-tgl').onclick = () => {
-      searchOpen = !searchOpen;
-      if (searchOpen) orderingMode = false;
-      else searchQuery = '';
-      render(root, app);
-    };
-    if (searchOpen) {
-      const inp = root.querySelector('#pm-search');
-      inp.focus();
-      inp.oninput = (e) => { searchQuery = e.target.value; render(root, app); };
-    }
-    root.querySelector('#pm-order-done')?.addEventListener('click', () => { orderingMode = false; render(root, app); });
-
-    root.querySelector('#pm-add').onclick = () => {
-      app.openModal('Personel Ekle', `
-        <button class="btn btn-primary btn-block" id="pa-single">👤 Tek Personel Ekle</button>
-        <button class="btn btn-soft btn-block mt-8" id="pa-bulk">📋 Metinden Toplu Ekle</button>
-      `, (box) => {
-        box.querySelector('#pa-single').onclick = () => { app.closeModal(); openPersonForm(app, null, () => render(root, app)); };
-        box.querySelector('#pa-bulk').onclick = () => { app.closeModal(); openBulkPersonnelModal(app, () => render(root, app)); };
-      });
-    };
-
-    root.querySelector('#pm-actions').onclick = () => {
-      app.openModal('Yönetim İşlemleri', `
-        <button class="btn btn-block" id="pa-squad">🛡️ Yeni Tim Oluştur</button>
-        <button class="btn btn-block mt-8" id="pa-phone">📞 Toplu Telefon Ata</button>
-        <button class="btn btn-block mt-8" id="pa-order">⇅ Sıralamayı Düzenle</button>
-        <button class="btn btn-block mt-8" id="pa-bak">💾 Yedekle ve Geri Yükle</button>
-      `, (box) => {
-        box.querySelector('#pa-squad').onclick = () => {
-          const name = prompt('Yeni tim adı:');
-          if (name && name.trim()) { ST.addSquad(name.trim()); app.closeModal(); app.toast('Tim eklendi.', 'ok'); render(root, app); }
-        };
-        box.querySelector('#pa-phone').onclick = () => { app.closeModal(); openBulkPhoneModal(app, () => render(root, app)); };
-        box.querySelector('#pa-order').onclick = () => {
-          orderingMode = true;
-          searchOpen = false;
-          searchQuery = '';
-          app.closeModal();
-          render(root, app);
-        };
-        box.querySelector('#pa-bak').onclick = () => { app.closeModal(); window.NizamModals.openBackup(app); };
-      });
-    };
-
-    root.querySelectorAll('[data-sq-hdr]').forEach((el) => {
-      el.onclick = (e) => {
-        if (e.target.closest('button')) return;
-        const id = Number(el.dataset.sqHdr);
-        if (expandedSquads.has(id)) expandedSquads.delete(id); else expandedSquads.add(id);
-        render(root, app);
-      };
-    });
-
-    root.querySelectorAll('[data-sq-up],[data-sq-dn]').forEach((btn) => {
-      btn.onclick = () => {
-        const i = Number(btn.dataset.sqUp ?? btn.dataset.sqDn);
-        const j = btn.dataset.sqUp !== undefined ? i - 1 : i + 1;
-        const ids = squads.map((s) => s.id);
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-        ST.saveDisplayOrder(ids, {});
-        render(root, app);
-      };
-    });
-
-    root.querySelectorAll('[data-p-up],[data-p-dn]').forEach((btn) => {
-      btn.onclick = () => {
-        const [gid, idxStr] = (btn.dataset.pUp ?? btn.dataset.pDn).split(':');
-        const g = groups.find((x) => String(x.id) === gid);
-        const i = Number(idxStr);
-        const j = btn.dataset.pUp !== undefined ? i - 1 : i + 1;
-        const pids = g.mems.map((p) => p.id);
-        [pids[i], pids[j]] = [pids[j], pids[i]];
-        ST.saveDisplayOrder(squads.map((s) => s.id), { [gid]: pids });
-        render(root, app);
-      };
-    });
-
-    root.querySelectorAll('[data-p-menu]').forEach((btn) => {
-      btn.onclick = () => {
-        const p = ST.getPersonMap().get(Number(btn.dataset.pMenu));
-        if (!p) return;
-        app.openModal(`${p.rutbe} ${p.adSoyad}`, `
-          <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
-          <button class="btn btn-soft btn-block mt-8" id="pm-leave">🏖️ İzin / Rapor Durumu</button>
-          <button class="btn btn-soft btn-block mt-8" id="pm-cal">📅 Görev Şeridi & Takvim</button>
-          <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>
-        `, (box) => {
-          box.querySelector('#pm-ed').onclick = () => { app.closeModal(); openPersonForm(app, p, () => render(root, app)); };
-          box.querySelector('#pm-leave').onclick = () => { app.closeModal(); openLeaveModal(app, p, () => render(root, app)); };
-          box.querySelector('#pm-cal').onclick = () => {
-            app.closeModal();
-            window.NizamViewMatrixX?.openPersonnelCalendar?.(app, p, DOM.todayIso().slice(0, 7), () => render(root, app));
-          };
-          box.querySelector('#pm-deact').onclick = () => {
-            if (confirm(`${p.adSoyad} pasifleştirilecektir. Geçmiş görev ve raporları korunur. Devam?`)) {
-              ST.deactivatePersonnel(p.id); app.closeModal(); app.toast('Personel pasifleştirildi.', 'ok'); render(root, app);
-            }
-          };
-        });
-      };
-    });
-  }
 
   function openLeaveModal(app, person, onDone) {
     const st = ST.get();
@@ -5644,6 +5442,268 @@ window.NizamViewPersonnel = (() => {
         onDone();
       };
     });
+  }
+
+  return { openLeaveModal, openPersonForm, openBulkPersonnelModal, openBulkPhoneModal };
+})();
+
+
+/* === views_personnel.js === */
+// Nizam Standalone v2 — Personnel & Squads (Flutter PersonnelManagementScreen 1:1)
+window.NizamViewPersonnel = (() => {
+  const DOM = window.NizamDomain;
+  const ST = window.NizamStore;
+  const I18N = window.NizamI18n;
+  const PM = window.NizamViewPersonnelModals;
+
+  let searchOpen = false;
+  let searchQuery = '';
+  let expandedSquads = new Set();
+  let orderingMode = false;
+
+  function getTodayLeaveMap(st, today) {
+    const map = new Map();
+    const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
+    for (const asg of st.tables.assignments) {
+      if (asg.durum === 'reddedildi' || DOM.isOperationalDuty(asg.gorevVeyaIzin)) continue;
+      const act = actMap.get(asg.faaliyetId);
+      if (!act) continue;
+      if (DOM.coveredDates(act.tarih, asg.gorevVeyaIzin).includes(today)) {
+        map.set(asg.personelId, { type: asg.gorevVeyaIzin, note: asg.aciklama || '' });
+      }
+    }
+    for (const rep of (st.tables.reports || [])) {
+      if (rep.raporBaslangic <= today && rep.raporBitis >= today) {
+        map.set(rep.personelId, {
+          type: rep.raporTuru || 'RAPORLU',
+          note: rep.aciklama || '',
+          report: rep,
+        });
+      }
+    }
+    return map;
+  }
+
+  function computeGroups(activeP, squads, isDark) {
+    const pal = isDark ? I18N.TEAM_COLORS_DARK : I18N.TEAM_COLORS_LIGHT;
+    const q = DOM.normalizeTr(searchQuery);
+    const groups = [];
+    squads.forEach((sq, idx) => {
+      const sqMatch = q && DOM.normalizeTr(sq.timAdi).includes(q);
+      const mems = activeP.filter((p) => p.timId === sq.id && (!q || sqMatch || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${p.birlik}`).includes(q)))
+        .sort(DOM.comparePersonnelWithinTeam);
+      if (!q || sqMatch || mems.length) {
+        groups.push({ id: sq.id, name: sq.timAdi, color: pal[Math.abs(sq.id) % pal.length], mems, sqIndex: idx });
+      }
+    });
+    const unassigned = activeP.filter((p) => p.timId == null && (!q || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe} ${p.birlik}`).includes(q)))
+      .sort(DOM.comparePersonnelWithinTeam);
+    if (unassigned.length) groups.push({ id: 0, name: 'Boşta / Kadro Dışı Personeller', color: pal[0], mems: unassigned, sqIndex: -1 });
+    const visibleTotal = groups.reduce((s, g) => s + g.mems.length, 0);
+    return { q, groups, visibleTotal };
+  }
+
+  function buildListHtml(groups, squads, leaveMap, q) {
+    return groups.map((g) => {
+      const open = Boolean(q) || expandedSquads.has(g.id);
+      return `<div class="acc-card" style="border-color:${g.color}88">
+        <div class="acc-hdr" data-sq-hdr="${g.id}" style="background:${g.color}16">
+          <div class="row">
+            <span style="color:${g.color};font-size:18px">🛡️</span>
+            <div>
+              <strong>${DOM.esc(g.name)}</strong>
+              <div class="muted small">${g.mems.length} personel</div>
+            </div>
+          </div>
+          <div class="row">
+            ${orderingMode && g.id !== 0 ? `
+              <button class="btn btn-sm btn-icon" data-sq-up="${g.sqIndex}" ${g.sqIndex === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-sm btn-icon" data-sq-dn="${g.sqIndex}" ${g.sqIndex === squads.length - 1 ? 'disabled' : ''}>↓</button>
+            ` : `<span class="muted">${open ? '▲' : '▼'}</span>`}
+          </div>
+        </div>
+        ${open ? `<div class="acc-body">
+          ${g.mems.map((p, i) => {
+            const lv = leaveMap.get(p.id);
+            const lvBadge = lv
+              ? `<span class="badge ${lv.type === 'RAPORLU' || lv.type === 'SEVK' ? 'badge-danger' : 'badge-leave'}" title="${DOM.esc(lv.note || lv.type)}">${DOM.esc(lv.type)}</span>`
+              : '';
+            return `<div class="member-row">
+            <div class="member-no">${i + 1}.</div>
+            <div class="member-info">
+              <div class="member-name">${DOM.esc(p.adSoyad)}</div>
+              <div class="member-sub">${DOM.esc(p.rutbe)}</div>
+            </div>
+            ${lvBadge}
+            ${orderingMode && g.id !== 0 ? `
+              <button class="btn btn-sm btn-icon" data-p-up="${g.id}:${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+              <button class="btn btn-sm btn-icon" data-p-dn="${g.id}:${i}" ${i === g.mems.length - 1 ? 'disabled' : ''}>↓</button>
+            ` : `<button class="btn btn-sm btn-icon" data-p-menu="${p.id}">⋮</button>`}
+          </div>`;
+          }).join('') || '<div class="muted small" style="padding:12px">Bu timde personel yok.</div>'}
+        </div>` : ''}
+      </div>`;
+    }).join('') || `<div class="empty-state">Kriterlere uygun personel bulunamadı.</div>`;
+  }
+
+  function bindListEvents(root, app, groups, squads) {
+    root.querySelectorAll('[data-sq-hdr]').forEach((el) => {
+      el.onclick = (e) => {
+        if (e.target.closest('button')) return;
+        const id = Number(el.dataset.sqHdr);
+        if (expandedSquads.has(id)) expandedSquads.delete(id); else expandedSquads.add(id);
+        render(root, app);
+      };
+    });
+
+    root.querySelectorAll('[data-sq-up],[data-sq-dn]').forEach((btn) => {
+      btn.onclick = () => {
+        const i = Number(btn.dataset.sqUp ?? btn.dataset.sqDn);
+        const j = btn.dataset.sqUp !== undefined ? i - 1 : i + 1;
+        const ids = squads.map((s) => s.id);
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+        ST.saveDisplayOrder(ids, {});
+        render(root, app);
+      };
+    });
+
+    root.querySelectorAll('[data-p-up],[data-p-dn]').forEach((btn) => {
+      btn.onclick = () => {
+        const [gid, idxStr] = (btn.dataset.pUp ?? btn.dataset.pDn).split(':');
+        const g = groups.find((x) => String(x.id) === gid);
+        const i = Number(idxStr);
+        const j = btn.dataset.pUp !== undefined ? i - 1 : i + 1;
+        const pids = g.mems.map((p) => p.id);
+        [pids[i], pids[j]] = [pids[j], pids[i]];
+        ST.saveDisplayOrder(squads.map((s) => s.id), { [gid]: pids });
+        render(root, app);
+      };
+    });
+
+    root.querySelectorAll('[data-p-menu]').forEach((btn) => {
+      btn.onclick = () => {
+        const p = ST.getPersonMap().get(Number(btn.dataset.pMenu));
+        if (!p) return;
+        app.openModal(`${p.rutbe} ${p.adSoyad}`, `
+          <button class="btn btn-primary btn-block" id="pm-ed">✏️ Düzenle / Tim Değiştir</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-leave">🏖️ İzin / Rapor Durumu</button>
+          <button class="btn btn-soft btn-block mt-8" id="pm-cal">📅 Görev Şeridi & Takvim</button>
+          <button class="btn btn-danger btn-block mt-8" id="pm-deact">🚫 Personeli Pasifleştir</button>
+        `, (box) => {
+          box.querySelector('#pm-ed').onclick = () => { app.closeModal(); PM.openPersonForm(app, p, () => render(root, app)); };
+          box.querySelector('#pm-leave').onclick = () => { app.closeModal(); PM.openLeaveModal(app, p, () => render(root, app)); };
+          box.querySelector('#pm-cal').onclick = () => {
+            app.closeModal();
+            window.NizamViewMatrixX?.openPersonnelCalendar?.(app, p, DOM.todayIso().slice(0, 7), () => render(root, app));
+          };
+          box.querySelector('#pm-deact').onclick = () => {
+            if (confirm(`${p.adSoyad} pasifleştirilecektir. Geçmiş görev ve raporları korunur. Devam?`)) {
+              ST.deactivatePersonnel(p.id); app.closeModal(); app.toast('Personel pasifleştirildi.', 'ok'); render(root, app);
+            }
+          };
+        });
+      };
+    });
+  }
+
+  function render(root, app) {
+    const st = ST.get();
+    const today = DOM.todayIso();
+    const leaveMap = getTodayLeaveMap(st, today);
+    const activeP = ST.getActivePersonnel();
+    const squads = DOM.orderDisplaySquads(st.tables.squads);
+    const isDark = ST.getTheme() === 'dark';
+    const { q, groups, visibleTotal } = computeGroups(activeP, squads, isDark);
+
+    root.innerHTML = `
+      <div class="page-hdr">
+        <div class="page-hdr-left">
+          <button class="btn btn-icon" id="pm-back">←</button>
+          <div>
+            <h1 class="page-title">Personel ve Timler</h1>
+            <div class="page-sub" id="pm-sub">Personel Listesi (${visibleTotal} Kişi)</div>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-sm btn-icon" id="pm-search-tgl">${searchOpen ? '✕' : '🔍'}</button>
+          <button class="btn btn-sm btn-primary" id="pm-add">+ Personel</button>
+          <button class="btn btn-sm" id="pm-actions">⋮ İşlemler</button>
+        </div>
+      </div>
+
+      ${searchOpen ? `<div class="card mb-8"><input class="input" id="pm-search" placeholder="Personel, rütbe veya tim ara..." value="${DOM.esc(searchQuery)}" /></div>` : ''}
+      ${orderingMode ? `<div class="card row-between" style="background:var(--primary-soft)">
+        <strong>Sıralama Düzenleme Modu</strong>
+        <button class="btn btn-sm btn-primary" id="pm-order-done">Sıralamayı Bitir</button>
+      </div>` : ''}
+
+      <div class="mt-8" id="pm-list">${buildListHtml(groups, squads, leaveMap, q)}</div>
+    `;
+
+    root.querySelector('#pm-back').onclick = () => app.back();
+    root.querySelector('#pm-search-tgl').onclick = () => {
+      searchOpen = !searchOpen;
+      if (searchOpen) orderingMode = false;
+      else searchQuery = '';
+      render(root, app);
+      if (searchOpen) root.querySelector('#pm-search')?.focus();
+    };
+    if (searchOpen) {
+      const inp = root.querySelector('#pm-search');
+      if (inp) {
+        inp.oninput = (e) => {
+          searchQuery = e.target.value;
+          const curSt = ST.get();
+          const curActiveP = ST.getActivePersonnel();
+          const curSquads = DOM.orderDisplaySquads(curSt.tables.squads);
+          const curLeaveMap = getTodayLeaveMap(curSt, DOM.todayIso());
+          const next = computeGroups(curActiveP, curSquads, ST.getTheme() === 'dark');
+          const listEl = root.querySelector('#pm-list');
+          const subEl = root.querySelector('#pm-sub');
+          if (listEl) {
+            listEl.innerHTML = buildListHtml(next.groups, curSquads, curLeaveMap, next.q);
+            bindListEvents(root, app, next.groups, curSquads);
+          }
+          if (subEl) subEl.textContent = `Personel Listesi (${next.visibleTotal} Kişi)`;
+        };
+      }
+    }
+    root.querySelector('#pm-order-done')?.addEventListener('click', () => { orderingMode = false; render(root, app); });
+
+    root.querySelector('#pm-add').onclick = () => {
+      app.openModal('Personel Ekle', `
+        <button class="btn btn-primary btn-block" id="pa-single">👤 Tek Personel Ekle</button>
+        <button class="btn btn-soft btn-block mt-8" id="pa-bulk">📋 Metinden Toplu Ekle</button>
+      `, (box) => {
+        box.querySelector('#pa-single').onclick = () => { app.closeModal(); PM.openPersonForm(app, null, () => render(root, app)); };
+        box.querySelector('#pa-bulk').onclick = () => { app.closeModal(); PM.openBulkPersonnelModal(app, () => render(root, app)); };
+      });
+    };
+
+    root.querySelector('#pm-actions').onclick = () => {
+      app.openModal('Yönetim İşlemleri', `
+        <button class="btn btn-block" id="pa-squad">🛡️ Yeni Tim Oluştur</button>
+        <button class="btn btn-block mt-8" id="pa-phone">📞 Toplu Telefon Ata</button>
+        <button class="btn btn-block mt-8" id="pa-order">⇅ Sıralamayı Düzenle</button>
+        <button class="btn btn-block mt-8" id="pa-bak">💾 Yedekle ve Geri Yükle</button>
+      `, (box) => {
+        box.querySelector('#pa-squad').onclick = () => {
+          const name = prompt('Yeni tim adı:');
+          if (name && name.trim()) { ST.addSquad(name.trim()); app.closeModal(); app.toast('Tim eklendi.', 'ok'); render(root, app); }
+        };
+        box.querySelector('#pa-phone').onclick = () => { app.closeModal(); PM.openBulkPhoneModal(app, () => render(root, app)); };
+        box.querySelector('#pa-order').onclick = () => {
+          orderingMode = true;
+          searchOpen = false;
+          searchQuery = '';
+          app.closeModal();
+          render(root, app);
+        };
+        box.querySelector('#pa-bak').onclick = () => { app.closeModal(); window.NizamModals.openBackup(app); };
+      });
+    };
+
+    bindListEvents(root, app, groups, squads);
   }
 
   return { render };
@@ -6204,6 +6264,9 @@ window.NizamViewMatrix = (() => {
   let compactMode = true;
   let expandedTeams = new Set();
   let expandedMobilePeople = new Set();
+  let latestMx = null;
+  let latestFilteredP = [];
+  let latestGroups = [];
 
   function shiftYm(ym, delta) {
     if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
@@ -6298,6 +6361,162 @@ window.NizamViewMatrix = (() => {
     });
   }
 
+  function computeMatrixViewData(mx, squads, activeP, todayDay) {
+    const q = DOM.normalizeTr(search);
+    const filteredP = activeP.filter((p) => {
+      const x = mx.xTotals.get(p.id) || 0;
+      if (kpiFilter === 'over20' && x < 20) return false;
+      if (kpiFilter === 'near18' && (x < 18 || x >= 20)) return false;
+      if (kpiFilter === 'today' && !(todayDay > 0 && mx.cells.get(p.id)?.get(todayDay)?.displayCode === 'X')) return false;
+      return !q || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe}`).includes(q);
+    });
+    const groups = [];
+    squads.forEach((sq) => {
+      const mems = filteredP.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
+      if (mems.length) groups.push({ id: sq.id, name: sq.timAdi, mems });
+    });
+    const noSq = filteredP.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
+    if (noSq.length) groups.push({ id: 0, name: 'Tim Dışı', mems: noSq });
+    const avgX = activeP.length ? (activeP.reduce((s, p) => s + (mx.xTotals.get(p.id) || 0), 0) / activeP.length) : 0;
+    const allOpen = activeTab === 'x'
+      ? window.NizamViewMatrixX.isAllOpen(groups)
+      : (groups.length > 0 && groups.every((g) => expandedTeams.has(g.id)));
+    return { q, filteredP, groups, avgX, allOpen };
+  }
+
+  function buildGridGroupBody(g, mx, daysArr, dayMeta, isDark, isMobile) {
+    if (!isMobile) {
+      return `<div class="matrix-wrap"><table class="mx ${compactMode ? 'mx-compact' : ''}">
+        <thead><tr>
+          <th class="mx-sticky">Personel · 20-X İlerleme</th>
+          ${dayMeta.map((m) => `<th class="mx-day ${m.wknd ? 'mx-wknd' : ''} ${m.isToday ? 'mx-today-hdr' : ''}">${m.d}<span class="mx-dow">${m.dow}</span></th>`).join('')}
+        </tr></thead>
+        <tbody>
+          ${g.mems.map((p, idx) => {
+            const pMap = mx.cells.get(p.id) || new Map();
+            const tot = mx.xTotals.get(p.id) || 0;
+            const pct = Math.min(100, Math.round((tot / 20) * 100));
+            const pCol = tot >= 20 ? 'var(--danger)' : (tot >= 18 ? 'var(--warn)' : 'var(--ok)');
+            return `<tr>
+              <td class="mx-sticky">
+                <div class="row-between" style="flex-wrap:nowrap;gap:6px">
+                  <div style="min-width:0;flex:1">
+                    <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${idx + 1}. ${DOM.esc(p.adSoyad)}</div>
+                    <div class="muted" style="font-size:10.5px">${DOM.esc(p.rutbe)}</div>
+                    <div class="mx-prog"><div style="width:${pct}%;background:${pCol}"></div></div>
+                  </div>
+                  <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot}</span>
+                </div>
+              </td>
+              ${dayMeta.map((m) => {
+                const c = pMap.get(m.d);
+                const code = c?.displayCode || '';
+                let pill = '<span class="muted" style="opacity:.35">·</span>';
+                let tip = `${String(m.d).padStart(2, '0')}.${curYm.slice(5, 7)} — Kayıt yok`;
+                if (c) {
+                  tip = c.entries.map((e) => `${e.activityName}: ${e.duty}${e.isContinuation ? ' (Devam)' : ''}`).join(' | ');
+                  if (code === 'X' && cellMode === 'duty') {
+                    const dc = DOM.getDutyColor(c.primaryDuty, isDark);
+                    pill = `<span class="mx-pill" style="background:${dc}2e;color:${dc};border:1px solid ${dc}66">${DOM.esc(DOM.getDutyShort(c.primaryDuty))}</span>`;
+                  } else {
+                    const col = cellColors(code);
+                    pill = `<span class="mx-pill" style="background:${col.bg};color:${col.fg}">${code}</span>`;
+                  }
+                }
+                return `<td class="mx-day ${m.wknd ? 'mx-wknd' : ''} ${m.isToday ? 'mx-today-col' : ''}" data-mx-cell="${p.id}:${m.d}" title="${DOM.esc(tip)}">${pill}${c?.entries?.length > 1 ? '<span class="mx-dot"></span>' : ''}</td>`;
+              }).join('')}
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>`;
+    }
+    const firstDow = dowIndex(curYm, 1);
+    return g.mems.map((p) => {
+      const pOpen = expandedMobilePeople.has(p.id);
+      const tot = mx.xTotals.get(p.id) || 0;
+      const pMap = mx.cells.get(p.id) || new Map();
+      let cal = '';
+      if (pOpen) {
+        const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
+        const daysHtml = daysArr.map((d) => {
+          const c = pMap.get(d);
+          const code = c?.displayCode || '';
+          const lbl = code === 'X' ? DOM.getDutyShort(c.primaryDuty) : code;
+          const col = code === 'X' ? DOM.getDutyColor(c.primaryDuty, isDark) : null;
+          const stStyle = col ? `background:${col}28;border-color:${col};color:${col}` : (code ? `background:${cellColors(code).bg};color:${cellColors(code).fg}` : '');
+          return `<div class="cal-cell" data-mx-cell="${p.id}:${d}" style="${stStyle}"><span class="cal-day-num">${d}</span><span class="cal-code">${DOM.esc(lbl || '-')}</span>${c?.entries?.length > 1 ? '<span class="mx-dot"></span>' : ''}</div>`;
+        }).join('');
+        cal = `<div class="cal-grid">${I18N.DAYS_SHORT.map((dn) => `<div class="cal-hdr">${dn}</div>`).join('')}${blanks}${daysHtml}</div>`;
+      }
+      return `<div style="border-top:1px solid var(--border)">
+        <div class="member-row" data-mob-p="${p.id}" style="cursor:pointer">
+          <div class="member-info"><div class="member-name">${DOM.esc(p.adSoyad)}</div><div class="member-sub">${DOM.esc(p.rutbe)}</div></div>
+          <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot} gün</span>
+          <span class="muted">${pOpen ? '▲' : '▼'}</span>
+        </div>${cal}
+      </div>`;
+    }).join('');
+  }
+
+  function buildMatrixContentHtml({ root, app, mx, filteredP, groups, q, todayDay, isDark, isMobile }) {
+    if (activeTab === 'x') {
+      return window.NizamViewMatrixX.renderXTab({
+        root, app, curYm, filteredP, groups, q, kpiFilter, onRefresh: () => render(root, app),
+      });
+    }
+    const daysArr = Array.from({ length: mx.totalDays }, (_, i) => i + 1);
+    const dayMeta = daysArr.map((d) => {
+      const dw = dowIndex(curYm, d);
+      return { d, dow: I18N.DAYS_SHORT[dw].slice(0, 2), wknd: dw >= 5, isToday: d === todayDay };
+    });
+    return groups.map((g) => {
+      const open = Boolean(q) || kpiFilter !== 'all' || expandedTeams.has(g.id);
+      const gAvg = g.mems.length ? (g.mems.reduce((s, p) => s + (mx.xTotals.get(p.id) || 0), 0) / g.mems.length).toFixed(1) : '0.0';
+      const gOver = g.mems.filter((p) => (mx.xTotals.get(p.id) || 0) >= 20).length;
+      const body = open ? buildGridGroupBody(g, mx, daysArr, dayMeta, isDark, isMobile) : '';
+      return `<div class="acc-card">
+        <div class="acc-hdr" data-mx-tm="${g.id}">
+          <div class="row">
+            <strong>${DOM.esc(g.name)}</strong>
+            <span class="pill">${g.mems.length} kişi</span>
+            <span class="muted small">Ort. ${gAvg} X</span>
+            ${gOver ? `<span class="badge badge-danger">${gOver} kişi 20+</span>` : ''}
+          </div>
+          <span class="muted">${open ? '▲' : '▼'}</span>
+        </div>
+        ${open ? `<div class="acc-body">${body}</div>` : ''}
+      </div>`;
+    }).join('') || '<div class="empty-state">Filtreye uyan personel bulunamadı.</div>';
+  }
+
+  function bindMatrixContentEvents({ root, app, mx, groups }) {
+    root.querySelectorAll('[data-mx-tm]').forEach((el) => {
+      el.onclick = () => {
+        const id = Number(el.dataset.mxTm);
+        if (expandedTeams.has(id)) expandedTeams.delete(id); else expandedTeams.add(id);
+        render(root, app);
+      };
+    });
+    root.querySelectorAll('[data-mob-p]').forEach((el) => {
+      el.onclick = () => {
+        const id = Number(el.dataset.mobP);
+        if (expandedMobilePeople.has(id)) expandedMobilePeople.delete(id); else expandedMobilePeople.add(id);
+        render(root, app);
+      };
+    });
+    if (activeTab === 'x') {
+      window.NizamViewMatrixX.bindXTab({ root, app, curYm, groups, onRefresh: () => render(root, app) });
+    }
+    root.querySelectorAll('[data-mx-cell]').forEach((el) => {
+      el.onclick = () => {
+        const [pid, day] = el.dataset.mxCell.split(':').map(Number);
+        const person = ST.getPersonMap().get(pid);
+        const cell = mx.cells.get(pid)?.get(day) || null;
+        openDaySheet(app, person, day, curYm, cell, () => render(root, app));
+      };
+    });
+  }
+
   function render(root, app, params = {}) {
     if (params.tab) activeTab = params.tab;
     const st = ST.get();
@@ -6309,144 +6528,22 @@ window.NizamViewMatrix = (() => {
     const isDark = ST.getTheme() === 'dark';
     const isMobile = window.innerWidth <= 640;
 
-    // KPI counts
     const over20Cnt = activeP.filter((p) => (mx.xTotals.get(p.id) || 0) >= 20).length;
     const near18Cnt = activeP.filter((p) => { const x = mx.xTotals.get(p.id) || 0; return x >= 18 && x < 20; }).length;
     const todayDutyCnt = todayDay > 0 ? activeP.filter((p) => mx.cells.get(p.id)?.get(todayDay)?.displayCode === 'X').length : 0;
-    const avgX = activeP.length ? (activeP.reduce((s, p) => s + (mx.xTotals.get(p.id) || 0), 0) / activeP.length) : 0;
 
-    const q = DOM.normalizeTr(search);
-    const filteredP = activeP.filter((p) => {
-      const x = mx.xTotals.get(p.id) || 0;
-      if (kpiFilter === 'over20' && x < 20) return false;
-      if (kpiFilter === 'near18' && (x < 18 || x >= 20)) return false;
-      if (kpiFilter === 'today' && !(todayDay > 0 && mx.cells.get(p.id)?.get(todayDay)?.displayCode === 'X')) return false;
-      return !q || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe}`).includes(q);
-    });
+    const { q, filteredP, groups, avgX, allOpen } = computeMatrixViewData(mx, squads, activeP, todayDay);
+    latestMx = mx;
+    latestFilteredP = filteredP;
+    latestGroups = groups;
 
-    const groups = [];
-    squads.forEach((sq) => {
-      const mems = filteredP.filter((p) => p.timId === sq.id).sort(DOM.comparePersonnelWithinTeam);
-      if (mems.length) groups.push({ id: sq.id, name: sq.timAdi, mems });
-    });
-    const noSq = filteredP.filter((p) => p.timId == null).sort(DOM.comparePersonnelWithinTeam);
-    if (noSq.length) groups.push({ id: 0, name: 'Tim Dışı', mems: noSq });
-
-    let contentHtml = '';
-    if (activeTab === 'x') {
-      contentHtml = window.NizamViewMatrixX.renderXTab({
-        root, app, curYm, filteredP, groups, q, kpiFilter, onRefresh: () => render(root, app),
-      });
-    } else {
-      const daysArr = Array.from({ length: mx.totalDays }, (_, i) => i + 1);
-      const dayMeta = daysArr.map((d) => {
-        const dw = dowIndex(curYm, d);
-        return { d, dow: I18N.DAYS_SHORT[dw].slice(0, 2), wknd: dw >= 5, isToday: d === todayDay };
-      });
-
-      contentHtml = groups.map((g) => {
-        const open = Boolean(q) || kpiFilter !== 'all' || expandedTeams.has(g.id);
-        const gAvg = g.mems.length ? (g.mems.reduce((s, p) => s + (mx.xTotals.get(p.id) || 0), 0) / g.mems.length).toFixed(1) : '0.0';
-        const gOver = g.mems.filter((p) => (mx.xTotals.get(p.id) || 0) >= 20).length;
-        let body = '';
-        if (open) {
-          if (!isMobile) {
-            body = `<div class="matrix-wrap"><table class="mx ${compactMode ? 'mx-compact' : ''}">
-              <thead><tr>
-                <th class="mx-sticky">Personel · 20-X İlerleme</th>
-                ${dayMeta.map((m) => `<th class="mx-day ${m.wknd ? 'mx-wknd' : ''} ${m.isToday ? 'mx-today-hdr' : ''}">${m.d}<span class="mx-dow">${m.dow}</span></th>`).join('')}
-              </tr></thead>
-              <tbody>
-                ${g.mems.map((p, idx) => {
-                  const pMap = mx.cells.get(p.id) || new Map();
-                  const tot = mx.xTotals.get(p.id) || 0;
-                  const pct = Math.min(100, Math.round((tot / 20) * 100));
-                  const pCol = tot >= 20 ? 'var(--danger)' : (tot >= 18 ? 'var(--warn)' : 'var(--ok)');
-                  return `<tr>
-                    <td class="mx-sticky">
-                      <div class="row-between" style="flex-wrap:nowrap;gap:6px">
-                        <div style="min-width:0;flex:1">
-                          <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${idx + 1}. ${DOM.esc(p.adSoyad)}</div>
-                          <div class="muted" style="font-size:10.5px">${DOM.esc(p.rutbe)}</div>
-                          <div class="mx-prog"><div style="width:${pct}%;background:${pCol}"></div></div>
-                        </div>
-                        <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot}</span>
-                      </div>
-                    </td>
-                    ${dayMeta.map((m) => {
-                      const c = pMap.get(m.d);
-                      const code = c?.displayCode || '';
-                      let pill = '<span class="muted" style="opacity:.35">·</span>';
-                      let tip = `${String(m.d).padStart(2, '0')}.${curYm.slice(5, 7)} — Kayıt yok`;
-                      if (c) {
-                        tip = c.entries.map((e) => `${e.activityName}: ${e.duty}${e.isContinuation ? ' (Devam)' : ''}`).join(' | ');
-                        if (code === 'X' && cellMode === 'duty') {
-                          const dc = DOM.getDutyColor(c.primaryDuty, isDark);
-                          pill = `<span class="mx-pill" style="background:${dc}2e;color:${dc};border:1px solid ${dc}66">${DOM.esc(DOM.getDutyShort(c.primaryDuty))}</span>`;
-                        } else {
-                          const col = cellColors(code);
-                          pill = `<span class="mx-pill" style="background:${col.bg};color:${col.fg}">${code}</span>`;
-                        }
-                      }
-                      return `<td class="mx-day ${m.wknd ? 'mx-wknd' : ''} ${m.isToday ? 'mx-today-col' : ''}" data-mx-cell="${p.id}:${m.d}" title="${DOM.esc(tip)}">${pill}${c?.entries?.length > 1 ? '<span class="mx-dot"></span>' : ''}</td>`;
-                    }).join('')}
-                  </tr>`;
-                }).join('')}
-              </tbody>
-            </table></div>`;
-          } else {
-            const firstDow = dowIndex(curYm, 1);
-            body = g.mems.map((p) => {
-              const pOpen = expandedMobilePeople.has(p.id);
-              const tot = mx.xTotals.get(p.id) || 0;
-              const pMap = mx.cells.get(p.id) || new Map();
-              let cal = '';
-              if (pOpen) {
-                const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
-                const daysHtml = daysArr.map((d) => {
-                  const c = pMap.get(d);
-                  const code = c?.displayCode || '';
-                  const lbl = code === 'X' ? DOM.getDutyShort(c.primaryDuty) : code;
-                  const col = code === 'X' ? DOM.getDutyColor(c.primaryDuty, isDark) : null;
-                  const stStyle = col ? `background:${col}28;border-color:${col};color:${col}` : (code ? `background:${cellColors(code).bg};color:${cellColors(code).fg}` : '');
-                  return `<div class="cal-cell" data-mx-cell="${p.id}:${d}" style="${stStyle}"><span class="cal-day-num">${d}</span><span class="cal-code">${DOM.esc(lbl || '-')}</span>${c?.entries?.length > 1 ? '<span class="mx-dot"></span>' : ''}</div>`;
-                }).join('');
-                cal = `<div class="cal-grid">${I18N.DAYS_SHORT.map((dn) => `<div class="cal-hdr">${dn}</div>`).join('')}${blanks}${daysHtml}</div>`;
-              }
-              return `<div style="border-top:1px solid var(--border)">
-                <div class="member-row" data-mob-p="${p.id}" style="cursor:pointer">
-                  <div class="member-info"><div class="member-name">${DOM.esc(p.adSoyad)}</div><div class="member-sub">${DOM.esc(p.rutbe)}</div></div>
-                  <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot} gün</span>
-                  <span class="muted">${pOpen ? '▲' : '▼'}</span>
-                </div>${cal}
-              </div>`;
-            }).join('');
-          }
-        }
-        return `<div class="acc-card">
-          <div class="acc-hdr" data-mx-tm="${g.id}">
-            <div class="row">
-              <strong>${DOM.esc(g.name)}</strong>
-              <span class="pill">${g.mems.length} kişi</span>
-              <span class="muted small">Ort. ${gAvg} X</span>
-              ${gOver ? `<span class="badge badge-danger">${gOver} kişi 20+</span>` : ''}
-            </div>
-            <span class="muted">${open ? '▲' : '▼'}</span>
-          </div>
-          ${open ? `<div class="acc-body">${body}</div>` : ''}
-        </div>`;
-      }).join('') || '<div class="empty-state">Filtreye uyan personel bulunamadı.</div>';
-    }
-
-    const allOpen = activeTab === 'x'
-      ? window.NizamViewMatrixX.isAllOpen(groups)
-      : (groups.length > 0 && groups.every((g) => expandedTeams.has(g.id)));
+    const contentHtml = buildMatrixContentHtml({ root, app, mx, filteredP, groups, q, todayDay, isDark, isMobile });
 
     root.innerHTML = `
       <div class="page-hdr">
         <div class="page-hdr-left">
           <button class="btn btn-icon" id="mx-back">←</button>
-          <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub">${curYm} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
+          <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub" id="mx-sub">${curYm} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
         </div>
         <div class="page-actions">
           <button class="btn btn-sm btn-soft" id="mx-bulk">⚡ Toplu İşlem</button>
@@ -6490,7 +6587,7 @@ window.NizamViewMatrix = (() => {
         </div>
       </div>
 
-      <div class="mt-8">${contentHtml}</div>
+      <div class="mt-8" id="mx-content">${contentHtml}</div>
     `;
 
     root.querySelector('#mx-back').onclick = () => app.back();
@@ -6500,9 +6597,9 @@ window.NizamViewMatrix = (() => {
     root.querySelector('#mx-mode-duty')?.addEventListener('click', () => { cellMode = 'duty'; render(root, app); });
     root.querySelector('#mx-compact')?.addEventListener('click', () => { compactMode = !compactMode; render(root, app); });
     root.querySelector('#mx-toggle-all')?.addEventListener('click', () => {
-      if (activeTab === 'x') window.NizamViewMatrixX.toggleAll(groups);
-      else if (allOpen) expandedTeams.clear();
-      else groups.forEach((g) => expandedTeams.add(g.id));
+      if (activeTab === 'x') window.NizamViewMatrixX.toggleAll(latestGroups);
+      else if (latestGroups.length > 0 && latestGroups.every((g) => expandedTeams.has(g.id))) expandedTeams.clear();
+      else latestGroups.forEach((g) => expandedTeams.add(g.id));
       render(root, app);
     });
     root.querySelectorAll('[data-kf]').forEach((el) => { el.onclick = () => { kpiFilter = el.dataset.kf; render(root, app); }; });
@@ -6513,35 +6610,35 @@ window.NizamViewMatrix = (() => {
       curYm = e.target.value;
       render(root, app);
     };
-    root.querySelector('#mx-search').oninput = (e) => { search = e.target.value; render(root, app); root.querySelector('#mx-search').focus(); };
-    root.querySelector('#mx-bulk').onclick = () => openBulkModal(app, curYm, groups, () => render(root, app));
-    root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(mx, filteredP); app.toast('Matris Excel indirildi.', 'ok'); };
+    root.querySelector('#mx-search').oninput = (e) => {
+      search = e.target.value;
+      const curSt = ST.get();
+      const curMx = MX.buildMonthlyMatrix(curSt, curYm);
+      const curSquads = DOM.orderDisplaySquads(curSt.tables.squads);
+      const curActiveP = ST.getActivePersonnel();
+      const curToday = DOM.todayIso();
+      const curTodayDay = curToday.startsWith(curYm) ? Number(curToday.slice(8, 10)) : -1;
+      const next = computeMatrixViewData(curMx, curSquads, curActiveP, curTodayDay);
+      latestMx = curMx;
+      latestFilteredP = next.filteredP;
+      latestGroups = next.groups;
+      const contentEl = root.querySelector('#mx-content');
+      if (contentEl) {
+        contentEl.innerHTML = buildMatrixContentHtml({
+          root, app, mx: curMx, filteredP: next.filteredP, groups: next.groups,
+          q: next.q, todayDay: curTodayDay, isDark: ST.getTheme() === 'dark', isMobile: window.innerWidth <= 640,
+        });
+        bindMatrixContentEvents({ root, app, mx: curMx, groups: next.groups });
+      }
+      const subEl = root.querySelector('#mx-sub');
+      if (subEl) subEl.textContent = `${curYm} · ${next.filteredP.length}/${curActiveP.length} kişi · Ort. ${next.avgX.toFixed(1)} X`;
+      const tglBtn = root.querySelector('#mx-toggle-all');
+      if (tglBtn) tglBtn.textContent = next.allOpen ? 'Tümünü Kapat' : 'Tümünü Aç';
+    };
+    root.querySelector('#mx-bulk').onclick = () => openBulkModal(app, curYm, latestGroups, () => render(root, app));
+    root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(latestMx, latestFilteredP); app.toast('Matris Excel indirildi.', 'ok'); };
 
-    root.querySelectorAll('[data-mx-tm]').forEach((el) => {
-      el.onclick = () => {
-        const id = Number(el.dataset.mxTm);
-        if (expandedTeams.has(id)) expandedTeams.delete(id); else expandedTeams.add(id);
-        render(root, app);
-      };
-    });
-    root.querySelectorAll('[data-mob-p]').forEach((el) => {
-      el.onclick = () => {
-        const id = Number(el.dataset.mobP);
-        if (expandedMobilePeople.has(id)) expandedMobilePeople.delete(id); else expandedMobilePeople.add(id);
-        render(root, app);
-      };
-    });
-    if (activeTab === 'x') {
-      window.NizamViewMatrixX.bindXTab({ root, app, curYm, groups, onRefresh: () => render(root, app) });
-    }
-    root.querySelectorAll('[data-mx-cell]').forEach((el) => {
-      el.onclick = () => {
-        const [pid, day] = el.dataset.mxCell.split(':').map(Number);
-        const person = ST.getPersonMap().get(pid);
-        const cell = mx.cells.get(pid)?.get(day) || null;
-        openDaySheet(app, person, day, curYm, cell, () => render(root, app));
-      };
-    });
+    bindMatrixContentEvents({ root, app, mx, groups });
   }
 
   return { render, openDaySheet };

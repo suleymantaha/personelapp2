@@ -8,12 +8,16 @@ window.NizamDomain = (() => {
       .replace(/İ/g, 'I').replace(/ı/g, 'i').replace(/Ş/g, 'S').replace(/ş/g, 's')
       .replace(/Ğ/g, 'G').replace(/ğ/g, 'g').replace(/Ü/g, 'U').replace(/ü/g, 'u')
       .replace(/Ö/g, 'O').replace(/ö/g, 'o').replace(/Ç/g, 'C').replace(/ç/g, 'c')
-      .replace(/\u0307/g, '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase().replace(/\s+/g, ' ').trim();
   }
 
   function upperTr(s) {
-    return String(s || '').replace(/i/g, 'İ').replace(/ı/g, 'I').toUpperCase();
+    return String(s || '')
+      .normalize('NFC')
+      .replace(/i\u0307?/g, 'İ').replace(/ı/g, 'I')
+      .toUpperCase();
   }
 
   function normKey(s) {
