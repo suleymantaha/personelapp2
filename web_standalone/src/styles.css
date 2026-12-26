@@ -237,7 +237,7 @@ body {
   transition: transform 0.12s, box-shadow 0.12s;
 }
 .hero-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34); }
-.hero-card .pill { background: rgba(255,255,255,0.18); color: #FFF; }
+.hero-card .pill { background: rgba(0,0,0,0.22); color: #FFF; }
 .hero-title { font-size: clamp(19px, 1.45vw, 27px); font-weight: 800; margin-top: 10px; }
 .hero-sub { font-size: clamp(12.5px, 0.85vw, 15px); opacity: 0.88; margin-top: 4px; }
 
