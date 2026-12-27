@@ -7,12 +7,17 @@ window.NizamViewActivityForm = (() => {
   let draft = null;
 
   function initDraft(params = {}) {
+    const initDate = params.date || DOM.todayIso();
+    const initTemplate = params.template || '';
+    if (params._fresh) delete params._fresh;
     draft = {
       step: 1,
-      date: params.date || DOM.todayIso(),
-      title: params.template || 'Heybet',
+      initDate,
+      initTemplate,
+      date: initDate,
+      title: initTemplate || 'Heybet',
       customTitle: '',
-      commonDuty: guessDuty(params.template || 'Heybet'),
+      commonDuty: guessDuty(initTemplate || 'Heybet'),
       selectedIds: new Set(),
       squadDuties: {}, // squadId -> duty
       overrides: {}, // pid -> { duty, note }
@@ -117,7 +122,12 @@ window.NizamViewActivityForm = (() => {
   }
 
   function render(root, app, params = {}) {
-    if (!draft || params._fresh) initDraft(params);
+    const hasIncomingChange = Boolean(
+      params._fresh
+      || (params.date && draft && params.date !== draft.initDate)
+      || (params.template !== undefined && draft && (params.template || '') !== (draft.initTemplate || ''))
+    );
+    if (!draft || hasIncomingChange) initDraft(params);
     const st = ST.get();
     const activeP = ST.getActivePersonnel();
     const squads = DOM.orderDisplaySquads(st.tables.squads);

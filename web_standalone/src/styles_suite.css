@@ -242,6 +242,16 @@ body {
   color: var(--primary);
 }
 
+@media (max-width: 1140px) {
+  .topbar-inner { gap: 8px; }
+  .top-actions { gap: 5px; }
+  .suite-nav { gap: 3px; padding: 3px; }
+  .suite-link { padding: 5px 8px; font-size: 12px; gap: 4px; }
+  .suite-swatches { gap: 4px; padding: 4px 6px; }
+  .suite-sw-btn { width: 16px; height: 16px; }
+  #btn-top-backup { padding: 4px 9px; font-size: 12px; }
+}
+
 @media (max-width: 960px) {
   .suite-link span { display: none; }
   .suite-link { padding: 6px 8px; }

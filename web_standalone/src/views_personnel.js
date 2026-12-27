@@ -155,8 +155,32 @@ window.NizamViewPersonnel = (() => {
     });
   }
 
-  function render(root, app) {
+  function render(root, app, params = {}) {
     const st = ST.get();
+    if (params.squadName !== undefined) {
+      const targetName = String(params.squadName || '').trim();
+      delete params.squadName;
+      orderingMode = false;
+      if (targetName) {
+        searchOpen = true;
+        searchQuery = targetName;
+        const matched = st.tables.squads.find((s) => DOM.normalizeTr(s.timAdi) === DOM.normalizeTr(targetName))
+          || st.tables.squads.find((s) => DOM.normalizeTr(s.timAdi).includes(DOM.normalizeTr(targetName)));
+        if (matched) expandedSquads = new Set([matched.id]);
+      } else {
+        searchOpen = false;
+        searchQuery = '';
+      }
+    }
+    if (params.expandAll) {
+      delete params.expandAll;
+      orderingMode = false;
+      searchOpen = false;
+      searchQuery = '';
+      expandedSquads = new Set(st.tables.squads.map((s) => s.id));
+    }
+    const openNewModal = params.action === 'new';
+    if (openNewModal) delete params.action;
     const today = DOM.todayIso();
     const leaveMap = getTodayLeaveMap(st, today);
     const activeP = ST.getActivePersonnel();
@@ -253,6 +277,9 @@ window.NizamViewPersonnel = (() => {
     };
 
     bindListEvents(root, app, groups, squads);
+    if (openNewModal) {
+      PM.openPersonForm(app, null, () => render(root, app));
+    }
   }
 
   return { render };

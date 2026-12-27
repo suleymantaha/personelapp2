@@ -31,7 +31,7 @@
   <style>
 /* Nizam Standalone v2 — Flutter AppTheme 1:1 Light/Dark + Responsive Bento & Print */
 :root {
-  --suite-pad-x: clamp(12px, 1.6vw, 32px);
+  --suite-pad-x: clamp(10px, 1.2vw, 22px);
   --suite-max-w: 2560px;
   --suite-gap: clamp(12px, 1vw, 18px);
   --bg: #F5F6FB;
@@ -139,11 +139,13 @@ body {
 .top-actions { display: flex; align-items: center; gap: clamp(6px, 0.6vw, 10px); flex-shrink: 0; }
 
 .container, .container-wide {
-  width: min(calc(100% - 2 * var(--suite-pad-x)), var(--suite-max-w));
+  --pad-x: var(--suite-pad-x);
+  width: min(calc(100% - 2 * var(--pad-x)), var(--suite-max-w));
   max-width: none; margin: 0 auto;
-  padding: clamp(14px, 1.2vw, 22px) 0 clamp(18px, 1.5vw, 26px);
+  padding: clamp(12px, 1vw, 18px) 0 clamp(14px, 1.2vw, 20px);
   flex: 1; display: flex; flex-direction: column;
 }
+.container-wide { --pad-x: 12px; --suite-max-w: 100%; }
 .dash-shell {
   flex: 1; display: flex; flex-direction: column; gap: var(--suite-gap);
 }
@@ -200,11 +202,17 @@ body {
 .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip {
   display: inline-flex; align-items: center; gap: 5px;
-  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 600;
   border: 1px solid var(--border); background: var(--surface); color: var(--text-sec);
-  cursor: pointer; user-select: none;
+  cursor: pointer; user-select: none; transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
+.chip:hover:not(.active) { border-color: var(--primary); color: var(--primary); background: var(--surface-hi); }
 .chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.tag-static {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  background: var(--bg2); color: var(--muted); cursor: default; user-select: none;
+}
 
 /* Inputs */
 .input, .select, .textarea {
@@ -257,20 +265,41 @@ body {
 
 .bento-primary {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--suite-gap); flex: 1.15; margin-top: 0; align-items: stretch;
+  gap: var(--suite-gap); flex: 1.15 1 auto; margin-top: 0; align-items: stretch;
 }
 .hero-card {
   grid-column: span 2;
   background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
-  color: #FFF; border-radius: var(--r-xl); padding: clamp(18px, 1.6vw, 28px);
+  color: #FFF; border-radius: var(--r-xl); padding: clamp(16px, 1.4vw, 24px);
   cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-  min-height: clamp(148px, 16vh, 220px); box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+  gap: clamp(12px, 1vw, 16px);
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
   transition: transform 0.12s, box-shadow 0.12s;
 }
 .hero-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(79, 70, 229, 0.34); }
 .hero-card .pill { background: rgba(0,0,0,0.22); color: #FFF; }
-.hero-title { font-size: clamp(19px, 1.45vw, 27px); font-weight: 800; margin-top: 10px; }
-.hero-sub { font-size: clamp(12.5px, 0.85vw, 15px); opacity: 0.88; margin-top: 4px; }
+.hero-ico {
+  width: clamp(38px, 2.5vw, 44px); height: clamp(38px, 2.5vw, 44px); border-radius: 12px;
+  background: rgba(255,255,255,0.16); display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+}
+.hero-title { font-size: clamp(18px, 1.35vw, 24px); font-weight: 800; line-height: 1.15; }
+.hero-sub { font-size: clamp(12px, 0.8vw, 14px); opacity: 0.88; margin-top: 3px; }
+.hero-kpis {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.hero-kpi {
+  background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.16);
+  border-radius: var(--r-md); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
+}
+.hero-kpi-val { font-size: clamp(16px, 1.25vw, 22px); font-weight: 800; line-height: 1.1; }
+.hero-kpi-lbl { font-size: 11px; opacity: 0.84; font-weight: 600; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hero-chip {
+  border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #FFF;
+  padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: background 0.12s, border-color 0.12s;
+}
+.hero-chip:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.5); }
 
 .quick-stack {
   grid-column: span 2;
@@ -279,44 +308,73 @@ body {
 }
 .quick-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
-  padding: clamp(16px, 1.4vw, 24px); cursor: pointer;
+  padding: clamp(14px, 1.3vw, 20px); cursor: pointer;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
   gap: clamp(10px, 0.9vw, 14px);
   box-shadow: var(--shadow); transition: border-color 0.12s, transform 0.12s;
 }
 .quick-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.quick-foot {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; border-top: 1px solid var(--border);
+}
 .quick-ico {
-  width: clamp(36px, 2.6vw, 46px); height: clamp(36px, 2.6vw, 46px); border-radius: 11px; flex-shrink: 0;
+  width: clamp(36px, 2.5vw, 44px); height: clamp(36px, 2.5vw, 44px); border-radius: 11px; flex-shrink: 0;
   background: var(--primary-soft); color: var(--primary);
-  display: grid; place-items: center; font-size: clamp(17px, 1.25vw, 22px); font-weight: 700;
+  display: grid; place-items: center; font-size: clamp(17px, 1.2vw, 21px); font-weight: 700;
 }
 
 .bento-modules {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--suite-gap); flex: 1.05; margin-top: 0; align-items: stretch;
+  gap: var(--suite-gap); flex: 1 1 auto; margin-top: 0; align-items: stretch;
 }
 .mod-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
-  padding: clamp(14px, 1.3vw, 22px); min-height: clamp(134px, 14vh, 190px);
+  padding: clamp(14px, 1.25vw, 20px);
   cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-  gap: clamp(8px, 0.8vw, 14px); box-shadow: var(--shadow);
+  gap: clamp(10px, 0.85vw, 13px); box-shadow: var(--shadow);
   transition: border-color 0.12s, transform 0.12s;
 }
 .mod-card:hover { border-color: var(--primary); transform: translateY(-1px); }
-.mod-title { font-size: clamp(14.5px, 1.05vw, 18px); font-weight: 800; }
-.mod-sub { font-size: clamp(12px, 0.78vw, 14px); color: var(--muted); }
+.mod-ico {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft);
+  display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+}
+.mod-title { font-size: clamp(14.5px, 1vw, 17px); font-weight: 800; line-height: 1.2; }
+.mod-sub { font-size: clamp(12px, 0.76vw, 13.5px); color: var(--muted); margin-top: 2px; }
+.mod-meter { display: flex; flex-direction: column; gap: 5px; }
+.mod-meter-track { height: 7px; border-radius: 999px; background: var(--bg2); overflow: hidden; }
+.mod-meter-bar { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.2s; }
+.mod-meter-note { font-size: 11.5px; color: var(--text-sec); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 6px; }
+.mod-stat {
+  background: var(--surface-hi); border: 1px solid var(--border); border-radius: var(--r-sm);
+  padding: 6px 8px; display: flex; flex-direction: column; gap: 1px; text-align: center;
+}
+.mod-stat-val { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.15; }
+.mod-stat-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+.mod-mini-list { display: flex; flex-direction: column; gap: 5px; }
+.mod-mini-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 5px 8px; border-radius: var(--r-sm); background: var(--surface-hi); border: 1px solid var(--border);
+  font-size: 11.5px; min-width: 0;
+}
+.mod-mini-name { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mod-mini-meta { font-weight: 700; color: var(--primary); white-space: nowrap; flex-shrink: 0; }
 
 .dock-row {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--suite-gap); margin-top: 0;
-  min-height: clamp(74px, 8vh, 108px);
 }
 .dock-card {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-  padding: clamp(12px, 1.15vw, 20px) clamp(14px, 1.3vw, 22px); cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  padding: clamp(12px, 1.1vw, 18px) clamp(14px, 1.25vw, 20px); cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
   gap: 12px; box-shadow: var(--shadow); transition: border-color 0.12s, transform 0.12s;
 }
 .dock-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.dock-pills { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; flex: 1; min-width: 0; }
+.dock-cta { font-size: 12.5px; font-weight: 800; color: var(--primary); white-space: nowrap; flex-shrink: 0; }
 
 /* Accordions & Lists */
 .acc-card {
@@ -363,7 +421,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
 table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
 
-.matrix-wrap { overflow: auto; flex: 1; min-height: 360px; max-height: calc(100dvh - 220px); position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.matrix-wrap { overflow: auto; flex: 1; min-height: 0; max-height: calc(100dvh - 220px); position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 table.mx { border-collapse: separate; border-spacing: 0; font-size: 11.5px; width: max-content; min-width: 100%; }
 table.mx thead th { position: sticky; top: 0; z-index: 4; background: var(--bg2); border-bottom: 2px solid var(--border); }
 table.mx th, table.mx td { border-right: 1px solid rgba(128,136,160,0.16); border-bottom: 1px solid rgba(128,136,160,0.14); text-align: center; height: 40px; }
@@ -467,15 +525,25 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 .mt-8 { margin-top: 8px; }
+.mb-8 { margin-bottom: 8px; }
 .mt-12 { margin-top: 12px; }
 
 /* Responsive */
+@media (max-height: 820px) and (min-width: 1080px) {
+  .topbar { min-height: 54px; }
+  .container, .container-wide { padding: 8px 0 10px; }
+  .dash-shell { gap: 10px; }
+  .card, .hero-card, .quick-card, .mod-card { padding: 11px 14px; }
+  .dock-card { padding: 9px 14px; }
+}
 @media (max-width: 1079px) {
-  .bento-primary { grid-template-columns: 1fr 1fr; flex: 0; }
+  .bento-primary, .bento-modules { flex: 0 0 auto; }
+  .bento-primary { grid-template-columns: 1fr; }
   .hero-card { grid-column: auto; }
-  .quick-stack { grid-column: auto; grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
-  .quick-card { flex-direction: row; align-items: center; justify-content: flex-start; }
-  .bento-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 0; }
+  .quick-stack { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bento-modules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dock-card { flex-wrap: wrap; gap: 8px; }
+  .dock-pills { justify-content: flex-start; flex-basis: 100%; order: 3; }
 }
 @media (max-width: 640px) {
   .container { padding: 10px 0 24px; }
@@ -483,13 +551,11 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
   .duty-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-primary { grid-template-columns: 1fr; }
-  .quick-stack { grid-template-rows: auto; grid-template-columns: 1fr 1fr; }
-  .quick-card { flex-direction: column; align-items: flex-start; justify-content: space-between; }
+  .quick-stack { grid-template-columns: 1fr; }
+  .bento-modules { grid-template-columns: 1fr; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .dock-row { grid-template-columns: 1fr 1fr; }
-  .dock-card { padding: 10px 11px; }
-  .dock-card .row { flex-direction: column; align-items: flex-start; gap: 6px; }
-  .dock-card > .muted { display: none; }
+  .dock-row { grid-template-columns: 1fr; }
+  .dock-card { padding: 12px 14px; }
   .input, .select, .textarea { font-size: 16px; }
   .modal-backdrop { align-items: flex-end; padding: 0; }
   .modal-box { border-radius: 20px 20px 0 0; max-height: 92vh; }
@@ -748,6 +814,16 @@ body {
   background: var(--primary-soft);
   border-color: var(--primary);
   color: var(--primary);
+}
+
+@media (max-width: 1140px) {
+  .topbar-inner { gap: 8px; }
+  .top-actions { gap: 5px; }
+  .suite-nav { gap: 3px; padding: 3px; }
+  .suite-link { padding: 5px 8px; font-size: 12px; gap: 4px; }
+  .suite-swatches { gap: 4px; padding: 4px 6px; }
+  .suite-sw-btn { width: 16px; height: 16px; }
+  #btn-top-backup { padding: 4px 9px; font-size: 12px; }
 }
 
 @media (max-width: 960px) {
@@ -3546,7 +3622,7 @@ window.NizamBulkParser = (() => {
 
 
 /* === views_dashboard.js === */
-// Nizam Standalone v2 — Dashboard (Flutter Sekmesiz Bento Komuta Kokpiti 1:1)
+// Nizam Standalone v2 — Dashboard (Zengin Canlı Komuta Kokpiti)
 window.NizamViewDashboard = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
@@ -3567,7 +3643,6 @@ window.NizamViewDashboard = (() => {
       if (DOM.isOperationalDuty(a.gorevVeyaIzin)) assignedSet.add(a.personelId);
       else leaveSet.add(a.personelId);
     }
-    // Also count 2-day carryovers from previous day & reports
     const prevIso = DOM.addDays(dateIso, -1);
     const prevActIds = new Set(state.tables.activities.filter((a) => a.tarih === prevIso).map((a) => a.id));
     for (const a of state.tables.assignments) {
@@ -3589,6 +3664,43 @@ window.NizamViewDashboard = (() => {
     return { dateIso, cards, total: activeP.length, assigned: assignedSet.size, leave: leaveSet.size, unassigned };
   }
 
+  function buildRecentActsHtml(state) {
+    const allActs = [...state.tables.activities]
+      .sort((a, b) => (b.tarih || '').localeCompare(a.tarih || '') || (b.id - a.id))
+      .slice(0, 2);
+    if (!allActs.length) {
+      return `<div class="mod-stats">
+        <div class="mod-stat"><span class="mod-stat-val">0</span><span class="mod-stat-lbl">Toplam Kart</span></div>
+        <div class="mod-stat"><span class="mod-stat-val">0</span><span class="mod-stat-lbl">Atama</span></div>
+      </div>`;
+    }
+    const asgCounts = new Map();
+    for (const a of state.tables.assignments) {
+      if (a.durum !== 'reddedildi') asgCounts.set(a.faaliyetId, (asgCounts.get(a.faaliyetId) || 0) + 1);
+    }
+    return `<div class="mod-mini-list">${allActs.map((a) => `
+      <div class="mod-mini-row" data-open-act="${a.id}" style="cursor:pointer" title="Kart detayını aç">
+        <span class="mod-mini-name">${DOM.esc(a.faaliyetAdi)}</span>
+        <span class="mod-mini-meta">${DOM.esc(DOM.fmtDateTr(a.tarih).slice(0, 5))} · ${asgCounts.get(a.id) || 0}K</span>
+      </div>`).join('')}</div>`;
+  }
+
+  function buildTopSquadsHtml(state, activeP) {
+    const counts = new Map();
+    for (const p of activeP) {
+      if (p.timId != null) counts.set(p.timId, (counts.get(p.timId) || 0) + 1);
+    }
+    const top = state.tables.squads
+      .map((s) => ({ name: s.timAdi, count: counts.get(s.id) || 0 }))
+      .filter((s) => s.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 2);
+    if (!top.length) {
+      return `<button type="button" class="chip" data-dock-p="add">Kadro Ekle</button><button type="button" class="chip" data-dock-p="teams">Tim Yapısı</button>`;
+    }
+    return `${top.map((s) => `<button type="button" class="chip" data-dock-sq="${DOM.esc(s.name)}">${DOM.esc(s.name)}: ${s.count}</button>`).join('')}<button type="button" class="chip" data-dock-p="add">+ Kadro Ekle</button><button type="button" class="chip" data-dock-p="teams">Tim Yapısı</button>`;
+  }
+
   function render(root, app) {
     const st = ST.get();
     const today = DOM.todayIso();
@@ -3596,7 +3708,6 @@ window.NizamViewDashboard = (() => {
     const todaySum = getDaySummary(st, today);
     const tomSum = getDaySummary(st, tomorrow);
 
-    // Expected cards for tomorrow: today's card names or defaults
     const expectedNames = todaySum.cards.length
       ? [...new Set(todaySum.cards.map((c) => c.activity.faaliyetAdi))]
       : ['Nöbet', 'Heybet', 'Hazır Kıta', 'METİ'];
@@ -3611,13 +3722,28 @@ window.NizamViewDashboard = (() => {
 
     const pendingCount = st.tables.assignments.filter((a) => a.durum === 'beklemede').length;
     const ym = today.slice(0, 7);
+    const [yrNum, moNum] = ym.split('-').map(Number);
+    const monthLabel = `${I18N.MONTHS_TR[(moNum || 1) - 1] || ''} ${yrNum || ''}`.trim();
     const totalDays = MX.daysInMonth(ym);
     const ledger = MX.computePeriodDutyLedger(st, `${ym}-01`, `${ym}-${String(totalDays).padStart(2, '0')}`);
     const activeP = ST.getActivePersonnel();
     const filledDays = ledger.dailyCounts.size;
     const matrixFillPct = Math.round((filledDays / Math.max(1, totalDays)) * 100);
+    const near20Count = (ledger.people || []).filter((p) => p.xDays >= 18).length;
+    const totalXInMonth = (ledger.people || []).reduce((s, p) => s + p.xDays, 0);
+    const hasAnalyticsData = activeP.length > 0 && totalXInMonth > 0;
+    const avgX = ledger.people?.length
+      ? (totalXInMonth / ledger.people.length).toFixed(1)
+      : '0.0';
+    const busiestTeam = (ledger.teams || [])
+      .filter((t) => t.totalX > 0)
+      .sort((a, b) => b.avgX - a.avgX)[0] || null;
     const temDocs = ST.getTemgundrapDocs();
     const temDrafts = temDocs.filter((d) => d.isDraft !== false).length;
+    const temFinal = temDocs.length - temDrafts;
+    const importCount = (st.tables.bulkImportHistory || []).length;
+    const totalActs = st.tables.activities.length;
+    const activeAsgs = st.tables.assignments.filter((a) => a.durum !== 'reddedildi').length;
 
     const rightStatusPill = pendingCount > 0
       ? `<button class="btn btn-sm btn-danger" id="dash-pending">${pendingCount} Onay Bekliyor</button>`
@@ -3641,7 +3767,6 @@ window.NizamViewDashboard = (() => {
       tilesHtml = `<div class="muted small" style="padding:8px 2px">Bu tarih için henüz faaliyet kartı girilmedi.</div>`;
     }
 
-    // Proportional bar
     const denom = Math.max(1, cur.total);
     const segs = cur.cards.map((c) => {
       const pct = Math.max(2, Math.round((c.count / denom) * 100));
@@ -3651,6 +3776,8 @@ window.NizamViewDashboard = (() => {
 
     const dToday = Number(today.slice(8, 10));
     const dTom = Number(tomorrow.slice(8, 10));
+    const quickTemplates = ['Heybet', 'Nöbet', 'Hazır Kıta', 'METİ'];
+    const assignPct = cur.total ? Math.round((cur.assigned / cur.total) * 100) : 0;
 
     root.innerHTML = `<div class="dash-shell">
       <section class="card">
@@ -3670,37 +3797,73 @@ window.NizamViewDashboard = (() => {
 
         <div class="prop-bar">${segs.join('')}</div>
         <div class="row-between small">
-          <span class="muted">${cur.leave} İzin/Rapor · ${cur.total} Mevcut</span>
-          ${cur.unassigned.length > 0
-            ? `<button class="btn btn-sm btn-soft" id="dash-unassigned">${cur.unassigned.length} Atanmamış →</button>`
-            : `<span class="badge badge-ok">Tümü Atandı ✓</span>`}
+          <span class="muted">${cur.assigned} Görevde (%${assignPct}) · ${cur.leave} İzin/Rapor · ${cur.total} Mevcut</span>
+          ${cur.total === 0
+            ? `<button type="button" class="btn btn-sm btn-primary" id="dash-add-personnel">+ Personel Ekleyin →</button>`
+            : cur.unassigned.length > 0
+              ? `<button type="button" class="btn btn-sm btn-soft" id="dash-unassigned">${cur.unassigned.length} Atanmamış →</button>`
+              : `<span class="badge badge-ok">Tümü Atandı ✓</span>`}
         </div>
       </section>
 
       <section class="bento-primary">
         <div class="hero-card" id="bento-activity-form">
           <div class="row-between">
-            <span style="font-size:22px">📅</span>
-            <span class="pill">${todaySum.cards.length} Kart</span>
+            <div class="row" style="gap:10px">
+              <span class="hero-ico">📅</span>
+              <div>
+                <div class="hero-title">Faaliyet Çizelgesi</div>
+                <div class="hero-sub">Günlük görev gir · 3 adımlı sihirbaz · ${DOM.esc(DOM.fmtDateTr(cur.dateIso))}</div>
+              </div>
+            </div>
+            <span class="pill">${cur.cards.length} Kart</span>
           </div>
-          <div>
-            <div class="hero-title">Faaliyet Çizelgesi</div>
-            <div class="hero-sub">Günlük görev gir · 3 adımlı sihirbaz</div>
+
+          <div class="hero-kpis">
+            <div class="hero-kpi"><span class="hero-kpi-val">${cur.assigned}</span><span class="hero-kpi-lbl">Görevli</span></div>
+            <div class="hero-kpi"><span class="hero-kpi-val">${cur.leave}</span><span class="hero-kpi-lbl">İzin / Rapor</span></div>
+            <div class="hero-kpi"><span class="hero-kpi-val">${cur.unassigned.length}</span><span class="hero-kpi-lbl">Atanmamış</span></div>
+          </div>
+
+          <div class="hero-chips">
+            ${quickTemplates.map((tpl) => `<button type="button" class="hero-chip" data-quick-tpl="${DOM.esc(tpl)}">+ ${DOM.esc(tpl)}</button>`).join('')}
           </div>
         </div>
+
         <div class="quick-stack">
           <div class="quick-card" id="bento-bulk-text">
-            <div class="quick-ico">📋</div>
+            <div class="row-between" style="width:100%">
+              <div class="quick-ico">📋</div>
+              <span class="pill">${importCount ? `${importCount} Aktarım` : 'Hızlı Giriş'}</span>
+            </div>
             <div>
-              <div style="font-weight:800">Metinden / WhatsApp</div>
-              <div class="muted small">Listeyi yapıştır, otomatik eşleştir</div>
+              <div class="mod-title">Metinden / WhatsApp</div>
+              <div class="mod-sub">Listeyi yapıştır, rütbe & isim otomatik eşleşsin</div>
+            </div>
+            <div class="quick-foot">
+              <div class="chip-row">
+                <span class="tag-static">Otomatik Eşleştir</span>
+                <span class="tag-static">Çoklu Tim</span>
+              </div>
+              <span class="dock-cta">Aç →</span>
             </div>
           </div>
+
           <div class="quick-card" id="bento-daily-batch">
-            <div class="quick-ico">📦</div>
+            <div class="row-between" style="width:100%">
+              <div class="quick-ico">📦</div>
+              <span class="pill">${cur.cards.length} Kart Hazır</span>
+            </div>
             <div>
-              <div style="font-weight:800">Günlük Toplu Çıktı</div>
-              <div class="muted small">Heybet & Nöbet gruplu Excel / A4</div>
+              <div class="mod-title">Günlük Toplu Çıktı</div>
+              <div class="mod-sub">Heybet & Nöbet gruplu tek tık Excel / A4 paket</div>
+            </div>
+            <div class="quick-foot">
+              <div class="chip-row">
+                <span class="tag-static">Heybet</span>
+                <span class="tag-static">Nöbet · H.K</span>
+              </div>
+              <span class="dock-cta">Üret →</span>
             </div>
           </div>
         </div>
@@ -3709,150 +3872,174 @@ window.NizamViewDashboard = (() => {
       <section class="bento-modules">
         <div class="mod-card" id="mod-matrix">
           <div class="row-between">
-            <span style="font-size:20px">🗓️</span>
-            <span class="pill">%${matrixFillPct}</span>
+            <span class="mod-ico">🗓️</span>
+            <span class="pill">%${matrixFillPct} Dolu</span>
           </div>
           <div>
             <div class="mod-title">Aylık Matris</div>
-            <div class="mod-sub">Excel / Dağıtım</div>
+            <div class="mod-sub">${DOM.esc(monthLabel)} · ${filledDays}/${totalDays} gün işlendi</div>
+          </div>
+          <div class="mod-meter">
+            <div class="mod-meter-track"><div class="mod-meter-bar" style="width:${matrixFillPct ? Math.max(4, matrixFillPct) : 0}%"></div></div>
+            <div class="mod-meter-note">${near20Count > 0 ? `⚠ ${near20Count} personel 20-X sınırında` : '20-X aylık görev kotası normal'}</div>
           </div>
           <div class="chip-row">
-            <span class="chip active" data-go-mx="grid">Matris</span>
-            <span class="chip" data-go-mx="x">20-X</span>
+            <button type="button" class="chip active" data-go-mx="grid">Matris</button>
+            <button type="button" class="chip" data-go-mx="x">20-X Takip</button>
           </div>
         </div>
 
         <div class="mod-card" id="mod-analytics">
           <div class="row-between">
-            <span style="font-size:20px">📊</span>
-            <span class="pill">${ledger.balanceScore}/100</span>
+            <span class="mod-ico">📊</span>
+            <span class="pill">${hasAnalyticsData ? `${ledger.balanceScore}/100` : 'Veri Yok'}</span>
           </div>
           <div>
             <div class="mod-title">Tim Görev Analizi</div>
-            <div class="mod-sub">Denge: ${ledger.balanceLabel}</div>
+            <div class="mod-sub">${hasAnalyticsData ? `Denge: ${DOM.esc(ledger.balanceLabel)} · Ort. ${avgX} X/kişi` : 'Henüz görev kaydı yok · %0'}</div>
+          </div>
+          <div class="mod-meter">
+            <div class="mod-meter-track"><div class="mod-meter-bar" style="width:${hasAnalyticsData ? Math.max(6, ledger.balanceScore) : 0}%"></div></div>
+            <div class="mod-meter-note">${!hasAnalyticsData ? (activeP.length === 0 ? 'Analiz için önce personel kadrosu ekleyin' : 'Görev girildiğinde tim yük dengesi hesaplanır') : (busiestTeam ? `En yoğun: ${DOM.esc(busiestTeam.teamName)} (${busiestTeam.avgX.toFixed(1)} X)` : `${st.tables.squads.length} tim yük karşılaştırması`)}</div>
           </div>
           <div class="chip-row">
-            <span class="chip" id="chip-watch-roster">Nöbet Çizelgesi →</span>
+            <button type="button" class="chip" id="chip-watch-roster">Nöbet Çizelgesi →</button>
           </div>
         </div>
 
         <div class="mod-card" id="mod-temgundrap">
           <div class="row-between">
-            <span style="font-size:20px">📑</span>
-            <span class="pill">${temDrafts ? 'Taslak ' + temDrafts : 'Arşiv ' + temDocs.length}</span>
+            <span class="mod-ico">📑</span>
+            <span class="pill">${temDrafts ? `Taslak ${temDrafts}` : `${temDocs.length} Belge`}</span>
           </div>
           <div>
             <div class="mod-title">TEMGÜNDRAP</div>
-            <div class="mod-sub">Bugün ${todaySum.cards.length} faaliyet</div>
+            <div class="mod-sub">Günlük EK-A operasyon çizelgesi aktarımı</div>
+          </div>
+          <div class="mod-stats">
+            <div class="mod-stat"><span class="mod-stat-val">${todaySum.cards.length}</span><span class="mod-stat-lbl">Bugün</span></div>
+            <div class="mod-stat"><span class="mod-stat-val">${temDrafts}</span><span class="mod-stat-lbl">Taslak</span></div>
+            <div class="mod-stat"><span class="mod-stat-val">${temFinal}</span><span class="mod-stat-lbl">Arşiv</span></div>
+          </div>
+          <div class="chip-row">
+            <span class="dock-cta">EK-A Hazırla →</span>
           </div>
         </div>
 
         <div class="mod-card" id="mod-archive">
           <div class="row-between">
-            <span style="font-size:20px">🗂️</span>
-            <span class="pill">${todaySum.cards.length} Kart</span>
+            <span class="mod-ico">🗂️</span>
+            <span class="pill">${totalActs} Kayıt</span>
           </div>
           <div>
             <div class="mod-title">Faaliyet Arşivi</div>
-            <div class="mod-sub">Arama ve İnceleme</div>
+            <div class="mod-sub">${activeAsgs} aktif atama · tarih ve görev filtresi</div>
+          </div>
+          ${buildRecentActsHtml(st)}
+          <div class="chip-row">
+            <span class="dock-cta">Arşivi İncele →</span>
           </div>
         </div>
       </section>
 
       <section class="dock-row">
         <div class="dock-card" id="dock-personnel">
-          <div class="row">
+          <div class="row" style="gap:10px;min-width:0">
             <div class="quick-ico">👥</div>
-            <div>
+            <div style="min-width:0">
               <div style="font-weight:800">Personel & Tim</div>
-              <div class="muted small">${activeP.length} Kişi · ${st.tables.squads.length} Tim</div>
+              <div class="muted small">${activeP.length} Aktif Personel · ${st.tables.squads.length} Tim</div>
             </div>
           </div>
-          <span class="muted">›</span>
+          <div class="dock-pills">${buildTopSquadsHtml(st, activeP)}</div>
+          <span class="dock-cta">Yönet ›</span>
         </div>
+
         <div class="dock-card" id="dock-output">
-          <div class="row">
+          <div class="row" style="gap:10px;min-width:0">
             <div class="quick-ico">🖨️</div>
-            <div>
+            <div style="min-width:0">
               <div style="font-weight:800">Çıktı Merkezi</div>
-              <div class="muted small">A4 PDF · XLS · PNG · 20-X</div>
+              <div class="muted small">${cur.cards.length} Kart Hazır · ${DOM.esc(DOM.fmtDateTr(cur.dateIso))}</div>
             </div>
           </div>
-          <span class="muted">›</span>
+          <div class="dock-pills">
+            <button type="button" class="chip" data-out-fmt="pdf">A4 PDF</button>
+            <button type="button" class="chip" data-out-fmt="xls">XLS</button>
+            <button type="button" class="chip" data-out-fmt="png">PNG</button>
+            <button type="button" class="chip" data-out-20x="1">20-X</button>
+          </div>
+          <span class="dock-cta">Aç ›</span>
         </div>
       </section>
     </div>`;
 
+    bindDashboardEvents({ root, app, cur, today, tomorrow, todaySum });
+  }
+
+  function bindDashboardEvents({ root, app, cur, today, tomorrow, todaySum }) {
+    const openNewPerson = () => window.NizamViewPersonnelModals.openPersonForm(app, null, () => render(root, app));
     root.querySelector('#seg-today').onclick = () => { selectedDayTab = 'today'; render(root, app); };
     root.querySelector('#seg-tom').onclick = () => { selectedDayTab = 'tomorrow'; render(root, app); };
     root.querySelector('#dash-pending')?.addEventListener('click', () => app.go('pending-approvals'));
     root.querySelector('#dash-go-out')?.addEventListener('click', () => app.go('roster-output', { date: cur.dateIso }));
-    root.querySelector('#bento-activity-form').onclick = () => app.go('activity-form', { date: cur.dateIso });
+    root.querySelector('#dash-add-personnel')?.addEventListener('click', openNewPerson);
+    root.querySelector('#bento-activity-form').onclick = (e) => {
+      const tpl = e.target.closest('[data-quick-tpl]')?.dataset.quickTpl;
+      app.go('activity-form', tpl ? { date: cur.dateIso, template: tpl, _fresh: true } : { date: cur.dateIso, _fresh: true });
+    };
     root.querySelector('#bento-bulk-text').onclick = () => window.NizamModals.openBulkImport(app, cur.dateIso);
     root.querySelector('#bento-daily-batch').onclick = () => app.go('daily-batch', { date: cur.dateIso });
     root.querySelector('#mod-matrix').onclick = (e) => {
-      const ch = e.target.closest('[data-go-mx]');
-      app.go('monthly-matrix', { tab: ch?.dataset.goMx === 'x' ? 'x' : 'grid' });
+      app.go('monthly-matrix', { tab: e.target.closest('[data-go-mx]')?.dataset.goMx === 'x' ? 'x' : 'grid' });
     };
     root.querySelector('#mod-analytics').onclick = (e) => {
-      if (e.target.closest('#chip-watch-roster')) { app.go('watch-roster'); return; }
-      app.go('team-analytics');
+      app.go(e.target.closest('#chip-watch-roster') ? 'watch-roster' : 'team-analytics');
     };
     root.querySelector('#mod-temgundrap').onclick = () => app.go('temgundrap');
     root.querySelector('#mod-archive').onclick = () => app.go('activity-archive', { date: cur.cards.length ? cur.dateIso : today });
-    root.querySelector('#dock-personnel').onclick = () => app.go('personnel');
-    root.querySelector('#dock-output').onclick = () => app.go('roster-output', { date: cur.dateIso });
-
-    root.querySelectorAll('[data-open-act]').forEach((el) => {
-      el.onclick = () => app.go('activity-detail', { activityId: Number(el.dataset.openAct) });
+    root.querySelector('#dock-personnel').onclick = () => app.go('personnel', { squadName: '' });
+    root.querySelectorAll('[data-dock-p]').forEach((btn) => {
+      btn.onclick = (e) => { e.stopPropagation(); if (btn.dataset.dockP === 'add') openNewPerson(); else app.go('personnel', { expandAll: true }); };
     });
-
+    root.querySelectorAll('[data-dock-sq]').forEach((btn) => {
+      btn.onclick = (e) => { e.stopPropagation(); app.go('personnel', { squadName: btn.dataset.dockSq }); };
+    });
+    root.querySelector('#dock-output').onclick = () => app.go('roster-output', { date: cur.dateIso });
+    root.querySelectorAll('[data-out-20x]').forEach((btn) => {
+      btn.onclick = (e) => { e.stopPropagation(); app.go('monthly-matrix', { tab: 'x' }); };
+    });
+    root.querySelectorAll('[data-out-fmt]').forEach((btn) => {
+      btn.onclick = (e) => { e.stopPropagation(); app.go('roster-output', { date: cur.dateIso, format: btn.dataset.outFmt }); };
+    });
+    root.querySelectorAll('[data-open-act]').forEach((el) => {
+      el.onclick = (e) => { e.stopPropagation(); app.go('activity-detail', { activityId: Number(el.dataset.openAct) }); };
+    });
     root.querySelectorAll('[data-missing-name]').forEach((el) => {
       el.onclick = () => {
         const name = el.dataset.missingName;
         const todayMatch = todaySum.cards.find((c) => DOM.normalizeTr(c.activity.faaliyetAdi) === DOM.normalizeTr(name));
-        app.openModal(`${name} — Yarın (${DOM.fmtDateTr(tomorrow)})`, `
-          <div class="field">
-            ${todayMatch ? `<button class="btn btn-primary btn-block" id="m-copy-tom">Bugünkü Karttan Yarına Kopyala (${todayMatch.count} kişi)</button>` : ''}
-            <button class="btn btn-soft btn-block mt-8" id="m-new-tom">Yarın İçin Sıfırdan Oluştur</button>
-          </div>
-        `, (box) => {
+        app.openModal(`${name} — Yarın (${DOM.fmtDateTr(tomorrow)})`, `<div class="field">
+          ${todayMatch ? `<button class="btn btn-primary btn-block" id="m-copy-tom">Bugünkü Karttan Yarına Kopyala (${todayMatch.count} kişi)</button>` : ''}
+          <button class="btn btn-soft btn-block mt-8" id="m-new-tom">Yarın İçin Sıfırdan Oluştur</button>
+        </div>`, (box) => {
           box.querySelector('#m-copy-tom')?.addEventListener('click', () => {
             const newId = ST.copyActivityToDate(todayMatch.activity.id, tomorrow);
-            app.closeModal();
-            app.toast(`${name} yarına kopyalandı.`, 'ok');
-            app.go('activity-detail', { activityId: newId });
+            app.closeModal(); app.toast(`${name} yarına kopyalandı.`, 'ok'); app.go('activity-detail', { activityId: newId });
           });
-          box.querySelector('#m-new-tom').onclick = () => {
-            app.closeModal();
-            app.go('activity-form', { date: tomorrow, template: name });
-          };
+          box.querySelector('#m-new-tom').onclick = () => { app.closeModal(); app.go('activity-form', { date: tomorrow, template: name, _fresh: true }); };
         });
       };
     });
-
     root.querySelector('#dash-unassigned')?.addEventListener('click', () => {
       const sqMap = ST.getSquadMap();
-      const rows = cur.unassigned.map((p, i) => `
-        <div class="member-row">
-          <div class="member-no">${i + 1}.</div>
-          <div class="member-info">
-            <div class="member-name">${DOM.esc(p.adSoyad)}</div>
-            <div class="member-sub">${DOM.esc(p.rutbe)}</div>
-          </div>
-          <span class="pill">${DOM.esc(sqMap.get(p.timId)?.timAdi || 'Tim Dışı')}</span>
-        </div>`).join('');
-      app.openModal(`Atanmamış Personel (${cur.unassigned.length}) — ${DOM.fmtDateTr(cur.dateIso)}`, `
-        <div style="max-height:55vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">${rows}</div>
-        <div class="mt-12">
-          <button class="btn btn-primary btn-block" id="un-go-form">Bu Tarihe Görev Gir</button>
-        </div>
-      `, (box) => {
-        box.querySelector('#un-go-form').onclick = () => {
-          app.closeModal();
-          app.go('activity-form', { date: cur.dateIso });
-        };
-      });
+      const rows = cur.unassigned.map((p, i) => `<div class="member-row"><div class="member-no">${i + 1}.</div>
+        <div class="member-info"><div class="member-name">${DOM.esc(p.adSoyad)}</div><div class="member-sub">${DOM.esc(p.rutbe)}</div></div>
+        <span class="pill">${DOM.esc(sqMap.get(p.timId)?.timAdi || 'Tim Dışı')}</span></div>`).join('');
+      app.openModal(`Atanmamış Personel (${cur.unassigned.length}) — ${DOM.fmtDateTr(cur.dateIso)}`,
+        `<div style="max-height:55vh;overflow-y:auto;border:1px solid var(--border);border-radius:12px;">${rows}</div>
+        <div class="mt-12"><button class="btn btn-primary btn-block" id="un-go-form">Bu Tarihe Görev Gir</button></div>`,
+        (box) => { box.querySelector('#un-go-form').onclick = () => { app.closeModal(); app.go('activity-form', { date: cur.dateIso, _fresh: true }); }; });
     });
   }
 
@@ -3870,12 +4057,17 @@ window.NizamViewActivityForm = (() => {
   let draft = null;
 
   function initDraft(params = {}) {
+    const initDate = params.date || DOM.todayIso();
+    const initTemplate = params.template || '';
+    if (params._fresh) delete params._fresh;
     draft = {
       step: 1,
-      date: params.date || DOM.todayIso(),
-      title: params.template || 'Heybet',
+      initDate,
+      initTemplate,
+      date: initDate,
+      title: initTemplate || 'Heybet',
       customTitle: '',
-      commonDuty: guessDuty(params.template || 'Heybet'),
+      commonDuty: guessDuty(initTemplate || 'Heybet'),
       selectedIds: new Set(),
       squadDuties: {}, // squadId -> duty
       overrides: {}, // pid -> { duty, note }
@@ -3980,7 +4172,12 @@ window.NizamViewActivityForm = (() => {
   }
 
   function render(root, app, params = {}) {
-    if (!draft || params._fresh) initDraft(params);
+    const hasIncomingChange = Boolean(
+      params._fresh
+      || (params.date && draft && params.date !== draft.initDate)
+      || (params.template !== undefined && draft && (params.template || '') !== (draft.initTemplate || ''))
+    );
+    if (!draft || hasIncomingChange) initDraft(params);
     const st = ST.get();
     const activeP = ST.getActivePersonnel();
     const squads = DOM.orderDisplaySquads(st.tables.squads);
@@ -4742,11 +4939,18 @@ window.NizamViewOutput = (() => {
   let ruleApplied = false;
   let timeRange = '';
   let includeSig = true;
+  let preferredFormat = null; // 'pdf' | 'xls' | 'png' | null
+  const FORMAT_LABELS = { pdf: 'A4 PDF / Yazdır', xls: 'Excel (.xls)', png: 'Tek PNG Görsel' };
 
   function renderOutput(root, app, params = {}) {
     if (params.date && params.date !== curDate) {
       curDate = params.date;
       selCurrent = []; selPrev = []; previewMode = false; ruleApplied = false;
+    }
+    const incomingFmt = params.format || null;
+    if (incomingFmt) {
+      preferredFormat = incomingFmt;
+      delete params.format;
     }
     const st = ST.get();
     const prevDate = DOM.addDays(curDate, -1);
@@ -4755,6 +4959,10 @@ window.NizamViewOutput = (() => {
 
     selCurrent = selCurrent.filter((id) => curActs.some((a) => a.id === id));
     selPrev = selPrev.filter((id) => prevActs.some((a) => a.id === id));
+    if (incomingFmt && curActs.length > 0 && selCurrent.length === 0 && selPrev.length === 0) {
+      selCurrent = curActs.map((a) => a.id);
+      previewMode = true;
+    }
     const allSelectedIds = [...selCurrent, ...selPrev];
 
     if (previewMode && allSelectedIds.length > 0) {
@@ -4781,7 +4989,7 @@ window.NizamViewOutput = (() => {
           <button class="btn btn-icon" id="ro-back">←</button>
           <div>
             <h1 class="page-title">Çıktı Hazırla</h1>
-            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir</div>
+            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir${preferredFormat && FORMAT_LABELS[preferredFormat] ? ` · Hedef: ${FORMAT_LABELS[preferredFormat]}` : ''}</div>
           </div>
         </div>
         <button class="btn btn-sm btn-soft" id="ro-monthly-batch">📅 Ay Sonu Toplu</button>
@@ -4923,9 +5131,9 @@ window.NizamViewOutput = (() => {
           <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
         </div>
         <div class="grid-4 mt-12">
-          <button class="btn btn-primary" id="rp-print">🖨️ Yazdır / PDF</button>
-          <button class="btn btn-ok" id="rp-xls">📊 Excel (.xls)</button>
-          <button class="btn btn-soft" id="rp-png">🖼️ Tek PNG</button>
+          <button class="btn btn-primary" id="rp-print" ${preferredFormat === 'pdf' ? 'style="box-shadow:0 0 0 3px var(--primary-soft),0 0 0 2px var(--primary)"' : ''}>🖨️ Yazdır / PDF</button>
+          <button class="btn btn-ok" id="rp-xls" ${preferredFormat === 'xls' ? 'style="box-shadow:0 0 0 3px var(--ok-bg),0 0 0 2px var(--ok)"' : ''}>📊 Excel (.xls)</button>
+          <button class="btn btn-soft" id="rp-png" ${preferredFormat === 'png' ? 'style="box-shadow:0 0 0 3px var(--primary-soft),0 0 0 2px var(--primary)"' : ''}>🖼️ Tek PNG</button>
           <button class="btn" id="rp-wa">💬 WhatsApp</button>
         </div>
       </div>
@@ -4994,6 +5202,10 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
+    if (preferredFormat) {
+      const focusId = preferredFormat === 'pdf' ? '#rp-print' : preferredFormat === 'xls' ? '#rp-xls' : preferredFormat === 'png' ? '#rp-png' : null;
+      if (focusId) root.querySelector(focusId)?.focus();
+    }
     root.querySelector('#rp-wa').onclick = () => {
       if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
       navigator.clipboard.writeText(ROS.generateWhatsAppText(getOpts()))
@@ -5606,8 +5818,32 @@ window.NizamViewPersonnel = (() => {
     });
   }
 
-  function render(root, app) {
+  function render(root, app, params = {}) {
     const st = ST.get();
+    if (params.squadName !== undefined) {
+      const targetName = String(params.squadName || '').trim();
+      delete params.squadName;
+      orderingMode = false;
+      if (targetName) {
+        searchOpen = true;
+        searchQuery = targetName;
+        const matched = st.tables.squads.find((s) => DOM.normalizeTr(s.timAdi) === DOM.normalizeTr(targetName))
+          || st.tables.squads.find((s) => DOM.normalizeTr(s.timAdi).includes(DOM.normalizeTr(targetName)));
+        if (matched) expandedSquads = new Set([matched.id]);
+      } else {
+        searchOpen = false;
+        searchQuery = '';
+      }
+    }
+    if (params.expandAll) {
+      delete params.expandAll;
+      orderingMode = false;
+      searchOpen = false;
+      searchQuery = '';
+      expandedSquads = new Set(st.tables.squads.map((s) => s.id));
+    }
+    const openNewModal = params.action === 'new';
+    if (openNewModal) delete params.action;
     const today = DOM.todayIso();
     const leaveMap = getTodayLeaveMap(st, today);
     const activeP = ST.getActivePersonnel();
@@ -5704,6 +5940,9 @@ window.NizamViewPersonnel = (() => {
     };
 
     bindListEvents(root, app, groups, squads);
+    if (openNewModal) {
+      PM.openPersonForm(app, null, () => render(root, app));
+    }
   }
 
   return { render };
@@ -7878,6 +8117,33 @@ window.NizamApp = (() => {
   const historyStack = [];
   let current = { route: 'dashboard', params: {} };
 
+  const VALID_ROUTES = new Set([
+    'dashboard', 'activity-form', 'activity-archive', 'activity-detail',
+    'roster-output', 'monthly-batch', 'daily-batch', 'monthly-matrix',
+    'team-analytics', 'watch-roster', 'temgundrap', 'personnel', 'pending-approvals',
+  ]);
+
+  function parseHashRoute(hashStr) {
+    const raw = String(hashStr || '').replace(/^#/, '').trim();
+    if (!raw) return null;
+    const sp = new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : raw);
+    const view = sp.get('view');
+    if (!view) return null;
+    if (view === 'squad') {
+      return { route: 'personnel', params: { squadName: sp.get('name') || '' } };
+    }
+    if (!VALID_ROUTES.has(view)) return null;
+    const params = {};
+    if (view === 'personnel') params.squadName = sp.get('name') || '';
+    if (sp.get('tab')) params.tab = sp.get('tab');
+    if (sp.get('action')) params.action = sp.get('action');
+    if (sp.get('name')) params.squadName = sp.get('name');
+    if (sp.get('date')) params.date = sp.get('date');
+    if (sp.get('format')) params.format = sp.get('format');
+    if (sp.get('template')) { params.template = sp.get('template'); params._fresh = true; }
+    return { route: view, params };
+  }
+
   function toast(text, type = 'ok') {
     const host = document.getElementById('toast-host');
     if (!host) return;
@@ -8018,6 +8284,15 @@ window.NizamApp = (() => {
       }
     });
     if (window.NizamDatePicker) window.NizamDatePicker.init();
+    const initialTarget = parseHashRoute(window.location.hash);
+    if (initialTarget) current = initialTarget;
+    window.addEventListener('hashchange', () => {
+      const target = parseHashRoute(window.location.hash);
+      if (target) {
+        closeModal();
+        go(target.route, target.params);
+      }
+    });
     renderCurrent();
   }
 

@@ -6,6 +6,33 @@ window.NizamApp = (() => {
   const historyStack = [];
   let current = { route: 'dashboard', params: {} };
 
+  const VALID_ROUTES = new Set([
+    'dashboard', 'activity-form', 'activity-archive', 'activity-detail',
+    'roster-output', 'monthly-batch', 'daily-batch', 'monthly-matrix',
+    'team-analytics', 'watch-roster', 'temgundrap', 'personnel', 'pending-approvals',
+  ]);
+
+  function parseHashRoute(hashStr) {
+    const raw = String(hashStr || '').replace(/^#/, '').trim();
+    if (!raw) return null;
+    const sp = new URLSearchParams(raw.startsWith('?') ? raw.slice(1) : raw);
+    const view = sp.get('view');
+    if (!view) return null;
+    if (view === 'squad') {
+      return { route: 'personnel', params: { squadName: sp.get('name') || '' } };
+    }
+    if (!VALID_ROUTES.has(view)) return null;
+    const params = {};
+    if (view === 'personnel') params.squadName = sp.get('name') || '';
+    if (sp.get('tab')) params.tab = sp.get('tab');
+    if (sp.get('action')) params.action = sp.get('action');
+    if (sp.get('name')) params.squadName = sp.get('name');
+    if (sp.get('date')) params.date = sp.get('date');
+    if (sp.get('format')) params.format = sp.get('format');
+    if (sp.get('template')) { params.template = sp.get('template'); params._fresh = true; }
+    return { route: view, params };
+  }
+
   function toast(text, type = 'ok') {
     const host = document.getElementById('toast-host');
     if (!host) return;
@@ -146,6 +173,15 @@ window.NizamApp = (() => {
       }
     });
     if (window.NizamDatePicker) window.NizamDatePicker.init();
+    const initialTarget = parseHashRoute(window.location.hash);
+    if (initialTarget) current = initialTarget;
+    window.addEventListener('hashchange', () => {
+      const target = parseHashRoute(window.location.hash);
+      if (target) {
+        closeModal();
+        go(target.route, target.params);
+      }
+    });
     renderCurrent();
   }
 

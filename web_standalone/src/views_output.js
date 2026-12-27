@@ -14,11 +14,18 @@ window.NizamViewOutput = (() => {
   let ruleApplied = false;
   let timeRange = '';
   let includeSig = true;
+  let preferredFormat = null; // 'pdf' | 'xls' | 'png' | null
+  const FORMAT_LABELS = { pdf: 'A4 PDF / Yazdır', xls: 'Excel (.xls)', png: 'Tek PNG Görsel' };
 
   function renderOutput(root, app, params = {}) {
     if (params.date && params.date !== curDate) {
       curDate = params.date;
       selCurrent = []; selPrev = []; previewMode = false; ruleApplied = false;
+    }
+    const incomingFmt = params.format || null;
+    if (incomingFmt) {
+      preferredFormat = incomingFmt;
+      delete params.format;
     }
     const st = ST.get();
     const prevDate = DOM.addDays(curDate, -1);
@@ -27,6 +34,10 @@ window.NizamViewOutput = (() => {
 
     selCurrent = selCurrent.filter((id) => curActs.some((a) => a.id === id));
     selPrev = selPrev.filter((id) => prevActs.some((a) => a.id === id));
+    if (incomingFmt && curActs.length > 0 && selCurrent.length === 0 && selPrev.length === 0) {
+      selCurrent = curActs.map((a) => a.id);
+      previewMode = true;
+    }
     const allSelectedIds = [...selCurrent, ...selPrev];
 
     if (previewMode && allSelectedIds.length > 0) {
@@ -53,7 +64,7 @@ window.NizamViewOutput = (() => {
           <button class="btn btn-icon" id="ro-back">←</button>
           <div>
             <h1 class="page-title">Çıktı Hazırla</h1>
-            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir</div>
+            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir${preferredFormat && FORMAT_LABELS[preferredFormat] ? ` · Hedef: ${FORMAT_LABELS[preferredFormat]}` : ''}</div>
           </div>
         </div>
         <button class="btn btn-sm btn-soft" id="ro-monthly-batch">📅 Ay Sonu Toplu</button>
@@ -195,9 +206,9 @@ window.NizamViewOutput = (() => {
           <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-fit1" ${prefs.fitSinglePage ? 'checked' : ''} /> Tek Sayfaya Sığdır</label>
         </div>
         <div class="grid-4 mt-12">
-          <button class="btn btn-primary" id="rp-print">🖨️ Yazdır / PDF</button>
-          <button class="btn btn-ok" id="rp-xls">📊 Excel (.xls)</button>
-          <button class="btn btn-soft" id="rp-png">🖼️ Tek PNG</button>
+          <button class="btn btn-primary" id="rp-print" ${preferredFormat === 'pdf' ? 'style="box-shadow:0 0 0 3px var(--primary-soft),0 0 0 2px var(--primary)"' : ''}>🖨️ Yazdır / PDF</button>
+          <button class="btn btn-ok" id="rp-xls" ${preferredFormat === 'xls' ? 'style="box-shadow:0 0 0 3px var(--ok-bg),0 0 0 2px var(--ok)"' : ''}>📊 Excel (.xls)</button>
+          <button class="btn btn-soft" id="rp-png" ${preferredFormat === 'png' ? 'style="box-shadow:0 0 0 3px var(--primary-soft),0 0 0 2px var(--primary)"' : ''}>🖼️ Tek PNG</button>
           <button class="btn" id="rp-wa">💬 WhatsApp</button>
         </div>
       </div>
@@ -266,6 +277,10 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
     root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
+    if (preferredFormat) {
+      const focusId = preferredFormat === 'pdf' ? '#rp-print' : preferredFormat === 'xls' ? '#rp-xls' : preferredFormat === 'png' ? '#rp-png' : null;
+      if (focusId) root.querySelector(focusId)?.focus();
+    }
     root.querySelector('#rp-wa').onclick = () => {
       if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
       navigator.clipboard.writeText(ROS.generateWhatsAppText(getOpts()))
