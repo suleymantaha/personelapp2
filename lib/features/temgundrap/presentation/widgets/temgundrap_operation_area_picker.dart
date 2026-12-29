@@ -91,9 +91,11 @@ class _TemgundrapOperationAreaPickerState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: DropdownButtonFormField<String>(
-                key: const Key('operation-area-picker'),
-                initialValue: _selectedArea,
+              child: KeyedSubtree(
+                key: ValueKey('area-wrap-$_selectedArea'),
+                child: DropdownButtonFormField<String>(
+                  key: const Key('operation-area-picker'),
+                  initialValue: _selectedArea,
                 isExpanded: true,
                 decoration: InputDecoration(
                   isDense: true,
@@ -127,10 +129,11 @@ class _TemgundrapOperationAreaPickerState
                     _selectedArea = value;
                     if (!_isCustom) _customAreaController.clear();
                   });
-                  widget.onChanged(
-                    value == null || value == customTemgundrapOperationArea ? '' : value,
-                  );
-                },
+                    widget.onChanged(
+                      value == null || value == customTemgundrapOperationArea ? '' : value,
+                    );
+                  },
+                ),
               ),
             ),
             const SizedBox(width: 4),

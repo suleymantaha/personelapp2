@@ -97,18 +97,14 @@ class TemgundrapExcelExporter {
     for (final entry in document.operations.asMap().entries) {
       final row = 3 + entry.key;
       final operation = entry.value;
-      final strengthLabels = operation.strength.byLabel.isEmpty
-          ? localizations.temgundrapExportTotal
-          : [
-              ...operation.strength.byLabel.keys,
-              localizations.temgundrapExportTotal,
-            ].join('\n');
-      final strengthValues = operation.strength.byLabel.isEmpty
-          ? '${operation.totalStrength}'
-          : [
-              ...operation.strength.byLabel.values,
-              operation.totalStrength,
-            ].join('\n');
+      final strengthLabels = [
+        ...operation.strength.byLabel.keys,
+        localizations.temgundrapExportTotal,
+      ].join('\n');
+      final strengthValues = [
+        ...operation.strength.byLabel.values,
+        operation.totalStrength,
+      ].join('\n');
       final values = [
         '${entry.key + 1}',
         operation.issuingUnit,

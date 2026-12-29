@@ -29,5 +29,23 @@ void main() {
       );
       expect(fileName, equals('Faaliyet_Raporu_2026-08-10.pdf'));
     });
+
+    test('falls back to export when title has only invalid chars and no date', () {
+      final fileName = formatExportFileName(
+        title: '/// : * ?',
+        date: '',
+        extension: '.PDF',
+      );
+      expect(fileName, equals('export.pdf'));
+    });
+
+    test('uses date cleanly when sanitized title is empty', () {
+      final fileName = formatExportFileName(
+        title: '///',
+        date: '2026-08-10',
+        extension: 'pdf',
+      );
+      expect(fileName, equals('export_2026-08-10.pdf'));
+    });
   });
 }

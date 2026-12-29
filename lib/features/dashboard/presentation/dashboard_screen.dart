@@ -48,6 +48,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && mounted) {
+      ref.invalidate(dashboardClockProvider);
       ref.read(dashboardRefreshTickProvider.notifier).state++;
     }
   }

@@ -10,18 +10,15 @@ import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:share_plus/share_plus.dart';
 
-class ExcelXmlGenerator {
-  /// XML special character escaping helper (for backward compatibility if needed)
-  static String escapeXml(String value) {
-    return value
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&apos;');
-  }
+const _exportFilePrefix = 'Faaliyet_Matrisi';
+const _colWidthSequence = 8.0;
+const _colWidthRank = 16.0;
+const _colWidthFullName = 24.0;
+const _colWidthDay = 5.0;
+const _colWidthTotalX = 12.0;
 
-  /// Generates a native binary .xlsx document for the monthly activity matrix
+class ExcelXmlGenerator {
+  /// Generates a native binary .xlsx document for the monthly activity matrix.
   static List<int> generateExcelBytes({
     required List<PersonelTableData> personnel,
     required Map<int, Map<int, MatrixDayCell>> matrixData,
@@ -87,7 +84,6 @@ class ExcelXmlGenerator {
       verticalAlign: VerticalAlign.Center,
     );
 
-    // Headers
     sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
       ..value = TextCellValue(l10n.matrixExcelColSequence)
       ..cellStyle = headerStyle;
@@ -111,7 +107,6 @@ class ExcelXmlGenerator {
       ..value = TextCellValue(l10n.matrixExcelColTotalX)
       ..cellStyle = headerStyle;
 
-    // Personnel Data Rows
     for (var i = 0; i < personnel.length; i++) {
       final p = personnel[i];
       final rowIndex = i + 1;
@@ -132,30 +127,31 @@ class ExcelXmlGenerator {
       var totalX = 0;
 
       for (var day = 1; day <= daysInMonth; day++) {
-        final status = pStatusMap[day]?.displayCode ?? '-';
+        final status = pStatusMap[day]?.displayCode ?? MatrixCellCode.empty;
 
-        var cellText = '-';
+        var cellText = MatrixCellCode.empty;
         var styleToUse = cellNormalStyle;
 
-        if (status == 'X') {
-          cellText = 'X';
-          styleToUse = cellGorevliStyle;
-          totalX++;
-        } else if (status == 'İZ') {
-          cellText = 'İZ';
-          styleToUse = cellIzinliStyle;
-        } else if (status == 'İST') {
-          cellText = 'İST';
-          styleToUse = cellIzinliStyle;
-        } else if (status == 'RAP') {
-          cellText = 'RAP';
-          styleToUse = cellRaporluStyle;
-        } else if (status == 'SVK') {
-          cellText = 'SVK';
-          styleToUse = cellRaporluStyle;
-        } else if (status == 'B') {
-          cellText = 'B';
-          styleToUse = cellBekleyenStyle;
+        switch (status) {
+          case MatrixCellCode.duty:
+            cellText = MatrixCellCode.duty;
+            styleToUse = cellGorevliStyle;
+            totalX++;
+          case MatrixCellCode.leave:
+            cellText = MatrixCellCode.leave;
+            styleToUse = cellIzinliStyle;
+          case MatrixCellCode.rest:
+            cellText = MatrixCellCode.rest;
+            styleToUse = cellIzinliStyle;
+          case MatrixCellCode.report:
+            cellText = MatrixCellCode.report;
+            styleToUse = cellRaporluStyle;
+          case MatrixCellCode.referral:
+            cellText = MatrixCellCode.referral;
+            styleToUse = cellRaporluStyle;
+          case MatrixCellCode.pending:
+            cellText = MatrixCellCode.pending;
+            styleToUse = cellBekleyenStyle;
         }
 
         sheet.cell(CellIndex.indexByColumnRow(
@@ -171,22 +167,22 @@ class ExcelXmlGenerator {
     }
 
     sheet
-      ..setColumnWidth(0, 8)
-      ..setColumnWidth(1, 16)
-      ..setColumnWidth(2, 24);
+      ..setColumnWidth(0, _colWidthSequence)
+      ..setColumnWidth(1, _colWidthRank)
+      ..setColumnWidth(2, _colWidthFullName);
     for (var day = 1; day <= daysInMonth; day++) {
-      sheet.setColumnWidth(day + 2, 5);
+      sheet.setColumnWidth(day + 2, _colWidthDay);
     }
-    sheet.setColumnWidth(totalXCol, 12);
+    sheet.setColumnWidth(totalXCol, _colWidthTotalX);
 
     final encoded = excel.encode();
     if (encoded == null) {
-      throw StateError('Failed to encode matrix Excel workbook');
+      throw StateError(l10n.matrixExcelEncodeError);
     }
     return encoded;
   }
 
-  /// Cleans up old exported XML/XLSX files and roster_export_* temp folders
+  /// Cleans up old exported XLSX files and `roster_export_*` temp folders
   /// older than 24 hours to prevent cache bloat.
   static Future<void> cleanOldExports() async {
     if (kIsWeb) return;
@@ -216,21 +212,23 @@ class ExcelXmlGenerator {
               }
             }
           } else if (entity is File &&
-              (entity.path.endsWith('Faaliyet_Matrisi.xlsx') ||
-                  entity.path.contains('Faaliyet_Matrisi_'))) {
+              (entity.path.endsWith('$_exportFilePrefix.xlsx') ||
+                  entity.path.contains('${_exportFilePrefix}_'))) {
             final stat = entity.statSync();
             if (now.difference(stat.modified).inDays >= 1) {
               await entity.delete();
             }
           }
-        } on Exception catch (_) {
-          // Skip individual locked/inaccessible temp files and continue cleanup.
+        } on Exception catch (error) {
+          debugPrint('Matrix export cleanup skipped entry: $error');
         }
       }
-    } on Exception catch (_) {}
+    } on Exception catch (error) {
+      debugPrint('Matrix export cleanup directory scan failed: $error');
+    }
   }
 
-  /// Exports binary .xlsx content to a temporary file and launches native share intent
+  /// Exports binary .xlsx content to a temporary file and launches native share intent.
   static Future<void> exportAndShareXml({
     required List<PersonelTableData> personnel,
     required Map<int, Map<int, MatrixDayCell>> matrixData,
@@ -249,7 +247,7 @@ class ExcelXmlGenerator {
 
     final paddedMonth = month.toString().padLeft(2, '0');
     final file = await createRosterShareFile(
-        'Faaliyet_Matrisi_${year}_$paddedMonth.xlsx', bytes);
+        '${_exportFilePrefix}_${year}_$paddedMonth.xlsx', bytes);
 
     final l10n = lookupAppLocalizations(const Locale('tr'));
     await SharePlus.instance.share(

@@ -172,6 +172,22 @@ void main() {
         MilitaryStructureHelper.getSquadOrderWeight('METİ Timi'),
         lessThan(999),
       );
+      expect(
+        MilitaryStructureHelper.getSquadOrderWeight('meti timi'),
+        equals(MilitaryStructureHelper.getSquadOrderWeight('METİ Timi')),
+      );
+    });
+
+    test('orders Nöbetçi Subay variants with Nöb. Sb. in Nöbet Heyeti', () {
+      expect(MilitaryStructureHelper.getNobetHeyetiDutyOrder('NÖB. SB.'), 20);
+      expect(
+        MilitaryStructureHelper.getNobetHeyetiDutyOrder('Nöbetçi Subay'),
+        20,
+      );
+      expect(
+        MilitaryStructureHelper.getNobetHeyetiDutyOrder('NOBETCI SUBAY'),
+        20,
+      );
     });
   });
 }

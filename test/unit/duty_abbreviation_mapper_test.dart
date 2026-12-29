@@ -26,5 +26,7 @@ void main() {
 
   test('unknown assignment codes retain their original fallback behavior', () {
     expect(DutyAbbreviationMapper.getAbbreviation('DİĞER'), 'DİĞ');
+    expect(DutyAbbreviationMapper.getAbbreviation('  ÖZEL GÖREV'), 'ÖZE');
+    expect(DutyAbbreviationMapper.getAbbreviation('   '), '');
   });
 }

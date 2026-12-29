@@ -5,6 +5,7 @@ extension _SquadManagementActions on _PersonnelManagementScreenState {
     final squadNameController = TextEditingController();
     final commanderUserController = TextEditingController();
     var showNameError = false;
+    var saving = false;
 
     try {
       await showDialog<void>(
@@ -92,39 +93,52 @@ extension _SquadManagementActions on _PersonnelManagementScreenState {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
+                onPressed: saving ? null : () => Navigator.of(ctx).pop(),
                 child: Text(context.l10n.commonCancel),
               ),
               FilledButton.icon(
                 key: const Key('create-squad-button'),
                 icon: const Icon(Icons.check_rounded),
-                onPressed: () async {
-                  final name = squadNameController.text.trim();
-                  final cUser = commanderUserController.text.trim();
+                onPressed: saving
+                    ? null
+                    : () async {
+                        final name = squadNameController.text.trim();
+                        final cUser = commanderUserController.text.trim();
 
-                  if (name.isEmpty) {
-                    setDialogState(() => showNameError = true);
-                    return;
-                  }
+                        if (name.isEmpty) {
+                          setDialogState(() => showNameError = true);
+                          return;
+                        }
 
-                  final repo = ref.read(personnelRepositoryProvider);
-                  final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+                        setDialogState(() => saving = true);
+                        try {
+                          final repo = ref.read(personnelRepositoryProvider);
+                          final today =
+                              DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-                  if (cUser.isNotEmpty) {
-                    await repo.addSquadWithCommander(
-                      timAdi: name,
-                      olusturmaTarihi: today,
-                      komutanKullaniciAdi: cUser,
-                    );
-                  } else {
-                    await repo.addSquad(
-                      timAdi: name,
-                      olusturmaTarihi: today,
-                    );
-                  }
+                          if (cUser.isNotEmpty) {
+                            await repo.addSquadWithCommander(
+                              timAdi: name,
+                              olusturmaTarihi: today,
+                              komutanKullaniciAdi: cUser,
+                            );
+                          } else {
+                            await repo.addSquad(
+                              timAdi: name,
+                              olusturmaTarihi: today,
+                            );
+                          }
 
-                  if (ctx.mounted) Navigator.of(ctx).pop();
-                },
+                          if (ctx.mounted) Navigator.of(ctx).pop();
+                        } catch (error) {
+                          if (ctx.mounted) {
+                            setDialogState(() => saving = false);
+                            AppNotifications.error(
+                              ctx.l10n.personnelErrorSaveFailed('$error'),
+                            );
+                          }
+                        }
+                      },
                 label: Text(context.l10n.squadCreateAction),
               ),
             ],

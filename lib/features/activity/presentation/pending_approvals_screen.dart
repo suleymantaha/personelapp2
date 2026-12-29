@@ -1,22 +1,84 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
-import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/core/widgets/app_card.dart';
 import 'package:personelapp2/core/widgets/turkish_flag_watermark_background.dart';
+import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 
-class PendingApprovalsScreen extends ConsumerWidget {
+class PendingApprovalsScreen extends ConsumerStatefulWidget {
   const PendingApprovalsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PendingApprovalsScreen> createState() =>
+      _PendingApprovalsScreenState();
+}
+
+class _PendingApprovalsScreenState
+    extends ConsumerState<PendingApprovalsScreen> {
+  final Set<int> _processingIds = {};
+
+  Future<void> _reject(int assignmentId) async {
+    if (!_processingIds.add(assignmentId)) return;
+    final actor = ref.read(userSessionProvider);
+    if (actor == null) {
+      _processingIds.remove(assignmentId);
+      return;
+    }
+    setState(() {});
+    try {
+      await ref.read(activityRepositoryProvider).updateAssignmentStatus(
+            assignmentId,
+            AssignmentStatus.reddedildi,
+            actor: actor,
+          );
+    } catch (error) {
+      if (mounted) {
+        AppNotifications.error(context.l10n.commonErrorWithDetails('$error'));
+      }
+    } finally {
+      _processingIds.remove(assignmentId);
+      if (mounted) setState(() {});
+    }
+  }
+
+  Future<void> _approve(int assignmentId) async {
+    if (!_processingIds.add(assignmentId)) return;
+    final actor = ref.read(userSessionProvider);
+    if (actor == null) {
+      _processingIds.remove(assignmentId);
+      return;
+    }
+    setState(() {});
+    try {
+      final result = await ref
+          .read(activityRepositoryProvider)
+          .approveAssignment(assignmentId, actor: actor);
+      if (mounted && result.blockedCount > 0) {
+        AppNotifications.error(
+          context.l10n.pendingApprovalsApprovalFailed(
+            result.conflictDescriptions.join(', '),
+          ),
+        );
+      }
+    } catch (error) {
+      if (mounted) {
+        AppNotifications.error(context.l10n.commonErrorWithDetails('$error'));
+      }
+    } finally {
+      _processingIds.remove(assignmentId);
+      if (mounted) setState(() {});
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final session = ref.watch(userSessionProvider);
     if (session?.isAdmin != true) {
       return Scaffold(
@@ -24,15 +86,12 @@ class PendingApprovalsScreen extends ConsumerWidget {
           leading: const AppBackButton(),
           title: Text(context.l10n.pendingApprovalsTitle),
         ),
-        body: Center(
-          child: Text(context.l10n.commonUnauthorized),
-        ),
+        body: Center(child: Text(context.l10n.commonUnauthorized)),
       );
     }
 
     final pendingAsync = ref.watch(pendingAssignmentsProvider);
     final personnelAsync = ref.watch(allPersonnelProvider);
-
     final personnelList = personnelAsync.value ?? [];
     final pMap = {for (final p in personnelList) p.id: p};
 
@@ -61,12 +120,16 @@ class PendingApprovalsScreen extends ConsumerWidget {
                   final atama = pendingList[index];
                   final p = pMap[atama.personelId];
                   final nameText = p?.adSoyad ??
-                      context.l10n.activityDetailPersonnelFallback(atama.personelId);
+                      context.l10n.activityDetailPersonnelFallback(
+                        atama.personelId,
+                      );
                   final rutbeText = p?.rutbe ?? '';
                   final birlikInfo = p?.birlik ?? '';
                   final fullPersonName =
                       rutbeText.isNotEmpty ? '$rutbeText $nameText' : nameText;
-                  final squadInfo = birlikInfo.isNotEmpty ? ' ($birlikInfo)' : '';
+                  final squadInfo =
+                      birlikInfo.isNotEmpty ? ' ($birlikInfo)' : '';
+                  final busy = _processingIds.contains(atama.id);
 
                   return AppCard(
                     elevation: 1,
@@ -80,7 +143,9 @@ class PendingApprovalsScreen extends ConsumerWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                context.l10n.pendingApprovalsAssignmentConflict(atama.id),
+                                context.l10n.pendingApprovalsAssignmentConflict(
+                                  atama.id,
+                                ),
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -98,8 +163,11 @@ class PendingApprovalsScreen extends ConsumerWidget {
                             ),
                             children: [
                               TextSpan(
-                                text: '${context.l10n.pendingApprovalsPersonnelLabel}: ',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                text:
+                                    '${context.l10n.pendingApprovalsPersonnelLabel}: ',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               TextSpan(
                                 text: '$fullPersonName$squadInfo',
@@ -120,8 +188,11 @@ class PendingApprovalsScreen extends ConsumerWidget {
                             ),
                             children: [
                               TextSpan(
-                                text: '${context.l10n.pendingApprovalsRequestedDutyLabel}: ',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                text:
+                                    '${context.l10n.pendingApprovalsRequestedDutyLabel}: ',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               TextSpan(
                                 text: atama.gorevVeyaIzin,
@@ -136,7 +207,9 @@ class PendingApprovalsScreen extends ConsumerWidget {
                             atama.aciklama!.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
-                            context.l10n.pendingApprovalsDescriptionLabel(atama.aciklama!),
+                            context.l10n.pendingApprovalsDescriptionLabel(
+                              atama.aciklama!,
+                            ),
                             style: TextStyle(
                               fontSize: 13,
                               fontStyle: FontStyle.italic,
@@ -154,40 +227,16 @@ class PendingApprovalsScreen extends ConsumerWidget {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: context.rejectedColor,
                               ),
-                              onPressed: () async {
-                                final repo = ref.read(
-                                  activityRepositoryProvider,
-                                );
-                                await repo.updateAssignmentStatus(
-                                  atama.id,
-                                  AssignmentStatus.reddedildi,
-                                  actor: session!,
-                                );
-                              },
+                              onPressed: busy ? null : () => _reject(atama.id),
                               child: Text(context.l10n.pendingApprovalsReject),
                             ),
                             ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: context.approvedColor,
-                                foregroundColor: context.onStatusColor(context.approvedColor),
+                                foregroundColor:
+                                    context.onStatusColor(context.approvedColor),
                               ),
-                              onPressed: () async {
-                                final repo = ref.read(
-                                  activityRepositoryProvider,
-                                );
-                                final result = await repo.approveAssignment(
-                                  atama.id,
-                                  actor: session!,
-                                );
-                                if (context.mounted &&
-                                    result.blockedCount > 0) {
-                                  AppNotifications.error(
-                                    context.l10n.pendingApprovalsApprovalFailed(
-                                      result.conflictDescriptions.join(', '),
-                                    ),
-                                  );
-                                }
-                              },
+                              onPressed: busy ? null : () => _approve(atama.id),
                               child: Text(context.l10n.pendingApprovalsApprove),
                             ),
                           ],
@@ -200,7 +249,7 @@ class PendingApprovalsScreen extends ConsumerWidget {
             );
           },
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (err, st) => AppErrorState(
+          error: (err, _) => AppErrorState(
             title: context.l10n.commonError,
             error: '$err',
           ),

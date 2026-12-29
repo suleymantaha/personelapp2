@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/team_analytics.dart';
 
@@ -44,7 +45,7 @@ class TeamAnalyticsFilters extends StatelessWidget {
       if (!expanded &&
           (filter.teamId != null ||
               filter.duty != null ||
-              filter.status != 'onaylandi'))
+              filter.status != AssignmentStatus.onaylandi))
         Text(
           l10n.analyticsActiveFilterSummary(
             filter.teamId == null
@@ -145,7 +146,11 @@ class TeamAnalyticsFilters extends StatelessWidget {
                   const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
             items: [
-              for (final status in ['onaylandi', 'beklemede', 'reddedildi'])
+              for (final status in const [
+                AssignmentStatus.onaylandi,
+                AssignmentStatus.beklemede,
+                AssignmentStatus.reddedildi,
+              ])
                 DropdownMenuItem(
                   value: status,
                   child: Text(_statusLabel(l10n, status)),
@@ -159,8 +164,8 @@ class TeamAnalyticsFilters extends StatelessWidget {
   }
 
   String _statusLabel(AppLocalizations l10n, String status) => switch (status) {
-        'beklemede' => l10n.analyticsStatusPending,
-        'reddedildi' => l10n.analyticsStatusRejected,
+        AssignmentStatus.beklemede => l10n.analyticsStatusPending,
+        AssignmentStatus.reddedildi => l10n.analyticsStatusRejected,
         _ => l10n.analyticsStatusApprovedShort,
       };
 }

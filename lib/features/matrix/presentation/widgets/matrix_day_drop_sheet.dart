@@ -10,6 +10,7 @@ import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_transfer_service.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_add_dialog.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_empty_card_cleanup.dart';
 
 class MatrixDayDropSheet extends ConsumerStatefulWidget {
   const MatrixDayDropSheet({
@@ -34,20 +35,19 @@ class MatrixDayDropSheet extends ConsumerStatefulWidget {
     required DateTime targetDate,
     required MatrixDayCell? sourceCell,
     required UserSessionState session,
-  }) {
-    return showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (_) => MatrixDayDropSheet(
-        person: person,
-        sourceDate: sourceDate,
-        targetDate: targetDate,
-        sourceCell: sourceCell,
-        session: session,
-      ),
-    );
-  }
+  }) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (_) => MatrixDayDropSheet(
+          person: person,
+          sourceDate: sourceDate,
+          targetDate: targetDate,
+          sourceCell: sourceCell,
+          session: session,
+        ),
+      );
 
   @override
   ConsumerState<MatrixDayDropSheet> createState() => _MatrixDayDropSheetState();
@@ -56,6 +56,7 @@ class MatrixDayDropSheet extends ConsumerStatefulWidget {
 class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
   List<GunlukFaaliyetTableData> _targetActivities = const [];
   bool _loading = true;
+  bool _loadError = false;
   bool _busy = false;
   String? _selectedDuty;
   bool _moveMode = false;
@@ -82,6 +83,10 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
   }
 
   Future<void> _loadTargetActivities() async {
+    setState(() {
+      _loading = true;
+      _loadError = false;
+    });
     try {
       final dateStr = DateFormat('yyyy-MM-dd').format(widget.targetDate);
       final list = await ref
@@ -92,20 +97,18 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
         _targetActivities = list;
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
+      debugPrint('MatrixDayDropSheet load target activities failed: $error');
       if (!mounted) return;
       setState(() {
         _targetActivities = const [];
         _loading = false;
+        _loadError = true;
       });
     }
   }
 
-  Future<void> _execute({
-    required bool move,
-    int? targetActivityId,
-    String? targetActivityName,
-  }) async {
+  Future<void> _execute({required bool move, int? targetActivityId}) async {
     if (_busy) return;
     final l10n = context.l10n;
     final duty = _selectedDuty;
@@ -119,29 +122,28 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
 
     final result = source != null
         ? await MatrixDayTransferService.transferEntry(
-            repo: repo,
-            person: widget.person,
-            sourceEntry: source,
-            targetDate: widget.targetDate,
-            move: move,
-            session: widget.session,
-            targetActivityId: targetActivityId,
-            targetActivityName: targetActivityName,
-            overrideDuty: duty,
+            repo: repo, person: widget.person, sourceEntry: source,
+            targetDate: widget.targetDate, move: move, session: widget.session,
+            targetActivityId: targetActivityId, overrideDuty: duty,
             preferExistingSingleCard: targetActivityId == null,
           )
         : await MatrixDayTransferService.assignToDate(
-            repo: repo,
-            person: widget.person,
-            targetDate: widget.targetDate,
-            duty: duty,
-            session: widget.session,
+            repo: repo, person: widget.person, targetDate: widget.targetDate,
+            duty: duty, session: widget.session,
             existingActivityId: targetActivityId,
-            newActivityName: targetActivityName,
           );
 
     if (!mounted) return;
     if (result.isSuccess) {
+      if (result.emptiedSourceActivityId != null && source != null) {
+        await promptAndDeleteEmptyActivities(
+          context,
+          repo: repo,
+          session: widget.session,
+          emptied: [(activityId: result.emptiedSourceActivityId!, activityName: source.activityName)],
+        );
+      }
+      if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);
       ref.invalidate(pendingAssignmentsProvider);
       final targetStr = DateFormat('dd.MM').format(widget.targetDate);
@@ -170,13 +172,64 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
   }
 
   Future<void> _openNewCardDialog() async {
+    final source = _primarySource;
     final saved = await MatrixDayAddDialog.show(
       context,
-      person: widget.person,
-      date: widget.targetDate,
-      session: widget.session,
+      person: widget.person, date: widget.targetDate, session: widget.session,
+      initialDuty: _selectedDuty, initialNote: source?.note,
+      moveFromAssignmentId: _moveMode && _canMove ? source?.assignmentId : null,
+      sourceActivityName: source?.activityName, forceNewCard: true,
     );
     if (saved && mounted) Navigator.of(context).pop();
+  }
+
+  Widget _buildTargetCards(BuildContext context) {
+    final l10n = context.l10n;
+    if (_loading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(12),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    if (_loadError) {
+      return Row(children: [
+        Expanded(
+          child: Text(
+            l10n.commonError,
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: Theme.of(context).colorScheme.error),
+          ),
+        ),
+        TextButton(
+          onPressed: _busy ? null : _loadTargetActivities,
+          child: Text(l10n.commonTryAgain),
+        ),
+      ]);
+    }
+    if (_targetActivities.isEmpty) {
+      return Text(
+        l10n.matrixDropNoCardsOnDay,
+        style: Theme.of(context).textTheme.bodySmall,
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final act in _targetActivities)
+          ActionChip(
+            avatar: const Icon(Icons.assignment_turned_in_outlined, size: 16),
+            label: Text(act.faaliyetAdi),
+            onPressed: (_busy || _selectedDuty == null)
+                ? null
+                : () => _execute(move: _moveMode, targetActivityId: act.id),
+          ),
+      ],
+    );
   }
 
   @override
@@ -223,9 +276,8 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                     ),
                   ],
                   selected: {_moveMode},
-                  onSelectionChanged: _busy
-                      ? null
-                      : (s) => setState(() => _moveMode = s.first),
+                  onSelectionChanged:
+                      _busy ? null : (s) => setState(() => _moveMode = s.first),
                 ),
               ),
               const SizedBox(height: 12),
@@ -240,12 +292,10 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
                 border: const OutlineInputBorder(),
               ),
               items: _duties
-                  .map(
-                    (d) => DropdownMenuItem(
-                      value: d,
-                      child: Text(d, overflow: TextOverflow.ellipsis),
-                    ),
-                  )
+                  .map((d) => DropdownMenuItem(
+                        value: d,
+                        child: Text(d, overflow: TextOverflow.ellipsis),
+                      ))
                   .toList(),
               onChanged:
                   _busy ? null : (v) => setState(() => _selectedDuty = v),
@@ -278,32 +328,7 @@ class _MatrixDayDropSheetState extends ConsumerState<MatrixDayDropSheet> {
               style: Theme.of(context).textTheme.labelLarge,
             ),
             const SizedBox(height: 8),
-            if (_loading)
-              const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()))
-            else if (_targetActivities.isEmpty)
-              Text(
-                l10n.matrixDropNoCardsOnDay,
-                style: Theme.of(context).textTheme.bodySmall,
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _targetActivities
-                    .map(
-                      (act) => ActionChip(
-                        avatar: const Icon(Icons.assignment_turned_in_outlined, size: 16),
-                        label: Text(act.faaliyetAdi),
-                        onPressed: (_busy || _selectedDuty == null)
-                            ? null
-                            : () => _execute(
-                                  move: _moveMode,
-                                  targetActivityId: act.id,
-                                ),
-                      ),
-                    )
-                    .toList(),
-              ),
+            _buildTargetCards(context),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,

@@ -1,17 +1,11 @@
-// Nizam Standalone v2 — Interactive PersonnelXView (Team Accordions, Duty Ribbons, Personnel & Team Calendar Modals, 20-X Export)
+// Nizam Standalone v2 — Interactive PersonnelXView (Team Accordions, Duty Ribbons, Personnel & Team Calendar Modals)
 window.NizamViewMatrixX = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const MX = window.NizamMatrix;
-  const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
 
   let expandedXTeams = new Set();
-
-  function dowIndex(ym, day) {
-    const [y, m] = ym.split('-').map(Number);
-    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
-  }
 
   function cellColors(code) {
     if (code === 'X') return { bg: 'var(--ok-bg)', fg: 'var(--ok)' };
@@ -21,15 +15,8 @@ window.NizamViewMatrixX = (() => {
     return { bg: 'transparent', fg: 'var(--muted)' };
   }
 
-  function shiftYm(ym, delta) {
-    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
-    const [y, m] = ym.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
-    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-  }
-
   function openPersonnelCalendar(app, person, ym, onRefresh) {
-    let curYm = /^\d{4}-\d{2}$/.test(String(ym || '')) ? ym : DOM.todayIso().slice(0, 7);
+    let curYm = DOM.safeYm(ym, DOM.todayIso().slice(0, 7));
     const drawModal = () => {
       const st = ST.get();
       const mx = MX.buildMonthlyMatrix(st, curYm);
@@ -47,7 +34,7 @@ window.NizamViewMatrixX = (() => {
       }).join('')
         + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)">İzn ${stP.leaveDays}</div>` : '')
         + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
-      const firstDow = dowIndex(curYm, 1);
+      const firstDow = DOM.dowIndex(curYm, 1);
       const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
       const daysHtml = Array.from({ length: mx.totalDays }, (_, i) => {
         const d = i + 1;
@@ -77,8 +64,8 @@ window.NizamViewMatrixX = (() => {
         <div class="muted small" style="margin-bottom:8px">Bir güne tıklayarak görev ekleyebilir, düzenleyebilir, kopyalayabilir veya silebilirsiniz.</div>
         <div class="cal-grid" style="padding:0">${I18N.DAYS_SHORT.map((dn) => `<div class="cal-hdr">${dn}</div>`).join('')}${blanks}${daysHtml}</div>
       `, (box) => {
-        box.querySelector('#pcal-prev').onclick = () => { curYm = shiftYm(curYm, -1); drawModal(); };
-        box.querySelector('#pcal-next').onclick = () => { curYm = shiftYm(curYm, 1); drawModal(); };
+        box.querySelector('#pcal-prev').onclick = () => { curYm = DOM.shiftYm(curYm, -1); drawModal(); };
+        box.querySelector('#pcal-next').onclick = () => { curYm = DOM.shiftYm(curYm, 1); drawModal(); };
         box.querySelectorAll('[data-pc-day]').forEach((el) => {
           el.onclick = () => {
             const d = Number(el.dataset.pcDay);
@@ -94,10 +81,11 @@ window.NizamViewMatrixX = (() => {
   }
 
   function openTeamCalendar(app, teamId, teamName, ym) {
+    const validYm = DOM.safeYm(ym, DOM.todayIso().slice(0, 7));
     const st = ST.get();
-    const mx = MX.buildMonthlyMatrix(st, ym);
+    const mx = MX.buildMonthlyMatrix(st, validYm);
     const members = ST.getActivePersonnel().filter((p) => p.timId === teamId);
-    const firstDow = dowIndex(ym, 1);
+    const firstDow = DOM.dowIndex(validYm, 1);
     const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
 
     const dayDetails = new Map();
@@ -122,7 +110,7 @@ window.NizamViewMatrixX = (() => {
       </div>`;
     }).join('');
 
-    app.openModal(`${teamName} — Aylık Tim Takvimi (${ym})`, `
+    app.openModal(`${teamName} — Aylık Tim Takvimi (${validYm})`, `
       <div class="muted small" style="margin-bottom:8px">${members.length} personel · Gün detayını görmek için bir güne tıklayın.</div>
       <div class="cal-grid" style="padding:0">${I18N.DAYS_SHORT.map((dn) => `<div class="cal-hdr">${dn}</div>`).join('')}${blanks}${daysHtml}</div>
       <div id="tc-day-box" class="mt-12"></div>
@@ -133,7 +121,7 @@ window.NizamViewMatrixX = (() => {
           const info = dayDetails.get(d);
           const list = [...info.dutyCount.entries()].map(([k, v]) => `<span class="pill">${DOM.esc(k)}: ${v}</span>`).join(' ');
           box.querySelector('#tc-day-box').innerHTML = `<div class="card">
-            <strong>${String(d).padStart(2, '0')}.${ym.slice(5, 7)}.${ym.slice(0, 4)} — ${info.onDuty}/${members.length} Görevli</strong>
+            <strong>${String(d).padStart(2, '0')}.${validYm.slice(5, 7)}.${validYm.slice(0, 4)} — ${info.onDuty}/${members.length} Görevli</strong>
             <div class="chip-row mt-8">${list || '<span class="muted small">Görev kaydı yok.</span>'}</div>
           </div>`;
         };
@@ -141,7 +129,7 @@ window.NizamViewMatrixX = (() => {
     }, true);
   }
 
-  function renderXTab({ root, app, curYm, filteredP, groups, q, kpiFilter, onRefresh }) {
+  function renderXTab({ curYm, filteredP, groups, q, kpiFilter }) {
     const st = ST.get();
     const days = MX.daysInMonth(curYm);
     const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(days).padStart(2, '0')}`);
@@ -170,7 +158,7 @@ window.NizamViewMatrixX = (() => {
       const open = Boolean(q) || kpiFilter !== 'all' || expandedXTeams.has(g.id);
       const cards = open ? g.mems.map((p, idx) => {
         const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0, maxConsec: 0, dutyCounts: new Map() };
-        const near20 = stP.xDays >= 18;
+        const near20 = stP.xDays >= DOM.RULES.NEAR_X_THRESHOLD;
         const dutyEntries = [...stP.dutyCounts.entries()].sort((a, b) => b[1] - a[1]);
         const used = dutyEntries.reduce((s, [, v]) => s + v, 0) + stP.leaveDays;
         const scale = Math.max(maxScale, used, 1);
@@ -200,7 +188,7 @@ window.NizamViewMatrixX = (() => {
               </div>
             </div>
             <div class="row" style="flex-shrink:0">
-              <span class="badge ${stP.xDays >= 20 ? 'badge-danger' : near20 ? 'badge-warn' : 'badge-ok'}">${stP.xDays} X</span>
+              <span class="badge ${stP.xDays >= DOM.RULES.MAX_X_LIMIT ? 'badge-danger' : near20 ? 'badge-warn' : 'badge-ok'}">${stP.xDays} X</span>
               <span class="muted small" title="Takvimi aç ve düzenle">📅</span>
             </div>
           </div>
@@ -240,95 +228,12 @@ window.NizamViewMatrixX = (() => {
     return `${exportBar}${legendHtml}${groupsHtml}`;
   }
 
-  function export20XExcel(curYm, groups) {
-    const st = ST.get();
-    const mx = MX.buildMonthlyMatrix(st, curYm);
-    const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
-    const pStatMap = new Map(ledger.people.map((x) => [x.person.id, x]));
-    const [yr, mo] = curYm.split('-').map(Number);
-    const mName = I18N.MONTHS_TR[(mo - 1) % 12] || curYm;
-    const title = `${I18N.OFFICIAL.unitName} — ${mName} ${yr} 20-X RESMİ GÖREV ÇİZELGESİ`;
-    const totalCols = 4 + mx.totalDays + 4;
-    const hdrs = ['S.No', 'Birliği / Tim', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Tim X', 'Ferdi X', 'Toplam X', 'İzin'];
-    let rowsXml = `<Row ss:Height="26"><Cell ss:MergeAcross="${totalCols - 1}" ss:StyleID="xTitle"><Data ss:Type="String">${ROS.xmlEsc(title)}</Data></Cell></Row>`;
-    rowsXml += `<Row ss:Height="20">${hdrs.map((h) => `<Cell ss:StyleID="xHdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('')}</Row>`;
-    let seq = 0;
-    groups.forEach((g) => {
-      g.mems.forEach((p) => {
-        seq++;
-        const pMap = mx.cells.get(p.id) || new Map();
-        const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0 };
-        const dayCells = Array.from({ length: mx.totalDays }, (_, i) => {
-          const c = pMap.get(i + 1)?.displayCode || '-';
-          const sid = c === 'X' ? 'xOn' : (c === 'İZ' || c === 'İST') ? 'xLv' : (c === 'RAP' || c === 'SVK') ? 'xRp' : 'xCell';
-          return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${ROS.xmlEsc(c)}</Data></Cell>`;
-        }).join('');
-        rowsXml += `<Row ss:Height="17">
-          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${seq}</Data></Cell>
-          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(g.name)}</Data></Cell>
-          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell>
-          <Cell ss:StyleID="xTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>
-          ${dayCells}
-          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.teamXDays}</Data></Cell>
-          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.indivXDays}</Data></Cell>
-          <Cell ss:StyleID="${stP.xDays >= 20 ? 'xWarn' : 'xOn'}"><Data ss:Type="Number">${stP.xDays}</Data></Cell>
-          <Cell ss:StyleID="xCell"><Data ss:Type="Number">${stP.leaveDays}</Data></Cell>
-        </Row>`;
-      });
-    });
-    const pb = ROS.buildLandscapePrintBlock('20-X Resmi Çizelge', seq + 2, totalCols, 'R1:R2');
-    const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
-  <Style ss:ID="xTitle"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-  <Style ss:ID="xHdr"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#334155" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-  <Style ss:ID="xTxt"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xCell"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xOn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xWarn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xLv"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xRp"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#FFE4E6" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-</Styles><Worksheet ss:Name="20-X Resmi Çizelge">${pb.names}<Table><Column ss:Width="28"/><Column ss:Width="76"/><Column ss:Width="74"/><Column ss:Width="136"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="20"/>').join('')}<Column ss:Width="36"/><Column ss:Width="38"/><Column ss:Width="44"/><Column ss:Width="34"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
-    ROS.downloadBlob(xml, `20X_Cizelge_${curYm.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
-  }
-
-  function print20XSchedule(curYm, groups) {
-    const st = ST.get();
-    const mx = MX.buildMonthlyMatrix(st, curYm);
-    const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
-    const pStatMap = new Map(ledger.people.map((x) => [x.person.id, x]));
-    const totalCols = 4 + mx.totalDays + 3;
-    let seq = 0;
-    const bodyRows = [];
-    groups.forEach((g) => {
-      g.mems.forEach((p) => {
-        seq++;
-        const pMap = mx.cells.get(p.id) || new Map();
-        const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0 };
-        const dayTds = Array.from({ length: mx.totalDays }, (_, i) => `<td style="text-align:center">${DOM.esc(pMap.get(i + 1)?.displayCode || '-')}</td>`).join('');
-        bodyRows.push(`<tr><td style="text-align:center">${seq}</td><td>${DOM.esc(g.name)}</td><td>${DOM.esc(p.rutbe)}</td><td><b>${DOM.esc(p.adSoyad)}</b></td>${dayTds}<td style="text-align:center">${stP.teamXDays}/${stP.indivXDays}</td><td style="text-align:center;font-weight:700">${stP.xDays}</td><td style="text-align:center">${stP.leaveDays}</td></tr>`);
-      });
-    });
-    const dayThs = Array.from({ length: mx.totalDays }, (_, i) => `<th>${i + 1}</th>`).join('');
-    const html = `<style>
-      .rp-tbl{width:100%;border-collapse:collapse;font-size:7.2pt;border:0.6px solid #333}
-      .rp-tbl thead{display:table-header-group}
-      .rp-tbl tbody tr{break-inside:avoid;page-break-inside:avoid}
-      .rp-tbl th,.rp-tbl td{border:0.5px solid #444;padding:1.5px 2px}
-      .rp-tbl th{background:#D9D9D9;font-weight:700;text-align:center}
-    </style>
-    <table class="rp-tbl">
-      <thead>
-        <tr><th colspan="${totalCols}" style="background:#E8EEF5;font-size:9pt;padding:4px">${DOM.esc(I18N.OFFICIAL.unitName)} — ${DOM.esc(curYm)} 20-X RESMİ ÇİZELGESİ</th></tr>
-        <tr><th>S.N</th><th>Birliği</th><th>Rütbe</th><th>Adı Soyadı</th>${dayThs}<th>T/F</th><th>X</th><th>İzn</th></tr>
-      </thead>
-      <tbody>${bodyRows.join('')}</tbody>
-    </table>`;
-    ROS.printHtml(html, true);
-  }
-
   function bindXTab({ root, app, curYm, groups, onRefresh }) {
-    root.querySelector('#x-xls')?.addEventListener('click', () => { export20XExcel(curYm, groups); app.toast('20-X Excel indirildi.', 'ok'); });
-    root.querySelector('#x-print')?.addEventListener('click', () => print20XSchedule(curYm, groups));
+    root.querySelector('#x-xls')?.addEventListener('click', () => {
+      window.NizamMatrixXExport.export20XExcel(curYm, groups);
+      app.toast('20-X Excel indirildi.', 'ok');
+    });
+    root.querySelector('#x-print')?.addEventListener('click', () => window.NizamMatrixXExport.print20XSchedule(curYm, groups));
     root.querySelectorAll('[data-x-tm]').forEach((el) => {
       el.onclick = (e) => {
         if (e.target.closest('button')) return;
@@ -359,5 +264,5 @@ window.NizamViewMatrixX = (() => {
     return groups.length > 0 && groups.every((g) => expandedXTeams.has(g.id));
   }
 
-  return { renderXTab, bindXTab, toggleAll, isAllOpen, openPersonnelCalendar };
+  return { renderXTab, bindXTab, toggleAll, isAllOpen, openPersonnelCalendar, cellColors };
 })();

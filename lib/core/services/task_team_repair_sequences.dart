@@ -1,7 +1,12 @@
+import 'dart:ui' show Locale;
+
 import 'package:drift/drift.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 /// Preserve AUTOINCREMENT high-water marks, including deleted audited rows.
 class TaskTeamRepairSequences {
+  static AppLocalizations get _l10n =>
+      lookupAppLocalizations(const Locale('tr'));
   static const tables = {
     'kullanici_table': 'users',
     'tim_table': 'squads',
@@ -27,7 +32,7 @@ class TaskTeamRepairSequences {
   static Map<String, int> parse(Object? value, Map<String, Object?> payload) {
     if (value == null) return {};
     if (value is! Map || value.keys.any((key) => !tables.containsKey(key))) {
-      throw const FormatException('Invalid backup sequences');
+      throw FormatException(_l10n.backupSequencesInvalidError);
     }
     final result = <String, int>{};
     final records = payload['tables'] as Map;
@@ -35,7 +40,7 @@ class TaskTeamRepairSequences {
       final seq = entry.value;
       // JSON counters must remain exact when restored by the web application.
       if (seq is! int || seq < 0 || seq > 9007199254740991) {
-        throw const FormatException('Invalid backup sequence high-water mark');
+        throw FormatException(_l10n.backupSequenceHighWaterInvalidError);
       }
       final key = tables[entry.key]!;
       final rows = (entry.key == 'task_team_repair_audit'
@@ -44,7 +49,7 @@ class TaskTeamRepairSequences {
           [];
       if (rows.any((row) =>
           row is! Map || row['id'] is! int || (row['id'] as int) > seq)) {
-        throw const FormatException('Backup sequence below existing row ID');
+        throw FormatException(_l10n.backupSequenceBelowRowIdError);
       }
       result[entry.key as String] = seq;
     }

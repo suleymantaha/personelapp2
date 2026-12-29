@@ -50,7 +50,7 @@ void main() {
 
     final card = find.byKey(const Key('activity-card-42'));
     expect(card, findsOneWidget);
-    expect(find.byIcon(Icons.check_box), findsOneWidget);
+    expect(find.byIcon(Icons.check_box_rounded), findsOneWidget);
 
     await tester.longPress(card);
     await tester.pump();
@@ -120,7 +120,7 @@ void main() {
     expect(find.text('1 onaylı'), findsNothing);
     expect(tester.getSize(find.byKey(const Key('activity-card-91'))).height,
         lessThanOrEqualTo(80));
-    expect(find.byIcon(Icons.fact_check_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.event_available_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     // Dispose Drift listeners and flush their zero-duration close timers.
@@ -197,7 +197,7 @@ void main() {
       expect(tester.getSize(find.text(activity.faaliyetAdi)).width,
           lessThan(width));
       expect(find.text('1 bekleyen'), findsOneWidget);
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
       expect(find.byType(ExpansionTile), findsNothing);
 
       // Compact action menus stay accessible at all responsive widths.

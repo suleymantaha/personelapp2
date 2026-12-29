@@ -27,7 +27,14 @@ window.NizamApp = (() => {
     if (sp.get('tab')) params.tab = sp.get('tab');
     if (sp.get('action')) params.action = sp.get('action');
     if (sp.get('name')) params.squadName = sp.get('name');
-    if (sp.get('date')) params.date = sp.get('date');
+    const rawDate = sp.get('date');
+    if (rawDate && DOM.isValidIsoDate(rawDate)) params.date = rawDate;
+    const rawImportDate = sp.get('importDate');
+    if (rawImportDate && DOM.isValidIsoDate(rawImportDate)) params.importDate = rawImportDate;
+    const rawActId = Number(sp.get('activityId'));
+    if (Number.isInteger(rawActId) && rawActId > 0) params.activityId = rawActId;
+    const rawYm = sp.get('ym');
+    if (rawYm && DOM.isValidYm(rawYm)) params.ym = rawYm;
     if (sp.get('format')) params.format = sp.get('format');
     if (sp.get('template')) { params.template = sp.get('template'); params._fresh = true; }
     return { route: view, params };
@@ -44,12 +51,14 @@ window.NizamApp = (() => {
   }
 
   function closeModal() {
+    window.NizamDatePicker?.close?.();
     const host = document.getElementById('modal-host');
     if (host) host.innerHTML = '';
   }
 
   function openModal(title, bodyHtml, onBind, large = false) {
     const host = document.getElementById('modal-host');
+    if (!host) return;
     host.innerHTML = `<div class="modal-backdrop" id="m-bg">
       <div class="modal-box ${large ? 'modal-lg' : ''}">
         <div class="modal-hdr">
@@ -60,7 +69,10 @@ window.NizamApp = (() => {
       </div>
     </div>`;
     host.querySelector('#m-close').onclick = closeModal;
-    host.querySelector('#m-bg').onclick = (e) => { if (e.target.id === 'm-bg') closeModal(); };
+    const bg = host.querySelector('#m-bg');
+    let downOnBg = false;
+    bg.onmousedown = (e) => { downOnBg = e.target.id === 'm-bg'; };
+    bg.onclick = (e) => { if (downOnBg && e.target.id === 'm-bg') closeModal(); downOnBg = false; };
     if (onBind) onBind(host.querySelector('#m-body'));
   }
 
@@ -77,7 +89,7 @@ window.NizamApp = (() => {
       pill.innerHTML = `${fresh ? CHECK_SVG : SAVE_SVG}<span>${DOM.esc(fresh ? suite.backupFresh : suite.backupTake)}</span>`;
     }
     const sub = document.getElementById('brand-sub');
-    if (sub) sub.textContent = `${DOM.fmtDateTr(DOM.todayIso())} · Yönetici`;
+    if (sub) sub.textContent = `${DOM.fmtDateTr(DOM.todayIso())} · ${suite.adminRoleLabel}`;
     const activeSuite = ST.getSuiteTheme();
     document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
       const active = btn.getAttribute('data-suite-sw') === activeSuite;
@@ -86,7 +98,7 @@ window.NizamApp = (() => {
     });
   }
 
-  function renderCurrent() {
+  function renderCurrent(opts = {}) {
     renderTopbar();
     const root = document.getElementById('app-root');
     if (!root) return;
@@ -110,22 +122,24 @@ window.NizamApp = (() => {
     else if (route === 'pending-approvals') window.NizamModals.renderPendingApprovals(root, api);
     else window.NizamViewDashboard.render(root, api);
 
-    window.scrollTo(0, 0);
+    if (!opts.preserveScroll) window.scrollTo(0, 0);
   }
 
   function go(route, params = {}) {
+    window.NizamDatePicker?.close?.();
     if (current.route === 'temgundrap' && route !== 'temgundrap') {
       window.NizamViewTemgundrap?.reset?.();
     }
     if (current.route !== route || JSON.stringify(current.params) !== JSON.stringify(params)) {
       historyStack.push(current);
-      if (historyStack.length > 30) historyStack.shift();
+      if (historyStack.length > DOM.RULES.MAX_HISTORY_STACK) historyStack.shift();
     }
     current = { route, params };
     renderCurrent();
   }
 
   function back() {
+    window.NizamDatePicker?.close?.();
     const next = historyStack.pop() || { route: 'dashboard', params: {} };
     if (current.route === 'temgundrap' && next.route !== 'temgundrap') {
       window.NizamViewTemgundrap?.reset?.();
@@ -136,7 +150,11 @@ window.NizamApp = (() => {
 
   function boot() {
     if (!window.name) window.name = window.NizamI18n.SUITE.windowName;
+    ST.onStorageError = () => toast(window.NizamI18n.msg.storageQuotaError, 'err');
     ST.load();
+    if (ST.getCorruptBackup()) {
+      toast(window.NizamI18n.msg.corruptStorageRescued, 'err');
+    }
     ST.syncFromSuiteStorage();
     const api = { go, back, refresh: renderCurrent, toast, openModal, closeModal };
     document.getElementById('btn-brand-home')?.addEventListener('click', () => { historyStack.length = 0; go('dashboard'); });
@@ -162,7 +180,14 @@ window.NizamApp = (() => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') syncExternalTheme();
     });
-    window.addEventListener('resize', () => { if (current.route === 'monthly-matrix') renderCurrent(); });
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      if (current.route !== 'monthly-matrix') return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (current.route === 'monthly-matrix') renderCurrent({ preserveScroll: true });
+      }, 150);
+    });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (document.querySelector('.mdp-popover')) return;

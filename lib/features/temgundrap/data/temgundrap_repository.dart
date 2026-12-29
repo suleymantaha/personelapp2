@@ -94,9 +94,6 @@ class TemgundrapRepository {
     }
   }
 
-  Future<void> saveApproverDefaults(TemgundrapApproverDefaults defaults) =>
-      _serialized(() => _writeApproverDefaults(defaults));
-
   Future<void> _writeApproverDefaults(
     TemgundrapApproverDefaults defaults,
   ) async {

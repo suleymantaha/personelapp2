@@ -1,46 +1,79 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
 
-const SRC = path.resolve('web_standalone', 'src');
-const DIST_DIR = path.resolve('web_standalone', 'dist');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const SRC = path.join(__dirname, 'src');
+const DIST_DIR = path.join(__dirname, 'dist');
 const OUT = path.join(DIST_DIR, 'nizam.html');
+
+const CSS_ORDER = [
+  'styles.css',
+  'styles_views.css',
+  'styles_suite.css',
+  'styles_datepicker.css',
+];
 
 const JS_ORDER = [
   'i18n.js',
   'sha256.js',
-  'backup_codec.js',
   'domain_rules.js',
+  'domain_roster.js',
+  'backup_codec.js',
   'store.js',
+  'store_activities.js',
+  'store_prefs.js',
   'matrix_engine.js',
   'roster_engine.js',
+  'roster_print.js',
   'roster_exporters.js',
+  'roster_png.js',
   'bulk_parser.js',
+  'views_dashboard_cards.js',
   'views_dashboard.js',
+  'views_activity_steps.js',
   'views_activity_form.js',
   'views_archive_export.js',
   'views_archive.js',
+  'views_archive_detail.js',
   'views_output.js',
   'views_batch.js',
   'views_personnel_modals.js',
   'views_personnel.js',
+  'views_matrix_x_export.js',
   'views_matrix_x.js',
   'views_matrix_bulk.js',
+  'views_matrix_day.js',
   'views_matrix.js',
   'views_analytics.js',
+  'views_temgundrap_export.js',
   'views_temgundrap.js',
   'views_modals.js',
+  'date_picker_grid.js',
   'date_picker.js',
   'app.js',
 ];
 
-const css = [
-  fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8'),
-  fs.readFileSync(path.join(SRC, 'styles_suite.css'), 'utf8'),
-  fs.readFileSync(path.join(SRC, 'styles_datepicker.css'), 'utf8'),
-].join('\n\n');
+// Verify no orphan .js/.css files and no UTF-8 BOM in src/
+const listedSet = new Set([...CSS_ORDER, ...JS_ORDER]);
+const actualFiles = fs.readdirSync(SRC).filter((f) => /\.(js|css)$/i.test(f));
+const orphans = actualFiles.filter((f) => !listedSet.has(f));
+if (orphans.length) {
+  throw new Error(`Unlisted source files in src/: ${orphans.join(', ')}`);
+}
+function readSource(file) {
+  const buf = fs.readFileSync(path.join(SRC, file));
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    throw new Error(`UTF-8 BOM detected in src/${file}`);
+  }
+  return buf.toString('utf8');
+}
+
+const css = CSS_ORDER.map((file) => readSource(file).replace(/<\/style>/gi, '<\\/style>')).join('\n\n');
 
 const scripts = JS_ORDER.map((file) => {
-  const code = fs.readFileSync(path.join(SRC, file), 'utf8').replace(/<\/script>/gi, '<\\/script>');
+  const code = readSource(file).replace(/<\/script>/gi, '<\\/script>');
   return `/* === ${file} === */\n${code}`;
 }).join('\n\n');
 
@@ -50,12 +83,13 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.8V9H23v14h-3.2L12.2 13.2V23H9z' fill='%238b5cf6'/%3E%3C/svg%3E" />
   <title>Nizam — Çevrimdışı Tek Dosya Kurum Sürümü</title>
   <script>
     (function () {
       try {
         if (!window.name) window.name = "nizam_app";
-        var s = localStorage.getItem("birlik_suite_theme") || localStorage.getItem("nizam_standalone_theme");
+        var s = localStorage.getItem("birlik_suite_theme") || localStorage.getItem("birlik_portal_theme_v2") || localStorage.getItem("nizam_standalone_theme");
         if (s === "obsidian" || s === "tactical" || s === "light" || s === "warm") {
           document.documentElement.setAttribute("data-theme", s);
           return;
@@ -79,7 +113,6 @@ ${css}
   </style>
 </head>
 <body>
-  <div class="flag-stripe no-print"></div>
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div class="brand" id="btn-brand-home">
@@ -132,6 +165,11 @@ ${scripts}
 </html>
 `;
 
+const scriptBlocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+scriptBlocks.forEach((src, i) => {
+  new vm.Script(src, { filename: `nizam.html#script-${i}` });
+});
+
 fs.mkdirSync(DIST_DIR, { recursive: true });
 fs.writeFileSync(OUT, html, 'utf8');
-console.log(`Built ${OUT} (${Buffer.byteLength(html, 'utf8')} bytes)`);
+console.log(`Built ${OUT} (${Buffer.byteLength(html, 'utf8')} bytes, ${CSS_ORDER.length} CSS, ${JS_ORDER.length} JS)`);

@@ -25,9 +25,12 @@ class TemgundrapWeekStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final anchor = DateUtils.dateOnly(selectedDate);
     final days = [
-      for (var offset = -3; offset <= 3; offset++) anchor.add(Duration(days: offset)),
+      for (var offset = -3; offset <= 3; offset++)
+        DateTime(anchor.year, anchor.month, anchor.day + offset),
     ];
-    final dayFormat = DateFormat('E', 'tr_TR');
+    final dayFormat = DateFormat.localeExists('tr_TR')
+        ? DateFormat('E', 'tr_TR')
+        : DateFormat('E');
 
     return Row(
       children: [

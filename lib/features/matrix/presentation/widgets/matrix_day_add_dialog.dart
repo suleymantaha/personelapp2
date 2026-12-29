@@ -3,13 +3,11 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
-import 'package:personelapp2/features/activity/presentation/dialogs/task_team_confirmation.dart';
-import 'package:personelapp2/features/activity/presentation/widgets/activity_form/existing_activity_dialog.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_batch_toolbar.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_add_submit.dart';
 
 class MatrixDayAddDialog extends ConsumerStatefulWidget {
   const MatrixDayAddDialog({
@@ -17,17 +15,32 @@ class MatrixDayAddDialog extends ConsumerStatefulWidget {
     required this.person,
     required this.date,
     required this.session,
+    this.initialDuty,
+    this.initialNote,
+    this.moveFromAssignmentId,
+    this.sourceActivityName,
+    this.forceNewCard = false,
   });
 
   final PersonelTableData person;
   final DateTime date;
   final UserSessionState session;
+  final String? initialDuty;
+  final String? initialNote;
+  final int? moveFromAssignmentId;
+  final String? sourceActivityName;
+  final bool forceNewCard;
 
   static Future<bool> show(
     BuildContext context, {
     required PersonelTableData person,
     required DateTime date,
     required UserSessionState session,
+    String? initialDuty,
+    String? initialNote,
+    int? moveFromAssignmentId,
+    String? sourceActivityName,
+    bool forceNewCard = false,
   }) async {
     final saved = await showDialog<bool>(
       context: context,
@@ -35,6 +48,11 @@ class MatrixDayAddDialog extends ConsumerStatefulWidget {
         person: person,
         date: date,
         session: session,
+        initialDuty: initialDuty,
+        initialNote: initialNote,
+        moveFromAssignmentId: moveFromAssignmentId,
+        sourceActivityName: sourceActivityName,
+        forceNewCard: forceNewCard,
       ),
     );
     return saved == true;
@@ -46,9 +64,11 @@ class MatrixDayAddDialog extends ConsumerStatefulWidget {
 
 class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   final _nameController = TextEditingController();
-  final _noteController = TextEditingController();
+  late final TextEditingController _noteController =
+      TextEditingController(text: widget.initialNote ?? '');
   List<GunlukFaaliyetTableData> _existingActivities = const [];
   bool _loadingActivities = true;
+  bool _loadError = false;
   bool _useExistingCard = false;
   int? _selectedActivityId;
   String? _selectedDuty;
@@ -58,13 +78,16 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   String? _dutyError;
 
   String get _dateStr => DateFormat('yyyy-MM-dd').format(widget.date);
-
   List<String> get _availableDuties =>
       DutyOrLeaveType.dutiesForRole(isAdmin: widget.session.isAdmin);
 
   @override
   void initState() {
     super.initState();
+    final initial = widget.initialDuty;
+    if (initial != null && _availableDuties.contains(initial)) {
+      _selectedDuty = initial;
+    }
     _loadExistingActivities();
   }
 
@@ -76,6 +99,10 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
   }
 
   Future<void> _loadExistingActivities() async {
+    setState(() {
+      _loadingActivities = true;
+      _loadError = false;
+    });
     try {
       final list = await ref
           .read(activityRepositoryProvider)
@@ -83,24 +110,25 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
       if (!mounted) return;
       setState(() {
         _existingActivities = list;
-        _useExistingCard = list.isNotEmpty;
+        _useExistingCard = !widget.forceNewCard && list.isNotEmpty;
         _selectedActivityId = null;
         _loadingActivities = false;
       });
-    } catch (_) {
+    } catch (error) {
+      debugPrint('MatrixDayAddDialog load activities failed: $error');
       if (!mounted) return;
       setState(() {
         _existingActivities = const [];
         _useExistingCard = false;
         _selectedActivityId = null;
         _loadingActivities = false;
+        _loadError = true;
       });
     }
   }
 
   bool get _canSubmit {
-    if (_loadingActivities || _saving) return false;
-    if (_selectedDuty == null) return false;
+    if (_loadingActivities || _saving || _selectedDuty == null) return false;
     if (_useExistingCard) return _selectedActivityId != null;
     return _nameController.text.trim().isNotEmpty;
   }
@@ -124,101 +152,23 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
     }
 
     final noteText = _noteController.text.trim();
-    final repo = ref.read(activityRepositoryProvider);
-    final initialPayload = [
-      PersonnelAssignmentInput(
-        personnelId: widget.person.id,
-        duty: duty,
-        note: noteText.isEmpty ? null : noteText,
-      ),
-    ];
-
     setState(() => _saving = true);
     try {
-      final confirmed = await confirmTaskTeams(
+      final saved = await submitMatrixDayAdd(
         context: context,
-        repository: repo,
-        date: _dateStr,
-        assignments: initialPayload,
-        actor: widget.session,
+        ref: ref,
+        person: widget.person,
+        dateStr: _dateStr,
+        session: widget.session,
+        useExistingCard: _useExistingCard,
+        selectedActivityId: _selectedActivityId,
+        cardName: cardName,
+        duty: duty,
+        note: noteText.isEmpty ? null : noteText,
+        moveFromAssignmentId: widget.moveFromAssignmentId,
+        sourceActivityName: widget.sourceActivityName,
       );
-      if (confirmed == null || confirmed.isEmpty || !mounted) return;
-      final item = confirmed.first;
-
-      if (_useExistingCard) {
-        await repo.addSingleAssignment(
-          faaliyetId: _selectedActivityId!,
-          personelId: item.personnelId,
-          gorevVeyaIzin: item.duty,
-          tarih: _dateStr,
-          taskTeamId: item.teamId,
-          isOutsideTeam: item.isOutsideTeam,
-          aciklama: item.note,
-          actor: widget.session,
-        );
-      } else {
-        final matches = await repo.findMatchingActivities(
-          faaliyetAdi: cardName,
-          tarih: _dateStr,
-          personnelAssignments: confirmed,
-        );
-        if (!mounted) return;
-        if (matches.isNotEmpty) {
-          final choice = await ExistingActivityDialog.show(context, matches);
-          if (choice == null || !mounted) return;
-          if (choice.action == ExistingActivityAction.merge) {
-            final mergeRes = await repo.mergeAssignmentsIntoActivity(
-              expectedDate: _dateStr,
-              activityId: choice.activityId!,
-              personnelAssignments: confirmed,
-              updateDifferentAssignments: choice.updateDifferentAssignments,
-              actor: widget.session,
-            );
-            if (mergeRes.addedCount == 0 &&
-                mergeRes.updatedCount == 0 &&
-                mergeRes.conflictSkippedCount > 0) {
-              throw AssignmentConflictException(
-                l10n.assignmentConflictHasDutyOrRecord(_dateStr),
-                code: 'has_duty_or_record',
-                date: _dateStr,
-                personnelId: item.personnelId,
-              );
-            }
-          } else {
-            await repo.assignOrMoveOnMatrixDate(
-              personelId: item.personnelId, targetDate: _dateStr,
-              duty: item.duty, actor: widget.session, newActivityName: cardName,
-              note: item.note, taskTeamId: item.teamId, isOutsideTeam: item.isOutsideTeam,
-            );
-          }
-        } else {
-          await repo.assignOrMoveOnMatrixDate(
-            personelId: item.personnelId, targetDate: _dateStr,
-            duty: item.duty, actor: widget.session, newActivityName: cardName,
-            note: item.note, taskTeamId: item.teamId, isOutsideTeam: item.isOutsideTeam,
-          );
-        }
-      }
-
-      if (!mounted) return;
-      ref.invalidate(filteredActivitiesProvider);
-      ref.invalidate(pendingAssignmentsProvider);
-      final isCommander = !widget.session.isAdmin;
-      AppNotifications.approvalResult(
-        isCommander
-            ? l10n.matrixDayRecordSentForApproval
-            : l10n.matrixDayRecordAddedForPerson(widget.person.adSoyad),
-        pendingApproval: isCommander,
-      );
-      Navigator.of(context).pop(true);
-    } on AssignmentConflictException {
-      if (!mounted) return;
-      AppNotifications.warning(
-        l10n.matrixDayConflictWarning(widget.person.adSoyad, _dateStr),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      AppNotifications.error(l10n.matrixDayAddFailed(e.toString()));
+      if (saved && mounted) Navigator.of(context).pop(true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -244,6 +194,31 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                   child: Center(child: CircularProgressIndicator()),
                 )
               else ...[
+                if (_loadError)
+                  Padding(
+                    key: const ValueKey('matrix-add-load-error'),
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(children: [
+                      Icon(
+                        Icons.warning_amber_rounded,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          l10n.commonError,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _saving ? null : _loadExistingActivities,
+                        child: Text(l10n.commonTryAgain),
+                      ),
+                    ]),
+                  ),
                 if (_existingActivities.isNotEmpty) ...[
                   SegmentedButton<bool>(
                     segments: [
@@ -257,8 +232,9 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                       ),
                     ],
                     selected: {_useExistingCard},
-                    onSelectionChanged: (s) =>
-                        setState(() => _useExistingCard = s.first),
+                    onSelectionChanged: _saving
+                        ? null
+                        : (s) => setState(() => _useExistingCard = s.first),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -281,14 +257,17 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                           ),
                         )
                         .toList(),
-                    onChanged: (v) => setState(() {
-                      _selectedActivityId = v;
-                      _cardError = null;
-                    }),
+                    onChanged: _saving
+                        ? null
+                        : (v) => setState(() {
+                              _selectedActivityId = v;
+                              _cardError = null;
+                            }),
                   )
                 else ...[
                   TextField(
                     controller: _nameController,
+                    enabled: !_saving,
                     textCapitalization: TextCapitalization.characters,
                     decoration: InputDecoration(
                       labelText: l10n.matrixDayActivityCardNameLabel,
@@ -305,10 +284,12 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                         .map(
                           (n) => ActionChip(
                             label: Text(n, style: const TextStyle(fontSize: 11)),
-                            onPressed: () {
-                              _nameController.text = n;
-                              setState(() => _nameError = null);
-                            },
+                            onPressed: _saving
+                                ? null
+                                : () {
+                                    _nameController.text = n;
+                                    setState(() => _nameError = null);
+                                  },
                           ),
                         )
                         .toList(),
@@ -327,14 +308,17 @@ class _MatrixDayAddDialogState extends ConsumerState<MatrixDayAddDialog> {
                   items: _availableDuties
                       .map((d) => DropdownMenuItem(value: d, child: Text(d)))
                       .toList(),
-                  onChanged: (v) => setState(() {
-                    _selectedDuty = v;
-                    _dutyError = null;
-                  }),
+                  onChanged: _saving
+                      ? null
+                      : (v) => setState(() {
+                            _selectedDuty = v;
+                            _dutyError = null;
+                          }),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _noteController,
+                  enabled: !_saving,
                   decoration: InputDecoration(
                     labelText: l10n.matrixDayOptionalNoteLabel,
                     border: const OutlineInputBorder(),

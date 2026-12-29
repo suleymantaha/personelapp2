@@ -5,6 +5,9 @@ import 'team_analytics.dart';
 
 /// Threshold at or above which a person is considered close to the 20-X ceiling.
 const int kNear20XThreshold = 18;
+const int kStreakWarningThreshold = 4;
+const double kRecommendationAvgTolerance = 0.05;
+const int kNoDutyRestScore = 9999;
 
 class SquadCommandSnapshot {
   const SquadCommandSnapshot({
@@ -110,8 +113,9 @@ class AnalyticsCommandCockpit {
           ? team.rosterCount
           : members.where((m) => m.rawAvailableDays > 0).length;
       final near20 = members.where((m) => m.xDays >= kNear20XThreshold).length;
-      final streak4 =
-          members.where((m) => m.maxConsecutiveXDays >= 4).length;
+      final streak4 = members
+          .where((m) => m.maxConsecutiveXDays >= kStreakWarningThreshold)
+          .length;
 
       String? latestDate;
       String? latestDuty;
@@ -157,17 +161,42 @@ class AnalyticsCommandCockpit {
 
     final recommendation = _pickRecommendation(ledger.teams, snapshots);
 
-    final outsideTotalX =
+    final outsideOccCells = <(int, String)>{};
+    final outsideOccTeamCells = <(int, String)>{};
+    final outsideOccIndivCells = <(int, String)>{};
+    final outsidePeopleIds = <int>{
+      for (final m in outsideMembers) m.personnelId,
+    };
+    for (final occ in outsideOccs) {
+      for (final e in occ.entries) {
+        outsidePeopleIds.add(e.personnelId);
+        for (final d in occ.coveredDates) {
+          if (e.coveredDates.contains(d)) {
+            outsideOccCells.add((e.personnelId, d));
+            (occ.scale == DutyScale.team
+                    ? outsideOccTeamCells
+                    : outsideOccIndivCells)
+                .add((e.personnelId, d));
+          }
+        }
+      }
+    }
+    final outsideMembersTotalX =
         outsideMembers.fold<int>(0, (sum, p) => sum + p.xDays);
-    final outsideTeamX =
-        outsideMembers.fold<int>(0, (sum, p) => sum + p.teamDutyXDays);
-    final outsideIndivX =
-        outsideMembers.fold<int>(0, (sum, p) => sum + p.individualDutyXDays);
+    final outsideTotalX = outsideOccCells.isNotEmpty
+        ? outsideOccCells.length
+        : outsideMembersTotalX;
+    final outsideTeamX = outsideOccCells.isNotEmpty
+        ? outsideOccTeamCells.length
+        : outsideMembers.fold<int>(0, (sum, p) => sum + p.teamDutyXDays);
+    final outsideIndivX = outsideOccCells.isNotEmpty
+        ? outsideOccIndivCells.length
+        : outsideMembers.fold<int>(0, (sum, p) => sum + p.individualDutyXDays);
     final outsideSummary =
-        (outsideMembers.isEmpty && outsideOccs.isEmpty) || outsideTotalX == 0
+        (outsidePeopleIds.isEmpty && outsideOccs.isEmpty) || outsideTotalX == 0
             ? null
             : OutsideTeamSummary(
-                personnelCount: outsideMembers.length,
+                personnelCount: outsidePeopleIds.length,
                 totalXDays: outsideTotalX,
                 teamDutyXDays: outsideTeamX,
                 individualDutyXDays: outsideIndivX,
@@ -177,8 +206,9 @@ class AnalyticsCommandCockpit {
     final exceptions = CommandExceptionCounts(
       near20XCount:
           ledger.personnel.where((p) => p.xDays >= kNear20XThreshold).length,
-      streak4PlusCount:
-          ledger.personnel.where((p) => p.maxConsecutiveXDays >= 4).length,
+      streak4PlusCount: ledger.personnel
+          .where((p) => p.maxConsecutiveXDays >= kStreakWarningThreshold)
+          .length,
       zeroDutyCount: ledger.zeroDutyCount,
     );
 
@@ -232,14 +262,14 @@ class AnalyticsCommandCockpit {
 
     pool.sort((a, b) {
       final avgDiff = a.averageXPerPerson - b.averageXPerPerson;
-      if (avgDiff.abs() > 0.05) {
+      if (avgDiff.abs() > kRecommendationAvgTolerance) {
         return avgDiff < 0 ? -1 : 1;
       }
       final snapA = snapshots[a.teamId]!;
       final snapB = snapshots[b.teamId]!;
       // No duty yet (null restDays) beats numeric restDays
-      final restScoreA = snapA.restDays ?? 9999;
-      final restScoreB = snapB.restDays ?? 9999;
+      final restScoreA = snapA.restDays ?? kNoDutyRestScore;
+      final restScoreB = snapB.restDays ?? kNoDutyRestScore;
       if (restScoreA != restScoreB) {
         return restScoreB.compareTo(restScoreA);
       }

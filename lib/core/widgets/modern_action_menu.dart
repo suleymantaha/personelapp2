@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 
+export 'modern_action_sheet.dart';
+
 class ModernActionOption<T> {
   const ModernActionOption({
     required this.value,
@@ -47,7 +49,7 @@ class _ModernMenuHeaderState<T> extends State<ModernMenuHeader<T>> {
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
         child: Row(
           children: [
-            _ActionIcon(icon: widget.icon),
+            ModernActionIconBadge(icon: widget.icon),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -87,12 +89,12 @@ class _ModernMenuHeaderState<T> extends State<ModernMenuHeader<T>> {
 
 class ModernPopupMenuItem<T> extends PopupMenuItem<T> {
   ModernPopupMenuItem({required ModernActionOption<T> option, super.key})
-    : super(
-        value: option.value,
-        height: option.subtitle == null ? 56 : 66,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        child: ModernActionTile(option: option),
-      );
+      : super(
+          value: option.value,
+          height: option.subtitle == null ? 56 : 66,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: ModernActionTile(option: option),
+        );
 }
 
 class ModernActionTile<T> extends StatelessWidget {
@@ -119,7 +121,7 @@ class ModernActionTile<T> extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: Row(
             children: [
-              _ActionIcon(
+              ModernActionIconBadge(
                 icon: option.icon,
                 color: iconColor,
                 destructive: option.isDestructive,
@@ -164,97 +166,13 @@ class ModernActionTile<T> extends StatelessWidget {
   }
 }
 
-Future<T?> showModernActionSheet<T>(
-  BuildContext context, {
-  required String title,
-  required IconData icon,
-  required List<ModernActionOption<T>> options,
-  String? subtitle,
-}) {
-  return showModalBottomSheet<T>(
-    context: context,
-    showDragHandle: true,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (context) => ModernActionSheet<T>(
-      title: title,
-      subtitle: subtitle,
-      icon: icon,
-      options: options,
-    ),
-  );
-}
-
-class ModernActionSheet<T> extends StatelessWidget {
-  const ModernActionSheet({
-    required this.title,
+class ModernActionIconBadge extends StatelessWidget {
+  const ModernActionIconBadge({
     required this.icon,
-    required this.options,
-    this.subtitle,
+    this.color,
+    this.destructive = false,
     super.key,
   });
-
-  final String title;
-  final String? subtitle;
-  final IconData icon;
-  final List<ModernActionOption<T>> options;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  _ActionIcon(icon: icon),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle!,
-                            style: TextStyle(
-                              color: context.textSecondary,
-                              fontSize: 12,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            ...options.map(
-              (option) => ModernActionTile<T>(
-                option: option,
-                onTap: () => Navigator.pop(context, option.value),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActionIcon extends StatelessWidget {
-  const _ActionIcon({required this.icon, this.color, this.destructive = false});
 
   final IconData icon;
   final Color? color;
@@ -277,21 +195,3 @@ class _ActionIcon extends StatelessWidget {
     );
   }
 }
-
-ButtonStyle modernPopupStyle(BuildContext context) =>
-    IconButton.styleFrom(minimumSize: const Size(44, 44));
-
-ShapeBorder modernPopupShape(BuildContext context) => RoundedRectangleBorder(
-  borderRadius: BorderRadius.circular(16),
-  side: BorderSide(color: context.cardBorderColor),
-);
-
-BorderRadius get modernDropdownBorderRadius => BorderRadius.circular(16);
-
-double modernDropdownMenuMaxHeight(BuildContext context) {
-  final availableHeight = MediaQuery.sizeOf(context).height * 0.52;
-  return availableHeight.clamp(240.0, 420.0);
-}
-
-Color modernDropdownColor(BuildContext context) =>
-    context.colorScheme.surfaceContainerHigh;

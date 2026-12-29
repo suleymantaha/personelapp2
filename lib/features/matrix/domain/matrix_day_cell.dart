@@ -1,4 +1,15 @@
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
+
+abstract final class MatrixCellCode {
+  static const duty = 'X';
+  static const pending = 'B';
+  static const leave = 'İZ';
+  static const rest = 'İST';
+  static const report = 'RAP';
+  static const referral = 'SVK';
+  static const empty = '-';
+}
 
 class MatrixDayEntry {
   const MatrixDayEntry({
@@ -37,10 +48,16 @@ class MatrixDayCell {
   final List<MatrixDayEntry> entries;
   final bool hasConflict;
 
+  /// Only real daily activity entries (`activityId > 0`) can be dragged.
+  bool get hasDraggableActivity => entries.any((e) => e.activityId > 0);
+
+  /// Only real assignment rows (`assignmentId != null`) can be batch-removed.
+  bool get hasRemovableAssignment => entries.any((e) => e.assignmentId != null);
+
   factory MatrixDayCell.fromEntries(List<MatrixDayEntry> entries) {
     if (entries.isEmpty) {
       return const MatrixDayCell(
-        displayCode: '-',
+        displayCode: MatrixCellCode.empty,
         entries: <MatrixDayEntry>[],
         hasConflict: false,
       );
@@ -70,17 +87,29 @@ class MatrixDayCell {
       status == AssignmentStatus.onaylandi ? 0 : 1;
 
   static String codeForDuty(String duty, {required bool isPending}) {
-    if (isPending) return 'B';
-    final normalized = duty
-        .toUpperCase()
-        .replaceAll('İ', 'I')
+    if (isPending) return MatrixCellCode.pending;
+    final normalized = TurkishStringNormalizer.toUpperDotless(duty)
         .replaceAll('Ş', 'S')
         .trim();
-    if (normalized.contains('IZIN')) return 'İZ';
-    if (normalized.contains('ISTIRAHAT')) return 'İST';
-    if (normalized.contains('RAPOR')) return 'RAP';
-    if (normalized.contains('SEVK')) return 'SVK';
-    return 'X';
+    if (normalized.isEmpty) return MatrixCellCode.empty;
+    if (normalized.contains('IZIN')) return MatrixCellCode.leave;
+    if (normalized.contains('ISTIRAHAT')) return MatrixCellCode.rest;
+    if (normalized.contains('RAPOR')) return MatrixCellCode.report;
+    if (normalized.contains('SEVK')) return MatrixCellCode.referral;
+    return MatrixCellCode.duty;
+  }
+
+  static String statusColorKey(MatrixDayCell? cell) {
+    if (cell == null) return '';
+    return switch (cell.displayCode) {
+      MatrixCellCode.pending => AssignmentStatus.beklemede,
+      MatrixCellCode.duty => DutyOrLeaveType.gorevli,
+      MatrixCellCode.leave => DutyOrLeaveType.izinli,
+      MatrixCellCode.rest => DutyOrLeaveType.istirahatli,
+      MatrixCellCode.report => DutyOrLeaveType.raporlu,
+      MatrixCellCode.referral => DutyOrLeaveType.sevk,
+      _ => '',
+    };
   }
 
   static String _codeForEntry(MatrixDayEntry entry) =>

@@ -12,6 +12,7 @@ import 'package:personelapp2/core/utils/export_file_name_helper.dart';
 import 'package:personelapp2/core/utils/official_roster_title.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
 import 'package:personelapp2/features/activity/services/military_roster_exporter.dart';
+import 'package:personelapp2/features/activity/services/roster_rank_summary_formatter.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';

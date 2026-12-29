@@ -45,14 +45,6 @@ extension ActivityRepositoryQueryOperations on ActivityRepository {
     return query.watch();
   }
 
-  @Deprecated(
-    'Aynı tarihte birden fazla faaliyet desteklenir. '
-    'Tarih bazlı birleştirme veri kaybına yol açar.',
-  )
-  Future<void> consolidateDuplicateActivities() async {
-    // Intentionally left as a safe no-op for legacy callers.
-  }
-
   /// Watch pending duty assignments
   Stream<List<FaaliyetPersonelAtamaTableData>> watchPendingAssignments() {
     return (db.select(db.faaliyetPersonelAtamaTable)

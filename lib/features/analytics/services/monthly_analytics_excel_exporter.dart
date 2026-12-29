@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 import 'package:excel/excel.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/monthly_analytics_report.dart';
 import 'monthly_excel_chart_package.dart';
@@ -38,9 +39,9 @@ class MonthlyAnalyticsExcelExporter {
       [
         l10n.analyticsExcelStatusScope,
         switch (r.status) {
-          'onaylandi' => l10n.analyticsStatusApprovedLong,
-          'beklemede' => l10n.analyticsStatusPending,
-          'reddedildi' => l10n.analyticsStatusRejected,
+          AssignmentStatus.onaylandi => l10n.analyticsStatusApprovedLong,
+          AssignmentStatus.beklemede => l10n.analyticsStatusPending,
+          AssignmentStatus.reddedildi => l10n.analyticsStatusRejected,
           _ => r.status,
         }
       ],

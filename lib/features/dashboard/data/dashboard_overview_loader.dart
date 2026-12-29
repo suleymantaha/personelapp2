@@ -49,8 +49,14 @@ class DashboardOverviewLoader {
     final allReports = await db.select(db.raporKayitTable).get();
 
     final assignmentsByActivity = <int, List<FaaliyetPersonelAtamaTableData>>{};
+    final totalActiveAssignmentsByActivity = <int, int>{};
     for (final row in allAssignments) {
       if (row.durum == AssignmentStatus.reddedildi) continue;
+      totalActiveAssignmentsByActivity.update(
+        row.faaliyetId,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
       if (teamScope != null &&
           row.gorevTimId != teamScope &&
           !scopedPersonnelIds.contains(row.personelId)) {
@@ -64,6 +70,8 @@ class DashboardOverviewLoader {
       dateIso: todayIso,
       activities: allActivities,
       assignmentsByActivity: assignmentsByActivity,
+      totalActiveAssignmentsByActivity: totalActiveAssignmentsByActivity,
+      teamScope: teamScope,
       reports: allReports,
       scopedPersonnel: scopedPersonnel,
       expectedReferences: const [],
@@ -82,6 +90,8 @@ class DashboardOverviewLoader {
       dateIso: tomorrowIso,
       activities: allActivities,
       assignmentsByActivity: assignmentsByActivity,
+      totalActiveAssignmentsByActivity: totalActiveAssignmentsByActivity,
+      teamScope: teamScope,
       reports: allReports,
       scopedPersonnel: scopedPersonnel,
       expectedReferences: referenceCards,
@@ -157,6 +167,7 @@ class DashboardOverviewLoader {
       temgundrapOpCount: temgundrapOpCount,
       temgundrapIsDraft: temgundrapIsDraft,
       lastBackupAt: lastBackupAt,
+      asOf: now,
     );
   }
 
@@ -166,6 +177,8 @@ class DashboardOverviewLoader {
     required List<GunlukFaaliyetTableData> activities,
     required Map<int, List<FaaliyetPersonelAtamaTableData>>
         assignmentsByActivity,
+    required Map<int, int> totalActiveAssignmentsByActivity,
+    required int? teamScope,
     required List<RaporKayitTableData> reports,
     required List<PersonelTableData> scopedPersonnel,
     required List<({String title, int? copySourceId})> expectedReferences,
@@ -181,6 +194,7 @@ class DashboardOverviewLoader {
 
     for (final act in dayActivities) {
       final rows = assignmentsByActivity[act.id] ?? const [];
+      final rawCount = totalActiveAssignmentsByActivity[act.id] ?? 0;
       final people = <int>{};
       var hasOperationalDuty = false;
       for (final row in rows) {
@@ -192,7 +206,8 @@ class DashboardOverviewLoader {
           hasOperationalDuty = true;
         }
       }
-      if (hasOperationalDuty || rows.isEmpty) {
+      final isVisibleEmptyCard = teamScope == null && rawCount == 0;
+      if (hasOperationalDuty || isVisibleEmptyCard) {
         items.add(DashboardDayCardItem(
           activityId: act.id,
           title: act.faaliyetAdi,
@@ -200,6 +215,8 @@ class DashboardOverviewLoader {
         ));
       }
     }
+
+    final visibleActiveCardCount = items.length;
 
     for (final report in reports) {
       if (report.raporBaslangic.compareTo(dateIso) <= 0 &&
@@ -230,7 +247,7 @@ class DashboardOverviewLoader {
       date: date,
       dateIso: dateIso,
       cards: List.unmodifiable(items),
-      activeCardCount: dayActivities.length,
+      activeCardCount: visibleActiveCardCount,
       assignedCount: assignedDutyPeople.length,
       leaveReportCount: leaveOrReportPeople.length,
       unassignedPersonnel: List.unmodifiable(unassigned),

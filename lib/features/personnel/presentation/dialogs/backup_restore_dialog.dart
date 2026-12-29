@@ -1,15 +1,14 @@
-import 'package:personelapp2/core/theme/visual_palette.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:personelapp2/core/theme/app_theme.dart';
-import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/services/app_backup_service.dart';
 import 'package:personelapp2/core/services/backup_file_gateway.dart';
 import 'package:personelapp2/core/services/session_storage.dart';
+import 'package:personelapp2/core/theme/visual_palette.dart';
+import 'package:personelapp2/features/personnel/presentation/dialogs/backup_restore_widgets.dart';
 
 Future<bool> showBackupRestoreSurface({
   required BuildContext context,
@@ -61,8 +60,8 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       widget.fileGateway ?? DeviceBackupFileGateway();
   String _exportedJson = '';
   String _pendingImportJson = '';
-  _BackupMode _mode = _BackupMode.export;
-  _BackupNotice? _notice;
+  BackupMode _mode = BackupMode.export;
+  BackupNotice? _notice;
   AppBackupPreview? _preview;
   bool _isLoading = false;
   bool _didImport = false;
@@ -90,20 +89,25 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       );
       if (!mounted) return;
       setState(() {
-        _notice = _BackupNotice(
-          type: saved ? _BackupNoticeType.success : _BackupNoticeType.warning,
+        _notice = BackupNotice(
+          type: saved ? BackupNoticeType.success : BackupNoticeType.warning,
           message: saved
-              ? context.l10n.backupExportSuccess
-              : context.l10n.backupSaveCancelled,
+              ? l10n.backupExportSuccess
+              : l10n.backupSaveCancelled,
         );
       });
     } on Object catch (error, stackTrace) {
-      _reportBackupError(l10n.backupCreateFailed, error, stackTrace);
+      _reportBackupError(
+        l10n.backupLibraryName,
+        l10n.backupCreateFailed,
+        error,
+        stackTrace,
+      );
       if (!mounted) return;
       setState(() {
-        _notice = _BackupNotice(
-          type: _BackupNoticeType.error,
-          message: context.l10n.backupCreateFailed,
+        _notice = BackupNotice(
+          type: BackupNoticeType.error,
+          message: l10n.backupCreateFailed,
         );
       });
     } finally {
@@ -122,11 +126,17 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       final contents = await _fileGateway.openBackup();
       if (contents == null || !mounted) return;
       await _loadBackupText(contents);
+      if (!mounted) return;
       await _importBackup();
     } on FormatException catch (error) {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
-      _reportBackupError(l10n.backupFileReadError, error, stackTrace);
+      _reportBackupError(
+        l10n.backupLibraryName,
+        l10n.backupFileReadError,
+        error,
+        stackTrace,
+      );
       if (mounted) _showError(l10n.backupFileReadError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -134,14 +144,15 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   }
 
   Future<void> _loadBackupText(String contents) async {
+    final l10n = context.l10n;
     final preview = await _service.inspectBackupJson(contents);
     if (!mounted) return;
     setState(() {
       _pendingImportJson = contents;
       _preview = preview;
-      _notice = _BackupNotice(
-        type: _BackupNoticeType.success,
-        message: context.l10n.backupVerifiedReady,
+      _notice = BackupNotice(
+        type: BackupNoticeType.success,
+        message: l10n.backupVerifiedReady,
       );
     });
   }
@@ -164,22 +175,20 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       });
       final result = await _service.restoreBackupJson(input);
       final updatedSession = await SessionStorage.loadValidatedSession(
-        widget.database,
-      ) ??
+            widget.database,
+          ) ??
           UserSessionState.defaultAdmin;
-      if (mounted) {
-        ref.read(userSessionProvider.notifier).state = updatedSession;
-        ref.invalidate(allPersonnelProvider);
-        ref.invalidate(allSquadsProvider);
-        ref.invalidate(allCommandersProvider);
-        ref.invalidate(filteredActivitiesProvider);
-        ref.invalidate(pendingAssignmentsProvider);
-      }
       if (!mounted) return;
+      ref.read(userSessionProvider.notifier).state = updatedSession;
+      ref.invalidate(allPersonnelProvider);
+      ref.invalidate(allSquadsProvider);
+      ref.invalidate(allCommandersProvider);
+      ref.invalidate(filteredActivitiesProvider);
+      ref.invalidate(pendingAssignmentsProvider);
       setState(() {
         _didImport = true;
-        _notice = _BackupNotice(
-          type: _BackupNoticeType.success,
+        _notice = BackupNotice(
+          type: BackupNoticeType.success,
           message: result.legacy
               ? l10n.backupLegacyRestoreSuccess(result.importedPersonnel)
               : l10n.backupFullRestoreSuccess(
@@ -193,13 +202,12 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
       _reportBackupError(
+        l10n.backupLibraryName,
         l10n.backupRestoreFailedDataPreserved,
         error,
         stackTrace,
       );
-      if (mounted) {
-        _showError(context.l10n.backupRestoreFailedDataPreserved);
-      }
+      if (mounted) _showError(l10n.backupRestoreFailedDataPreserved);
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -211,9 +219,7 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
           context: context,
           builder: (context) => AlertDialog(
             title: Text(context.l10n.backupConfirmOverwriteTitle),
-            content: Text(
-              context.l10n.backupConfirmOverwriteContent,
-            ),
+            content: Text(context.l10n.backupConfirmOverwriteContent),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
@@ -232,12 +238,13 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
 
   Future<void> _copyBackup() async {
     if (_exportedJson.isEmpty) return;
+    final l10n = context.l10n;
     await Clipboard.setData(ClipboardData(text: _exportedJson));
     if (!mounted) return;
     setState(() {
-      _notice = _BackupNotice(
-        type: _BackupNoticeType.success,
-        message: context.l10n.backupTextCopied,
+      _notice = BackupNotice(
+        type: BackupNoticeType.success,
+        message: l10n.backupTextCopied,
       );
     });
   }
@@ -247,17 +254,24 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final text = data?.text;
     if (text == null || text.trim().isEmpty) {
-      if (mounted) _showError(context.l10n.backupClipboardEmpty);
+      if (mounted) _showError(l10n.backupClipboardEmpty);
       return;
     }
+    if (!mounted) return;
     setState(() => _isLoading = true);
     try {
       await _loadBackupText(text);
+      if (!mounted) return;
       await _importBackup();
     } on FormatException catch (error) {
       if (mounted) _showError(error.message);
     } on Object catch (error, stackTrace) {
-      _reportBackupError(l10n.backupClipboardReadError, error, stackTrace);
+      _reportBackupError(
+        l10n.backupLibraryName,
+        l10n.backupClipboardReadError,
+        error,
+        stackTrace,
+      );
       if (mounted) _showError(l10n.backupClipboardReadError);
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -266,17 +280,22 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
 
   void _showError(String message) {
     setState(() {
-      _notice = _BackupNotice(type: _BackupNoticeType.error, message: message);
+      _notice = BackupNotice(type: BackupNoticeType.error, message: message);
     });
   }
 
-  void _reportBackupError(String context, Object error, StackTrace stackTrace) {
+  void _reportBackupError(
+    String libraryName,
+    String description,
+    Object error,
+    StackTrace stackTrace,
+  ) {
     FlutterError.reportError(
       FlutterErrorDetails(
         exception: error,
         stack: stackTrace,
-        library: this.context.l10n.backupLibraryName,
-        context: ErrorDescription(context),
+        library: libraryName,
+        context: ErrorDescription(description),
       ),
     );
   }
@@ -285,21 +304,21 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     final keyboardVisible = mediaQuery.viewInsets.bottom > 0;
-    final maxHeight =
-        (mediaQuery.size.height -
-                mediaQuery.viewInsets.bottom -
-                mediaQuery.padding.top -
-                (widget.isBottomSheet ? 12 : 48))
-            .clamp(
-              360.0,
-              mediaQuery.size.height * (widget.isBottomSheet ? .94 : .88),
-            );
+    final maxHeight = (mediaQuery.size.height -
+            mediaQuery.viewInsets.bottom -
+            mediaQuery.padding.top -
+            (widget.isBottomSheet ? 12 : 48))
+        .clamp(
+      360.0,
+      mediaQuery.size.height * (widget.isBottomSheet ? .94 : .88),
+    );
+    final colors = Theme.of(context).colorScheme;
     final surface = PopScope<bool>(
       canPop: !_isLoading,
       child: AbsorbPointer(
         absorbing: _isLoading,
         child: Material(
-          color: Theme.of(context).colorScheme.surface,
+          color: colors.surface,
           clipBehavior: Clip.antiAlias,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(
@@ -312,9 +331,104 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
             height: maxHeight,
             child: Column(
               children: [
-                _buildHeader(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 12, 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: colors.primaryContainer,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          Icons.storage_rounded,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.backupDialogTitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(context.l10n.backupDialogSubtitle),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _isLoading ? null : _close,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                ),
                 if (_isLoading) const LinearProgressIndicator(minHeight: 2),
-                Expanded(child: _buildContent(keyboardVisible)),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(
+                      20,
+                      6,
+                      20,
+                      keyboardVisible ? 12 : 20,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SegmentedButton<BackupMode>(
+                          segments: [
+                            ButtonSegment(
+                              value: BackupMode.export,
+                              icon: const Icon(Icons.save_alt_rounded),
+                              label: Text(context.l10n.backupTabExport),
+                            ),
+                            ButtonSegment(
+                              value: BackupMode.import,
+                              icon: const Icon(Icons.restore_rounded),
+                              label: Text(context.l10n.backupTabImport),
+                            ),
+                          ],
+                          selected: {_mode},
+                          onSelectionChanged: _isLoading
+                              ? null
+                              : (selection) => setState(() {
+                                    _mode = selection.first;
+                                    _notice = null;
+                                  }),
+                        ),
+                        if (_notice != null) ...[
+                          const SizedBox(height: 12),
+                          BackupNoticeCard(notice: _notice!),
+                        ],
+                        const SizedBox(height: 16),
+                        if (_mode == BackupMode.export)
+                          BackupExportPanel(
+                            isLoading: _isLoading,
+                            hasExportedJson: _exportedJson.isNotEmpty,
+                            onExport: _exportBackup,
+                            onCopy: _copyBackup,
+                          )
+                        else
+                          BackupRestorePanel(
+                            isLoading: _isLoading,
+                            preview: _preview,
+                            onPickFile: _pickBackup,
+                            onPaste: _pasteBackup,
+                            onRestore: _importBackup,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -334,275 +448,4 @@ class _BackupRestoreDialogState extends ConsumerState<BackupRestoreDialog> {
       child: surface,
     );
   }
-
-  Widget _buildHeader() {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 12, 10),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              Icons.storage_rounded,
-              color: colors.onPrimaryContainer,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  context.l10n.backupDialogTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                Text(context.l10n.backupDialogSubtitle),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: _isLoading ? null : _close,
-            icon: const Icon(Icons.close_rounded),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent(bool keyboardVisible) {
-    final isExport = _mode == _BackupMode.export;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(20, 6, 20, keyboardVisible ? 12 : 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SegmentedButton<_BackupMode>(
-            segments: [
-              ButtonSegment(
-                value: _BackupMode.export,
-                icon: const Icon(Icons.save_alt_rounded),
-                label: Text(context.l10n.backupTabExport),
-              ),
-              ButtonSegment(
-                value: _BackupMode.import,
-                icon: const Icon(Icons.restore_rounded),
-                label: Text(context.l10n.backupTabImport),
-              ),
-            ],
-            selected: {_mode},
-            onSelectionChanged: _isLoading
-                ? null
-                : (selection) => setState(() {
-                    _mode = selection.first;
-                    _notice = null;
-                  }),
-          ),
-          if (_notice != null) ...[
-            const SizedBox(height: 12),
-            _NoticeCard(notice: _notice!),
-          ],
-          const SizedBox(height: 16),
-          if (isExport) _buildExportContent() else _buildRestoreContent(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExportContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _InfoCard(
-          icon: Icons.inventory_2_outlined,
-          title: context.l10n.backupWhatsIncludedTitle,
-          text: context.l10n.backupWhatsIncludedText,
-        ),
-        const SizedBox(height: 12),
-        _InfoCard(
-          icon: Icons.folder_outlined,
-          title: context.l10n.backupKeepSafeTitle,
-          text: context.l10n.backupKeepSafeText,
-        ),
-        const SizedBox(height: 12),
-        _InfoCard(
-          icon: Icons.privacy_tip_outlined,
-          title: context.l10n.backupSecurityTitle,
-          text: context.l10n.backupSecurityText,
-        ),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          key: const Key('backup-create'),
-          onPressed: _isLoading ? null : _exportBackup,
-          icon: const Icon(Icons.save_alt_rounded),
-          label: Text(context.l10n.backupSaveToDeviceButton),
-        ),
-        if (_exportedJson.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          TextButton.icon(
-            key: const Key('backup-copy'),
-            onPressed: _copyBackup,
-            icon: const Icon(Icons.copy_rounded),
-            label: Text(context.l10n.backupCopyTextButton),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildRestoreContent() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        OutlinedButton.icon(
-          key: const Key('backup-pick-file'),
-          onPressed: _isLoading ? null : _pickBackup,
-          icon: const Icon(Icons.folder_open_rounded),
-          label: Text(context.l10n.backupPickFileButton),
-        ),
-        TextButton.icon(
-          key: const Key('backup-paste'),
-          onPressed: _isLoading ? null : _pasteBackup,
-          icon: const Icon(Icons.content_paste_rounded),
-          label: Text(context.l10n.backupPasteFromClipboardButton),
-        ),
-        if (_preview != null) ...[
-          const SizedBox(height: 12),
-          _BackupPreviewCard(preview: _preview!),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            key: const Key('backup-restore'),
-            onPressed: _isLoading ? null : _importBackup,
-            icon: const Icon(Icons.restore_rounded),
-            label: Text(context.l10n.backupRestoreExecuteButton),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _BackupPreviewCard extends StatelessWidget {
-  const _BackupPreviewCard({required this.preview});
-
-  final AppBackupPreview preview;
-
-  @override
-  Widget build(BuildContext context) {
-    final date = preview.exportedAt.millisecondsSinceEpoch == 0
-        ? context.l10n.backupLegacyDateText
-        : DateFormat('dd.MM.yyyy HH:mm').format(preview.exportedAt.toLocal());
-    return _InfoCard(
-      icon: Icons.fact_check_outlined,
-      title: preview.legacy
-          ? context.l10n.backupLegacyTitle
-          : context.l10n.backupVerifiedFullTitle,
-      text: context.l10n.backupPreviewStats(
-        date,
-        preview.personnelCount,
-        preview.activityCount,
-        preview.assignmentCount,
-        preview.temgundrapDocumentCount,
-      ),
-    );
-  }
-}
-
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({
-    required this.icon,
-    required this.title,
-    required this.text,
-  });
-
-  final IconData icon;
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: colors.primary),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(text),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NoticeCard extends StatelessWidget {
-  const _NoticeCard({required this.notice});
-
-  final _BackupNotice notice;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final (icon, color) = switch (notice.type) {
-      _BackupNoticeType.success => (
-        Icons.check_circle_outline,
-        context.approvedColor,
-      ),
-      _BackupNoticeType.warning => (
-        Icons.warning_amber_rounded,
-        context.warningColor,
-      ),
-      _BackupNoticeType.error => (Icons.error_outline, colors.error),
-    };
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: .3)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color),
-          const SizedBox(width: 10),
-          Expanded(child: Text(notice.message)),
-        ],
-      ),
-    );
-  }
-}
-
-enum _BackupMode { export, import }
-
-enum _BackupNoticeType { success, warning, error }
-
-class _BackupNotice {
-  _BackupNotice({required this.type, required this.message});
-
-  final _BackupNoticeType type;
-  final String message;
 }

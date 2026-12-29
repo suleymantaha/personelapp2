@@ -1,9 +1,10 @@
 // Nizam Standalone v2 — Monthly Matrix (2-day + Reports), 20-X Rule, PeriodDutyLedger & Command Cockpit
 window.NizamMatrix = (() => {
   const DOM = window.NizamDomain;
+  const R = DOM.RULES;
 
   function daysInMonth(ym) {
-    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return 30;
+    if (!DOM.isValidYm(ym)) return 30;
     const [y, m] = ym.split('-').map(Number);
     return new Date(Date.UTC(y, m, 0)).getUTCDate();
   }
@@ -11,6 +12,18 @@ window.NizamMatrix = (() => {
   function parseUtcMs(iso) {
     const [y, m, d] = String(iso || '').slice(0, 10).split('-').map(Number);
     return Date.UTC(y, m - 1, d);
+  }
+
+  function dowIndex(ym, day) {
+    const [y, m] = String(ym || '').split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
+  }
+
+  function shiftYm(ym, delta) {
+    if (!DOM.isValidYm(ym)) return DOM.todayIso().slice(0, 7);
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
   }
 
   function codeForDuty(duty, isPending) {
@@ -24,9 +37,10 @@ window.NizamMatrix = (() => {
   }
 
   function buildMonthlyMatrix(state, ym) {
-    const totalDays = daysInMonth(ym);
-    const startIso = `${ym}-01`;
-    const endIso = `${ym}-${String(totalDays).padStart(2, '0')}`;
+    const validYm = DOM.safeYm(ym, DOM.todayIso().slice(0, 7));
+    const totalDays = daysInMonth(validYm);
+    const startIso = `${validYm}-01`;
+    const endIso = `${validYm}-${String(totalDays).padStart(2, '0')}`;
     const prevLastIso = DOM.addDays(startIso, -1);
 
     const actMap = new Map(state.tables.activities.map((a) => [a.id, a]));
@@ -44,7 +58,7 @@ window.NizamMatrix = (() => {
     for (const asg of state.tables.assignments) {
       if (asg.durum === 'reddedildi') continue;
       const act = actMap.get(asg.faaliyetId);
-      if (!act || act.tarih < prevLastIso || act.tarih > endIso) continue;
+      if (!act || !DOM.isValidIsoDate(act.tarih) || act.tarih < prevLastIso || act.tarih > endIso) continue;
       const cov = DOM.coveredDates(act.tarih, asg.gorevVeyaIzin);
       cov.forEach((dIso, idx) => {
         if (dIso < startIso || dIso > endIso) return;
@@ -58,14 +72,18 @@ window.NizamMatrix = (() => {
       });
     }
 
+    const maxRepGuard = Math.min(totalDays, 40);
     for (const rep of (state.tables.reports || [])) {
+      if (!rep || !DOM.isValidIsoDate(rep.raporBaslangic) || !DOM.isValidIsoDate(rep.raporBitis)) continue;
+      if (rep.raporBaslangic > rep.raporBitis) continue;
       if (rep.raporBitis < startIso || rep.raporBaslangic > endIso) continue;
       const from = rep.raporBaslangic < startIso ? startIso : rep.raporBaslangic;
       const to = rep.raporBitis > endIso ? endIso : rep.raporBitis;
       const repDuty = rep.raporTuru || 'RAPORLU';
-      for (let d = from; d <= to; d = DOM.addDays(d, 1)) {
+      for (let d = from, guard = 0; d <= to && guard < maxRepGuard; d = DOM.addDays(d, 1), guard++) {
+        if (!DOM.isValidIsoDate(d)) break;
         pushEntry(rep.personelId, Number(d.slice(8, 10)), {
-          assignmentId: null, activityId: -rep.id, activityName: repDuty,
+          assignmentId: null, reportId: rep.id, activityId: -rep.id, activityName: repDuty,
           duty: repDuty, sourceDate: d, isContinuation: false, isPending: false,
           note: rep.aciklama || '', isReport: true,
         });
@@ -99,13 +117,20 @@ window.NizamMatrix = (() => {
       xTotals.set(p.id, xSum);
     }
 
-    return { ym, totalDays, startIso, endIso, cells, xTotals };
+    return { ym: validYm, totalDays, startIso, endIso, cells, xTotals };
   }
 
-  function applyRosterMatrixXRule(state, dateIso, rows, rankOrdered = true) {
-    const ym = dateIso.slice(0, 7);
-    const throughDay = Number(dateIso.slice(8, 10));
-    const mx = buildMonthlyMatrix(state, ym);
+  function applyRosterMatrixXRule(state, dateIso, rows, rankOrdered = true, precomputedMx = null) {
+    let mxArg = precomputedMx;
+    let doRankOrder = rankOrdered;
+    if (rankOrdered && typeof rankOrdered === 'object' && rankOrdered.cells instanceof Map) {
+      mxArg = rankOrdered;
+      doRankOrder = true;
+    }
+    const safeDate = DOM.safeIsoDate(dateIso, DOM.todayIso());
+    const ym = safeDate.slice(0, 7);
+    const throughDay = Number(safeDate.slice(8, 10));
+    const mx = (mxArg && mxArg.ym === ym && mxArg.cells instanceof Map) ? mxArg : buildMonthlyMatrix(state, ym);
     const included = [];
     const excluded = [];
     for (const r of rows) {
@@ -114,15 +139,22 @@ window.NizamMatrix = (() => {
       for (const [day, cell] of pMap.entries()) {
         if (day <= throughDay && cell.displayCode === 'X') xDays++;
       }
-      if (xDays > 20) excluded.push({ ...r, xDays });
+      if (xDays > R.MAX_X_LIMIT) excluded.push({ ...r, xDays });
       else included.push({ ...r, xDays });
     }
-    if (rankOrdered) included.sort((a, b) => DOM.getRankWeight(a.rutbe) - DOM.getRankWeight(b.rutbe));
+    if (doRankOrder) included.sort((a, b) => DOM.getRankWeight(a.rutbe) - DOM.getRankWeight(b.rutbe));
     included.forEach((r, i) => { r.sNu = i + 1; });
     return { included, excluded, throughDay, ym };
   }
 
   function computePeriodDutyLedger(state, startIso, endIso, scaleFilter = 'all') {
+    const today = DOM.todayIso();
+    let sIso = DOM.safeIsoDate(startIso, today);
+    let eIso = DOM.safeIsoDate(endIso, sIso);
+    if (sIso > eIso) { const tmp = sIso; sIso = eIso; eIso = tmp; }
+    startIso = sIso;
+    endIso = eIso;
+
     const squads = DOM.orderDisplaySquads(state.tables.squads);
     const activeP = state.tables.personnel.filter((p) => p.aktif !== false && !p.isDemo);
     const sqMap = new Map(squads.map((s) => [s.id, s]));
@@ -138,8 +170,9 @@ window.NizamMatrix = (() => {
     const actTeamCounts = new Map();
     for (const asg of state.tables.assignments) {
       if (asg.durum !== 'onaylandi' || !DOM.isOperationalDuty(asg.gorevVeyaIzin)) continue;
+      if (!pMap.has(asg.personelId)) continue;
       const act = actMap.get(asg.faaliyetId);
-      if (!act || act.tarih < prevIso || act.tarih > endIso) continue;
+      if (!act || !DOM.isValidIsoDate(act.tarih) || act.tarih < prevIso || act.tarih > endIso) continue;
       const tid = asg.gorevTimId ?? pMap.get(asg.personelId)?.timId ?? null;
       if (tid == null) continue;
       const k = `${act.id}_${tid}`;
@@ -149,18 +182,18 @@ window.NizamMatrix = (() => {
 
     const personStats = new Map();
     activeP.forEach((p) => personStats.set(p.id, {
-      person: p, xDates: new Set(), teamXDates: new Set(), indivXDates: new Set(),
+      person: p, dayOp: new Map(), xDates: new Set(), teamXDates: new Set(), indivXDates: new Set(),
       leaveDates: new Set(), dutyCounts: new Map(), assignments: 0, lastDutyDate: null,
     }));
 
-    const dutyTotals = new Map(); // duty -> { xCount, trips, people: Set }
+    const dutyTotals = new Map(); // duty -> { xCount, people: Set }
     const teamDutyMatrix = new Map(); // tid -> Map(duty -> { x, people: Set, trips: Set })
     const dailyCounts = new Map(); // date -> count
 
     for (const asg of state.tables.assignments) {
       if (asg.durum !== 'onaylandi') continue;
       const act = actMap.get(asg.faaliyetId);
-      if (!act || act.tarih < prevIso || act.tarih > endIso) continue;
+      if (!act || !DOM.isValidIsoDate(act.tarih) || act.tarih < prevIso || act.tarih > endIso) continue;
       const ps = personStats.get(asg.personelId);
       if (!ps) continue;
 
@@ -169,7 +202,7 @@ window.NizamMatrix = (() => {
       const k = `${act.id}_${tid}`;
       const membersInAct = tid != null ? (actTeamCounts.get(k)?.size || 0) : 0;
       const rosterSz = tid != null ? (teamRosterCount.get(tid) || 0) : 0;
-      const isTeamScale = tid != null && (membersInAct >= 3 || (rosterSz >= 2 && membersInAct / rosterSz >= 0.4));
+      const isTeamScale = tid != null && (membersInAct >= R.TEAM_SCALE_MIN_MEMBERS || (rosterSz >= R.TEAM_SCALE_MIN_ROSTER && membersInAct / rosterSz >= R.TEAM_SCALE_MIN_RATIO));
 
       if (isOp && scaleFilter === 'team' && !isTeamScale) continue;
       if (isOp && scaleFilter === 'individual' && isTeamScale) continue;
@@ -180,22 +213,10 @@ window.NizamMatrix = (() => {
         if (d < startIso || d > endIso) continue;
         hit = true;
         if (isOp) {
-          ps.xDates.add(d);
-          if (isTeamScale) ps.teamXDates.add(d); else ps.indivXDates.add(d);
-          if (!ps.lastDutyDate || d > ps.lastDutyDate) ps.lastDutyDate = d;
-          dailyCounts.set(d, (dailyCounts.get(d) || 0) + 1);
-          const dk = asg.gorevVeyaIzin;
-          ps.dutyCounts.set(dk, (ps.dutyCounts.get(dk) || 0) + 1);
-          if (!dutyTotals.has(dk)) dutyTotals.set(dk, { duty: dk, xCount: 0, people: new Set() });
-          dutyTotals.get(dk).xCount++;
-          dutyTotals.get(dk).people.add(asg.personelId);
-
-          const tmKey = tid ?? 0;
-          if (!teamDutyMatrix.has(tmKey)) teamDutyMatrix.set(tmKey, new Map());
-          const tdm = teamDutyMatrix.get(tmKey);
-          if (!tdm.has(dk)) tdm.set(dk, { x: 0, people: new Set(), trips: new Set() });
-          const cell = tdm.get(dk);
-          cell.x++; cell.people.add(asg.personelId); cell.trips.add(act.id);
+          const prevEntry = ps.dayOp.get(d);
+          if (!prevEntry || (!prevEntry.isTeamScale && isTeamScale) || (prevEntry.isTeamScale === isTeamScale && act.id < prevEntry.actId)) {
+            ps.dayOp.set(d, { isTeamScale, duty: asg.gorevVeyaIzin, tid, actId: act.id });
+          }
         } else {
           ps.leaveDates.add(d);
         }
@@ -204,16 +225,41 @@ window.NizamMatrix = (() => {
     }
 
     for (const rep of (state.tables.reports || [])) {
+      if (!rep || !DOM.isValidIsoDate(rep.raporBaslangic) || !DOM.isValidIsoDate(rep.raporBitis)) continue;
+      if (rep.raporBaslangic > rep.raporBitis) continue;
       const ps = personStats.get(rep.personelId);
       if (!ps || rep.raporBitis < startIso || rep.raporBaslangic > endIso) continue;
       const from = rep.raporBaslangic < startIso ? startIso : rep.raporBaslangic;
       const to = rep.raporBitis > endIso ? endIso : rep.raporBitis;
-      for (let d = from; d <= to; d = DOM.addDays(d, 1)) ps.leaveDates.add(d);
+      for (let d = from, guard = 0; d <= to && guard < totalDays; d = DOM.addDays(d, 1), guard++) {
+        if (!DOM.isValidIsoDate(d)) break;
+        ps.leaveDates.add(d);
+      }
     }
 
-    // Per-person derived metrics
+    // Per-person deduplicated daily operational aggregation + derived metrics
     const people = [];
     for (const ps of personStats.values()) {
+      for (const [d, entry] of ps.dayOp.entries()) {
+        ps.xDates.add(d);
+        if (entry.isTeamScale) ps.teamXDates.add(d); else ps.indivXDates.add(d);
+        if (!ps.lastDutyDate || d > ps.lastDutyDate) ps.lastDutyDate = d;
+        dailyCounts.set(d, (dailyCounts.get(d) || 0) + 1);
+        const dk = entry.duty;
+        ps.dutyCounts.set(dk, (ps.dutyCounts.get(dk) || 0) + 1);
+        if (!dutyTotals.has(dk)) dutyTotals.set(dk, { duty: dk, xCount: 0, people: new Set() });
+        dutyTotals.get(dk).xCount++;
+        dutyTotals.get(dk).people.add(ps.person.id);
+
+        const tmKey = entry.tid ?? 0;
+        if (!teamDutyMatrix.has(tmKey)) teamDutyMatrix.set(tmKey, new Map());
+        const tdm = teamDutyMatrix.get(tmKey);
+        if (!tdm.has(dk)) tdm.set(dk, { x: 0, people: new Set(), trips: new Set() });
+        const cell = tdm.get(dk);
+        cell.x++; cell.people.add(ps.person.id); cell.trips.add(entry.actId);
+      }
+      for (const d of ps.xDates) ps.leaveDates.delete(d);
+
       const dates = [...ps.xDates].sort();
       let maxConsec = 0, cur = 0, prev = null;
       for (const d of dates) {
@@ -240,23 +286,24 @@ window.NizamMatrix = (() => {
     const balanceScore = Math.max(0, Math.min(100, Math.round((1 - Math.min(1, cv)) * 100)));
     const balanceLabel = balanceScore >= 75 ? 'Dengeli' : (balanceScore >= 50 ? 'Orta' : 'Dengesiz');
 
-    // Team aggregates
+    // Team aggregates (keep squads with permanent members OR task-level gorevTimId assignments)
     const teams = squads.map((sq) => {
       const members = people.filter((p) => p.person.timId === sq.id);
       const totalX = members.reduce((s, m) => s + m.xDays, 0);
       const teamX = members.reduce((s, m) => s + m.teamXDays, 0);
       const indivX = members.reduce((s, m) => s + m.indivXDays, 0);
       const avgX = members.length ? totalX / members.length : 0;
-      const near20 = members.filter((m) => m.xDays >= 18).length;
+      const near20 = members.filter((m) => m.xDays >= R.NEAR_X_THRESHOLD).length;
       const lastDate = members.reduce((acc, m) => (!acc || (m.lastDutyDate && m.lastDutyDate > acc)) ? m.lastDutyDate : acc, null);
       const restDays = lastDate ? Math.max(0, Math.round((parseUtcMs(endIso) - parseUtcMs(lastDate)) / 86400000)) : 9999;
       return { squad: sq, members, count: members.length, totalX, teamX, indivX, avgX, near20, restDays };
-    }).filter((t) => t.count > 0);
+    }).filter((t) => t.count > 0 || teamDutyMatrix.has(t.squad.id));
 
-    // Recommendation (lowest avgX -> longest restDays -> fewest near20 -> lowest id)
+    // Recommendation (lowest avgX -> longest restDays -> fewest near20 -> lowest id; only staffed teams)
+    const staffedTeams = teams.filter((t) => t.count > 0);
     let recommendation = null;
-    if (teams.length >= 2) {
-      recommendation = [...teams].sort((a, b) => {
+    if (staffedTeams.length >= 2) {
+      recommendation = [...staffedTeams].sort((a, b) => {
         if (Math.abs(a.avgX - b.avgX) > 0.05) return a.avgX - b.avgX;
         if (a.restDays !== b.restDays) return b.restDays - a.restDays;
         if (a.near20 !== b.near20) return a.near20 - b.near20;
@@ -266,15 +313,15 @@ window.NizamMatrix = (() => {
 
     // Warnings
     const warnings = [];
-    const near20People = people.filter((p) => p.xDays >= 18);
-    if (near20People.length) warnings.push({ level: 'danger', text: `${near20People.length} personel 20-X sınırına yakın (18+ X).` });
-    const consecPeople = people.filter((p) => p.maxConsec >= 4);
-    if (consecPeople.length) warnings.push({ level: 'warn', text: `${consecPeople.length} personel 4+ gün ardışık görev yaptı.` });
+    const near20People = people.filter((p) => p.xDays >= R.NEAR_X_THRESHOLD);
+    if (near20People.length) warnings.push({ level: 'danger', text: `${near20People.length} personel 20-X sınırına yakın (${R.NEAR_X_THRESHOLD}+ X).` });
+    const consecPeople = people.filter((p) => p.maxConsec >= R.CONSEC_WARN_DAYS);
+    if (consecPeople.length) warnings.push({ level: 'warn', text: `${consecPeople.length} personel ${R.CONSEC_WARN_DAYS}+ gün ardışık görev yaptı.` });
     if (mean >= 3) {
       const zeroP = people.filter((p) => p.xDays === 0);
       if (zeroP.length) warnings.push({ level: 'warn', text: `Birim ortalaması ${mean.toFixed(1)} X iken ${zeroP.length} personel 0 X.` });
     }
-    teams.forEach((t) => {
+    staffedTeams.forEach((t) => {
       if (mean > 0 && t.avgX >= mean * 1.1) warnings.push({ level: 'warn', text: `${t.squad.timAdi} birim ortalamasının %10+ üzerinde (${t.avgX.toFixed(1)} X).` });
     });
 
@@ -286,5 +333,5 @@ window.NizamMatrix = (() => {
     };
   }
 
-  return { daysInMonth, codeForDuty, buildMonthlyMatrix, applyRosterMatrixXRule, computePeriodDutyLedger };
+  return { daysInMonth, dowIndex, shiftYm, codeForDuty, buildMonthlyMatrix, applyRosterMatrixXRule, computePeriodDutyLedger };
 })();

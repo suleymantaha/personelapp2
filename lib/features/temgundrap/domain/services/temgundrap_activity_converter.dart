@@ -36,6 +36,7 @@ class TemgundrapActivityConverter {
     required Map<int, PersonelTableData> personnelMap,
     String? issuingUnit,
     Map<int, String> descriptions = const {},
+    String? timeRangeOverride,
   }) {
     final assignmentsByActivity = <int, List<FaaliyetPersonelAtamaTableData>>{};
     for (final a in allAssignments) {
@@ -49,6 +50,7 @@ class TemgundrapActivityConverter {
         personnelMap: personnelMap,
         issuingUnit: issuingUnit,
         description: descriptions[activity.id],
+        timeRangeOverride: timeRangeOverride,
       );
     }).toList();
   }
@@ -61,45 +63,33 @@ class TemgundrapActivityConverter {
     required Map<int, PersonelTableData> personnelMap,
     String? issuingUnit,
     String? description,
+    String? timeRangeOverride,
   }) {
-    // 1. Calculate Strength
-    var officer = 0;
-    var nco = 0;
-    var specJ = 0;
-    var specSgt = 0;
-
+    // 1. Calculate Strength using shared RankSummaryCounts
+    final assignedPeople = <PersonelTableData>[];
     PersonelTableData? commanderCandidate;
     var bestRankWeight = 9999;
 
     for (final assignment in assignments) {
       final person = personnelMap[assignment.personelId];
       if (person == null) continue;
+      assignedPeople.add(person);
 
-      final norm = normalizeRank(person.rutbe);
-      final weight = getRankWeight(norm);
-
-      if (weight <= 70) {
-        officer++;
-      } else if (weight <= 130) {
-        nco++;
-      } else if (norm.contains('Uzm.J') || weight == 140) {
-        specJ++;
-      } else {
-        specSgt++;
-      }
-
-      // Check highest rank for commander
+      final weight = getRankWeight(normalizeRank(person.rutbe));
       if (weight < bestRankWeight) {
         bestRankWeight = weight;
         commanderCandidate = person;
       }
     }
 
+    final counts = RankSummaryCounts.calculate(
+      assignedPeople.map((p) => p.rutbe).toList(growable: false),
+    );
     final strength = TemgundrapStrength(
-      officer: officer,
-      nco: nco,
-      specialistGendarmerie: specJ,
-      specialistSergeant: specSgt,
+      officer: counts.subayCount,
+      nco: counts.astsubayCount,
+      specialistGendarmerie: counts.uzmanJandarmaCount,
+      specialistSergeant: counts.uzmanErbasCount + counts.erCount,
     );
 
     // 2. Commander Snapshot
@@ -187,7 +177,11 @@ class TemgundrapActivityConverter {
     DateTime startAt = DateTime(baseYear, baseMonth, baseDay, 8, 0);
     DateTime endAt = DateTime(baseYear, baseMonth, baseDay, 17, 0);
 
-    final timeMatch = _timeRangePattern.firstMatch(activity.faaliyetAdi);
+    final timeMatch =
+        (timeRangeOverride != null && timeRangeOverride.trim().isNotEmpty
+            ? _timeRangePattern.firstMatch(timeRangeOverride)
+            : null) ??
+        _timeRangePattern.firstMatch(activity.faaliyetAdi);
     if (timeMatch != null) {
       final h1 = int.parse(timeMatch.group(1)!);
       final m1 = int.parse(timeMatch.group(2)!);
@@ -198,7 +192,7 @@ class TemgundrapActivityConverter {
         startAt = DateTime(baseYear, baseMonth, baseDay, h1, m1);
         endAt = DateTime(baseYear, baseMonth, baseDay, h2, m2);
         if (endAt.isBefore(startAt) || endAt.isAtSameMomentAs(startAt)) {
-          endAt = endAt.add(const Duration(days: 1));
+          endAt = DateTime(baseYear, baseMonth, baseDay + 1, h2, m2);
         }
       }
     }

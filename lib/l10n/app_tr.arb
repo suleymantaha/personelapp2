@@ -6713,5 +6713,43 @@
     }
   },
   "temgundrapHeaderSummaryLabel": "Birlik Başlığı ve Tarih",
-  "temgundrapOvernightShortTag": "+1g"
+  "temgundrapOvernightShortTag": "+1g",
+  "backupSequencesInvalidError": "Geçersiz yedek sıra numaraları.",
+  "backupSequenceHighWaterInvalidError": "Geçersiz yedek sıra üst sınırı.",
+  "backupSequenceBelowRowIdError": "Yedek sıra numarası mevcut kayıt kimliğinden küçük olamaz.",
+  "matrixMoveRequiresPermissionAndAssignmentError": "Taşıma işlemi için kaldırma yetkisi ve mevcut bir görevlendirme gereklidir.",
+  "matrixExcelEncodeError": "Matris Excel dosyası oluşturulamadı.",
+  "watchExcelEncodeError": "Nöbet Excel dosyası oluşturulamadı.",
+  "watchExcelArchiveEncodeError": "Nöbet Excel arşivi yeniden oluşturulamadı.",
+  "watchPngEncodeError": "PNG görseli oluşturulamadı.",
+  "rosterShortRankCountOfficer": "SB. {count}",
+  "@rosterShortRankCountOfficer": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "rosterShortRankCountNco": "ASB. {count}",
+  "@rosterShortRankCountNco": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "rosterShortRankCountSpecialistGendarmerie": "UZM.J. {count}",
+  "@rosterShortRankCountSpecialistGendarmerie": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "rosterShortRankCountSpecialistSergeant": "J.UZM.ÇVŞ. {count}",
+  "@rosterShortRankCountSpecialistSergeant": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "rosterShortRankCountEnlisted": "ER/SÖZ.ER {count}",
+  "@rosterShortRankCountEnlisted": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

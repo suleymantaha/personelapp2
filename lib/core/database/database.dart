@@ -47,11 +47,7 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(topluAktarimGecmisiTable);
         }
         if (from < 4) {
-          final personnelTableExists = await customSelect(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
-            "AND name = 'personel_table';",
-          ).getSingleOrNull();
-          if (personnelTableExists != null) {
+          if (await _tableExists('personel_table')) {
             await m.addColumn(personelTable, personelTable.telefon);
           }
         }
@@ -102,9 +98,12 @@ class AppDatabase extends _$AppDatabase {
       'JOIN gunluk_faaliyet_table f ON f.id=a.faaliyet_id '
       'WHERE a.gorev_tim_id IS NULL AND a.gorev_tim_adi IS NULL',
     ).get();
+    final history = TaskTeamHistory(this);
     for (final row in rows) {
-      final snapshot = await TaskTeamHistory(this)
-          .resolve(row.read<int>('personel_id'), row.read<String>('tarih'));
+      final snapshot = await history.resolve(
+        row.read<int>('personel_id'),
+        row.read<String>('tarih'),
+      );
       if (snapshot == null) continue;
       await customStatement(
           'UPDATE faaliyet_personel_atama_table SET gorev_tim_id=?, gorev_tim_adi=? '
@@ -165,9 +164,7 @@ class AppDatabase extends _$AppDatabase {
           }
           return;
         }
-        final existingNames =
-            existingSquads.map((s) => s.timAdi.trim()).toSet();
-        final defaultSquads = [
+        const defaultSquads = [
           'K.H',
           "1'inci Bl. K.H",
           '1-B Timi',
@@ -187,16 +184,10 @@ class AppDatabase extends _$AppDatabase {
           'METİ Timi',
         ];
         final nowStr = DateTime.now().toIso8601String();
-        final toInsert = <TimTableCompanion>[];
-        for (final name in defaultSquads) {
-          if (!existingNames.contains(name)) {
-            toInsert.add(
-              TimTableCompanion.insert(timAdi: name, olusturmaTarihi: nowStr),
-            );
-          }
-        }
-        if (toInsert.isNotEmpty) {
-          await batch((b) => b.insertAll(timTable, toInsert));
-        }
+        final toInsert = [
+          for (final name in defaultSquads)
+            TimTableCompanion.insert(timAdi: name, olusturmaTarihi: nowStr),
+        ];
+        await batch((b) => b.insertAll(timTable, toInsert));
       });
 }

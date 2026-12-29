@@ -147,11 +147,19 @@ extension _ActivityFormActions on _ActivityFormScreenState {
   }
 
   Future<void> _pickDate() async {
+    final firstDate = DateTime(2020);
+    final lastDate = DateTime(2100);
+    final current = _draft.selectedDate;
+    final initialDate = current.isBefore(firstDate)
+        ? firstDate
+        : current.isAfter(lastDate)
+            ? lastDate
+            : current;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _draft.selectedDate,
-      firstDate: DateTime(2025),
-      lastDate: DateTime(2030),
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked != null && mounted) {
       _updateState(() => _draft.setDate(picked));

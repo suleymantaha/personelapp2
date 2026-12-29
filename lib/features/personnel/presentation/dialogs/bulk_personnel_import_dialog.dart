@@ -1,18 +1,19 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:personelapp2/core/database/database.dart';
-import 'package:personelapp2/features/activity/domain/bulk_import_learning_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/database/database.dart';
+import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
-import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
-import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/core/widgets/modern_action_menu.dart';
+import 'package:personelapp2/features/activity/domain/bulk_import_learning_service.dart';
 import 'package:personelapp2/features/activity/domain/parser/bulk_text_parser.dart';
-import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/features/personnel/data/personnel_repository.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_import_draft.dart';
+import 'package:personelapp2/features/personnel/presentation/dialogs/bulk_personnel_preview_card.dart';
 
 Future<PersonnelImportResult?> showBulkPersonnelImportDialog(
   BuildContext context,
@@ -34,7 +35,10 @@ class BulkPersonnelImportDialog extends ConsumerStatefulWidget {
 class _BulkPersonnelImportDialogState
     extends ConsumerState<BulkPersonnelImportDialog> {
   final _textController = TextEditingController();
-  List<PersonnelImportDraft> _items = [];
+  List<({int id, PersonnelImportDraft draft})> _rows = [];
+  final Set<int> _expandedRowIds = {};
+  int _nextRowId = 0;
+  int _squadSyncVersion = 0;
   List<BulkParseIssue> _issues = [];
   int? _selectedSquadId;
   bool _previewReady = false;
@@ -49,21 +53,23 @@ class _BulkPersonnelImportDialogState
   void _parse() {
     final result = BulkTextParser.parsePersonnelList(_textController.text);
     final squads = ref.read(allSquadsProvider).valueOrNull ?? [];
-    final selectedSquad = squads
-        .where((squad) => squad.id == _selectedSquadId)
-        .firstOrNull;
+    final selectedSquad =
+        squads.where((squad) => squad.id == _selectedSquadId).firstOrNull;
     final initialUnit = selectedSquad == null
         ? ''
         : MilitaryStructureHelper.getBolukName(selectedSquad.timAdi);
     setState(() {
-      _items = result.personnel
+      _rows = result.personnel
           .map(
-            (item) => PersonnelImportDraft(
-              name: item.rawName,
-              rank: item.rawRank,
-              unit: initialUnit,
-              squadId: _selectedSquadId,
-              sourceLineNumber: item.sourceLineNumber,
+            (item) => (
+              id: _nextRowId++,
+              draft: PersonnelImportDraft(
+                name: item.rawName,
+                rank: item.rawRank,
+                unit: initialUnit,
+                squadId: _selectedSquadId,
+                sourceLineNumber: item.sourceLineNumber,
+              ),
             ),
           )
           .toList(growable: false);
@@ -74,43 +80,39 @@ class _BulkPersonnelImportDialogState
 
   void _updateItem(int index, PersonnelImportDraft item) {
     setState(() {
-      _items = List.of(_items)..[index] = item;
+      _rows = List.of(_rows)..[index] = (id: _rows[index].id, draft: item);
     });
   }
 
   Future<void> _save() async {
-    if (_items.isEmpty || _saving) return;
+    if (_rows.isEmpty || _saving) return;
     setState(() => _saving = true);
     try {
-      final entries = _items
+      final entries = _rows
           .map(
-            (item) => PersonnelImportEntry(
-              adSoyad: item.name,
-              rutbe: item.rank,
-              birlik: item.unit,
-              timId: item.squadId,
-              existingPersonnelId: item.existingPersonnelId,
-              allowDuplicate: item.allowDuplicate,
-              skip: item.skip,
+            (row) => PersonnelImportEntry(
+              adSoyad: row.draft.name,
+              rutbe: row.draft.rank,
+              birlik: row.draft.unit,
+              timId: row.draft.squadId,
+              existingPersonnelId: row.draft.existingPersonnelId,
+              allowDuplicate: row.draft.allowDuplicate,
+              skip: row.draft.skip,
             ),
           )
           .toList(growable: false);
-      final result = await ref
-          .read(personnelRepositoryProvider)
-          .importPersonnelBatch(
-            entries,
-            kayitTarihi: DateFormat('yyyy-MM-dd').format(DateTime.now()),
-          );
+      final result =
+          await ref.read(personnelRepositoryProvider).importPersonnelBatch(
+                entries,
+                kayitTarihi: DateFormat('yyyy-MM-dd').format(DateTime.now()),
+              );
+      if (!mounted) return;
       ref.invalidate(allPersonnelProvider);
-      if (mounted) Navigator.of(context).pop(result);
+      Navigator.of(context).pop(result);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.bulkPersonnelErrorSaveFailed(error.toString()),
-            ),
-          ),
+        AppNotifications.error(
+          context.l10n.bulkPersonnelErrorSaveFailed(error.toString()),
         );
       }
     } finally {
@@ -121,23 +123,24 @@ class _BulkPersonnelImportDialogState
   List<PersonelTableData> _matchingPeople(
     PersonnelImportDraft item,
     List<PersonelTableData> people,
-  ) => people
-      .where(
-        (p) =>
-            BulkImportLearningService.normalizeName(p.adSoyad) ==
-            BulkImportLearningService.normalizeName(item.name),
-      )
-      .toList();
+  ) =>
+      people
+          .where(
+            (p) =>
+                BulkImportLearningService.normalizeName(p.adSoyad) ==
+                BulkImportLearningService.normalizeName(item.name),
+          )
+          .toList();
 
   @override
   Widget build(BuildContext context) {
     final squads = ref.watch(allSquadsProvider).valueOrNull ?? [];
     final existingPersonnel =
         ref.watch(historicalPersonnelProvider).valueOrNull ?? const [];
-    final unknownRankCount = _items
-        .where((item) => item.rank.trim().isEmpty)
-        .length;
-    final invalidCount = _items.where((item) => !item.isValid).length;
+    final items = [for (final row in _rows) row.draft];
+    final unknownRankCount =
+        items.where((item) => item.rank.trim().isEmpty).length;
+    final invalidCount = items.where((item) => !item.isValid).length;
     final seenKeys = existingPersonnel
         .map(
           (person) => personnelImportKey(
@@ -149,6 +152,7 @@ class _BulkPersonnelImportDialogState
         )
         .toSet();
     final existingKeys = Set<String>.of(seenKeys);
+
     bool needsDecision(PersonnelImportDraft item) {
       if (item.skip ||
           item.allowDuplicate ||
@@ -168,9 +172,9 @@ class _BulkPersonnelImportDialogState
               ));
     }
 
-    final identityDecisionCount = _items.where(needsDecision).length;
+    final identityDecisionCount = items.where(needsDecision).length;
     final duplicateIndexes = <int>{};
-    for (final entry in _items.asMap().entries) {
+    for (final entry in items.asMap().entries) {
       if (!entry.value.skip &&
           !entry.value.allowDuplicate &&
           entry.value.existingPersonnelId == null &&
@@ -215,9 +219,7 @@ class _BulkPersonnelImportDialogState
                       hintText: context.l10n.bulkPersonnelSampleHint,
                       alignLabelWithHint: true,
                     ),
-                    onChanged: (_) {
-                      setState(() => _previewReady = false);
-                    },
+                    onChanged: (_) => setState(() => _previewReady = false),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   DropdownButtonFormField<int?>(
@@ -244,6 +246,7 @@ class _BulkPersonnelImportDialogState
                     ],
                     onChanged: (value) => setState(() {
                       _selectedSquadId = value;
+                      _squadSyncVersion++;
                       final selectedSquad = squads
                           .where((squad) => squad.id == value)
                           .firstOrNull;
@@ -252,12 +255,15 @@ class _BulkPersonnelImportDialogState
                           : MilitaryStructureHelper.getBolukName(
                               selectedSquad.timAdi,
                             );
-                      _items = [
-                        for (final item in _items)
-                          item.copyWith(
-                            squadId: value,
-                            clearSquad: value == null,
-                            unit: unit,
+                      _rows = [
+                        for (final row in _rows)
+                          (
+                            id: row.id,
+                            draft: row.draft.copyWith(
+                              squadId: value,
+                              clearSquad: value == null,
+                              unit: unit,
+                            ),
                           ),
                       ];
                     }),
@@ -265,15 +271,18 @@ class _BulkPersonnelImportDialogState
                   if (_previewReady) ...[
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      context.l10n.bulkPersonnelCountFound(_items.length),
-                      style: Theme.of(context).textTheme.titleMedium
+                      context.l10n.bulkPersonnelCountFound(_rows.length),
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     if (unknownRankCount > 0)
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
-                          context.l10n.bulkPersonnelUnknownRankCount(unknownRankCount),
+                          context.l10n
+                              .bulkPersonnelUnknownRankCount(unknownRankCount),
                           style: TextStyle(color: context.pendingColor),
                         ),
                       ),
@@ -291,211 +300,40 @@ class _BulkPersonnelImportDialogState
                       Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.sm),
                         child: Text(
-                          context.l10n.bulkPersonnelDuplicatesSkipped(duplicateIndexes.length),
+                          context.l10n.bulkPersonnelDuplicatesSkipped(
+                            duplicateIndexes.length,
+                          ),
                           style: TextStyle(color: context.pendingColor),
                         ),
                       ),
                     const SizedBox(height: AppSpacing.sm),
-                    ..._items.asMap().entries.map(
-                      (entry) => Card(
-                        key: Key('bulk-personnel-preview-${entry.key}'),
-                        child: ExpansionTile(
-                          initiallyExpanded:
-                              !entry.value.isValid ||
-                              needsDecision(entry.value),
-                          title: Text(
-                            entry.value.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: Text(
-                            needsDecision(entry.value)
-                                ? context.l10n.bulkPersonnelNeedsIdentityDecision
-                                : duplicateIndexes.contains(entry.key)
-                                ? context.l10n.bulkPersonnelDuplicateWillSkip
-                                : entry.value.rank.isEmpty
-                                ? context.l10n.bulkPersonnelRankRequired
-                                : entry.value.rank,
-                          ),
-                          trailing: IconButton(
-                            tooltip: context.l10n.bulkPersonnelRemoveTooltip,
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => setState(() {
-                              _items = List.of(_items)..removeAt(entry.key);
-                            }),
-                          ),
-                          childrenPadding: const EdgeInsets.fromLTRB(
-                            AppSpacing.cardPadding,
-                            0,
-                            AppSpacing.cardPadding,
-                            AppSpacing.cardPadding,
-                          ),
-                          children: [
-                            if (_matchingPeople(
-                              entry.value,
-                              existingPersonnel,
-                            ).isNotEmpty)
-                              DropdownButtonFormField<String>(
-                                key: Key(
-                                  'bulk-personnel-identity-${entry.key}',
-                                ),
-                                initialValue:
-                                    entry.value.existingPersonnelId != null
-                                    ? 'update:${entry.value.existingPersonnelId}'
-                                    : entry.value.allowDuplicate
-                                    ? 'new'
-                                    : entry.value.skip
-                                    ? 'skip'
-                                    : 'auto',
-                                isExpanded: true,
-                                decoration: InputDecoration(
-                                  labelText: context.l10n.bulkPersonnelIdentityDecisionLabel,
-                                ),
-                                items: [
-                                  DropdownMenuItem(
-                                    value: 'auto',
-                                    child: Text(
-                                      context.l10n.bulkPersonnelDecisionAuto,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'new',
-                                    child: Text(context.l10n.bulkPersonnelDecisionNew),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'skip',
-                                    child: Text(context.l10n.bulkPersonnelDecisionSkip),
-                                  ),
-                                  ..._matchingPeople(
-                                    entry.value,
-                                    existingPersonnel,
-                                  ).map(
-                                    (p) => DropdownMenuItem(
-                                      value: 'update:${p.id}',
-                                      child: Text(
-                                        context.l10n.bulkPersonnelDecisionUpdate(
-                                          p.id,
-                                          p.rutbe,
-                                          p.birlik,
-                                          p.aktif ? '' : context.l10n.bulkPersonnelPassiveSuffix,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                                onChanged: _saving
-                                    ? null
-                                    : (value) {
-                                        if (value == null) return;
-                                        _updateItem(
-                                          entry.key,
-                                          entry.value.copyWith(
-                                            existingPersonnelId:
-                                                value.startsWith('update:')
-                                                ? int.parse(value.substring(7))
-                                                : null,
-                                            clearIdentity: !value.startsWith(
-                                              'update:',
-                                            ),
-                                            allowDuplicate: value == 'new',
-                                            skip: value == 'skip',
-                                          ),
-                                        );
-                                      },
-                              ),
-                            TextFormField(
-                              key: Key('bulk-personnel-name-${entry.key}'),
-                              initialValue: entry.value.name,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.bulkPersonnelNameLabel,
-                              ),
-                              onChanged: (value) => _updateItem(
-                                entry.key,
-                                entry.value.copyWith(name: value),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            DropdownButtonFormField<String>(
-                              menuMaxHeight: modernDropdownMenuMaxHeight(
-                                context,
-                              ),
-                              borderRadius: modernDropdownBorderRadius,
-                              dropdownColor: modernDropdownColor(context),
-                              key: Key('bulk-personnel-rank-${entry.key}'),
-                              initialValue: entry.value.rank.isEmpty
-                                  ? null
-                                  : entry.value.rank,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.bulkPersonnelRankLabel,
-                              ),
-                              items: kAskeriRutbeler
-                                  .map(
-                                    (rank) => DropdownMenuItem(
-                                      value: rank,
-                                      child: Text(rank),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  _updateItem(
-                                    entry.key,
-                                    entry.value.copyWith(rank: value),
-                                  );
-                                }
-                              },
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            TextFormField(
-                              key: Key('bulk-personnel-unit-${entry.key}'),
-                              initialValue: entry.value.unit,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.bulkPersonnelUnitLabel,
-                              ),
-                              onChanged: (value) => _updateItem(
-                                entry.key,
-                                entry.value.copyWith(unit: value),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            DropdownButtonFormField<int?>(
-                              menuMaxHeight: modernDropdownMenuMaxHeight(
-                                context,
-                              ),
-                              borderRadius: modernDropdownBorderRadius,
-                              dropdownColor: modernDropdownColor(context),
-                              key: Key('bulk-personnel-squad-${entry.key}'),
-                              initialValue: entry.value.squadId,
-                              isExpanded: true,
-                              decoration: InputDecoration(
-                                labelText: context.l10n.bulkPersonnelSquadLabel,
-                              ),
-                              items: [
-                                DropdownMenuItem<int?>(
-                                  value: null,
-                                  child: Text(context.l10n.bulkPersonnelOutsideSquad),
-                                ),
-                                ...squads.map(
-                                  (squad) => DropdownMenuItem<int?>(
-                                    value: squad.id,
-                                    child: Text(squad.timAdi),
-                                  ),
-                                ),
-                              ],
-                              onChanged: (value) => _updateItem(
-                                entry.key,
-                                entry.value.copyWith(
-                                  squadId: value,
-                                  clearSquad: value == null,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                    for (var i = 0; i < _rows.length; i++)
+                      BulkPersonnelPreviewCard(
+                        key: ValueKey('bulk-personnel-card-${_rows[i].id}'),
+                        index: i,
+                        rowId: _rows[i].id,
+                        squadSyncVersion: _squadSyncVersion,
+                        item: _rows[i].draft,
+                        squads: squads,
+                        matchingPeople:
+                            _matchingPeople(_rows[i].draft, existingPersonnel),
+                        needsDecision: needsDecision(_rows[i].draft),
+                        isDuplicate: duplicateIndexes.contains(i),
+                        isExpanded: _expandedRowIds.contains(_rows[i].id),
+                        saving: _saving,
+                        onExpansionChanged: (expanded) => setState(() {
+                          if (expanded) {
+                            _expandedRowIds.add(_rows[i].id);
+                          } else {
+                            _expandedRowIds.remove(_rows[i].id);
+                          }
+                        }),
+                        onRemove: () => setState(() {
+                          _expandedRowIds.remove(_rows[i].id);
+                          _rows = List.of(_rows)..removeAt(i);
+                        }),
+                        onChanged: (updated) => _updateItem(i, updated),
                       ),
-                    ),
                   ],
                 ],
               ),
@@ -516,8 +354,7 @@ class _BulkPersonnelImportDialogState
             else
               FilledButton.icon(
                 key: const Key('bulk-personnel-save-button'),
-                onPressed:
-                    _items.isEmpty ||
+                onPressed: _rows.isEmpty ||
                         invalidCount > 0 ||
                         identityDecisionCount > 0 ||
                         _saving

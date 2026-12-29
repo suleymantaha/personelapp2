@@ -47,7 +47,6 @@ class AppColors {
   static const Color approvedGreen = Color(0xFF2E7D32);
   static const Color pendingYellow = Color(0xFFF57F17);
   static const Color rejectedRed = Color(0xFFC62828);
-  static const Color leaveGrey = Color(0xFF616161);
 
   // Uyarı & Bildirim Arka Planları
   static const Color warningBackgroundLight = Color(0xFFFFEBEE);

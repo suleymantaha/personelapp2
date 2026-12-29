@@ -1,10 +1,11 @@
+import '../../activity/domain/conflict_checker.dart';
 import '../../analytics/domain/team_analytics.dart';
 
 const watchDuties = <String, String>{
-  'MEBS NÖB.': 'MEBS',
-  'GARAJ NÖB.': 'GARAJ',
-  'TTZA NÖB.': 'TTZA',
-  'NÖB. SB.': 'NÖB. SB.',
+  DutyOrLeaveType.mebsNob: 'MEBS',
+  DutyOrLeaveType.garajNob: 'GARAJ',
+  DutyOrLeaveType.ttzaNob: 'TTZA',
+  DutyOrLeaveType.nobSb: DutyOrLeaveType.nobSb,
 };
 
 class WatchRecord {

@@ -107,9 +107,10 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
     }
     final reports = await db.select(db.raporKayitTable).get();
     for (final report in reports) {
-      var day = DateTime.parse(report.raporBaslangic);
-      final last = DateTime.parse(report.raporBitis);
-      while (!day.isAfter(last)) {
+      var day = DateTime.tryParse(report.raporBaslangic);
+      final last = DateTime.tryParse(report.raporBitis);
+      if (day == null || last == null || day.isAfter(last)) continue;
+      while (!day!.isAfter(last)) {
         final date = '${day.year.toString().padLeft(4, '0')}-'
             '${day.month.toString().padLeft(2, '0')}-'
             '${day.day.toString().padLeft(2, '0')}';
@@ -433,6 +434,4 @@ extension ActivityRepositoryConflictOperations on ActivityRepository {
       return deleted;
     });
   }
-
-  /// Update assignment duty type, note, and status
 }

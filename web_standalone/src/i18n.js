@@ -12,11 +12,6 @@ window.NizamI18n = (() => {
     "3'üncü Bl. K.H", '9-B Timi', '10-B Timi', '11-B Timi', '12-B Timi', 'METİ Timi',
   ];
 
-  const COMMON_UNITS = [
-    "1'inci Bl.", "2'nci Bl.", "3'üncü Bl.",
-    "1'inci Bl. K.H", "2'nci Bl. K.H", "3'üncü Bl. K.H", 'K.H',
-  ];
-
   const DUTY_TYPES = [
     { key: 'HEYBET KOMUTANI', short: 'HEY', light: '#4F46E5', dark: '#6366F1', twoDay: false, op: true, adminOnly: true },
     { key: 'NÖB. SB.', short: 'N.SB', light: '#DC2626', dark: '#EF4444', twoDay: true, op: true, adminOnly: true },
@@ -43,14 +38,15 @@ window.NizamI18n = (() => {
   const WATCH_DUTIES = ['NÖB. SB.', 'MEBS NÖB.', 'GARAJ NÖB.', 'TTZA NÖB.'];
 
   const OFFICIAL = {
-    unitName: 'KOVANCILAR JÖH TB.K.LIĞI',
-    defaultMemberUnit: 'J.Komd.Öz.Hrk.Tb.Klığı',
-    defaultActivityName: 'HEYBET TEPE PUSU FAALİYETİ',
-    temgundrapUnitTitle: 'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI',
-    temgundrapIssuingUnit: 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.HRK.K.LIĞI',
+    unitName: '[BİRLİK ADI]',
+    defaultMemberUnit: '[ALT BİRLİK ADI]',
+    defaultUnitFallback: 'Asayiş Timi',
+    defaultActivityName: 'GÜNLÜK FAALİYET',
+    temgundrapUnitTitle: '[BİRLİK KOMUTANLIĞI]',
+    temgundrapIssuingUnit: '[İL / ÜST KOMUTANLIK]\n[BİRLİK KOMUTANLIĞI]',
     defaultSigners: [
-      { title: 'TANZİM EDEN', name: 'İhsan DAĞLI', rank: 'J.Asb.Kd.Bçvş.', role: 'Eğt.Hrk. ve İsth.Ks.A' },
-      { title: 'TASDİK EDEN', name: 'Serdar YILDIZ', rank: 'J.Yb.', role: 'J.Komd.Öz.Hrk.Tb.K.' },
+      { title: 'TANZİM EDEN', name: '[AD SOYAD]', rank: '[RÜTBE]', role: '[GÖREV UNVANI]' },
+      { title: 'TASDİK EDEN', name: '[AD SOYAD]', rank: '[RÜTBE]', role: '[BİRLİK KOMUTANI]' },
     ],
     defaultDailyGroups: [
       { id: 'heybet', name: 'Heybet', include: ['HEYBET'], exclude: ['AKŞAM', 'GECE'] },
@@ -70,6 +66,11 @@ window.NizamI18n = (() => {
     'HAZIR KITA', 'ASAYİŞ', 'ARAMA / TARAMA', 'KORUMA', 'NAKİL EMNİYETİ', 'EĞİTİM / TATBİKAT',
   ];
 
+  const TITLE_DUTY_TYPES = [
+    'PUSU', 'KEŞİF', 'PUSU / KEŞİF', 'DEVRİYE', 'ARAMA / TARAMA', 'YOL EMNİYETİ',
+    'KONTROL NOKTASI', 'HAZIR KITA', 'NÖBET', 'KORUMA', 'ASAYİŞ',
+  ];
+
   const TEMGUNDRAP_VEHICLES = [
     'KİRPİ-II', 'COBRA-II', 'EJDER YALÇIN', 'VURAN', 'URAL', 'SHORTLAND',
     'FORD RANGER', 'TOYOTA HILUX', 'MİNİBÜS', 'OTOBÜS', 'KAMYONET',
@@ -87,6 +88,7 @@ window.NizamI18n = (() => {
   const SUITE = {
     windowName: 'nizam_app',
     themeKey: 'birlik_suite_theme',
+    portalLegacyThemeKey: 'birlik_portal_theme_v2',
     legacyThemeKey: 'nizam_standalone_theme',
     themes: [
       { id: 'obsidian', label: 'Obsidyen Koyu', mode: 'dark', sw: 'linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)' },
@@ -94,11 +96,7 @@ window.NizamI18n = (() => {
       { id: 'light', label: 'Safir Açık', mode: 'light', sw: 'linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)' },
       { id: 'warm', label: 'Sıcak Kağıt', mode: 'light', sw: 'linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)' },
     ],
-    links: [
-      { id: 'hub', label: 'Ana Menü', href: './Ana_Menu.html', target: 'birlik_ana_menu' },
-      { id: 'ops', label: 'TEMGÜNDRAP', href: './TEMGUNDRAP.html', target: 'temgundrap' },
-      { id: 'doc', label: 'Tutanak', href: './Matbu_Studio.html', target: 'matbu_studio' },
-    ],
+    adminRoleLabel: 'Yönetici',
     backupFresh: 'Yedek Güncel',
     backupTake: 'Yedek Al',
     settingsTitle: 'Ayarlar',
@@ -109,6 +107,10 @@ window.NizamI18n = (() => {
     backupInvalidJson: 'Geçersiz JSON dosyası.',
     backupInvalidFormat: 'Desteklenmeyen yedek formatı (nizam-full-backup v2 gerekli).',
     backupChecksumError: 'Yedek doğrulama özeti (SHA-256) uyuşmuyor; dosya bozulmuş olabilir.',
+    backupInvalidSchema: 'Yedek içeriğinde geçersiz tablo, kimlik veya tarih verisi bulundu.',
+    storageQuotaError: 'Tarayıcı depolama alanına yazılamadı (kota dolu veya erişim engelli). Lütfen .nizam yedeği alın.',
+    corruptStorageRescued: 'Bozuk yerel veritabanı tespit edildi; kurtarma kopyası ayrıldı ve sistem güvenli açıldı.',
+    reportConflict: 'Raporlu ({from} - {to})',
     saved: 'Kaydedildi.',
     deleted: 'Silindi.',
     copied: 'Panoya kopyalandı.',
@@ -130,8 +132,8 @@ window.NizamI18n = (() => {
   };
 
   return {
-    RANKS, DEFAULT_SQUADS, COMMON_UNITS, DUTY_TYPES, ACTIVITY_TEMPLATES, TIME_PRESETS,
-    WATCH_DUTIES, OFFICIAL, TEMGUNDRAP_AREAS, TEMGUNDRAP_PURPOSES, TEMGUNDRAP_VEHICLES,
+    RANKS, DEFAULT_SQUADS, DUTY_TYPES, ACTIVITY_TEMPLATES, TIME_PRESETS,
+    WATCH_DUTIES, OFFICIAL, TEMGUNDRAP_AREAS, TEMGUNDRAP_PURPOSES, TITLE_DUTY_TYPES, TEMGUNDRAP_VEHICLES,
     TEAM_COLORS_LIGHT, TEAM_COLORS_DARK, MONTHS_TR, DAYS_SHORT, SUITE, msg, DATE_PICKER,
   };
 })();

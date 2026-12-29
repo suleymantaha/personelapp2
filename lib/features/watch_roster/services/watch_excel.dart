@@ -1,13 +1,19 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:archive/archive.dart';
 import 'package:excel/excel.dart';
 import 'package:personelapp2/core/theme/document_palette.dart';
-// ignore: depend_on_referenced_packages
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'package:xml/xml.dart';
 
 import 'watch_export_data.dart';
+
+const _maxCalendarChunkLines = 18;
+const _maxCalendarLineRunes = 18;
+const _calendarLineHeightPt = 18.0;
+const _calendarRowPaddingPt = 12.0;
 
 /// Builds an offline workbook with a monthly calendar and all assignments.
 Uint8List generateWatchExcel(WatchExportData data) {
@@ -78,7 +84,9 @@ Uint8List generateWatchExcel(WatchExportData data) {
     // One repeated day heading plus at most 18 body lines stays below Excel's
     // 409.5 pt row limit, even for weeks with many assignments.
     final chunks = days.fold<int>(1, (count, lines) {
-      final needed = (lines.length - 1 + 17) ~/ 18;
+      final needed =
+          (lines.length - 1 + _maxCalendarChunkLines - 1) ~/
+              _maxCalendarChunkLines;
       return needed > count ? needed : count;
     });
     for (var chunk = 0; chunk < chunks; chunk++) {
@@ -87,13 +95,18 @@ Uint8List generateWatchExcel(WatchExportData data) {
         final lines = days[day];
         final content = [
           lines.first,
-          ...lines.skip(1 + chunk * 18).take(18),
+          ...lines
+              .skip(1 + chunk * _maxCalendarChunkLines)
+              .take(_maxCalendarChunkLines),
         ];
         if (content.length > heightLines) heightLines = content.length;
         write(calendar, day, calendarRow, content.join('\n'),
             week[day].contains('*') ? marked : normal);
       }
-      calendar.setRowHeight(calendarRow++, heightLines * 18.0 + 12);
+      calendar.setRowHeight(
+        calendarRow++,
+        heightLines * _calendarLineHeightPt + _calendarRowPaddingPt,
+      );
     }
   }
 
@@ -109,7 +122,13 @@ Uint8List generateWatchExcel(WatchExportData data) {
       write(details, column, row + 4, data.rows[row][column], normal);
     }
   }
-  return _addDetailFilter(workbook.encode()!, data);
+  final encoded = workbook.encode();
+  if (encoded == null) {
+    throw StateError(
+      lookupAppLocalizations(const Locale('tr')).watchExcelEncodeError,
+    );
+  }
+  return _addDetailFilter(encoded, data);
 }
 
 List<String> _calendarLines(String text) {
@@ -117,8 +136,9 @@ List<String> _calendarLines(String text) {
   for (final line in text.split('\n')) {
     var remaining = line;
     // Reserve room for wide uppercase letters in the 22-character columns.
-    while (remaining.runes.length > 18) {
-      final prefix = String.fromCharCodes(remaining.runes.take(18));
+    while (remaining.runes.length > _maxCalendarLineRunes) {
+      final prefix =
+          String.fromCharCodes(remaining.runes.take(_maxCalendarLineRunes));
       final space = prefix.lastIndexOf(' ');
       final end = space > 0 ? space : prefix.length;
       result.add(remaining.substring(0, end));
@@ -155,5 +175,11 @@ Uint8List _addDetailFilter(List<int> bytes, WatchExportData data) {
       ]));
   final filtered = utf8.encode(document.toXmlString());
   archive.addFile(ArchiveFile(path, filtered.length, filtered));
-  return Uint8List.fromList(ZipEncoder().encode(archive)!);
+  final reencoded = ZipEncoder().encode(archive);
+  if (reencoded == null) {
+    throw StateError(
+      lookupAppLocalizations(const Locale('tr')).watchExcelArchiveEncodeError,
+    );
+  }
+  return Uint8List.fromList(reencoded);
 }

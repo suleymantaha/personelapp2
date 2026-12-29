@@ -15,8 +15,11 @@ String formatExportFileName({
 
   // Strip leading/trailing underscores
   cleanTitle = cleanTitle.replaceAll(RegExp(r'^_+|_+$'), '');
+  if (cleanTitle.isEmpty) {
+    cleanTitle = 'export';
+  }
 
-  var cleanDate = date
+  final cleanDate = date
       .trim()
       .replaceAll(RegExp(r'[\\/:*?"<>|\r\n\t]'), '-')
       .replaceAll(RegExp(r'\s+'), '_');

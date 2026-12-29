@@ -1,11 +1,11 @@
-import 'package:personelapp2/core/theme/visual_palette.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
-import 'package:personelapp2/core/utils/duty_abbreviation_mapper.dart';
+import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'package:personelapp2/features/matrix/domain/team_duty_analytics_dto.dart';
 
+import 'team_duty_calendar_day_tile.dart';
 import 'team_duty_calendar_summary.dart';
 import 'team_duty_day_details.dart';
 
@@ -55,24 +55,12 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
     }
   }
 
-  String _dutyLabel(BuildContext context, TeamDayDutyDto day) {
-    if (day.gorevGruplari.isEmpty) return day.gorevKodu;
-    if (day.gorevGruplari.length > 1) {
-      return context.l10n.matrixGroupCountLabel(day.gorevGruplari.length);
-    }
-    return DutyAbbreviationMapper.getAbbreviation(
-      day.gorevGruplari.first.gorev,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final monthName = _monthName(widget.calendarData.ay);
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final daysInMonth =
         DateTime(widget.calendarData.yil, widget.calendarData.ay + 1, 0).day;
-    // DateTime.weekday: Monday = 1. The calendar starts on Monday.
     final leadingDays =
         DateTime(widget.calendarData.yil, widget.calendarData.ay).weekday - 1;
     final cellCount = ((leadingDays + daysInMonth + 6) ~/ 7) * 7;
@@ -110,8 +98,11 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
                     color: context.accentOrOlive.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.calendar_month_rounded,
-                      size: 21, color: context.accentOrOlive),
+                  child: Icon(
+                    Icons.calendar_month_rounded,
+                    size: 21,
+                    color: context.accentOrOlive,
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -120,7 +111,8 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
                     children: [
                       Text(
                         context.l10n.matrixTeamDutyCalendarTitle(
-                            widget.calendarData.timAdi),
+                          widget.calendarData.timAdi,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
@@ -210,98 +202,14 @@ class _TeamDutyCalendarModalState extends State<TeamDutyCalendarModal> {
                             return const SizedBox.shrink();
                           }
                           final day = daysByNumber[dayNumber];
-                          final hasDuty =
-                              day != null && day.gorevKodu.isNotEmpty;
-                          final selected = dayNumber == _selectedDayIndex;
-                          final color = hasDuty
-                              ? DutyAbbreviationMapper.getTextColor(
-                                  day.gorevTamAdi,
-                                  isDark: isDark,
-                                )
-                              : context.textSecondary;
-                          final background = hasDuty
-                              ? day.gorevGruplari.length > 1
-                                  ? context.colorScheme.surfaceContainerHigh
-                                  : DutyAbbreviationMapper.getBadgeBgColor(
-                                      day.gorevTamAdi,
-                                      isDark: isDark,
-                                    )
-                              : context.colorScheme.surfaceContainer;
-                          return Semantics(
-                            button: day != null,
-                            label: '$dayNumber $monthName${hasDuty ? ', ${day.gorevTamAdi}' : ''}',
-                            child: Material(
-                              key: ValueKey('team-calendar-tile-$dayNumber'),
-                              color: selected
-                                  ? context.accentOrOlive.withValues(alpha: 0.24)
-                                  : background,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                                side: BorderSide(
-                                  color: selected
-                                      ? context.accentOrOlive
-                                      : (hasDuty
-                                          ? color.withValues(alpha: 0.4)
-                                          : context.cardBorderColor),
-                                  width: selected ? 2 : 1,
-                                ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                key: ValueKey('team-calendar-day-$dayNumber'),
-                                onTap: day == null
-                                    ? null
-                                    : () => _showDay(context, day, monthName),
-                                child: Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      '$dayNumber',
-                                      style: theme.textTheme.bodySmall?.copyWith(
-                                        fontWeight: FontWeight.w800,
-                                        fontSize: 12,
-                                        color: context.textPrimary,
-                                      ),
-                                    ),
-                                    if (hasDuty) ...[
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        _dutyLabel(context, day),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: color,
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 9,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${day.gorevliPersonelAdlari.length}',
-                                        style: TextStyle(
-                                          color: color,
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 9,
-                                        ),
-                                      ),
-                                    ] else
-                                      Text(
-                                        '–',
-                                        style: TextStyle(
-                                          color: context.textSecondary,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                  ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                          return TeamDutyCalendarDayTile(
+                            dayNumber: dayNumber,
+                            monthName: monthName,
+                            day: day,
+                            selected: dayNumber == _selectedDayIndex,
+                            onTap: day == null
+                                ? null
+                                : () => _showDay(context, day, monthName),
                           );
                         },
                       );

@@ -7,6 +7,8 @@ import 'package:personelapp2/features/dashboard/data/dashboard_overview_loader.d
 import 'package:personelapp2/features/dashboard/domain/dashboard_overview_models.dart';
 
 /// Clock provider for deterministic date testing in dashboard widgets.
+/// Invalidated on app resume so Today/Tomorrow refresh cleanly across midnight
+/// while remaining overridable in tests.
 final dashboardClockProvider = Provider<DateTime>((ref) => DateTime.now());
 
 /// Bumped after backup/copy operations to refresh live dashboard telemetry.
@@ -15,6 +17,15 @@ final dashboardRefreshTickProvider = StateProvider<int>((ref) => 0);
 /// Tracks the fingerprint of a clipboard roster banner dismissed by the user.
 final dismissedClipboardFingerprintProvider =
     StateProvider<String?>((ref) => null);
+
+const int kDashboardClipboardMinChars = 24;
+const int kDashboardClipboardMinLines = 3;
+const Duration kDashboardReloadDebounce = Duration(milliseconds: 150);
+
+final RegExp _clipboardRosterPattern = RegExp(
+  r'(HEYBET|MET[İI]|HAZIR\s*KITA|N[ÖO]B|G[ÜU]L[ÜU][ŞS]K[ÜU]R|UZM|ASB|T[İI]M|\d{1,2}\.\d{1,2}\.\d{2,4})',
+  caseSensitive: false,
+);
 
 bool _isTestEnvironment() {
   final binding = WidgetsBinding.instance.runtimeType.toString();
@@ -56,6 +67,7 @@ final dashboardOverviewProvider =
 
   final controller = StreamController<DashboardOverviewData>();
   final subs = <StreamSubscription<Object?>>[];
+  Timer? debounceTimer;
   var loadSeq = 0;
 
   Future<void> emitLatest() async {
@@ -77,16 +89,24 @@ final dashboardOverviewProvider =
     }
   }
 
+  void scheduleEmit() {
+    debounceTimer?.cancel();
+    debounceTimer = Timer(kDashboardReloadDebounce, () {
+      unawaited(emitLatest());
+    });
+  }
+
   unawaited(emitLatest());
-  subs.add(db.select(db.gunlukFaaliyetTable).watch().listen((_) => emitLatest()));
+  subs.add(db.select(db.gunlukFaaliyetTable).watch().listen((_) => scheduleEmit()));
   subs.add(
-    db.select(db.faaliyetPersonelAtamaTable).watch().listen((_) => emitLatest()),
+    db.select(db.faaliyetPersonelAtamaTable).watch().listen((_) => scheduleEmit()),
   );
-  subs.add(db.select(db.personelTable).watch().listen((_) => emitLatest()));
-  subs.add(db.select(db.timTable).watch().listen((_) => emitLatest()));
-  subs.add(db.select(db.raporKayitTable).watch().listen((_) => emitLatest()));
+  subs.add(db.select(db.personelTable).watch().listen((_) => scheduleEmit()));
+  subs.add(db.select(db.timTable).watch().listen((_) => scheduleEmit()));
+  subs.add(db.select(db.raporKayitTable).watch().listen((_) => scheduleEmit()));
 
   ref.onDispose(() {
+    debounceTimer?.cancel();
     for (final sub in subs) {
       unawaited(sub.cancel());
     }
@@ -105,19 +125,14 @@ final dashboardClipboardHintProvider =
   try {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final raw = data?.text?.trim() ?? '';
-    if (raw.length < 24) return null;
+    if (raw.length < kDashboardClipboardMinChars) return null;
     final lines = raw
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trim())
         .where((l) => l.isNotEmpty)
         .toList();
-    if (lines.length < 3) return null;
-    final looksLikeRoster = lines.any(
-      (l) => RegExp(
-        r'(HEYBET|MET[İI]|HAZIR\s*KITA|N[ÖO]B|G[ÜU]L[ÜU][ŞS]K[ÜU]R|UZM|ASB|T[İI]M|\d{1,2}\.\d{1,2}\.\d{2,4})',
-        caseSensitive: false,
-      ).hasMatch(l),
-    );
+    if (lines.length < kDashboardClipboardMinLines) return null;
+    final looksLikeRoster = lines.any(_clipboardRosterPattern.hasMatch);
     if (!looksLikeRoster) return null;
     final fingerprint = '${raw.length}:${lines.first}:${lines.last}';
     if (ref.watch(dismissedClipboardFingerprintProvider) == fingerprint) {

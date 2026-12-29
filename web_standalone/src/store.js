@@ -1,11 +1,27 @@
-// Nizam Standalone v2 — Persistent Local Store (100% .nizam v2 schema & preferences parity)
+// Nizam Standalone v2 — Persistent Local Store Core (Persistence, Batching, Personnel & Squad CRUD)
 window.NizamStore = (() => {
   const STORAGE_KEY = 'nizam_standalone_state_v2';
   const LEGACY_KEY = 'nizam_standalone_state_v1';
+  const CORRUPT_KEY = 'nizam_standalone_state_v2_corrupt';
   const I18N = window.NizamI18n;
   const DOM = window.NizamDomain;
 
+  const TABLE_TO_SEQ = {
+    users: 'kullanici_table',
+    squads: 'tim_table',
+    personnel: 'personel_table',
+    activities: 'gunluk_faaliyet_table',
+    assignments: 'faaliyet_personel_atama_table',
+    reports: 'rapor_kayit_table',
+    membershipHistory: 'tim_uyelik_gecmisi_table',
+    aliases: 'personel_isim_takma_ad_table',
+    bulkImportHistory: 'toplu_aktarim_gecmisi_table',
+    taskTeamRepairAudit: 'task_team_repair_audit',
+  };
+
   let state = null;
+  let batchDepth = 0;
+  let batchDirty = false;
   const listeners = new Set();
 
   function createInitialState() {
@@ -38,45 +54,113 @@ window.NizamStore = (() => {
   const isPlainObject = (item) => Boolean(item && typeof item === 'object' && !Array.isArray(item));
   const cleanObjectArray = (arr) => (Array.isArray(arr) ? arr.filter(isPlainObject) : []);
 
-  function load() {
+  function parseStateRaw(raw) {
+    if (!raw || typeof raw !== 'string') return null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && isPlainObject(parsed.tables) && Array.isArray(parsed.tables.personnel)) {
-          state = parsed;
-          if (!isPlainObject(state.preferences)) {
-            state.preferences = {};
-          }
-          for (const k of ['users', 'squads', 'personnel', 'activities', 'assignments', 'reports', 'membershipHistory', 'aliases', 'bulkImportHistory']) {
-            state.tables[k] = cleanObjectArray(state.tables[k]);
-          }
-          state.taskTeamRepairAudit = cleanObjectArray(state.taskTeamRepairAudit);
-          if (!isPlainObject(state.sqliteSequences)) {
-            state.sqliteSequences = {};
-          }
-          return state;
+      const parsed = JSON.parse(raw);
+      if (parsed && isPlainObject(parsed.tables) && Array.isArray(parsed.tables.personnel)) {
+        if (!isPlainObject(parsed.preferences)) parsed.preferences = {};
+        for (const k of ['users', 'squads', 'personnel', 'activities', 'assignments', 'reports', 'membershipHistory', 'aliases', 'bulkImportHistory']) {
+          parsed.tables[k] = cleanObjectArray(parsed.tables[k]);
         }
+        parsed.taskTeamRepairAudit = cleanObjectArray(parsed.taskTeamRepairAudit);
+        if (!isPlainObject(parsed.sqliteSequences)) parsed.sqliteSequences = {};
+        return parsed;
       }
     } catch (_) {}
+    return null;
+  }
+
+  function getCorruptBackup() {
+    try { return localStorage.getItem(CORRUPT_KEY); } catch (_) { return null; }
+  }
+
+  function clearCorruptBackup() {
+    try { localStorage.removeItem(CORRUPT_KEY); } catch (_) {}
+  }
+
+  function load() {
+    let rawV2 = null;
+    try { rawV2 = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    if (rawV2) {
+      const parsedV2 = parseStateRaw(rawV2);
+      if (parsedV2) {
+        state = parsedV2;
+        return state;
+      }
+      try { localStorage.setItem(CORRUPT_KEY, rawV2); } catch (_) {}
+    }
+
+    let rawV1 = null;
+    try { rawV1 = localStorage.getItem(LEGACY_KEY); } catch (_) {}
+    if (rawV1) {
+      const parsedV1 = parseStateRaw(rawV1);
+      if (parsedV1) {
+        state = parsedV1;
+        save();
+        return state;
+      }
+    }
+
     state = createInitialState();
     save();
     return state;
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    if (batchDepth > 0) {
+      batchDirty = true;
+      return true;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      if (typeof api.onStorageError === 'function') {
+        try { api.onStorageError(err); } catch (_) {}
+      }
+      return false;
+    }
     listeners.forEach((fn) => fn(state));
+    return true;
+  }
+
+  function withBatch(fn) {
+    batchDepth += 1;
+    let succeeded = false;
+    try {
+      fn();
+      succeeded = true;
+    } finally {
+      batchDepth -= 1;
+      if (!succeeded && batchDepth === 0) batchDirty = false;
+    }
+    if (succeeded && batchDepth === 0 && batchDirty) {
+      batchDirty = false;
+      return save();
+    }
+    return succeeded;
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
   function get() { return state || load(); }
 
   function nextId(tableKey) {
-    const list = get().tables[tableKey] || [];
+    const st = get();
+    const list = st.tables[tableKey] || [];
     let max = 0;
-    for (const r of list) if (r && typeof r.id === 'number' && r.id > max) max = r.id;
-    return max + 1;
+    for (const r of list) {
+      if (r && typeof r.id === 'number' && Number.isFinite(r.id) && r.id > max) max = r.id;
+    }
+    const seqKey = TABLE_TO_SEQ[tableKey];
+    if (seqKey && isPlainObject(st.sqliteSequences) && typeof st.sqliteSequences[seqKey] === 'number' && Number.isFinite(st.sqliteSequences[seqKey])) {
+      if (st.sqliteSequences[seqKey] > max) max = st.sqliteSequences[seqKey];
+    }
+    const next = max + 1;
+    if (seqKey) {
+      if (!isPlainObject(st.sqliteSequences)) st.sqliteSequences = {};
+      st.sqliteSequences[seqKey] = next;
+    }
+    return next;
   }
 
   function getActivePersonnel() {
@@ -92,11 +176,25 @@ window.NizamStore = (() => {
   }
 
   function replaceAll(newState) {
+    if (!isPlainObject(newState) || !isPlainObject(newState.tables) || !Array.isArray(newState.tables.personnel)) {
+      return false;
+    }
+    const prevState = state;
+    try {
+      const serialized = JSON.stringify(newState);
+      localStorage.setItem(STORAGE_KEY, serialized);
+    } catch (err) {
+      state = prevState;
+      if (typeof api.onStorageError === 'function') {
+        try { api.onStorageError(err); } catch (_) {}
+      }
+      return false;
+    }
     state = newState;
-    save();
+    listeners.forEach((fn) => fn(state));
+    return true;
   }
 
-  // Personnel CRUD
   function addPersonnel({ adSoyad, rutbe, birlik, telefon, timId }) {
     const st = get();
     const id = nextId('personnel');
@@ -106,7 +204,7 @@ window.NizamStore = (() => {
       id, sortOrder: null, aktif: true, isDemo: false,
       adSoyad: adSoyad.trim(),
       rutbe: DOM.normalizeRank(rutbe),
-      birlik: (birlik && birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : 'Asayiş Timi'),
+      birlik: (birlik && birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : I18N.OFFICIAL.defaultUnitFallback),
       telefon: telefon && telefon.trim() ? telefon.trim() : null,
       timId: timId ?? null,
       kayitTarihi: today,
@@ -123,13 +221,41 @@ window.NizamStore = (() => {
   function updatePersonnel(id, patch) {
     const st = get();
     const p = st.tables.personnel.find((x) => x.id === id);
-    if (!p) return null;
+    if (!p || !isPlainObject(patch)) return null;
     const oldTim = p.timId;
-    const nextPatch = { ...patch };
-    if (Object.prototype.hasOwnProperty.call(nextPatch, 'birlik')) {
+    const nextPatch = {};
+    if (Object.prototype.hasOwnProperty.call(patch, 'adSoyad')) {
+      const trimmed = String(patch.adSoyad ?? '').trim();
+      if (trimmed) nextPatch.adSoyad = trimmed;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'rutbe')) {
+      nextPatch.rutbe = DOM.normalizeRank(patch.rutbe);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'telefon')) {
+      const t = String(patch.telefon ?? '').trim();
+      nextPatch.telefon = t || null;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'timId')) {
+      nextPatch.timId = patch.timId ?? null;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'aktif')) {
+      nextPatch.aktif = Boolean(patch.aktif);
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'sortOrder')) {
+      if (patch.sortOrder == null || patch.sortOrder === '') nextPatch.sortOrder = null;
+      else {
+        const num = Number(patch.sortOrder);
+        nextPatch.sortOrder = Number.isFinite(num) ? num : null;
+      }
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'kayitTarihi') && DOM.isValidIsoDate(patch.kayitTarihi)) {
+      nextPatch.kayitTarihi = patch.kayitTarihi;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'birlik')) {
       const nextTimId = Object.prototype.hasOwnProperty.call(nextPatch, 'timId') ? nextPatch.timId : p.timId;
       const sq = nextTimId ? st.tables.squads.find((s) => s.id === nextTimId) : null;
-      nextPatch.birlik = (nextPatch.birlik && nextPatch.birlik.trim()) || (sq ? DOM.getBolukName(sq.timAdi) : 'Asayiş Timi');
+      const b = String(patch.birlik ?? '').trim();
+      nextPatch.birlik = b || (sq ? DOM.getBolukName(sq.timAdi) : I18N.OFFICIAL.defaultUnitFallback);
     }
     Object.assign(p, nextPatch);
     if (oldTim !== p.timId) {
@@ -158,10 +284,14 @@ window.NizamStore = (() => {
   }
 
   function addSquad(timAdi) {
+    const clean = String(timAdi || '').trim();
+    if (!clean) return null;
     const st = get();
+    const normNew = DOM.normalizeTr(clean);
+    if (st.tables.squads.some((s) => DOM.normalizeTr(s.timAdi) === normNew)) return null;
     const sq = {
       id: nextId('squads'), sortOrder: st.tables.squads.length,
-      timAdi: timAdi.trim(), timKomutaniId: null, olusturmaTarihi: new Date().toISOString(),
+      timAdi: clean, timKomutaniId: null, olusturmaTarihi: new Date().toISOString(),
     };
     st.tables.squads.push(sq);
     save();
@@ -183,246 +313,12 @@ window.NizamStore = (() => {
     save();
   }
 
-  // Activities & Assignments
-  function createActivityWithAssignments({ faaliyetAdi, tarih, items, mergeIntoId = null }) {
-    const st = get();
-    const sqMap = getSquadMap();
-    const pMap = getPersonMap();
-    let actId = mergeIntoId;
-    if (actId == null) {
-      actId = nextId('activities');
-      st.tables.activities.push({
-        id: actId, faaliyetAdi: faaliyetAdi.trim(), tarih,
-        olusturanKullanici: 'admin', olusturmaTarihi: new Date().toISOString(),
-      });
-    }
-    for (const it of items) {
-      const existing = st.tables.assignments.find((a) => a.faaliyetId === actId && a.personelId === it.personelId);
-      if (existing) {
-        existing.gorevVeyaIzin = it.gorevVeyaIzin;
-        existing.aciklama = it.aciklama ?? existing.aciklama;
-        existing.durum = it.durum || 'onaylandi';
-      } else {
-        const p = pMap.get(it.personelId);
-        const tid = it.gorevTimId !== undefined ? it.gorevTimId : (p?.timId ?? null);
-        st.tables.assignments.push({
-          id: nextId('assignments'), faaliyetId: actId, personelId: it.personelId,
-          gorevTimId: tid, gorevTimAdi: tid ? (sqMap.get(tid)?.timAdi ?? null) : null,
-          gorevVeyaIzin: it.gorevVeyaIzin || 'GÖREVLİ',
-          durum: it.durum || 'onaylandi',
-          aciklama: it.aciklama ?? null,
-        });
-      }
-    }
-    save();
-    return actId;
-  }
-
-  function updateActivity(actId, patch) {
-    const act = get().tables.activities.find((a) => a.id === actId);
-    if (!act) return;
-    Object.assign(act, patch);
-    save();
-  }
-
-  function copyActivityToDate(actId, targetDate) {
-    const st = get();
-    const act = st.tables.activities.find((a) => a.id === actId);
-    if (!act) return null;
-    const asgs = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum !== 'reddedildi');
-    return createActivityWithAssignments({
-      faaliyetAdi: act.faaliyetAdi, tarih: targetDate,
-      items: asgs.map((a) => ({
-        personelId: a.personelId, gorevTimId: a.gorevTimId,
-        gorevVeyaIzin: a.gorevVeyaIzin, aciklama: a.aciklama, durum: 'onaylandi',
-      })),
-    });
-  }
-
-  function deleteActivity(actId) {
-    const st = get();
-    st.tables.activities = st.tables.activities.filter((a) => a.id !== actId);
-    st.tables.assignments = st.tables.assignments.filter((a) => a.faaliyetId !== actId);
-    save();
-  }
-
-  function updateAssignment(asgId, patch) {
-    const a = get().tables.assignments.find((x) => x.id === asgId);
-    if (!a) return;
-    Object.assign(a, patch);
-    save();
-  }
-
-  function deleteAssignment(asgId) {
-    const st = get();
-    st.tables.assignments = st.tables.assignments.filter((a) => a.id !== asgId);
-    save();
-  }
-
-  function approveAllForActivity(actId) {
-    const st = get();
-    st.tables.assignments.forEach((a) => { if (a.faaliyetId === actId && a.durum === 'beklemede') a.durum = 'onaylandi'; });
-    save();
-  }
-
-  function learnAlias(rawName, personelId) {
-    const st = get();
-    const norm = DOM.normalizeTr(rawName);
-    if (!norm) return;
-    const ex = st.tables.aliases.find((x) => x.normalizeTakmaAd === norm);
-    if (ex) { ex.personelId = personelId; ex.gorunenTakmaAd = rawName; }
-    else st.tables.aliases.push({
-      id: nextId('aliases'), normalizeTakmaAd: norm, gorunenTakmaAd: rawName,
-      personelId, kayitTarihi: new Date().toISOString(),
-    });
-    save();
-  }
-
-  // Preferences helpers
-  function getPref(key, fallback = null) {
-    const v = get().preferences?.[key];
-    return v === undefined ? fallback : v;
-  }
-  function setPref(key, val) {
-    get().preferences[key] = val;
-    save();
-  }
-  function getJsonPref(key, fallback) {
-    try {
-      const raw = getPref(key);
-      if (typeof raw === 'string') return JSON.parse(raw);
-    } catch (_) {}
-    return fallback;
-  }
-  function setJsonPref(key, obj) { setPref(key, JSON.stringify(obj)); }
-
-  function getSigners() {
-    const raw = getJsonPref('roster_signers_v1', null);
-    const saved = Array.isArray(raw) ? raw : [];
-    return I18N.OFFICIAL.defaultSigners.map((def, i) => {
-      const item = saved[i] && typeof saved[i] === 'object' ? saved[i] : null;
-      return {
-        title: def.title,
-        name: (item && typeof item.name === 'string' && item.name) || def.name,
-        rank: (item && typeof item.rank === 'string' && item.rank) || def.rank,
-        role: (item && typeof item.role === 'string' && item.role) || def.role,
-      };
-    });
-  }
-
-  function saveSigners(list) {
-    setJsonPref('roster_signers_v1', list.map(({ name, rank, role }) => ({ name, rank, role })));
-  }
-
-  function getTemgundrapDocs() {
-    const docs = getJsonPref('temgundrap_documents_v1', []);
-    if (!Array.isArray(docs)) return [];
-    return docs
-      .filter((d) => d && typeof d === 'object' && !Array.isArray(d))
-      .map((d) => ({
-        ...d,
-        operations: Array.isArray(d.operations)
-          ? d.operations.filter((op) => op && typeof op === 'object' && !Array.isArray(op))
-          : [],
-      }));
-  }
-  function saveTemgundrapDocs(docs) { setJsonPref('temgundrap_documents_v1', docs); }
-
-  function getCardOrder(dateIso) {
-    const raw = getPref(`activity_card_order_${dateIso}`, null);
-    if (Array.isArray(raw)) return raw.map(Number).filter(Number.isFinite);
-    if (typeof raw === 'string') {
-      try {
-        const arr = JSON.parse(raw);
-        return Array.isArray(arr) ? arr.map(Number).filter(Number.isFinite) : [];
-      } catch (_) {}
-    }
-    return [];
-  }
-  function setCardOrder(dateIso, ids) { setPref(`activity_card_order_${dateIso}`, ids.map(String)); }
-
-  const SUITE_IDS = new Set((I18N.SUITE?.themes || []).map((t) => t.id));
-  const isSuiteDark = (id) => id === 'obsidian' || id === 'tactical';
-
-  function readStoredSuiteTheme() {
-    try {
-      if (typeof localStorage === 'undefined') return null;
-      const raw = localStorage.getItem(I18N.SUITE.themeKey) || localStorage.getItem(I18N.SUITE.legacyThemeKey);
-      if (raw && SUITE_IDS.has(raw)) return raw;
-    } catch (_) {}
-    return null;
-  }
-
-  function getSuiteTheme() {
-    const stored = readStoredSuiteTheme();
-    if (stored) return stored;
-    const domAttr = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
-    if (domAttr && SUITE_IDS.has(domAttr)) return domAttr;
-    return getPref('app_theme_mode', 'light') === 'dark' ? 'obsidian' : 'light';
-  }
-
-  function applyDomSuiteTheme(suiteId) {
-    if (typeof document === 'undefined') return;
-    document.documentElement?.setAttribute?.('data-theme', suiteId);
-    if (typeof document.querySelectorAll === 'function') {
-      document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
-        const active = btn.getAttribute('data-suite-sw') === suiteId;
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    }
-  }
-
-  function setSuiteTheme(suiteId, opts = {}) {
-    const safe = SUITE_IDS.has(suiteId) ? suiteId : 'obsidian';
-    const binary = isSuiteDark(safe) ? 'dark' : 'light';
-    if (opts.persistSuite !== false) {
-      try {
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem(I18N.SUITE.themeKey, safe);
-          localStorage.setItem(I18N.SUITE.legacyThemeKey, safe);
-        }
-      } catch (_) {}
-    }
-    if (opts.persistPref !== false && get().preferences?.app_theme_mode !== binary) {
-      setPref('app_theme_mode', binary);
-    } else if (get().preferences) {
-      get().preferences.app_theme_mode = binary;
-    }
-    applyDomSuiteTheme(safe);
-    return safe;
-  }
-
-  function syncFromSuiteStorage() {
-    const stored = readStoredSuiteTheme();
-    if (stored) {
-      const curDom = typeof document !== 'undefined' ? document.documentElement?.getAttribute?.('data-theme') : null;
-      const binary = isSuiteDark(stored) ? 'dark' : 'light';
-      const changed = curDom !== stored || getPref('app_theme_mode', 'light') !== binary;
-      setSuiteTheme(stored, { persistSuite: false });
-      return changed;
-    }
-    setSuiteTheme(getSuiteTheme(), { persistSuite: true });
-    return true;
-  }
-
-  function getTheme() { return isSuiteDark(getSuiteTheme()) ? 'dark' : 'light'; }
-  function setTheme(mode) {
-    if (SUITE_IDS.has(mode)) return setSuiteTheme(mode);
-    const cur = getSuiteTheme();
-    if (mode === 'dark') return setSuiteTheme(isSuiteDark(cur) ? cur : 'obsidian');
-    return setSuiteTheme(!isSuiteDark(cur) ? cur : 'light');
-  }
-
-  return {
-    load, get, save, subscribe, replaceAll, nextId,
+  const api = {
+    onStorageError: null,
+    load, get, save, withBatch, subscribe, replaceAll, nextId,
+    getCorruptBackup, clearCorruptBackup,
     getActivePersonnel, getSquadMap, getPersonMap,
     addPersonnel, updatePersonnel, deactivatePersonnel, addSquad, saveDisplayOrder,
-    createActivityWithAssignments, updateActivity, copyActivityToDate, deleteActivity,
-    updateAssignment, deleteAssignment, approveAllForActivity, learnAlias,
-    getPref, setPref, getJsonPref, setJsonPref,
-    getSigners, saveSigners, getTemgundrapDocs, saveTemgundrapDocs,
-    getCardOrder, setCardOrder, getTheme, setTheme,
-    getSuiteTheme, setSuiteTheme, syncFromSuiteStorage,
   };
+  return api;
 })();

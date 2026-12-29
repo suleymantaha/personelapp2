@@ -1,7 +1,8 @@
-import 'package:personelapp2/core/theme/visual_palette.dart';
 import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/theme/visual_palette.dart';
 
 class TurkishFlagWatermarkBackground extends StatefulWidget {
   const TurkishFlagWatermarkBackground({
@@ -25,11 +26,15 @@ class _TurkishFlagWatermarkBackgroundState
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _pulseAnimation;
+  bool _reduceMotion = false;
 
   bool get _isTestEnvironment {
     final binding = WidgetsBinding.instance.runtimeType.toString();
     return binding.contains('Test') || binding.contains('Automated');
   }
+
+  bool get _shouldAnimate =>
+      widget.enableBreathing && !_isTestEnvironment && !_reduceMotion;
 
   @override
   void initState() {
@@ -42,9 +47,32 @@ class _TurkishFlagWatermarkBackgroundState
       parent: _controller,
       curve: Curves.easeInOut,
     );
+  }
 
-    if (widget.enableBreathing && !_isTestEnvironment) {
-      _controller.repeat(reverse: true);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    _syncAnimation();
+  }
+
+  @override
+  void didUpdateWidget(covariant TurkishFlagWatermarkBackground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.enableBreathing != widget.enableBreathing) {
+      _syncAnimation();
+    }
+  }
+
+  void _syncAnimation() {
+    if (_shouldAnimate) {
+      if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
+      }
+    } else if (_controller.isAnimating || _controller.value != 0.0) {
+      _controller
+        ..stop()
+        ..value = 0.0;
     }
   }
 
@@ -63,9 +91,7 @@ class _TurkishFlagWatermarkBackgroundState
             animation: _pulseAnimation,
             builder: (context, _) {
               final pulseFactor =
-                  (widget.enableBreathing && !_isTestEnvironment)
-                      ? 0.75 + (_pulseAnimation.value * 0.50)
-                      : 1.0;
+                  _shouldAnimate ? 0.75 + (_pulseAnimation.value * 0.50) : 1.0;
               return CustomPaint(
                 painter: _TurkishFlagBackgroundPainter(
                   isDarkMode: context.isDarkMode,

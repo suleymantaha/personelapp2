@@ -261,14 +261,6 @@ class PeriodDutyLedger {
 
   int get totalOccurrences => teamOccurrenceCount + individualOccurrenceCount;
   String get balanceLabel => balanceScoreLabel(balanceScore);
-  String? get topDuty => duties.isEmpty ? null : duties.first.duty;
-
-  double get minTeamAverageX {
-    final populated = teams.where((t) => t.rosterCount > 0).toList();
-    return populated.isEmpty
-        ? 0.0
-        : populated.map((t) => t.averageXPerPerson).reduce(math.min);
-  }
 
   double get maxTeamAverageX {
     final populated = teams.where((t) => t.rosterCount > 0).toList();

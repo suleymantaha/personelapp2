@@ -3,7 +3,13 @@ import 'dart:ui' show Locale;
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'period_duty_ledger_models.dart';
 import 'team_analytics.dart';
-import 'x_day_summary.dart';
+
+const int kBalanceScoreGood = 75;
+const int kBalanceScoreModerate = 50;
+const int kTeamAboveAvgThresholdPct = 10;
+const int kStreakAnomalyMinDays = 4;
+const double kZeroDutyMinUnitAvg = 3.0;
+const int kHighLeaveTeamMinDays = 5;
 
 /// Computes the longest streak of consecutive calendar days in [dates].
 int computeMaxConsecutiveDays(Set<String> dates) {
@@ -28,9 +34,6 @@ int computeMaxConsecutiveDays(Set<String> dates) {
 }
 
 /// Computes a 0-100 workload fairness score across personnel.
-int computeBalanceScore(List<PersonnelXRow> personnel) =>
-    _fairnessFromValues(personnel.map((p) => p.xDays.toDouble()).toList());
-
 int computeLedgerBalanceScore(List<LedgerPersonRow> personnel) =>
     _fairnessFromValues(personnel.map((p) => p.xDays.toDouble()).toList());
 
@@ -47,8 +50,8 @@ int _fairnessFromValues(List<double> values) {
 
 String balanceScoreLabel(int score) {
   final l10n = lookupAppLocalizations(const Locale('tr'));
-  if (score >= 75) return l10n.analyticsBalanceBalanced;
-  if (score >= 50) return l10n.analyticsBalanceModerate;
+  if (score >= kBalanceScoreGood) return l10n.analyticsBalanceBalanced;
+  if (score >= kBalanceScoreModerate) return l10n.analyticsBalanceModerate;
   return l10n.analyticsBalanceUnbalanced;
 }
 
@@ -67,7 +70,7 @@ List<String> buildLedgerAnomalies({
     final diffPct =
         (((busiest.averageXPerPerson - unitAverageX) / unitAverageX) * 100)
             .round();
-    if (diffPct >= 10) {
+    if (diffPct >= kTeamAboveAvgThresholdPct) {
       result.add(l10n.analyticsInsightTeamAboveAvg(busiest.teamName, diffPct));
     }
   }
@@ -75,7 +78,7 @@ List<String> buildLedgerAnomalies({
     final longest = personnel.reduce(
       (a, b) => a.maxConsecutiveXDays >= b.maxConsecutiveXDays ? a : b,
     );
-    if (longest.maxConsecutiveXDays >= 4) {
+    if (longest.maxConsecutiveXDays >= kStreakAnomalyMinDays) {
       result.add(
         l10n.analyticsInsightConsecutiveX(
           longest.maxConsecutiveXDays,
@@ -85,10 +88,11 @@ List<String> buildLedgerAnomalies({
     }
   }
   final zeroCount = personnel.where((p) => p.isZeroDuty).length;
-  if (zeroCount > 0 && unitAverageX >= 3.0) {
+  if (zeroCount > 0 && unitAverageX >= kZeroDutyMinUnitAvg) {
     result.add(l10n.analyticsInsightZeroDutyPersonnel(zeroCount));
   }
-  final highLeaveTeams = populatedTeams.where((t) => t.leaveDays >= 5).toList()
+  final highLeaveTeams =
+      populatedTeams.where((t) => t.leaveDays >= kHighLeaveTeamMinDays).toList()
     ..sort((a, b) => b.leaveDays.compareTo(a.leaveDays));
   if (highLeaveTeams.isNotEmpty) {
     final t = highLeaveTeams.first;

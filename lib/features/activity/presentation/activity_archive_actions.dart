@@ -2,43 +2,47 @@ part of 'activity_archive_screen.dart';
 
 extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   Future<void> _showConflictAudit() async {
-    final conflicts = await ref
-        .read(activityRepositoryProvider)
-        .auditExistingDailyConflicts();
-    if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.activityArchiveConflictAuditTitle),
-        content: SizedBox(
-          width: 600,
-          child: conflicts.isEmpty
-              ? Text(context.l10n.activityArchiveConflictAuditNone)
-              : SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.activityArchiveConflictAuditReadOnly,
-                      ),
-                      const SizedBox(height: 12),
-                      for (final conflict in conflicts)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Text('• $conflict'),
-                        ),
-                    ],
+    try {
+      final conflicts = await ref
+          .read(activityRepositoryProvider)
+          .auditExistingDailyConflicts();
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(context.l10n.activityArchiveConflictAuditTitle),
+          content: SizedBox(
+            width: 600,
+            child: conflicts.isEmpty
+                ? Text(context.l10n.activityArchiveConflictAuditNone)
+                : SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l10n.activityArchiveConflictAuditReadOnly),
+                        const SizedBox(height: 12),
+                        for (final conflict in conflicts)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text('• $conflict'),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: Text(context.l10n.commonClose),
           ),
-        ],
-      ),
-    );
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(context.l10n.commonClose),
+            ),
+          ],
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        AppNotifications.error(context.l10n.commonErrorWithDetails('$error'));
+      }
+    }
   }
 
   void _startSelection(int activityId) {
@@ -108,8 +112,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   }
 
   Future<List<MilitaryRosterRow>> _buildRosterRowsForMasterExport(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required List<int> selectedAssignmentIds,
   }) async {
     final l10n = context.l10n;
@@ -165,8 +168,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   }
 
   Future<void> _exportMasterExcel(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required List<int> selectedAssignmentIds,
     String? timeRange,
   }) async {
@@ -178,9 +180,9 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
     final dateTitle = _buildExportDateTitle(activities);
     final rows = await _buildRosterRowsForMasterExport(
       activities,
-      personnelList,
       selectedAssignmentIds: selectedAssignmentIds,
     );
+    if (!mounted) return;
     await MilitaryRosterExporter.shareExcelRoster(
       faaliyetAdi:
           activities.length == 1 ? activities.first.faaliyetAdi : defaultTitle,
@@ -191,8 +193,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   }
 
   Future<void> _exportMasterPdf(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required List<int> selectedAssignmentIds,
     String? timeRange,
   }) async {
@@ -203,7 +204,6 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
     final defaultTitle = context.l10n.activityArchiveAllActivitiesDefaultName;
     final rows = await _buildRosterRowsForMasterExport(
       activities,
-      personnelList,
       selectedAssignmentIds: selectedAssignmentIds,
     );
     final dateTitle = _buildExportDateTitle(activities);
@@ -218,15 +218,13 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
         rows: rows,
         timeRange: timeRange,
         loadRows: () => _buildRosterRowsForMasterExport(
-            activities, personnelList,
-            selectedAssignmentIds: selectedAssignmentIds),
+            activities, selectedAssignmentIds: selectedAssignmentIds),
       );
     }
   }
 
   Future<void> _exportMasterText(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required List<int> selectedAssignmentIds,
     String? timeRange,
   }) async {
@@ -237,9 +235,9 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
     final defaultTitle = context.l10n.activityArchiveAllActivitiesDefaultName;
     final rows = await _buildRosterRowsForMasterExport(
       activities,
-      personnelList,
       selectedAssignmentIds: selectedAssignmentIds,
     );
+    if (!mounted) return;
     final dateTitle = _buildExportDateTitle(activities);
     final mainActivityName =
         activities.length == 1 ? activities.first.faaliyetAdi : defaultTitle;
@@ -253,14 +251,12 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   }
 
   Future<void> _printSelectedPdf(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required List<int> selectedAssignmentIds,
     String? timeRange,
   }) async {
     final rows = await _buildRosterRowsForMasterExport(
       activities,
-      personnelList,
       selectedAssignmentIds: selectedAssignmentIds,
     );
     if (!mounted || rows.isEmpty) return;
@@ -272,14 +268,13 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       tarih: _buildExportDateTitle(activities),
       rows: rows,
       timeRange: timeRange,
-      loadRows: () => _buildRosterRowsForMasterExport(activities, personnelList,
+      loadRows: () => _buildRosterRowsForMasterExport(activities,
           selectedAssignmentIds: selectedAssignmentIds),
     );
   }
 
   Future<void> _exportWithSheet(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     required String subtitle,
   }) async {
     if (activities.isEmpty) {
@@ -292,6 +287,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       final candidates = await (db.select(db.faaliyetPersonelAtamaTable)
             ..where((t) => t.faaliyetId.isIn(activities.map((a) => a.id))))
           .get();
+      if (!mounted) return;
       final initial = await _loadMasterSnapshot(
           activities, candidates.map((a) => a.id).toList());
       final selectedAssignmentIds =
@@ -301,13 +297,12 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       if (!mounted || action == null) return;
       switch (action.type) {
         case ArchiveExportType.excel:
-          await _exportMasterExcel(activities, personnelList,
+          await _exportMasterExcel(activities,
               selectedAssignmentIds: selectedAssignmentIds,
               timeRange: action.timeRange);
           return;
         case ArchiveExportType.image:
-          final rows = await _buildRosterRowsForMasterExport(
-              activities, personnelList,
+          final rows = await _buildRosterRowsForMasterExport(activities,
               selectedAssignmentIds: selectedAssignmentIds);
           if (!mounted || rows.isEmpty) return;
           await saveRosterImage(context,
@@ -319,22 +314,22 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
               timeRange: action.timeRange);
           return;
         case ArchiveExportType.pdf:
-          await _exportMasterPdf(activities, personnelList,
+          await _exportMasterPdf(activities,
               selectedAssignmentIds: selectedAssignmentIds,
               timeRange: action.timeRange);
           return;
         case ArchiveExportType.print:
-          await _printSelectedPdf(activities, personnelList,
+          await _printSelectedPdf(activities,
               selectedAssignmentIds: selectedAssignmentIds,
               timeRange: action.timeRange);
           return;
         case ArchiveExportType.text:
-          await _exportMasterText(activities, personnelList,
+          await _exportMasterText(activities,
               selectedAssignmentIds: selectedAssignmentIds,
               timeRange: action.timeRange);
           return;
         case ArchiveExportType.temgundrap:
-          await _exportToTemgundrap(activities, personnelList,
+          await _exportToTemgundrap(activities,
               selectedAssignmentIds: selectedAssignmentIds,
               timeRange: action.timeRange);
           return;
@@ -348,8 +343,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
   }
 
   Future<void> _exportToTemgundrap(
-    List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList, {
+    List<GunlukFaaliyetTableData> activities, {
     List<int>? selectedAssignmentIds,
     String? timeRange,
   }) async {
@@ -366,6 +360,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
                 .get())
             .map((a) => a.id)
             .toList();
+    if (!mounted) return;
     final snapshot = await _loadMasterSnapshot(activities, ids);
     final eligible = snapshot.operationalActivities;
     if (eligible.isEmpty) {
@@ -386,6 +381,7 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       allAssignments: snapshot.assignments,
       personnelMap: snapshot.personnelMap,
       descriptions: descriptions,
+      timeRangeOverride: timeRange,
     );
 
     final repo = TemgundrapRepository();
@@ -418,7 +414,6 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
 
   Future<void> _showSelectedExportOptions(
     List<GunlukFaaliyetTableData> activities,
-    List<PersonelTableData> personnelList,
   ) async {
     final selected = activities
         .where((activity) => _selectedActivityIds.contains(activity.id))
@@ -429,6 +424,6 @@ extension _ActivityArchiveActions on _ActivityArchiveScreenState {
       _buildExportDateTitle(selected),
       selected.length,
     );
-    await _exportWithSheet(selected, personnelList, subtitle: subtitle);
+    await _exportWithSheet(selected, subtitle: subtitle);
   }
 }

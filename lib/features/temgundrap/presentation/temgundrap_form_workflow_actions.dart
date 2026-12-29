@@ -30,7 +30,15 @@ class TemgundrapFormWorkflowActions {
     String? currentDocumentId,
   }) async {
     final l10n = context.l10n;
-    final all = await repository.getAll();
+    final List<TemgundrapDocument> all;
+    try {
+      all = await repository.getAll();
+    } catch (error) {
+      if (context.mounted) {
+        AppNotifications.error(l10n.temgundrapFailedToLoad('$error'));
+      }
+      return null;
+    }
     final source = all
         .where(
           (doc) => doc.id != currentDocumentId && doc.operations.isNotEmpty,
@@ -85,7 +93,16 @@ class TemgundrapFormWorkflowActions {
     required DateTime targetDate,
     String? currentDocumentId,
   }) async {
-    final all = await repository.getAll();
+    final l10n = context.l10n;
+    final List<TemgundrapDocument> all;
+    try {
+      all = await repository.getAll();
+    } catch (error) {
+      if (context.mounted) {
+        AppNotifications.error(l10n.temgundrapFailedToLoad('$error'));
+      }
+      return null;
+    }
     final candidates =
         all.where((doc) => doc.id != currentDocumentId).toList();
     if (!context.mounted) return null;
@@ -140,7 +157,17 @@ class TemgundrapFormWorkflowActions {
     required TemgundrapRepository repository,
   }) async {
     final l10n = context.l10n;
-    final map = await repository.getDescriptionTemplates();
+    final Map<String, List<String>> map;
+    try {
+      map = await repository.getDescriptionTemplates();
+    } catch (error) {
+      if (context.mounted) {
+        AppNotifications.error(
+          l10n.temgundrapDescriptionTemplatesOpenSaveFailed,
+        );
+      }
+      return null;
+    }
     final seen = <String>{};
     final items = <(String label, String text)>[
       for (final entry in map.entries)

@@ -3,6 +3,9 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/matrix/domain/team_duty_analytics_dto.dart';
 
+const _highWorkloadPercent = 70.0;
+const _mediumWorkloadPercent = 40.0;
+
 /// Compact, responsive summary which does not compete with the calendar.
 class TeamDutyCalendarSummary extends StatelessWidget {
   const TeamDutyCalendarSummary({required this.summary, super.key});
@@ -14,9 +17,9 @@ class TeamDutyCalendarSummary extends StatelessWidget {
     final ratioComplete = summary.yukHesabiTam;
     final ratioColor = !ratioComplete
         ? context.warningColor
-        : summary.ortalamaYukYuzdesi > 70
+        : summary.ortalamaYukYuzdesi > _highWorkloadPercent
             ? context.rejectedColor
-            : summary.ortalamaYukYuzdesi > 40
+            : summary.ortalamaYukYuzdesi > _mediumWorkloadPercent
                 ? context.warningColor
                 : context.approvedColor;
 

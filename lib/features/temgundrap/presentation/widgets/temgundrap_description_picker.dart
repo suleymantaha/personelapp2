@@ -14,7 +14,10 @@ Future<Map<int, String>?> pickTemgundrapDescriptions(
   Map<String, List<String>> rawTemplates;
   try {
     rawTemplates = await TemgundrapRepository().getDescriptionTemplates();
-  } catch (_) {
+  } catch (error) {
+    debugPrint(
+      'pickTemgundrapDescriptions load failed: ${error.runtimeType}',
+    );
     return {};
   }
   final templates = TemgundrapDescriptionTemplates(rawTemplates);

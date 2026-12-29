@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'staged_bulk_import.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
-import 'package:flutter/widget_previews.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
@@ -37,6 +36,8 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
   late BulkImportLearningService _learningService;
   List<LearnedAliasItem> _allAliases = [];
   bool _isLoading = true;
+  bool _deleting = false;
+  int _loadGeneration = 0;
   StreamSubscription<dynamic>? _authoritySubscription;
   String _searchQuery = '';
 
@@ -62,6 +63,8 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
   }
 
   Future<void> _loadData() async {
+    if (!mounted) return;
+    final generation = ++_loadGeneration;
     setState(() => _isLoading = true);
     final actor = ref.read(userSessionProvider);
     var list = <LearnedAliasItem>[];
@@ -73,16 +76,16 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
         list = [];
       }
     }
+    if (!mounted || generation != _loadGeneration) return;
     if (actor != ref.read(userSessionProvider)) list = [];
-    if (mounted) {
-      setState(() {
-        _allAliases = list;
-        _isLoading = false;
-      });
-    }
+    setState(() {
+      _allAliases = list;
+      _isLoading = false;
+    });
   }
 
   Future<void> _deleteAlias(LearnedAliasItem item) async {
+    if (_deleting) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -115,6 +118,7 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
       final sessionChangedMsg = context.l10n.bulkImportSessionChangedError;
       final actor = ref.read(userSessionProvider);
       if (actor?.isAdmin != true) return;
+      _deleting = true;
       try {
         await widget.database.transaction(() async {
           await StagedBulkImport.requireActor(widget.database, actor);
@@ -126,7 +130,11 @@ class _LearnedAliasesDialogState extends ConsumerState<LearnedAliasesDialog> {
         if (mounted) {
           AppNotifications.info(context.l10n.bulkImportAliasDeletedMessage(item.gorunenTakmaAd), duration: const Duration(seconds: 2));
         }
-      } catch (e) { if (mounted) AppNotifications.error('$e'); }
+      } catch (e) {
+        if (mounted) AppNotifications.error('$e');
+      } finally {
+        _deleting = false;
+      }
     }
   }
 
@@ -588,15 +596,4 @@ class _SquadHeader extends StatelessWidget {
       ),
     );
   }
-}
-
-@Preview(name: 'Learned Aliases Dialog Preview')
-Widget learnedAliasesDialogPreview() {
-  return const MaterialApp(
-    home: Scaffold(
-      body: Center(
-        child: Text('LearnedAliasesDialog Preview Placeholder'),
-      ),
-    ),
-  );
 }

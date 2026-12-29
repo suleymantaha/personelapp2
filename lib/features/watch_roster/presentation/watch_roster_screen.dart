@@ -8,6 +8,9 @@ import '../domain/watch_roster.dart';
 import 'watch_roster_days.dart';
 import 'watch_export_action.dart';
 
+const _minRosterYear = 1900;
+const _maxRosterYear = 9998;
+
 final _watchRosterProvider =
     Provider.autoDispose.family<AsyncValue<WatchRoster>, AnalyticsFilter>(
   (ref, filter) =>
@@ -45,7 +48,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                             IconButton(
                                 tooltip:
                                     context.l10n.watchRosterPreviousYearTooltip,
-                                onPressed: year > 1900
+                                onPressed: year > _minRosterYear
                                     ? () => update(() => year--)
                                     : null,
                                 icon: const Icon(Icons.chevron_left)),
@@ -53,7 +56,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                             IconButton(
                                 tooltip:
                                     context.l10n.watchRosterNextYearTooltip,
-                                onPressed: year < 9998
+                                onPressed: year < _maxRosterYear
                                     ? () => update(() => year++)
                                     : null,
                                 icon: const Icon(Icons.chevron_right)),
@@ -100,7 +103,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                 IconButton(
                     key: const ValueKey('watch-previous-month'),
                     tooltip: context.l10n.matrixPreviousMonth,
-                    onPressed: _month.year <= 1900 && _month.month == 1
+                    onPressed: _month.year <= _minRosterYear && _month.month == 1
                         ? null
                         : () => setState(() =>
                             _month = DateTime(_month.year, _month.month - 1)),
@@ -115,7 +118,7 @@ class _WatchRosterScreenState extends ConsumerState<WatchRosterScreen> {
                 IconButton(
                     key: const ValueKey('watch-next-month'),
                     tooltip: context.l10n.matrixNextMonth,
-                    onPressed: _month.year >= 9998 && _month.month == 12
+                    onPressed: _month.year >= _maxRosterYear && _month.month == 12
                         ? null
                         : () => setState(() =>
                             _month = DateTime(_month.year, _month.month + 1)),

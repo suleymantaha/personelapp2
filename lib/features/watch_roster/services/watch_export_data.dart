@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import '../domain/watch_roster.dart';
 
@@ -27,10 +28,10 @@ class WatchExportData {
         List.generate((days + offset + 6) ~/ 7, (_) => List.filled(7, ''));
     final dates = roster.dates.toSet();
     final labels = {
-      'NÖB. SB.': l10n.watchOfficer,
-      'MEBS NÖB.': l10n.watchMebs,
-      'GARAJ NÖB.': l10n.watchGarage,
-      'TTZA NÖB.': l10n.watchTtza,
+      DutyOrLeaveType.nobSb: l10n.watchOfficer,
+      DutyOrLeaveType.mebsNob: l10n.watchMebs,
+      DutyOrLeaveType.garajNob: l10n.watchGarage,
+      DutyOrLeaveType.ttzaNob: l10n.watchTtza,
     };
     final duties = labels.keys
         .where((duty) =>

@@ -24,13 +24,15 @@ class DutyAbbreviationMapper {
     'RAPORLU': (code: 'Rpr', palette: BadgePalette.amber),
     'SEVK': (code: 'Svk', palette: BadgePalette.purple),
   };
+
   /// Verilen görev adına göre kısa kodu getirir (Örn: "Gülüşkür" -> "Gş").
   static String getAbbreviation(String fullName) {
-    if (fullName.isEmpty) return '';
-    final upper = TurkishStringNormalizer.toUpperTr(fullName.trim());
+    final trimmed = fullName.trim();
+    if (trimmed.isEmpty) return '';
+    final upper = TurkishStringNormalizer.toUpperTr(trimmed);
     final duty = _duties[upper];
     if (duty != null) return duty.code;
-    return fullName.length > 3 ? fullName.substring(0, 3) : fullName;
+    return trimmed.length > 3 ? trimmed.substring(0, 3) : trimmed;
   }
 
   static BadgePalette _palette(String name) =>

@@ -506,59 +506,44 @@ extension _ActivityDetailAssignments on ActivityAssignmentDetails {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       if (isPending) ...[
-                        // Onayla ikonu
                         SizedBox(
                           width: 32,
                           height: 28,
                           child: IconButton(
-                            icon: Icon(
-                              Icons.check_circle,
-                              color: context.approvedColor,
-                              size: 18,
-                            ),
+                            icon: Icon(Icons.check_circle, color: context.approvedColor, size: 18),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             tooltip: context.l10n.commonApproveTooltip,
                             onPressed: () async {
-                              final repo = ref.read(
-                                activityRepositoryProvider,
-                              );
-                              final result = await repo.approveAssignment(
-                                atama.id,
-                                actor: session!,
-                              );
-                              if (context.mounted && result.blockedCount > 0) {
-                                AppNotifications.error(
-                                  context.l10n.activityDetailApproveBlocked(
-                                    result.conflictDescriptions.join(', '),
-                                  ),
-                                );
+                              final actor = ref.read(userSessionProvider);
+                              if (actor == null) return;
+                              try {
+                                final result = await ref.read(activityRepositoryProvider).approveAssignment(atama.id, actor: actor);
+                                if (context.mounted && result.blockedCount > 0) {
+                                  AppNotifications.error(context.l10n.activityDetailApproveBlocked(result.conflictDescriptions.join(', ')));
+                                }
+                              } catch (error) {
+                                if (context.mounted) AppNotifications.error('$error');
                               }
                             },
                           ),
                         ),
-                        // Reddet ikonu
                         SizedBox(
                           width: 32,
                           height: 28,
                           child: IconButton(
-                            icon: Icon(
-                              Icons.cancel,
-                              color: context.rejectedColor,
-                              size: 18,
-                            ),
+                            icon: Icon(Icons.cancel, color: context.rejectedColor, size: 18),
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
                             tooltip: context.l10n.commonRejectTooltip,
                             onPressed: () async {
-                              final repo = ref.read(
-                                activityRepositoryProvider,
-                              );
-                              await repo.updateAssignmentStatus(
-                                atama.id,
-                                AssignmentStatus.reddedildi,
-                                actor: session!,
-                              );
+                              final actor = ref.read(userSessionProvider);
+                              if (actor == null) return;
+                              try {
+                                await ref.read(activityRepositoryProvider).updateAssignmentStatus(atama.id, AssignmentStatus.reddedildi, actor: actor);
+                              } catch (error) {
+                                if (context.mounted) AppNotifications.error('$error');
+                              }
                             },
                           ),
                         ),

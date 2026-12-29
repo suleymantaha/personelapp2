@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import '../domain/analytics_command_cockpit.dart';
 import '../domain/period_duty_ledger.dart';
 import '../domain/team_analytics.dart';
@@ -18,10 +19,12 @@ class PersonnelWorkloadTab extends StatefulWidget {
     super.key,
     required this.ledger,
     this.initialMode = WorkloadSortMode.highLoad,
+    this.modeTrigger = 0,
   });
 
   final PeriodDutyLedger ledger;
   final WorkloadSortMode initialMode;
+  final int modeTrigger;
 
   @override
   State<PersonnelWorkloadTab> createState() => _PersonnelWorkloadTabState();
@@ -34,17 +37,18 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
   @override
   void didUpdateWidget(covariant PersonnelWorkloadTab oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.initialMode != widget.initialMode) {
+    if (oldWidget.initialMode != widget.initialMode ||
+        oldWidget.modeTrigger != widget.modeTrigger) {
       _mode = widget.initialMode;
     }
   }
 
   List<PersonnelXRow> _filteredAndSorted(AnalyticsExecutiveSummary summary) {
-    final normalized = _query.trim().toUpperCase().replaceAll('İ', 'I');
+    final normalized = TurkishStringNormalizer.foldAscii(_query.trim());
     var list = summary.personnel.where((p) {
       if (normalized.isEmpty) return true;
-      final name = p.personnelName.toUpperCase().replaceAll('İ', 'I');
-      final team = p.teamName.toUpperCase().replaceAll('İ', 'I');
+      final name = TurkishStringNormalizer.foldAscii(p.personnelName);
+      final team = TurkishStringNormalizer.foldAscii(p.teamName);
       return name.contains(normalized) || team.contains(normalized);
     }).toList();
 
@@ -200,7 +204,11 @@ class _PersonnelWorkloadTabState extends State<PersonnelWorkloadTab> {
         ),
         const SizedBox(height: 10),
         if (_mode == WorkloadSortMode.byTeam)
-          PersonnelXView(summary: summary, showMatrixButton: true)
+          PersonnelXView(
+            summary: summary,
+            showMatrixButton: true,
+            searchQuery: _query,
+          )
         else ...[
           if (legendDuties.isNotEmpty) ...[
             PersonnelXDutyLegendBar(duties: legendDuties),

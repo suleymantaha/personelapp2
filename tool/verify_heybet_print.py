@@ -2,15 +2,18 @@
 from pathlib import Path
 import re
 import subprocess
+import tempfile
 import xml.etree.ElementTree as ET
 
 root = Path('build/heybet-previews')
 rendered = root / 'excel-rendered'
 rendered.mkdir(exist_ok=True)
-for source in sorted(root.glob('*.xlsx')):
-    subprocess.run(['libreoffice', '-env:UserInstallation=file:///tmp/heybet-print-profile',
-                    '--headless', '--convert-to', 'pdf', '--outdir', str(rendered),
-                    str(source)], check=True, timeout=90)
+with tempfile.TemporaryDirectory(prefix='heybet-print-profile-') as profile_dir:
+    profile_uri = Path(profile_dir).resolve().as_uri()
+    for source in sorted(root.glob('*.xlsx')):
+        subprocess.run(['libreoffice', f'-env:UserInstallation={profile_uri}',
+                        '--headless', '--convert-to', 'pdf', '--outdir', str(rendered),
+                        str(source)], check=True, timeout=90)
 
 
 def check(path, count=None):

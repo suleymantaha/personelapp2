@@ -5,6 +5,27 @@ void main() {
   test('Yarbay is normalized to J.Yb.', () {
     expect(normalizeRank('J.Yrb.'), equals('J.Yb.'));
     expect(normalizeRank('Yrb'), equals('J.Yb.'));
+    expect(normalizeRank('Per.Yb.'), equals('J.Yb.'));
+    expect(normalizeRank('Yarbay'), equals('J.Yb.'));
+  });
+
+  test('Uzm. does not misclassify as Uzm.J. and ASCII variants normalize', () {
+    expect(normalizeRank('Uzm.'), equals('J.Uzm.Çvş.'));
+    expect(normalizeRank('UZM'), equals('J.Uzm.Çvş.'));
+    expect(normalizeRank('Uzm.J.'), equals('Uzm.J.'));
+    expect(normalizeRank('uzm j'), equals('Uzm.J.'));
+    expect(normalizeRank('Utgm'), equals('J.Ütğm.'));
+    expect(normalizeRank('Tgm'), equals('J.Tğm.'));
+    expect(normalizeRank('Astgm'), equals('J.Astğm.'));
+    expect(normalizeRank('Asb.Kd.Bcvs'), equals('J.Asb.Kd.Bçvş.'));
+    expect(normalizeRank('Asb.Bcvs'), equals('J.Asb.Bçvş.'));
+    expect(normalizeRank('Asb.Kd.Ucvs'), equals('J.Asb.Kd.Üçvş.'));
+    expect(normalizeRank('Asb.Ucvs'), equals('J.Asb.Üçvş.'));
+    expect(normalizeRank('Asb.Kd.Cvs'), equals('J.Asb.Kd.Çvş.'));
+    expect(normalizeRank('Asb.Cvs'), equals('J.Asb.Çvş.'));
+    expect(normalizeRank('Per.Asb.Çvş.'), equals('J.Asb.Çvş.'));
+    expect(normalizeRank('Bcvs'), equals('J.Asb.Bçvş.'));
+    expect(normalizeRank('Uz.Cvs'), equals('J.Uzm.Çvş.'));
   });
 
   group('getRankWeight tests', () {

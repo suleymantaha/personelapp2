@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_catalog_store.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_presets.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
@@ -164,8 +165,9 @@ Future<({TemgundrapCatalogData catalog, String? selectedId})?>
     ),
   );
   final updated = await store.savePreset(preset);
+  final nameKey = TurkishStringNormalizer.toLowerTr(name);
   final selectedId = updated.customPresets
-      .where((p) => p.name.toLowerCase() == name.toLowerCase())
+      .where((p) => TurkishStringNormalizer.toLowerTr(p.name) == nameKey)
       .firstOrNull
       ?.id;
   AppNotifications.success(l10n.temgundrapPresetSavedSuccess(name));

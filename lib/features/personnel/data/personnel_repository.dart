@@ -42,24 +42,6 @@ class PersonnelRepository {
     });
   }
 
-  /// Return personnel belonging to a specific squad sorted by rank.
-  Stream<List<PersonelTableData>> watchPersonnelBySquad(int timId) {
-    return (db.select(db.personelTable)
-          ..where(
-            (tbl) =>
-                tbl.timId.equals(timId) &
-                tbl.aktif.equals(true) &
-                tbl.isDemo.equals(false),
-          ))
-        .watch()
-        .map((list) {
-      return List<PersonelTableData>.from(list)
-        ..sort(
-          (a, b) => getRankWeight(a.rutbe).compareTo(getRankWeight(b.rutbe)),
-        );
-    });
-  }
-
   Future<int> addPersonnel({
     required String adSoyad,
     required String rutbe,

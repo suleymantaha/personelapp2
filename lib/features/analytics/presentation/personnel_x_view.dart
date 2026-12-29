@@ -1,19 +1,18 @@
 import 'dart:math' as math;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/navigation/app_navigator.dart';
-import 'package:personelapp2/core/providers/providers.dart';
-import 'package:personelapp2/features/matrix/presentation/widgets/team_duty_calendar_modal.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/personnel/domain/personnel_display_order.dart';
 import '../domain/team_analytics.dart';
 import '../domain/x_day_summary.dart';
 import 'personnel_calendar_sheet.dart';
 import 'widgets/personnel_x_duty_legend_bar.dart';
 import 'widgets/personnel_x_person_card.dart';
+import 'widgets/team_calendar_launcher.dart';
 
 class PersonnelXView extends StatelessWidget {
   const PersonnelXView({
@@ -22,52 +21,14 @@ class PersonnelXView extends StatelessWidget {
     this.personnel = const [],
     this.squads = const [],
     this.showMatrixButton = true,
+    this.searchQuery = '',
   });
 
   final AnalyticsExecutiveSummary summary;
   final Iterable<PersonelTableData> personnel;
   final Iterable<TimTableData> squads;
   final bool showMatrixButton;
-
-  Future<void> _openTeamCalendar(
-    BuildContext context,
-    int teamId,
-    String teamName,
-  ) async {
-    final container = ProviderScope.containerOf(context, listen: false);
-    try {
-      final session = container.read(userSessionProvider);
-      if (session?.isAdmin != true) {
-        final team = session == null
-            ? null
-            : await container
-                .read(personnelRepositoryProvider)
-                .currentCommanderTeam(session.username);
-        if (team != teamId) return;
-      }
-      if (!context.mounted) return;
-      final monthDate = analyticsDate(summary.start);
-      final calendarData =
-          await container.read(matrixRepositoryProvider).getTeamMonthlyCalendar(
-                timId: teamId,
-                timAdi: teamName,
-                year: monthDate.year,
-                month: monthDate.month,
-              );
-      if (!context.mounted) return;
-      await TeamDutyCalendarModal.show(context, calendarData: calendarData);
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.l10n.personnelXOpenTeamCalendarFailed(e.toString()),
-            ),
-          ),
-        );
-      }
-    }
-  }
+  final String searchQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +36,15 @@ class PersonnelXView extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final countFmt = NumberFormat.decimalPattern('tr_TR');
-    final allPeople = summary.personnel;
+    final normalizedQuery = TurkishStringNormalizer.foldAscii(searchQuery.trim());
+    final allPeople = normalizedQuery.isEmpty
+        ? summary.personnel
+        : summary.personnel.where((p) {
+            final name = TurkishStringNormalizer.foldAscii(p.personnelName);
+            final team = TurkishStringNormalizer.foldAscii(p.teamName);
+            return name.contains(normalizedQuery) ||
+                team.contains(normalizedQuery);
+          }).toList();
     final maxScale = allPeople.fold<int>(
       summary.totalDays,
       (m, p) => math.max(m, p.xDays + p.leaveDays),
@@ -208,7 +177,12 @@ class PersonnelXView extends StatelessWidget {
                       tooltip:
                           context.l10n.personnelXTeamMonthlyCalendarTooltip,
                       visualDensity: VisualDensity.compact,
-                      onPressed: () => _openTeamCalendar(context, tid, teamName),
+                      onPressed: () => openAnalyticsTeamCalendarById(
+                        context,
+                        teamId: tid,
+                        teamName: teamName,
+                        periodStart: summary.start,
+                      ),
                       icon: Icon(
                         Icons.calendar_month_outlined,
                         size: 20,

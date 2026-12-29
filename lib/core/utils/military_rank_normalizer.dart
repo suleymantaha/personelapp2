@@ -60,21 +60,12 @@ class MilitaryRankNormalizer {
         buffer.write(word);
         continue;
       }
-      var cleaned = word;
-      // Kelime başı veya içi harf kaymaları
-      cleaned = cleaned
+      final cleaned = word
           .replaceAll('0', 'O')
           .replaceAll('1', 'I')
           .replaceAll('5', 'S')
           .replaceAll('2', 'Z')
           .replaceAll('8', 'B');
-      // Küçük harfli kelimelerde küçük harfe uyarla
-      if (word.startsWith('0') && word.length > 1 && word[1] == word[1].toLowerCase()) {
-        cleaned = 'O${cleaned.substring(1)}';
-      }
-      if (word.startsWith('5') && word.length > 1 && word[1] == word[1].toLowerCase()) {
-        cleaned = 'S${cleaned.substring(1)}';
-      }
       buffer.write(cleaned);
     }
     return buffer.toString();
@@ -82,21 +73,25 @@ class MilitaryRankNormalizer {
 
   /// Verilen satırdan rütbeyi sıyırır ve standart rütbe ile saf ismi döner.
   static ParsedRankAndName extractRankAndName(String line) {
-    var working = stripLeadingSequence(line);
+    final working = stripLeadingSequence(line);
     if (working.isEmpty) {
       return const ParsedRankAndName(cleanName: '');
     }
 
     final match = _rankPattern.firstMatch(working);
-    if (match == null || match.group(0) == null || match.group(0)!.trim().isEmpty) {
-      final clean = working.replaceAll(RegExp(r'(?:\s*\([^)]*\))+$'), '').trim();
+    if (match == null ||
+        match.group(0) == null ||
+        match.group(0)!.trim().isEmpty) {
+      final clean =
+          working.replaceAll(RegExp(r'(?:\s*\([^)]*\))+$'), '').trim();
       return ParsedRankAndName(cleanName: clean.isEmpty ? working.trim() : clean);
     }
 
     final rawRankMatched = match.group(0)!.trim();
     // Eğer eşleşme sadece 'J.' veya 'J' ise ve devamında rütbe yoksa rütbe sayma
     if (rawRankMatched == 'J.' || rawRankMatched == 'J') {
-      final clean = working.replaceAll(RegExp(r'(?:\s*\([^)]*\))+$'), '').trim();
+      final clean =
+          working.replaceAll(RegExp(r'(?:\s*\([^)]*\))+$'), '').trim();
       return ParsedRankAndName(cleanName: clean.isEmpty ? working.trim() : clean);
     }
 

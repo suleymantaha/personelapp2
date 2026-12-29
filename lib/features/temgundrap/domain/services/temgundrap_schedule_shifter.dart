@@ -22,7 +22,9 @@ class TemgundrapScheduleShifter {
   }) {
     final baseDay = dateOnly(origStart);
     final endDay = dateOnly(origEnd);
-    final rawSpan = endDay.difference(baseDay).inDays;
+    final rawSpan = DateTime.utc(endDay.year, endDay.month, endDay.day)
+        .difference(DateTime.utc(baseDay.year, baseDay.month, baseDay.day))
+        .inDays;
     final daySpan = rawSpan < 0 ? 0 : rawSpan;
     final targetDay = dateOnly(targetDate);
 
@@ -36,10 +38,10 @@ class TemgundrapScheduleShifter {
     var newEnd = DateTime(
       targetDay.year,
       targetDay.month,
-      targetDay.day,
+      targetDay.day + daySpan,
       origEnd.hour,
       origEnd.minute,
-    ).add(Duration(days: daySpan));
+    );
     if (!newEnd.isAfter(newStart)) {
       newEnd = newStart.add(const Duration(hours: 1));
     }

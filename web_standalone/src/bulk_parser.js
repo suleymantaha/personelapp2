@@ -18,7 +18,7 @@ window.NizamBulkParser = (() => {
     return prev[n];
   }
 
-  const RANK_STRIP_RE = /^(?:(?:j\.?\s*)?(?:asb\.?\s*|uzm\.?\s*|söz\.?\s*)?(?:kd\.?\s*)?(?:alb|yb|yrb|bnb|yzb|ütğm|utgm|tğm|tgm|astğm|astgm|bçvş|bcvs|üçvş|ucvs|çvş|cvs|onb|er|j)\.?\s*)+/i;
+  const RANK_STRIP_RE = /^(?:(?:j\.?\s*)?(?:(?:asb|astsubay)\.?\s*)?(?:kd\.?\s*)?(?:bçvş|bcvs|üçvş|ucvs|çvş|cvs)|(?:j\.?\s*)?(?:uzm\.?\s*(?:j|çvş|cvs)|söz\.?\s*er)|(?:j\.?\s*)?(?:albay|alb|yarbay|yrb|yb|binbaşı|binbasi|bnb|yüzbaşı|yuzbasi|yzb|üsteğmen|ustegmen|ütğm|utgm|asteğmen|astegmen|astğm|astgm|teğmen|tegmen|tğm|tgm|onb|er)|(?:j\.?\s*)?(?:asb|astsubay))(?:\.\s*|\s+)/i;
 
   function stripRankAndNumber(line) {
     let s = String(line || '').replace(/^\s*[-•●▪◦*>]+\s*/, '').replace(/^\s*\d{1,3}\s*[.):\-]\s*/, '').trim();
@@ -47,22 +47,23 @@ window.NizamBulkParser = (() => {
       if (p) return { person: p, confidence: 0.99, candidates: [p] };
     }
 
-    const qTokens = norm.split(' ').filter((t) => t.length >= 2);
+    const rawQTokens = norm.replace(/[.]/g, ' ').split(/\s+/).filter(Boolean);
+    const qTokens = rawQTokens.filter((t) => t.length >= 2);
     const scored = [];
     for (const p of active) {
       const pn = DOM.normalizeTr(p.adSoyad);
       const pTokens = pn.split(' ').filter((t) => t.length >= 2);
       let score = 0;
 
-      // Token exact / reverse containment
-      if (qTokens.length && pTokens.length) {
+      // Token exact / reverse containment / initial-letter matching
+      if (rawQTokens.length && pTokens.length) {
         const pSet = new Set(pTokens);
-        const qSet = new Set(qTokens);
         const common = qTokens.filter((t) => pSet.has(t)).length;
-        if (common === pTokens.length && common === qTokens.length) score = 0.96;
-        else if (common === pTokens.length) score = 0.94;
-        else if (common === qTokens.length && qTokens.length >= 2) score = 0.88;
-        else if (qTokens.length === 2 && qTokens[0].length === 1 && pTokens[0].startsWith(qTokens[0]) && pTokens[pTokens.length - 1] === qTokens[1]) {
+        if (qTokens.length && common === pTokens.length && common === qTokens.length) score = 0.96;
+        else if (qTokens.length && common === pTokens.length) score = 0.94;
+        else if (qTokens.length >= 2 && common === qTokens.length) score = 0.88;
+        else if (rawQTokens.length === 2 && rawQTokens[0].length === 1 && pTokens.length >= 2 &&
+                 pTokens[0].startsWith(rawQTokens[0]) && pTokens[pTokens.length - 1] === rawQTokens[1]) {
           score = 0.90;
         } else if (common > 0) {
           score = Math.max(score, 0.55 + (common / Math.max(qTokens.length, pTokens.length)) * 0.25);
@@ -94,88 +95,135 @@ window.NizamBulkParser = (() => {
 
   function detectDutyFromTitle(line) {
     const n = DOM.normalizeTr(line);
-    if (n.includes('heybet') && n.includes('komutan')) return { title: 'Nöbet', duty: 'HEYBET KOMUTANI' };
-    if (n.includes('heybet') && n.includes('aksam')) return { title: 'Heybet Akşam', duty: 'HEYBET' };
-    if (n.includes('heybet')) return { title: 'Heybet', duty: 'HEYBET' };
-    if (n.includes('hazir kita')) return { title: 'Hazır Kıta', duty: 'HAZIR KITA' };
-    if (n.includes('guluskur')) return { title: 'Gülüşkür', duty: 'GÜLÜŞKÜR' };
-    if (n.includes('meti')) return { title: 'METİ', duty: 'METİ' };
-    if (n.includes('nob. sb') || n.includes('nobetci subay') || n.includes('nobet subay')) return { title: 'Nöbet', duty: 'NÖB. SB.' };
-    if (n.includes('mebs')) return { title: 'Nöbet', duty: 'MEBS NÖB.' };
-    if (n.includes('garaj')) return { title: 'Nöbet', duty: 'GARAJ NÖB.' };
-    if (n.includes('ttza')) return { title: 'Nöbet', duty: 'TTZA NÖB.' };
-    if (n.includes('kule')) return { title: 'Nöbet', duty: 'KULE NÖB.' };
-    if (n.includes('kazanci')) return { title: 'Nöbet', duty: 'KAZANCI' };
-    if (n.includes('nobet')) return { title: 'Nöbet', duty: 'NÖBETÇİ' };
-    if (n.includes('izin')) return { title: 'İzin', duty: 'İZİNLİ' };
-    if (n.includes('istirahat')) return { title: 'İstirahat', duty: 'İSTİRAHATLİ' };
-    if (n.includes('rapor')) return { title: 'Rapor', duty: 'RAPORLU' };
-    if (n.includes('devriye') || n.includes('ihtiyat') || n.includes('gorev')) return { title: 'Görev', duty: 'GÖREVLİ' };
+    if (/\bheybet\b/.test(n) && /\bkomutan\w*\b/.test(n)) return { title: 'Nöbet', duty: 'HEYBET KOMUTANI' };
+    if (/\bheybet\b/.test(n) && /\baksam\b/.test(n)) return { title: 'Heybet Akşam', duty: 'HEYBET' };
+    if (/\bheybet\b/.test(n)) return { title: 'Heybet', duty: 'HEYBET' };
+    if (/\bhazir\s+kita\b/.test(n)) return { title: 'Hazır Kıta', duty: 'HAZIR KITA' };
+    if (/\bguluskur\b/.test(n)) return { title: 'Gülüşkür', duty: 'GÜLÜŞKÜR' };
+    if (/\bmeti\b/.test(n)) return { title: 'METİ', duty: 'METİ' };
+    if (/\bnob\.?\s*sb\.?(?:\s|$)/.test(n) || /\bnobetci\s+subay\w*\b/.test(n) || /\bnobet\s+subay\w*\b/.test(n)) return { title: 'Nöbet', duty: 'NÖB. SB.' };
+    if (/\bmebs\b/.test(n)) return { title: 'Nöbet', duty: 'MEBS NÖB.' };
+    if (/\bgaraj\b/.test(n)) return { title: 'Nöbet', duty: 'GARAJ NÖB.' };
+    if (/\bttza\b/.test(n)) return { title: 'Nöbet', duty: 'TTZA NÖB.' };
+    if (/\bkule\b/.test(n)) return { title: 'Nöbet', duty: 'KULE NÖB.' };
+    if (/\bkazanci\b/.test(n)) return { title: 'Nöbet', duty: 'KAZANCI' };
+    if (/\bnobet(?:ci)?\b/.test(n)) return { title: 'Nöbet', duty: 'NÖBETÇİ' };
+    if (/\bizin(?:li)?\b/.test(n)) return { title: 'İzin', duty: 'İZİNLİ' };
+    if (/\bistirahat(?:li)?\b/.test(n)) return { title: 'İstirahat', duty: 'İSTİRAHATLİ' };
+    if (/\brapor(?:lu)?\b/.test(n)) return { title: 'Rapor', duty: 'RAPORLU' };
+    if (/\b(?:devriye|ihtiyat|gorev(?:li)?)\b/.test(n)) return { title: 'Görev', duty: 'GÖREVLİ' };
     return null;
   }
 
   function extractDate(line, defaultDate) {
+    const mIso = line.match(/\b(\d{4})[./-](\d{1,2})[./-](\d{1,2})\b/);
+    if (mIso) {
+      const cand = `${mIso[1]}-${mIso[2].padStart(2, '0')}-${mIso[3].padStart(2, '0')}`;
+      if (DOM.isValidIsoDate(cand)) return cand;
+    }
     const m1 = line.match(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/);
-    if (m1) return `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
+    if (m1) {
+      const cand = `${m1[3]}-${m1[2].padStart(2, '0')}-${m1[1].padStart(2, '0')}`;
+      if (DOM.isValidIsoDate(cand)) return cand;
+    }
     const n = DOM.normalizeTr(line);
+    const fallbackYear = (DOM.safeIsoDate(defaultDate)).slice(0, 4);
     for (let i = 0; i < I18N.MONTHS_TR.length; i++) {
       const mn = DOM.normalizeTr(I18N.MONTHS_TR[i]);
       const re = new RegExp(`\\b(\\d{1,2})\\s+${mn}(?:\\s+(\\d{4}))?\\b`);
       const m2 = n.match(re);
       if (m2) {
-        const y = m2[2] || defaultDate.slice(0, 4);
-        return `${y}-${String(i + 1).padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+        const y = m2[2] || fallbackYear;
+        const cand = `${y}-${String(i + 1).padStart(2, '0')}-${m2[1].padStart(2, '0')}`;
+        if (DOM.isValidIsoDate(cand)) return cand;
+      }
+    }
+    return null;
+  }
+
+  const WA_HEADER_RE = /^(?:\[\d{1,2}[./-]\d{1,2}[./-]\d{2,4}[,\s]+\d{1,2}[:.]\d{2}(?::\d{2})?\]|\[\d{1,2}[:.]\d{2}(?::\d{2})?(?:,\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4})?\]|\d{1,2}[./-]\d{1,2}[./-]\d{2,4}[,\s]+\d{1,2}[:.]\d{2}(?::\d{2})?|\d{1,2}[:.]\d{2}(?::\d{2})?(?:,\s*\d{1,2}[./-]\d{1,2}[./-]\d{2,4})?)\s*[-–]?\s*[^:\n]{1,35}:\s*/;
+
+  const INLINE_WATCH_PREFIXES = [
+    { re: /^(?:heybet\s+komutan\w*)\s*[:\-–]?\s+/i, duty: 'HEYBET KOMUTANI' },
+    { re: /^(?:n[oö]b\.?\s*sb\.?|n[oö]bet[cç]i\s+subay\w*|n[oö]bet\s+subay\w*)\s*[:\-–]?\s+/i, duty: 'NÖB. SB.' },
+    { re: /^(?:mebs(?:\s+n[oö]b\.?)?)\s*[:\-–]?\s+/i, duty: 'MEBS NÖB.' },
+    { re: /^(?:garaj(?:\s+n[oö]b\.?)?)\s*[:\-–]?\s+/i, duty: 'GARAJ NÖB.' },
+    { re: /^(?:ttza(?:\s+n[oö]b\.?)?)\s*[:\-–]?\s+/i, duty: 'TTZA NÖB.' },
+    { re: /^(?:kule(?:\s+n[oö]b\.?)?)\s*[:\-–]?\s+/i, duty: 'KULE NÖB.' },
+    { re: /^(?:kazanc[iı])\s*[:\-–]\s+/i, duty: 'KAZANCI' },
+  ];
+
+  function extractLeadingWatchDuty(line) {
+    const cleaned = String(line || '').replace(/^\s*[-•●▪◦*>]+\s*/, '').replace(/^\s*\d{1,3}\s*[.):\-]\s*/, '').trim();
+    for (const item of INLINE_WATCH_PREFIXES) {
+      const m = cleaned.match(item.re);
+      if (m) {
+        const rest = cleaned.slice(m[0].length).trim();
+        if (rest.length >= 3) return { duty: item.duty, rest };
       }
     }
     return null;
   }
 
   function parseBulkActivityText(raw, state, defaultDate) {
+    const safeDef = DOM.safeIsoDate(defaultDate);
     const lines = String(raw || '').replace(/\r/g, '').split('\n')
-      .map((l) => l.replace(/^\[?\d{1,2}[:.]\d{2}(?:,\s*\d{1,2}[./]\d{1,2}[./]\d{2,4})?\]?\s*[-–]?\s*[^:]{0,35}:\s*/, '')
-        .replace(/[*_~]/g, '').trim())
+      .map((l) => l.replace(WA_HEADER_RE, '').replace(/[*_~]/g, '').trim())
       .filter(Boolean);
 
     const blocks = [];
     let current = null;
-    const ensureBlock = (title = 'Görev', duty = 'GÖREVLİ', date = defaultDate) => {
-      current = { id: blocks.length + 1, title, duty, date, timeRange: '', rows: [] };
+    const ensureBlock = (title = 'Görev', duty = 'GÖREVLİ', date = safeDef) => {
+      current = { id: blocks.length + 1, title, duty, date, rows: [] };
       blocks.push(current);
     };
 
     for (const line of lines) {
       if (/^toplam\s*[:=]?\s*\d+/i.test(line)) continue;
-      const dt = extractDate(line, defaultDate);
+      const dt = extractDate(line, safeDef);
+      const isNumberedRow = !dt && /^\s*(?:\d{1,3}\s*[.):\-](?!\d)\s*|[-•●▪◦*>]\s*)/.test(line);
       const timeM = line.match(/\b(\d{2}[:.]\d{2}\s*[-–]\s*\d{2}[:.]\d{2})\b/);
       const dutyHit = detectDutyFromTitle(line);
+      const leadingWatch = extractLeadingWatchDuty(line);
       const { rank, name } = stripRankAndNumber(line);
 
-      // Header line if it has duty keyword and no clear person name or looks like title
-      const looksHeader = (dutyHit && (!rank && name.split(' ').length <= 4)) || (dt && dutyHit);
+      // Unnumbered personnel line whose surname happens to match a duty word (e.g. "Ali Kazancı", "Ali Kule")
+      let isKnownPersonLine = false;
+      if (!isNumberedRow && !leadingWatch && !dt && !timeM && !line.includes(':') && !rank && dutyHit && state) {
+        const probe = matchPersonnel(name, state, null, null);
+        if (probe.person && probe.confidence >= 0.85) isKnownPersonLine = true;
+      }
+
+      // Header line if not numbered, not a leading watch+person row, not a known person name, and has duty keyword
+      const looksHeader = !isNumberedRow && !leadingWatch && !isKnownPersonLine && ((dutyHit && (!rank && name.split(' ').length <= 4)) || (dt && dutyHit));
       if (looksHeader) {
-        ensureBlock(dutyHit.title, dutyHit.duty, dt || (current?.date || defaultDate));
-        if (timeM) current.timeRange = timeM[1].replace(/\s+/g, '');
+        ensureBlock(dutyHit.title, dutyHit.duty, dt || (current?.date || safeDef));
         continue;
       }
-      if (dt && !rank && line.length <= 24) {
+      if (!isNumberedRow && dt && !rank && line.length <= 28) {
         if (current && current.rows.length === 0) current.date = dt;
         else ensureBlock('Görev', 'GÖREVLİ', dt);
         continue;
       }
 
-      if (!current) ensureBlock('Heybet', 'HEYBET', defaultDate);
-      // Inline duty override (e.g. "NÖB. SB. J.Ütğm. Ali Veli")
+      if (!current) {
+        if (leadingWatch) ensureBlock('Nöbet', 'NÖBETÇİ', dt || safeDef);
+        else ensureBlock('Heybet', 'HEYBET', safeDef);
+      }
+      // Inline duty override only from leading watch prefix (never strips surnames like "Ali Kazancı")
       let rowDuty = current.duty;
       let cleanName = name;
-      const inlineDuty = detectDutyFromTitle(line);
-      if (inlineDuty && current.title === 'Nöbet') {
-        rowDuty = inlineDuty.duty;
-        cleanName = stripRankAndNumber(line.replace(new RegExp(inlineDuty.duty.replace('.', '\\.'), 'i'), '')).name || name;
+      let rowRank = rank;
+      if (leadingWatch && current.title === 'Nöbet') {
+        rowDuty = leadingWatch.duty;
+        const stripped = stripRankAndNumber(leadingWatch.rest);
+        if (stripped.name) cleanName = stripped.name;
+        if (stripped.rank) rowRank = stripped.rank;
       }
       if (!cleanName || cleanName.length < 3) continue;
-      const match = matchPersonnel(cleanName, state, null, rank);
+      const match = matchPersonnel(cleanName, state, null, rowRank);
       current.rows.push({
-        raw: line, parsedName: cleanName, parsedRank: rank, duty: rowDuty,
+        raw: line, parsedName: cleanName, parsedRank: rowRank, duty: rowDuty,
         personId: match.person?.id ?? null, confidence: match.confidence,
         ambiguous: Boolean(match.ambiguous), candidates: match.candidates,
       });
@@ -210,7 +258,7 @@ window.NizamBulkParser = (() => {
   function parseBulkPhoneText(raw, state) {
     const lines = String(raw || '').replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean);
     return lines.map((line) => {
-      const phoneM = line.match(/(?:\+?90|0)?\s*5\d{2}[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/);
+      const phoneM = line.match(/(?:\+?90|0)?\s*\(?\s*5\d{2}\s*\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/);
       const formatted = phoneM ? normalizeTrPhone(phoneM[0]) : null;
       const namePart = phoneM ? line.replace(phoneM[0], '').replace(/[;,\t\-–]+/g, ' ').trim() : line;
       const { rank, name } = stripRankAndNumber(namePart);

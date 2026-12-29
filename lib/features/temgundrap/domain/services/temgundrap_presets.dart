@@ -39,9 +39,15 @@ class TemgundrapMissionPreset {
 
   ({DateTime startAt, DateTime endAt}) resolveWindow(DateTime baseDate) {
     final day = TemgundrapScheduleShifter.dateOnly(baseDate);
+    final safeSpan = daySpan < 0 ? 0 : daySpan;
     final start = DateTime(day.year, day.month, day.day, startHour, startMinute);
-    var end = DateTime(day.year, day.month, day.day, endHour, endMinute)
-        .add(Duration(days: daySpan < 0 ? 0 : daySpan));
+    var end = DateTime(
+      day.year,
+      day.month,
+      day.day + safeSpan,
+      endHour,
+      endMinute,
+    );
     if (!end.isAfter(start)) end = start.add(const Duration(hours: 1));
     return (startAt: start, endAt: end);
   }
@@ -53,7 +59,9 @@ class TemgundrapMissionPreset {
   }) {
     final startDay = TemgundrapScheduleShifter.dateOnly(operation.startAt);
     final endDay = TemgundrapScheduleShifter.dateOnly(operation.endAt);
-    final span = endDay.difference(startDay).inDays;
+    final span = DateTime.utc(endDay.year, endDay.month, endDay.day)
+        .difference(DateTime.utc(startDay.year, startDay.month, startDay.day))
+        .inDays;
     return TemgundrapMissionPreset(
       id: id,
       name: name.trim(),
@@ -130,8 +138,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     issuingUnit: defaultTemgundrapIssuingUnit,
     operationArea: 'GÜLÜŞKÜR J.KRK.K.LIĞI\nBİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI',
     purpose: 'GÖREVLENDİRME',
-    description:
-        'GÜLÜŞKÜR J.KRK.K.LIĞI BİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI\nŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.',
+    description: kTemgundrapDescGuluskurBasyurt,
     startHour: 7,
     endHour: 10,
     isBuiltIn: true,
@@ -142,8 +149,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     issuingUnit: defaultTemgundrapIssuingUnit,
     operationArea: 'KOVANCILAR-HEYBET TEPE BÖLGESİ',
     purpose: 'TERÖRLE MÜCADELE HAREKATI KAPSAMINDA\nKEŞİF/GÖZETLEME',
-    description:
-        'ELAZIĞ J.KOMD.ÖZ.HRK.TB.K.LIĞI HEYBET TEPE BÖLGESİNDE PUSU/DİNLEME VE YAKIN EMNİYET GÖREVİ İCRA EDECEKTİR.',
+    description: kTemgundrapDescHeybetTepe,
     startHour: 6,
     endHour: 8,
     isBuiltIn: true,
@@ -154,8 +160,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     issuingUnit: defaultTemgundrapIssuingUnit,
     operationArea: 'KOVANCILAR AÜB.',
     purpose: 'KIŞLA EMNİYETİ',
-    description:
-        'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK GÖREVLENDİRİLMİŞTİR.',
+    description: kTemgundrapDescKislaEmniyeti,
     startHour: 9,
     endHour: 9,
     daySpan: 1,
@@ -167,8 +172,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     issuingUnit: defaultTemgundrapIssuingUnit,
     operationArea: 'GÜLÜŞKÜR J.KRK.K.LIĞI',
     purpose: 'GÖREVLENDİRME',
-    description:
-        'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN GÖREVLENDİRİLMİŞTİR.',
+    description: kTemgundrapDescGuluskurTakviye,
     startHour: 8,
     endHour: 20,
     isBuiltIn: true,
@@ -180,8 +184,7 @@ const builtInTemgundrapPresets = <TemgundrapMissionPreset>[
     operationArea:
         'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI',
     purpose: 'GÖREVLENDİRME',
-    description:
-        'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI\nŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.',
+    description: kTemgundrapDescGuluskurElmalik,
     startHour: 7,
     endHour: 10,
     isBuiltIn: true,

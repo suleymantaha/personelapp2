@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/services/app_backup_models.dart';
+import 'package:personelapp2/core/services/app_backup_preferences.dart';
 import 'package:personelapp2/core/services/task_team_repair_audit.dart';
 import 'package:personelapp2/core/services/task_team_repair_sequences.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
@@ -21,28 +22,13 @@ class AppBackupCodec {
   static const int maxBackupBytes = 50 * 1024 * 1024;
   static const int maxRecordsPerTable = 100000;
 
-  static const preferenceKeys = <String>{
-    'temgundrap_documents_v1',
-    'temgundrap_approver_defaults_v1',
-    'bulk_import_keep_audit_text_enabled',
-    'app_theme_mode',
-    'roster_signers_v1',
-  };
+  static const preferenceKeys = AppBackupPreferences.preferenceKeys;
 
-  static bool isCardOrderKey(String key) {
-    const prefix = 'activity_card_order_';
-    if (!key.startsWith(prefix)) return false;
-    final date = key.substring(prefix.length);
-    final parsed = DateTime.tryParse(date);
-    return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date) &&
-        parsed != null &&
-        parsed.toIso8601String().split('T').first == date;
-  }
+  static bool isCardOrderKey(String key) =>
+      AppBackupPreferences.isCardOrderKey(key);
 
-  static Set<String> savedPreferenceKeys(SharedPreferences prefs) => {
-        ...preferenceKeys,
-        ...prefs.getKeys().where(isCardOrderKey),
-      };
+  static Set<String> savedPreferenceKeys(SharedPreferences prefs) =>
+      AppBackupPreferences.savedPreferenceKeys(prefs);
 
   static Object? _canonicalize(Object? object) {
     if (object is Map) {
@@ -101,132 +87,151 @@ class AppBackupCodec {
     TaskTeamRepairAudit.parse(payload['taskTeamRepairAudit']);
     final tables = expectObject(payload['tables'], 'tables');
     TaskTeamRepairSequences.parse(payload['sqliteSequences'], payload);
-    final rawUsers = _rows(tables, 'users', KullaniciTableData.fromJson);
-    final rawSquads = _rows(tables, 'squads', TimTableData.fromJson);
-    final rawPersonnel = _rows(
-      tables,
-      'personnel',
-      (json) =>
-          PersonelTableData.fromJson({'aktif': true, 'isDemo': false, ...json}),
+    final raw = _deserializeTables(tables);
+    final preferences = AppBackupPreferences.sanitizeAndValidate(
+      expectObject(payload['preferences'], 'preferences'),
     );
-    final activities = _rows(
-      tables,
-      'activities',
-      GunlukFaaliyetTableData.fromJson,
-    );
-    final rawAssignments = _rows(
-      tables,
-      'assignments',
-      FaaliyetPersonelAtamaTableData.fromJson,
-    );
-    final rawReports = _rows(tables, 'reports', RaporKayitTableData.fromJson);
-    final rawMembershipHistory = _rows(
-      tables,
-      'membershipHistory',
-      TimUyelikGecmisiTableData.fromJson,
-    );
-    final rawAliases = _rows(
-      tables,
-      'aliases',
-      PersonelIsimTakmaAdTableData.fromJson,
-    );
-    final bulkImportHistory = _rows(
-      tables,
-      'bulkImportHistory',
-      TopluAktarimGecmisiTableData.fromJson,
-    );
-    final rawPreferences = expectObject(payload['preferences'], 'preferences');
-    final preferences = _sanitizeAndValidatePreferences(rawPreferences);
-
-    final userIds = rawUsers.map((row) => row.id).toSet();
-    final squadIds = rawSquads.map((row) => row.id).toSet();
-    final personnelIds = rawPersonnel.map((row) => row.id).toSet();
-    final activityIds = activities.map((row) => row.id).toSet();
-    _requireUniqueIds('users', rawUsers.map((row) => row.id));
-    _requireUniqueIds('squads', rawSquads.map((row) => row.id));
-    _requireUniqueIds('personnel', rawPersonnel.map((row) => row.id));
-    _requireUniqueIds('activities', activities.map((row) => row.id));
-    _requireUniqueIds('assignments', rawAssignments.map((row) => row.id));
-    _requireUniqueIds('reports', rawReports.map((row) => row.id));
-    _requireUniqueIds(
-      'membershipHistory',
-      rawMembershipHistory.map((row) => row.id),
-    );
-    _requireUniqueIds('aliases', rawAliases.map((row) => row.id));
-    _requireUniqueIds(
-      'bulkImportHistory',
-      bulkImportHistory.map((row) => row.id),
-    );
-
-    _requireReferences(
-      rawAssignments.map((row) => row.faaliyetId),
-      activityIds,
-      _l10n.backupActivityAssignmentRefLabel,
-    );
-    _requireReferences(
-      rawAssignments.map((row) => row.personelId),
-      personnelIds,
-      _l10n.backupPersonnelAssignmentRefLabel,
-    );
-
-    final users = rawUsers
-        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
-            ? row.copyWith(timId: const Value(null))
-            : row)
-        .toList();
-    final squads = rawSquads
-        .map((row) =>
-            row.timKomutaniId != null && !userIds.contains(row.timKomutaniId!)
-                ? row.copyWith(timKomutaniId: const Value(null))
-                : row)
-        .toList();
-    final personnel = rawPersonnel
-        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
-            ? row.copyWith(timId: const Value(null))
-            : row)
-        .toList();
-    final assignments = rawAssignments
-        .map((row) =>
-            row.gorevTimId != null && !squadIds.contains(row.gorevTimId!)
-                ? row.copyWith(gorevTimId: const Value(null))
-                : row)
-        .toList();
-    final reports = rawReports
-        .where((row) => personnelIds.contains(row.personelId))
-        .toList();
-    final aliases = rawAliases
-        .where((row) => personnelIds.contains(row.personelId))
-        .toList();
-    final membershipHistory = rawMembershipHistory
-        .where((row) => personnelIds.contains(row.personelId))
-        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
-            ? row.copyWith(timId: const Value(null))
-            : row)
-        .toList();
-
     final exportedAt = DateTime.tryParse(
       _string(decoded['exportedAt'], 'exportedAt'),
     );
     if (exportedAt == null) {
       throw FormatException(_l10n.backupInvalidDateError);
     }
+
+    return _sanitizeAndBuildBackup(
+      raw: raw,
+      preferences: preferences,
+      exportedAt: exportedAt,
+    );
+  }
+
+  _RawBackupTables _deserializeTables(Map<String, Object?> tables) {
+    return _RawBackupTables(
+      users: _rows(tables, 'users', KullaniciTableData.fromJson),
+      squads: _rows(tables, 'squads', TimTableData.fromJson),
+      personnel: _rows(
+        tables,
+        'personnel',
+        (json) => PersonelTableData.fromJson({
+          'aktif': true,
+          'isDemo': false,
+          ...json,
+        }),
+      ),
+      activities: _rows(
+        tables,
+        'activities',
+        GunlukFaaliyetTableData.fromJson,
+      ),
+      assignments: _rows(
+        tables,
+        'assignments',
+        FaaliyetPersonelAtamaTableData.fromJson,
+      ),
+      reports: _rows(tables, 'reports', RaporKayitTableData.fromJson),
+      membershipHistory: _rows(
+        tables,
+        'membershipHistory',
+        TimUyelikGecmisiTableData.fromJson,
+      ),
+      aliases: _rows(tables, 'aliases', PersonelIsimTakmaAdTableData.fromJson),
+      bulkImportHistory: _rows(
+        tables,
+        'bulkImportHistory',
+        TopluAktarimGecmisiTableData.fromJson,
+      ),
+    );
+  }
+
+  ParsedAppBackup _sanitizeAndBuildBackup({
+    required _RawBackupTables raw,
+    required Map<String, Object?> preferences,
+    required DateTime exportedAt,
+  }) {
+    final userIds = raw.users.map((row) => row.id).toSet();
+    final squadIds = raw.squads.map((row) => row.id).toSet();
+    final personnelIds = raw.personnel.map((row) => row.id).toSet();
+    final activityIds = raw.activities.map((row) => row.id).toSet();
+    _requireUniqueIds('users', raw.users.map((row) => row.id));
+    _requireUniqueIds('squads', raw.squads.map((row) => row.id));
+    _requireUniqueIds('personnel', raw.personnel.map((row) => row.id));
+    _requireUniqueIds('activities', raw.activities.map((row) => row.id));
+    _requireUniqueIds('assignments', raw.assignments.map((row) => row.id));
+    _requireUniqueIds('reports', raw.reports.map((row) => row.id));
+    _requireUniqueIds(
+      'membershipHistory',
+      raw.membershipHistory.map((row) => row.id),
+    );
+    _requireUniqueIds('aliases', raw.aliases.map((row) => row.id));
+    _requireUniqueIds(
+      'bulkImportHistory',
+      raw.bulkImportHistory.map((row) => row.id),
+    );
+
+    _requireReferences(
+      raw.assignments.map((row) => row.faaliyetId),
+      activityIds,
+      _l10n.backupActivityAssignmentRefLabel,
+    );
+    _requireReferences(
+      raw.assignments.map((row) => row.personelId),
+      personnelIds,
+      _l10n.backupPersonnelAssignmentRefLabel,
+    );
+
+    final users = raw.users
+        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
+            ? row.copyWith(timId: const Value(null))
+            : row)
+        .toList();
+    final squads = raw.squads
+        .map((row) =>
+            row.timKomutaniId != null && !userIds.contains(row.timKomutaniId!)
+                ? row.copyWith(timKomutaniId: const Value(null))
+                : row)
+        .toList();
+    final personnel = raw.personnel
+        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
+            ? row.copyWith(timId: const Value(null))
+            : row)
+        .toList();
+    final assignments = raw.assignments
+        .map((row) =>
+            row.gorevTimId != null && !squadIds.contains(row.gorevTimId!)
+                ? row.copyWith(gorevTimId: const Value(null))
+                : row)
+        .toList();
+    final reports = raw.reports
+        .where((row) => personnelIds.contains(row.personelId))
+        .toList();
+    final aliases = raw.aliases
+        .where((row) => personnelIds.contains(row.personelId))
+        .toList();
+    final membershipHistory = raw.membershipHistory
+        .where((row) => personnelIds.contains(row.personelId))
+        .map((row) => row.timId != null && !squadIds.contains(row.timId!)
+            ? row.copyWith(timId: const Value(null))
+            : row)
+        .toList();
+
     return ParsedAppBackup(
       users: users,
       squads: squads,
       personnel: personnel,
-      activities: activities,
+      activities: raw.activities,
       assignments: assignments,
       reports: reports,
       membershipHistory: membershipHistory,
       aliases: aliases,
-      bulkImportHistory: bulkImportHistory,
+      bulkImportHistory: raw.bulkImportHistory,
       preferences: preferences,
       preview: AppBackupPreview(
         exportedAt: exportedAt,
         personnelCount: personnel.length,
-        activityCount: activities.length,
+        activityCount: raw.activities.length,
         assignmentCount: assignments.length,
-        temgundrapDocumentCount: _temgundrapCount(preferences),
+        temgundrapDocumentCount:
+            AppBackupPreferences.temgundrapDocumentCount(preferences),
       ),
     );
   }
@@ -292,88 +297,6 @@ class AppBackupCodec {
     }
   }
 
-  Map<String, Object?> _sanitizeAndValidatePreferences(
-    Map<String, Object?> preferences,
-  ) {
-    final sanitized = <String, Object?>{
-      for (final entry in preferences.entries)
-        if (preferenceKeys.contains(entry.key) || isCardOrderKey(entry.key))
-          entry.key: entry.value,
-    };
-    _validatePreferences(sanitized);
-    return sanitized;
-  }
-
-  void _validatePreferences(Map<String, Object?> preferences) {
-    for (final entry in preferences.entries) {
-      final valid = entry.value is bool ||
-          entry.value is int ||
-          entry.value is double ||
-          entry.value is String ||
-          (entry.value is List<Object?> &&
-              (entry.value as List<Object?>).every((item) => item is String));
-      if (!valid) {
-        throw FormatException(_l10n.backupPreferenceInvalidError(entry.key));
-      }
-    }
-    final signers = preferences['roster_signers_v1'];
-    if (signers != null) {
-      try {
-        final rows = jsonDecode(signers as String) as List;
-        if (rows.length != 2 ||
-            rows.any((row) =>
-                row is! Map ||
-                row['name'] is! String ||
-                row['rank'] is! String ||
-                row['role'] is! String)) {
-          throw const FormatException();
-        }
-      } catch (_) {
-        throw FormatException(_l10n.backupInvalidRosterSignersError);
-      }
-    }
-    final defaults = preferences['temgundrap_approver_defaults_v1'];
-    if (defaults != null) {
-      try {
-        final decoded = jsonDecode(defaults as String) as Map<String, dynamic>;
-        if (decoded.values.any((value) => value is! String)) {
-          throw const FormatException();
-        }
-      } catch (_) {
-        throw FormatException(_l10n.backupInvalidApproverDefaultsError);
-      }
-    }
-    for (final entry in preferences.entries.where(
-      (entry) => isCardOrderKey(entry.key),
-    )) {
-      final value = entry.value;
-      if (value is! List<Object?> ||
-          value.any((id) => id is! String || int.tryParse(id) == null)) {
-        throw FormatException(_l10n.backupInvalidCardOrderError);
-      }
-    }
-    _temgundrapCount(preferences);
-  }
-
-  int _temgundrapCount(Map<String, Object?> preferences) {
-    final raw = preferences['temgundrap_documents_v1'];
-    if (raw == null) return 0;
-    if (raw is! String) {
-      throw FormatException(_l10n.backupInvalidTemgundrapError);
-    }
-    try {
-      final documents = jsonDecode(raw);
-      if (documents is! List<Object?>) {
-        throw FormatException(_l10n.backupInvalidTemgundrapError);
-      }
-      return documents.length;
-    } on FormatException {
-      rethrow;
-    } on Object {
-      throw FormatException(_l10n.backupInvalidTemgundrapError);
-    }
-  }
-
   void _requireUniqueIds(String table, Iterable<int> ids) {
     final list = ids.toList();
     if (list.toSet().length != list.length) {
@@ -390,4 +313,28 @@ class AppBackupCodec {
       throw FormatException(_l10n.backupMissingReferenceError(label));
     }
   }
+}
+
+class _RawBackupTables {
+  const _RawBackupTables({
+    required this.users,
+    required this.squads,
+    required this.personnel,
+    required this.activities,
+    required this.assignments,
+    required this.reports,
+    required this.membershipHistory,
+    required this.aliases,
+    required this.bulkImportHistory,
+  });
+
+  final List<KullaniciTableData> users;
+  final List<TimTableData> squads;
+  final List<PersonelTableData> personnel;
+  final List<GunlukFaaliyetTableData> activities;
+  final List<FaaliyetPersonelAtamaTableData> assignments;
+  final List<RaporKayitTableData> reports;
+  final List<TimUyelikGecmisiTableData> membershipHistory;
+  final List<PersonelIsimTakmaAdTableData> aliases;
+  final List<TopluAktarimGecmisiTableData> bulkImportHistory;
 }

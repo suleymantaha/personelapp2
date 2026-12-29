@@ -196,8 +196,6 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
     final isAdmin = session?.isAdmin ?? false;
     final activitiesAsync = ref.watch(filteredActivitiesProvider);
     ref.watch(allSquadsProvider);
-    final allPersonnel = ref.watch(historicalPersonnelProvider).value ?? [];
-    final personnelList = session == null ? <PersonelTableData>[] : allPersonnel;
 
     final dateFilterStr = DateFormat('yyyy-MM-dd').format(_selectedDateFilter);
     final now = DateTime.now();
@@ -235,10 +233,8 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
               ..addAll(dayIds);
           }
         }),
-        onExportSelected: () => _showSelectedExportOptions(
-          activitiesAsync.value ?? [],
-          personnelList,
-        ),
+        onExportSelected: () =>
+            _showSelectedExportOptions(activitiesAsync.value ?? []),
         onStartSelection: () => setState(() {
           _selectionMode = true;
           _reorderMode = false;
@@ -266,12 +262,10 @@ class _ActivityArchiveScreenState extends ConsumerState<ActivityArchiveScreen>
                 final selected = (activitiesAsync.value ?? [])
                     .where((act) => _selectedActivityIds.contains(act.id))
                     .toList();
-                _exportToTemgundrap(selected, personnelList);
+                _exportToTemgundrap(selected);
               },
-              onExportSelected: () => _showSelectedExportOptions(
-                activitiesAsync.value ?? [],
-                personnelList,
-              ),
+              onExportSelected: () =>
+                  _showSelectedExportOptions(activitiesAsync.value ?? []),
             )
           : null,
       body: TurkishFlagWatermarkBackground(

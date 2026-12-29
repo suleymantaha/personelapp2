@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
-import 'package:personelapp2/core/navigation/app_navigator.dart';
+import 'package:personelapp2/core/navigation/app_routes.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/theme/duty_color_palette.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
@@ -100,7 +101,9 @@ class _PersonnelCalendarSheetState
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final yearMonth = DateFormat('yyyy-MM').format(_month);
-    final monthLabel = DateFormat('MMMM yyyy', 'tr_TR').format(_month);
+    final monthLabel = DateFormat.localeExists('tr_TR')
+        ? DateFormat('MMMM yyyy', 'tr_TR').format(_month)
+        : DateFormat('MM.yyyy').format(_month);
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
 
     final personnelAsync = ref.watch(historicalPersonnelProvider);
@@ -305,8 +308,9 @@ class _PersonnelCalendarSheetState
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: () {
+                final router = GoRouter.maybeOf(context);
                 Navigator.of(context).pop();
-                AppNavigator.toMonthlyMatrix(context);
+                router?.push(AppRoutes.monthlyMatrix);
               },
               icon: const Icon(Icons.grid_on_rounded, size: 16),
               label: Text(l10n.personnelCalendarOpenFullMatrix),

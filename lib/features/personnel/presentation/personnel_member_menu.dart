@@ -57,13 +57,21 @@ extension _PersonnelMemberMenu on _PersonnelManagementScreenState {
                 ],
               ),
             );
-            if (confirm == true) {
-              final repo = ref.read(
-                personnelRepositoryProvider,
-              );
-              await repo.deletePersonnel(
-                p.id,
-              );
+            if (confirm == true && mounted) {
+              try {
+                final repo = ref.read(
+                  personnelRepositoryProvider,
+                );
+                await repo.deletePersonnel(
+                  p.id,
+                );
+              } catch (error) {
+                if (mounted) {
+                  AppNotifications.error(
+                    context.l10n.personnelErrorSaveFailed('$error'),
+                  );
+                }
+              }
             }
           }
         },

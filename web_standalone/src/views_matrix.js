@@ -6,10 +6,13 @@ window.NizamViewMatrix = (() => {
   const I18N = window.NizamI18n;
   const exportMatrixExcel = (...args) => window.NizamMatrixBulk.exportMatrixExcel(...args);
   const openBulkModal = (...args) => window.NizamMatrixBulk.openBulkModal(...args);
+  const openDaySheet = (...args) => window.NizamMatrixDay.openDaySheet(...args);
+  const cellColors = (...args) => window.NizamViewMatrixX.cellColors(...args);
 
   let curYm = DOM.todayIso().slice(0, 7);
   let activeTab = 'grid'; // grid | x
   let search = '';
+  let searchTimer = null;
   let kpiFilter = 'all'; // all | over20 | near18 | today
   let cellMode = 'x'; // x | duty
   let compactMode = true;
@@ -19,105 +22,12 @@ window.NizamViewMatrix = (() => {
   let latestFilteredP = [];
   let latestGroups = [];
 
-  function shiftYm(ym, delta) {
-    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return DOM.todayIso().slice(0, 7);
-    const [y, m] = ym.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
-    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
-  }
-
-  function cellColors(code) {
-    if (code === 'X') return { bg: 'var(--ok-bg)', fg: 'var(--ok)' };
-    if (code === 'İZ' || code === 'İST') return { bg: 'var(--leave-bg)', fg: 'var(--leave)' };
-    if (code === 'RAP' || code === 'SVK') return { bg: 'var(--danger-bg)', fg: 'var(--danger)' };
-    if (code === 'B') return { bg: 'var(--warn-bg)', fg: 'var(--warn)' };
-    return { bg: 'transparent', fg: 'var(--muted)' };
-  }
-
-  function dowIndex(ym, day) {
-    const [y, m] = ym.split('-').map(Number);
-    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7; // 0=Pzt .. 6=Paz
-  }
-
-  function openDaySheet(app, person, day, ym, cell, onRefresh) {
-    const dateIso = `${ym}-${String(day).padStart(2, '0')}`;
-    const entries = cell ? cell.entries : [];
-    const st = ST.get();
-    const dayActs = st.tables.activities.filter((a) => a.tarih === dateIso);
-
-    const listHtml = entries.map((e, i) => `<div class="card" style="padding:10px">
-      <div class="row-between">
-        <div>
-          <strong>${DOM.esc(e.activityName)}</strong>
-          <div class="muted small">${DOM.esc(e.duty)}${e.isContinuation ? ' (Devam günü)' : ''}${e.note ? ' · ' + DOM.esc(e.note) : ''}</div>
-        </div>
-        ${e.assignmentId ? `<div class="row">
-          <button class="btn btn-sm" data-m-cp="${i}">Kopyala</button>
-          <button class="btn btn-sm btn-danger" data-m-del="${e.assignmentId}">Sil</button>
-        </div>` : '<span class="badge badge-danger">Rapor</span>'}
-      </div>
-    </div>`).join('') || '<div class="muted small">Bu günde kayıt yok.</div>';
-
-    app.openModal(`${person.rutbe} ${person.adSoyad} — ${DOM.fmtDateTr(dateIso)}`, `
-      ${listHtml}
-      <div class="card mt-12">
-        <div class="card-title">Bu Güne Kayıt Ekle</div>
-        <div class="grid-2">
-          <div class="field"><label>Faaliyet Kartı</label>
-            <select class="select" id="md-act">
-              <option value="new">+ Yeni Kart Oluştur</option>
-              ${dayActs.map((a) => `<option value="${a.id}">${DOM.esc(a.faaliyetAdi)}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field"><label>Görev / Durum</label>
-            <select class="select" id="md-duty">${I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}">${DOM.esc(d.key)}</option>`).join('')}</select>
-          </div>
-        </div>
-        <div class="field" id="md-new-wrap"><label>Yeni Kart Adı</label><input class="input" id="md-new-name" value="Görev" /></div>
-        <div class="field"><label>Not (Opsiyonel)</label><input class="input" id="md-note" /></div>
-        <button class="btn btn-primary btn-block" id="md-add">Kaydet</button>
-      </div>
-    `, (box) => {
-      const actSel = box.querySelector('#md-act');
-      const newWrap = box.querySelector('#md-new-wrap');
-      const syncWrap = () => { newWrap.style.display = actSel.value === 'new' ? 'flex' : 'none'; };
-      actSel.onchange = syncWrap; syncWrap();
-      box.querySelectorAll('[data-m-del]').forEach((btn) => { btn.onclick = () => { ST.deleteAssignment(Number(btn.dataset.mDel)); app.closeModal(); onRefresh(); }; });
-      box.querySelectorAll('[data-m-cp]').forEach((btn) => {
-        btn.onclick = () => {
-          const e = entries[Number(btn.dataset.mCp)];
-          const maxDay = MX.daysInMonth(ym);
-          const rawDay = prompt(`Hangi güne kopyalansın? (1-${maxDay})`, String(Math.min(day + 1, maxDay)));
-          if (rawDay == null) return;
-          const dNum = Number(rawDay.trim());
-          if (!Number.isInteger(dNum) || dNum < 1 || dNum > maxDay) return;
-          const tIso = `${ym}-${String(dNum).padStart(2, '0')}`;
-          const ex = ST.get().tables.activities.find((a) => a.tarih === tIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(e.activityName));
-          ST.createActivityWithAssignments({
-            faaliyetAdi: e.activityName, tarih: tIso, mergeIntoId: ex?.id ?? null,
-            items: [{ personelId: person.id, gorevVeyaIzin: e.duty, aciklama: e.note || null }],
-          });
-          app.closeModal(); app.toast(`${DOM.fmtDateTr(tIso)} tarihine kopyalandı.`, 'ok'); onRefresh();
-        };
-      });
-      box.querySelector('#md-add').onclick = () => {
-        const mergeId = actSel.value === 'new' ? null : Number(actSel.value);
-        const title = mergeId ? '' : (box.querySelector('#md-new-name').value.trim() || 'Görev');
-        ST.createActivityWithAssignments({
-          faaliyetAdi: title, tarih: dateIso, mergeIntoId: mergeId,
-          items: [{ personelId: person.id, gorevVeyaIzin: box.querySelector('#md-duty').value, aciklama: box.querySelector('#md-note').value.trim() || null }],
-        });
-        app.closeModal(); app.toast('Kayıt eklendi.', 'ok'); onRefresh();
-      };
-    });
-  }
-
   function computeMatrixViewData(mx, squads, activeP, todayDay) {
     const q = DOM.normalizeTr(search);
     const filteredP = activeP.filter((p) => {
       const x = mx.xTotals.get(p.id) || 0;
-      if (kpiFilter === 'over20' && x < 20) return false;
-      if (kpiFilter === 'near18' && (x < 18 || x >= 20)) return false;
+      if (kpiFilter === 'over20' && x < DOM.RULES.MAX_X_LIMIT) return false;
+      if (kpiFilter === 'near18' && (x < DOM.RULES.NEAR_X_THRESHOLD || x >= DOM.RULES.MAX_X_LIMIT)) return false;
       if (kpiFilter === 'today' && !(todayDay > 0 && mx.cells.get(p.id)?.get(todayDay)?.displayCode === 'X')) return false;
       return !q || DOM.normalizeTr(`${p.adSoyad} ${p.rutbe}`).includes(q);
     });
@@ -146,8 +56,8 @@ window.NizamViewMatrix = (() => {
           ${g.mems.map((p, idx) => {
             const pMap = mx.cells.get(p.id) || new Map();
             const tot = mx.xTotals.get(p.id) || 0;
-            const pct = Math.min(100, Math.round((tot / 20) * 100));
-            const pCol = tot >= 20 ? 'var(--danger)' : (tot >= 18 ? 'var(--warn)' : 'var(--ok)');
+            const pct = Math.min(100, Math.round((tot / DOM.RULES.MAX_X_LIMIT) * 100));
+            const pCol = tot >= DOM.RULES.MAX_X_LIMIT ? 'var(--danger)' : (tot >= DOM.RULES.NEAR_X_THRESHOLD ? 'var(--warn)' : 'var(--ok)');
             return `<tr>
               <td class="mx-sticky">
                 <div class="row-between" style="flex-wrap:nowrap;gap:6px">
@@ -156,7 +66,7 @@ window.NizamViewMatrix = (() => {
                     <div class="muted" style="font-size:10.5px">${DOM.esc(p.rutbe)}</div>
                     <div class="mx-prog"><div style="width:${pct}%;background:${pCol}"></div></div>
                   </div>
-                  <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot}</span>
+                  <span class="badge ${tot >= DOM.RULES.MAX_X_LIMIT ? 'badge-danger' : tot >= DOM.RULES.NEAR_X_THRESHOLD ? 'badge-warn' : 'badge-ok'}">${tot}</span>
                 </div>
               </td>
               ${dayMeta.map((m) => {
@@ -181,7 +91,7 @@ window.NizamViewMatrix = (() => {
         </tbody>
       </table></div>`;
     }
-    const firstDow = dowIndex(curYm, 1);
+    const firstDow = DOM.dowIndex(curYm, 1);
     return g.mems.map((p) => {
       const pOpen = expandedMobilePeople.has(p.id);
       const tot = mx.xTotals.get(p.id) || 0;
@@ -202,7 +112,7 @@ window.NizamViewMatrix = (() => {
       return `<div style="border-top:1px solid var(--border)">
         <div class="member-row" data-mob-p="${p.id}" style="cursor:pointer">
           <div class="member-info"><div class="member-name">${DOM.esc(p.adSoyad)}</div><div class="member-sub">${DOM.esc(p.rutbe)}</div></div>
-          <span class="badge ${tot >= 20 ? 'badge-danger' : tot >= 18 ? 'badge-warn' : 'badge-ok'}">${tot} gün</span>
+          <span class="badge ${tot >= DOM.RULES.MAX_X_LIMIT ? 'badge-danger' : tot >= DOM.RULES.NEAR_X_THRESHOLD ? 'badge-warn' : 'badge-ok'}">${tot} gün</span>
           <span class="muted">${pOpen ? '▲' : '▼'}</span>
         </div>${cal}
       </div>`;
@@ -217,13 +127,13 @@ window.NizamViewMatrix = (() => {
     }
     const daysArr = Array.from({ length: mx.totalDays }, (_, i) => i + 1);
     const dayMeta = daysArr.map((d) => {
-      const dw = dowIndex(curYm, d);
+      const dw = DOM.dowIndex(curYm, d);
       return { d, dow: I18N.DAYS_SHORT[dw].slice(0, 2), wknd: dw >= 5, isToday: d === todayDay };
     });
     return groups.map((g) => {
       const open = Boolean(q) || kpiFilter !== 'all' || expandedTeams.has(g.id);
       const gAvg = g.mems.length ? (g.mems.reduce((s, p) => s + (mx.xTotals.get(p.id) || 0), 0) / g.mems.length).toFixed(1) : '0.0';
-      const gOver = g.mems.filter((p) => (mx.xTotals.get(p.id) || 0) >= 20).length;
+      const gOver = g.mems.filter((p) => (mx.xTotals.get(p.id) || 0) >= DOM.RULES.MAX_X_LIMIT).length;
       const body = open ? buildGridGroupBody(g, mx, daysArr, dayMeta, isDark, isMobile) : '';
       return `<div class="acc-card">
         <div class="acc-hdr" data-mx-tm="${g.id}">
@@ -262,6 +172,7 @@ window.NizamViewMatrix = (() => {
       el.onclick = () => {
         const [pid, day] = el.dataset.mxCell.split(':').map(Number);
         const person = ST.getPersonMap().get(pid);
+        if (!person) return;
         const cell = mx.cells.get(pid)?.get(day) || null;
         openDaySheet(app, person, day, curYm, cell, () => render(root, app));
       };
@@ -269,7 +180,10 @@ window.NizamViewMatrix = (() => {
   }
 
   function render(root, app, params = {}) {
+    if (searchTimer) { clearTimeout(searchTimer); searchTimer = null; }
     if (params.tab) activeTab = params.tab;
+    if (params.ym) curYm = DOM.safeYm(params.ym, curYm);
+    curYm = DOM.safeYm(curYm, DOM.todayIso().slice(0, 7));
     const st = ST.get();
     const mx = MX.buildMonthlyMatrix(st, curYm);
     const squads = DOM.orderDisplaySquads(st.tables.squads);
@@ -279,8 +193,8 @@ window.NizamViewMatrix = (() => {
     const isDark = ST.getTheme() === 'dark';
     const isMobile = window.innerWidth <= 640;
 
-    const over20Cnt = activeP.filter((p) => (mx.xTotals.get(p.id) || 0) >= 20).length;
-    const near18Cnt = activeP.filter((p) => { const x = mx.xTotals.get(p.id) || 0; return x >= 18 && x < 20; }).length;
+    const over20Cnt = activeP.filter((p) => (mx.xTotals.get(p.id) || 0) >= DOM.RULES.MAX_X_LIMIT).length;
+    const near18Cnt = activeP.filter((p) => { const x = mx.xTotals.get(p.id) || 0; return x >= DOM.RULES.NEAR_X_THRESHOLD && x < DOM.RULES.MAX_X_LIMIT; }).length;
     const todayDutyCnt = todayDay > 0 ? activeP.filter((p) => mx.cells.get(p.id)?.get(todayDay)?.displayCode === 'X').length : 0;
 
     const { q, filteredP, groups, avgX, allOpen } = computeMatrixViewData(mx, squads, activeP, todayDay);
@@ -294,7 +208,7 @@ window.NizamViewMatrix = (() => {
       <div class="page-hdr">
         <div class="page-hdr-left">
           <button class="btn btn-icon" id="mx-back">←</button>
-          <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub" id="mx-sub">${curYm} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
+          <div><h1 class="page-title">Aylık Matris</h1><div class="page-sub" id="mx-sub">${DOM.esc(curYm)} · ${filteredP.length}/${activeP.length} kişi · Ort. ${avgX.toFixed(1)} X</div></div>
         </div>
         <div class="page-actions">
           <button class="btn btn-sm btn-soft" id="mx-bulk">⚡ Toplu İşlem</button>
@@ -323,7 +237,7 @@ window.NizamViewMatrix = (() => {
           </div>
           <div class="row">
             <button class="btn btn-sm btn-icon" id="mx-prev">‹</button>
-            <input type="month" class="input" id="mx-ym" value="${curYm}" style="width:auto;min-height:32px;padding:4px 8px" />
+            <input type="month" class="input" id="mx-ym" value="${DOM.esc(curYm)}" style="width:auto;min-height:32px;padding:4px 8px" />
             <button class="btn btn-sm btn-icon" id="mx-next">›</button>
           </div>
         </div>
@@ -354,40 +268,47 @@ window.NizamViewMatrix = (() => {
       render(root, app);
     });
     root.querySelectorAll('[data-kf]').forEach((el) => { el.onclick = () => { kpiFilter = el.dataset.kf; render(root, app); }; });
-    root.querySelector('#mx-prev').onclick = () => { curYm = shiftYm(curYm, -1); render(root, app); };
-    root.querySelector('#mx-next').onclick = () => { curYm = shiftYm(curYm, 1); render(root, app); };
+    root.querySelector('#mx-prev').onclick = () => { curYm = DOM.shiftYm(curYm, -1); render(root, app); };
+    root.querySelector('#mx-next').onclick = () => { curYm = DOM.shiftYm(curYm, 1); render(root, app); };
     root.querySelector('#mx-ym').onchange = (e) => {
-      if (!/^\d{4}-\d{2}$/.test(e.target.value)) { e.target.value = curYm; return; }
+      if (!DOM.isValidYm(e.target.value)) { e.target.value = curYm; return; }
       curYm = e.target.value;
       render(root, app);
     };
     root.querySelector('#mx-search').oninput = (e) => {
       search = e.target.value;
-      const curSt = ST.get();
-      const curMx = MX.buildMonthlyMatrix(curSt, curYm);
-      const curSquads = DOM.orderDisplaySquads(curSt.tables.squads);
-      const curActiveP = ST.getActivePersonnel();
-      const curToday = DOM.todayIso();
-      const curTodayDay = curToday.startsWith(curYm) ? Number(curToday.slice(8, 10)) : -1;
-      const next = computeMatrixViewData(curMx, curSquads, curActiveP, curTodayDay);
-      latestMx = curMx;
-      latestFilteredP = next.filteredP;
-      latestGroups = next.groups;
-      const contentEl = root.querySelector('#mx-content');
-      if (contentEl) {
+      if (searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        searchTimer = null;
+        const contentEl = root.querySelector('#mx-content');
+        if (!contentEl) return;
+        const curSt = ST.get();
+        const curMx = (latestMx && latestMx.ym === curYm) ? latestMx : MX.buildMonthlyMatrix(curSt, curYm);
+        const curSquads = DOM.orderDisplaySquads(curSt.tables.squads);
+        const curActiveP = ST.getActivePersonnel();
+        const curToday = DOM.todayIso();
+        const curTodayDay = curToday.startsWith(curYm) ? Number(curToday.slice(8, 10)) : -1;
+        const next = computeMatrixViewData(curMx, curSquads, curActiveP, curTodayDay);
+        latestMx = curMx;
+        latestFilteredP = next.filteredP;
+        latestGroups = next.groups;
         contentEl.innerHTML = buildMatrixContentHtml({
           root, app, mx: curMx, filteredP: next.filteredP, groups: next.groups,
           q: next.q, todayDay: curTodayDay, isDark: ST.getTheme() === 'dark', isMobile: window.innerWidth <= 640,
         });
         bindMatrixContentEvents({ root, app, mx: curMx, groups: next.groups });
-      }
-      const subEl = root.querySelector('#mx-sub');
-      if (subEl) subEl.textContent = `${curYm} · ${next.filteredP.length}/${curActiveP.length} kişi · Ort. ${next.avgX.toFixed(1)} X`;
-      const tglBtn = root.querySelector('#mx-toggle-all');
-      if (tglBtn) tglBtn.textContent = next.allOpen ? 'Tümünü Kapat' : 'Tümünü Aç';
+        const subEl = root.querySelector('#mx-sub');
+        if (subEl) subEl.textContent = `${curYm} · ${next.filteredP.length}/${curActiveP.length} kişi · Ort. ${next.avgX.toFixed(1)} X`;
+        const tglBtn = root.querySelector('#mx-toggle-all');
+        if (tglBtn) tglBtn.textContent = next.allOpen ? 'Tümünü Kapat' : 'Tümünü Aç';
+      }, 120);
     };
     root.querySelector('#mx-bulk').onclick = () => openBulkModal(app, curYm, latestGroups, () => render(root, app));
-    root.querySelector('#mx-xls').onclick = () => { exportMatrixExcel(latestMx, latestFilteredP); app.toast('Matris Excel indirildi.', 'ok'); };
+    root.querySelector('#mx-xls').onclick = () => {
+      const orderedPeople = latestGroups.flatMap((g) => g.mems);
+      exportMatrixExcel(latestMx, orderedPeople);
+      app.toast('Matris Excel indirildi.', 'ok');
+    };
 
     bindMatrixContentEvents({ root, app, mx, groups });
   }

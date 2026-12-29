@@ -1,5 +1,6 @@
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
 
 class TemgundrapVehicleEditor extends StatefulWidget {
@@ -38,7 +39,7 @@ class _TemgundrapVehicleEditorState extends State<TemgundrapVehicleEditor> {
 
   void _addVehicle() {
     final model = _model;
-    final plate = _plateController.text.trim().toUpperCase();
+    final plate = TurkishStringNormalizer.toUpperTr(_plateController.text.trim());
     if (model == null || plate.isEmpty) return;
     widget.onAdd(TemgundrapVehicleAssignment(model: model, plate: plate));
     _plateController.clear();

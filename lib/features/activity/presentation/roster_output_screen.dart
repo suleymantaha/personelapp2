@@ -285,9 +285,7 @@ class _RosterOutputScreenState extends ConsumerState<RosterOutputScreen> {
                     ),
                     RosterOutputDayTabs(
                       todayDateLabel: _shortDate(DateTime.parse(_date)),
-                      previousDateLabel: _shortDate(
-                        DateTime.parse(_date).subtract(const Duration(days: 1)),
-                      ),
+                      previousDateLabel: _shortDate(DateTime(DateTime.parse(_date).year, DateTime.parse(_date).month, DateTime.parse(_date).day - 1)),
                       todaySelectedCount: _currentIds.length,
                       previousSelectedCount: _previousIds.length,
                       showPreviousDay: _showPreviousDay,

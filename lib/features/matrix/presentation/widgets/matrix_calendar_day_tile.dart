@@ -36,15 +36,23 @@ class MatrixCalendarDayTile extends StatelessWidget {
   final ValueChanged<int> onDropFromDay;
   final ValueChanged<int?> onDragStateChanged;
 
-  Widget _buildBox(BuildContext context, {bool isDropHover = false, double opacity = 1}) {
+  bool get _canSelectInRemove => cell?.hasRemovableAssignment ?? false;
+  bool get _canDragCell => cell?.hasDraggableActivity ?? false;
+
+  Widget _buildBox(
+    BuildContext context, {
+    bool isDropHover = false,
+    double opacity = 1,
+  }) {
     final theme = Theme.of(context);
     final cs = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final hasStatus = cell != null;
-    final primaryDuty =
-        cell != null && cell!.displayCode == 'X' && cell!.entries.isNotEmpty
-            ? cell!.entries.first.duty
-            : null;
+    final primaryDuty = cell != null &&
+            cell!.displayCode == MatrixCellCode.duty &&
+            cell!.entries.isNotEmpty
+        ? cell!.entries.first.duty
+        : null;
     final dutyAccent = primaryDuty == null
         ? null
         : DutyColorPalette.colorFor(primaryDuty, isDark: isDark);
@@ -53,7 +61,7 @@ class MatrixCalendarDayTile extends StatelessWidget {
             ? Color.lerp(dutyAccent, Colors.white, 0.35)!
             : Color.lerp(dutyAccent, Colors.black, 0.25)!)
         : context.getStatusTextColor(statusKey);
-    final disabledInRemove = batchMode && isRemoveMode && !hasStatus;
+    final disabledInRemove = batchMode && isRemoveMode && !_canSelectInRemove;
 
     Color bg = dutyAccent != null
         ? dutyAccent.withValues(alpha: isDark ? 0.24 : 0.16)
@@ -143,10 +151,9 @@ class MatrixCalendarDayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasStatus = cell != null;
-    final disabledInRemove = batchMode && isRemoveMode && !hasStatus;
+    final disabledInRemove = batchMode && isRemoveMode && !_canSelectInRemove;
 
-    Widget tile = Semantics(
+    final tile = Semantics(
       button: true,
       enabled: !disabledInRemove,
       selected: batchMode ? isSelected : null,
@@ -174,7 +181,7 @@ class MatrixCalendarDayTile extends StatelessWidget {
             child: _buildBox(ctx, isDropHover: hovered),
           ),
         );
-        if (!hasStatus) return inner;
+        if (!_canDragCell) return inner;
         return LongPressDraggable<int>(
           data: day,
           delay: const Duration(milliseconds: 260),

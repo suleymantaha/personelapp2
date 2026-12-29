@@ -1,8 +1,12 @@
+import 'dart:ui' show Locale;
+
+import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
 import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 enum MatrixAssignOutcome { added, conflict, failed }
 
@@ -109,18 +113,17 @@ class MatrixDayTransferService {
     int? targetActivityId,
     String? targetActivityName,
     String? overrideDuty,
-    String? overrideNote,
     bool preferExistingSingleCard = false,
   }) async {
     final dateStr = _dateFmt.format(targetDate);
-    final rawNote = overrideNote ?? sourceEntry.note;
-    final trimmedNote = rawNote?.trim();
+    final trimmedNote = sourceEntry.note?.trim();
     final cleanNote =
         (trimmedNote == null || trimmedNote.isEmpty) ? null : trimmedNote;
     if (move && (!canRemoveFor(session) || sourceEntry.assignmentId == null)) {
-      return const MatrixTransferResult(
+      return MatrixTransferResult(
         outcome: MatrixAssignOutcome.failed,
-        errorMessage: 'Move operation requires remove permission and an existing assignment.',
+        errorMessage: lookupAppLocalizations(const Locale('tr'))
+            .matrixMoveRequiresPermissionAndAssignmentError,
       );
     }
     final moveId = move ? sourceEntry.assignmentId : null;
@@ -212,7 +215,8 @@ class MatrixDayTransferService {
         await repo.deleteAssignment(id, actor: session);
         touchedActivityIds.add(entry.activityId);
         removed++;
-      } catch (_) {
+      } catch (error) {
+        debugPrint('Matrix batchRemove failed for assignment $id: $error');
         failed++;
       }
     }

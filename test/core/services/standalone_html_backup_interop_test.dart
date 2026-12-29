@@ -16,9 +16,12 @@ void main() {
         global.document = { documentElement: { setAttribute() {} } };
         eval(fs.readFileSync('web_standalone/src/i18n.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/sha256.js', 'utf8'));
-        eval(fs.readFileSync('web_standalone/src/backup_codec.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/domain_rules.js', 'utf8'));
+        eval(fs.readFileSync('web_standalone/src/domain_roster.js', 'utf8'));
+        eval(fs.readFileSync('web_standalone/src/backup_codec.js', 'utf8'));
         eval(fs.readFileSync('web_standalone/src/store.js', 'utf8'));
+        eval(fs.readFileSync('web_standalone/src/store_activities.js', 'utf8'));
+        eval(fs.readFileSync('web_standalone/src/store_prefs.js', 'utf8'));
         window.NizamStore.load();
         const p = window.NizamStore.addPersonnel({
           adSoyad: 'Şükrü Çelik',

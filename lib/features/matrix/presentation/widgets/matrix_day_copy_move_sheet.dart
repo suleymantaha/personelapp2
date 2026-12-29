@@ -5,9 +5,10 @@ import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
-import 'package:personelapp2/core/theme/app_theme.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_transfer_service.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_copy_move_day_grid.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_empty_card_cleanup.dart';
 
 class MatrixDayCopyMoveSheet extends ConsumerStatefulWidget {
   const MatrixDayCopyMoveSheet({
@@ -66,8 +67,19 @@ class _MatrixDayCopyMoveSheetState
   int get _daysInMonth =>
       DateTime(widget.sourceDate.year, widget.sourceDate.month + 1, 0).day;
 
+  /// Locks the actual assignment start day when it falls in the viewed month.
+  int? get _lockedSourceDay {
+    final parsed = DateTime.tryParse(widget.entry.sourceDate);
+    if (parsed != null &&
+        parsed.year == widget.sourceDate.year &&
+        parsed.month == widget.sourceDate.month) {
+      return parsed.day;
+    }
+    return widget.sourceDate.day;
+  }
+
   void _toggleDay(int day) {
-    if (day == widget.sourceDate.day) return;
+    if (day == _lockedSourceDay) return;
     setState(() {
       if (_moveMode) {
         if (_selectedDays.contains(day)) {
@@ -107,6 +119,20 @@ class _MatrixDayCopyMoveSheetState
       );
       if (!mounted) return;
       if (res.isSuccess) {
+        if (res.emptiedSourceActivityId != null) {
+          await promptAndDeleteEmptyActivities(
+            context,
+            repo: repo,
+            session: widget.session,
+            emptied: [
+              (
+                activityId: res.emptiedSourceActivityId!,
+                activityName: widget.entry.activityName,
+              ),
+            ],
+          );
+        }
+        if (!mounted) return;
         ref.invalidate(filteredActivitiesProvider);
         ref.invalidate(pendingAssignmentsProvider);
         AppNotifications.success(
@@ -142,7 +168,9 @@ class _MatrixDayCopyMoveSheetState
       ref.invalidate(pendingAssignmentsProvider);
     }
     final parts = <String>[l10n.matrixDayCopiedDaysPart(res.succeeded)];
-    if (res.conflicts > 0) parts.add(l10n.matrixDayConflictDaysPart(res.conflicts));
+    if (res.conflicts > 0) {
+      parts.add(l10n.matrixDayConflictDaysPart(res.conflicts));
+    }
     if (res.failed > 0) parts.add(l10n.matrixDayFailedDaysPart(res.failed));
     final summary = '${parts.join(', ')}.';
     if (res.succeeded > 0) {
@@ -164,7 +192,9 @@ class _MatrixDayCopyMoveSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final monthLabel = DateFormat('MMMM yyyy', 'tr_TR').format(widget.sourceDate);
+    final monthLabel =
+        DateFormat('MMMM yyyy', 'tr_TR').format(widget.sourceDate);
+
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -196,81 +226,28 @@ class _MatrixDayCopyMoveSheetState
                   ),
                 ],
                 selected: {_moveMode},
-                onSelectionChanged: (s) => setState(() {
-                  _moveMode = s.first;
-                  if (_moveMode && _selectedDays.length > 1) {
-                    final first = _selectedDays.first;
-                    _selectedDays
-                      ..clear()
-                      ..add(first);
-                  }
-                }),
+                onSelectionChanged: _busy
+                    ? null
+                    : (s) => setState(() {
+                          _moveMode = s.first;
+                          if (_moveMode && _selectedDays.length > 1) {
+                            final first = _selectedDays.first;
+                            _selectedDays
+                              ..clear()
+                              ..add(first);
+                          }
+                        }),
               ),
               const SizedBox(height: 12),
             ],
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _daysInMonth,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                crossAxisSpacing: 6,
-                mainAxisSpacing: 6,
-                mainAxisExtent: 38,
-              ),
-              itemBuilder: (ctx, i) {
-                final day = i + 1;
-                final isSource = day == widget.sourceDate.day;
-                final isSelected = _selectedDays.contains(day);
-                final existing = widget.statusByDay[day];
-                return InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: isSource || _busy ? null : () => _toggleDay(day),
-                  child: Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? context.accentOrOlive
-                          : (isSource
-                              ? context.accentSubtleBg
-                              : Theme.of(ctx).colorScheme.surfaceContainerLow),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isSource
-                            ? context.accentOrOlive
-                            : Theme.of(ctx).colorScheme.outlineVariant,
-                        width: isSource || isSelected ? 1.5 : 1,
-                      ),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '$day',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected
-                                ? context.onAccentOrOlive
-                                : Theme.of(ctx).colorScheme.onSurface,
-                          ),
-                        ),
-                        if (existing != null)
-                          Text(
-                            existing.displayCode,
-                            style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w700,
-                              color: isSelected
-                                  ? context.onAccentOrOlive
-                                  : Theme.of(ctx).hintColor,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            MatrixCopyMoveDayGrid(
+              month: widget.sourceDate,
+              daysInMonth: _daysInMonth,
+              lockedSourceDay: _lockedSourceDay,
+              selectedDays: _selectedDays,
+              statusByDay: widget.statusByDay,
+              busy: _busy,
+              onToggleDay: _toggleDay,
             ),
             const SizedBox(height: 14),
             SizedBox(

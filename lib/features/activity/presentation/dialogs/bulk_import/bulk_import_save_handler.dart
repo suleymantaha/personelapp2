@@ -126,7 +126,6 @@ class BulkImportSaveHandler {
     required List<TimTableData> squads,
     required bool keepAuditText,
     required String rawText,
-    required int deduplicatedPersonnelCount,
     bool skipPreflight = false,
     bool isImageImport = false,
     StagedBulkImport? staged,

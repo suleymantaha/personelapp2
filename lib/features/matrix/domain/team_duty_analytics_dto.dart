@@ -17,21 +17,19 @@ class TeamDutyGroupDto {
 class TeamDutySummaryDto {
   final int timId;
   final String timAdi;
-  final String? timKomutaniAdi;
   final int toplamGorevGunSayisi;
   final double toplamGorevSaati;
   final int aktifPersonelSayisi;
   final double
-  ortalamaYukYuzdesi; // Onaylı personel-gün / bilinen kadro ve görev katılımcısı günleri.
+      ortalamaYukYuzdesi; // Onaylı personel-gün / bilinen kadro ve görev katılımcısı günleri.
   final int toplamPersonelGorevGunu;
   final int bilinmeyenTimAtamaSayisi;
   final bool yukHesabiTam;
-  final Map<String, int> gorevTuruDagilimi; // {'GÜLÜŞKÜR': 12, 'HAZIR KITA': 5}
+  final Map<String, int> gorevTuruDagilimi;
 
   const TeamDutySummaryDto({
     required this.timId,
     required this.timAdi,
-    this.timKomutaniAdi,
     required this.toplamGorevGunSayisi,
     required this.toplamGorevSaati,
     required this.aktifPersonelSayisi,
@@ -50,7 +48,6 @@ class TeamDayDutyDto {
   final String gorevKodu; // 'Gş', 'H.K', 'Nbt'
   final String gorevTamAdi; // 'GÜLÜŞKÜR'
   final List<String> gorevliPersonelAdlari;
-  final bool isYogunGorev;
   final List<TeamDutyGroupDto> gorevGruplari;
 
   const TeamDayDutyDto({
@@ -59,7 +56,6 @@ class TeamDayDutyDto {
     required this.gorevKodu,
     required this.gorevTamAdi,
     required this.gorevliPersonelAdlari,
-    this.isYogunGorev = false,
     this.gorevGruplari = const [],
   });
 }

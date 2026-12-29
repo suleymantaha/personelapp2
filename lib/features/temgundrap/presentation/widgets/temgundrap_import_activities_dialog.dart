@@ -254,10 +254,13 @@ class _TemgundrapImportActivitiesDialogState
                             ),
                           ),
                           TextButton(
-                            onPressed: _toggleAll,
+                            onPressed: _availableActivities.isEmpty
+                                ? null
+                                : _toggleAll,
                             child: Text(
-                              _selectedActivityIds.length ==
-                                      _availableActivities.length
+                              _availableActivities.isNotEmpty &&
+                                      _selectedActivityIds.length ==
+                                          _availableActivities.length
                                   ? l10n.commonDeselectAllTitle
                                   : l10n.commonSelectAllTitle,
                             ),

@@ -77,7 +77,6 @@ class _BulkImportDialogState extends ConsumerState<BulkImportDialog> {
   bool _isParsing = false;
   bool _isSaving = false;
   bool _saveInProgress = false;
-  int _deduplicatedPersonnelCount = 0;
   int _ignoredLineCount = 0;
   bool _keepAuditText = false;
   bool _keepAuditTextChanged = false;

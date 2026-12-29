@@ -1,3 +1,4 @@
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 
 const temgundrapRankLabels = <String>[
@@ -138,7 +139,9 @@ class TemgundrapOperation {
       models.putIfAbsent(vehicle.model, () => []).add(vehicle.plate);
     }
     for (final entry in models.entries) {
-      lines.add('(${entry.value.length}) ${entry.key.toUpperCase()}');
+      lines.add(
+        '(${entry.value.length}) ${TurkishStringNormalizer.toUpperTr(entry.key)}',
+      );
       lines.addAll(entry.value);
     }
     return lines.join('\n');

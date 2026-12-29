@@ -1,48 +1,98 @@
 AKILLI L10N DENETIM RAPORU
 UI Dosyasi Sayisi: 0 (0 satir)
-Diger Dosya Sayisi: 33
+Diger Dosya Sayisi: 36
 
 === 1. BOLUM: KULLANICI ARAYUZU (UI / PRESENTATION) ===
 
 === 2. BOLUM: VERI / DOMAIN / UTILS ===
 
+lib\features\temgundrap\domain\temgundrap_defaults.dart (48 oge)
+Line 1: const defaultTemgundrapUnitTitle = 'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI';
+Line 2: const defaultTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.HRK.K.LIĞI';
+Line 3: const legacyTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.K.LIĞI';
+Line 6: 'GÖREVLENDİRME',
+Line 7: 'TERÖRLE MÜCADELE HAREKATI KAPSAMINDA\nKEŞİF/GÖZETLEME',
+Line 8: 'KIŞLA EMNİYETİ',
+Line 9: 'ASAYİŞ',
+Line 10: 'YOL EMNİYETİ',
+Line 12: 'DEVRİYE',
+Line 14: 'NAKİL EMNİYETİ',
+Line 19: const customTemgundrapOperationArea = 'ELLE EKLE';
+Line 22: 'ELAZIĞ İL J.K.LIĞI',
+Line 23: 'GÜLÜŞKÜR J.KRK.K.LIĞI\nBİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI',
+Line 24: 'KOVANCILAR-HEYBET TEPE BÖLGESİ',
+Line 25: 'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI',
+Line 26: 'KOVANCILAR AÜB.',
+Line 27: 'GÜLÜŞKÜR J.KRK.K.LIĞI',
+Line 28: 'ELAZIĞ İL MERKEZ',
+Line 29: 'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI',
+Line 30: 'AĞIN İLÇE J.K.LIĞI',
+Line 31: 'ALACAKAYA İLÇE J.K.LIĞI',
+Line 32: 'ARICAK İLÇE J.K.LIĞI',
+Line 33: 'BASKİL İLÇE J.K.LIĞI',
+Line 34: 'KARAKOÇAN İLÇE J.K.LIĞI',
+Line 35: 'KEBAN İLÇE J.K.LIĞI',
+Line 36: 'KOVANCILAR İLÇE J.K.LIĞI',
+Line 37: 'MADEN İLÇE J.K.LIĞI',
+Line 38: 'PALU İLÇE J.K.LIĞI',
+Line 39: 'SİVRİCE İLÇE J.K.LIĞI',
+Line 44: 'GÜLÜŞKÜR J.KRK.K.LIĞI BİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI\n'
+Line 45: 'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.';
+Line 47: 'ELAZIĞ J.KOMD.ÖZ.HRK.TB.K.LIĞI HEYBET TEPE BÖLGESİNDE PUSU/DİNLEME '
+Line 48: 'VE YAKIN EMNİYET GÖREVİ İCRA EDECEKTİR.';
+Line 50: 'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK '
+Line 51: 'OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK '
+Line 52: 'GÖREVLENDİRİLMİŞTİR.';
+Line 54: 'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN '
+Line 55: 'GÖREVLENDİRİLMİŞTİR.';
+Line 57: 'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI\n'
+Line 58: 'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.';
+Line 63: (label: 'Gülüşkür - Başyurt (Mayın/EYP)', text: kTemgundrapDescGuluskurBasyurt),
+Line 65: (label: 'Kışla Emniyeti (Hazır Kıta)', text: kTemgundrapDescKislaEmniyeti),
+Line 66: (label: 'Gülüşkür J.Krk. (Takviye)', text: kTemgundrapDescGuluskurTakviye),
+Line 67: (label: 'Gülüşkür - Elmalık (Mayın/EYP)', text: kTemgundrapDescGuluskurElmalik),
+Line 71: 'TRANSİT': [],
+Line 76: 'KİRPİ': [],
+Line 80: 'MİNİBÜS': [],
+Line 81: 'OTOMOBİL': [],
+
 lib\core\utils\turkish_date_helper.dart (36 oge)
-Line 9: 'Şubat',
-Line 12: 'Mayıs',
-Line 15: 'Ağustos',
-Line 16: 'Eylül',
-Line 18: 'Kasım',
-Line 19: 'Aralık',
-Line 25: 'ŞUBAT',
-Line 27: 'NİSAN',
-Line 29: 'HAZİRAN',
-Line 31: 'AĞUSTOS',
-Line 32: 'EYLÜL',
-Line 33: 'EKİM',
-Line 41: 'Şub',
-Line 47: 'Ağu',
-Line 51: 'Ara',
-Line 57: 'ŞUB',
-Line 59: 'NİS',
-Line 65: 'EKİ',
-Line 67: 'ARA',
-Line 73: 'Salı',
-Line 74: 'Çarşamba',
-Line 75: 'Perşembe',
-Line 83: 'PAZARTESİ',
-Line 85: 'ÇARŞAMBA',
-Line 86: 'PERŞEMBE',
-Line 88: 'CUMARTESİ',
-Line 96: 'Çar',
-Line 108: '2': 2, '02': 2, 'şubat': 2, 'subat': 2, 'şub': 2, 'sub': 2,
-Line 114: '5': 5, '05': 5, 'mayıs': 5, 'mayis': 5, 'may': 5,
-Line 120: '8': 8, '08': 8, 'ağustos': 8, 'agustos': 8, 'ağu': 8, 'agu': 8,
-Line 122: '9': 9, '09': 9, 'eylül': 9, 'eylul': 9, 'eyl': 9,
-Line 126: '11': 11, 'kasım': 11, 'kasim': 11, 'kas': 11,
-Line 128: '12': 12, 'aralık': 12, 'aralik': 12, 'ara': 12,
-Line 134: 'salı': 2, 'sali': 2, 'sal': 2,
-Line 135: 'çarşamba': 3, 'carsamba': 3, 'çar': 3, 'car': 3,
-Line 136: 'perşembe': 4, 'persembe': 4, 'per': 4,
+Line 11: 'Şubat',
+Line 14: 'Mayıs',
+Line 17: 'Ağustos',
+Line 18: 'Eylül',
+Line 20: 'Kasım',
+Line 21: 'Aralık',
+Line 27: 'ŞUBAT',
+Line 29: 'NİSAN',
+Line 31: 'HAZİRAN',
+Line 33: 'AĞUSTOS',
+Line 34: 'EYLÜL',
+Line 35: 'EKİM',
+Line 43: 'Şub',
+Line 49: 'Ağu',
+Line 53: 'Ara',
+Line 59: 'ŞUB',
+Line 61: 'NİS',
+Line 67: 'EKİ',
+Line 69: 'ARA',
+Line 75: 'Salı',
+Line 76: 'Çarşamba',
+Line 77: 'Perşembe',
+Line 85: 'PAZARTESİ',
+Line 87: 'ÇARŞAMBA',
+Line 88: 'PERŞEMBE',
+Line 90: 'CUMARTESİ',
+Line 98: 'Çar',
+Line 110: '2': 2, '02': 2, 'şubat': 2, 'subat': 2, 'şub': 2, 'sub': 2,
+Line 116: '5': 5, '05': 5, 'mayıs': 5, 'mayis': 5, 'may': 5,
+Line 122: '8': 8, '08': 8, 'ağustos': 8, 'agustos': 8, 'ağu': 8, 'agu': 8,
+Line 124: '9': 9, '09': 9, 'eylül': 9, 'eylul': 9, 'eyl': 9,
+Line 128: '11': 11, 'kasım': 11, 'kasim': 11, 'kas': 11,
+Line 130: '12': 12, 'aralık': 12, 'aralik': 12, 'ara': 12,
+Line 136: 'salı': 2, 'sali': 2, 'sal': 2,
+Line 137: 'çarşamba': 3, 'carsamba': 3, 'çar': 3, 'car': 3,
+Line 138: 'perşembe': 4, 'persembe': 4, 'per': 4,
 
 lib\features\activity\domain\parser\bulk_text_title_parser.dart (33 oge)
 Line 73: 'gülüşkür': DutyOrLeaveType.guluskur,
@@ -79,36 +129,6 @@ Line 120: 'gorev': 'Görev',
 Line 121: 'nöbetçi': 'Nöbetçi',
 Line 122: 'nobetci': 'Nöbetçi',
 
-lib\features\personnel\data\personnel_repository.dart (28 oge)
-Line 112: islem: timId == null ? 'çıkarıldı' : 'eklendi',
-Line 229: islem: entry.timId == null ? 'çıkarıldı' : 'eklendi',
-Line 265: final islemStr = data.timId == null ? 'çıkarıldı' : 'eklendi';
-Line 300: islem: person.timId == null ? 'çıkarıldı' : 'eklendi',
-Line 331: islem: 'çıkarıldı',
-Line 560: 'Hüseyin',
-Line 562: 'İbrahim',
-Line 563: 'İsmail',
-Line 566: 'Ömer',
-Line 573: 'Gökhan',
-Line 585: 'DEMİR',
-Line 586: 'ÇELİK',
-Line 587: 'ŞAHİN',
-Line 590: 'ÖZTÜRK',
-Line 592: 'ÖZDEMİR',
-Line 594: 'DOĞAN',
-Line 595: 'KILIÇ',
-Line 597: 'ÇETİN',
-Line 598: 'KOÇ',
-Line 600: 'ÖZKAN',
-Line 601: 'ŞEN',
-Line 605: 'J.Asb.Kd.Bçvş.',
-Line 606: 'J.Asb.Bçvş.',
-Line 607: 'J.Asb.Kd.Üçvş.',
-Line 608: 'J.Asb.Üçvş.',
-Line 609: 'J.Asb.Kd.Çvş.',
-Line 610: 'Uzm.J.VII.Kad.Kıd.Çvş.',
-Line 611: 'J.Uzm.Çvş.',
-
 lib\features\activity\domain\ocr\roster_ocr_name_extractor.dart (27 oge)
 Line 58: 'İsim Listesi',
 Line 75: if (folded == 'guluskur' || folded == 'gulusukur') return 'GÜLÜŞKÜR';
@@ -138,32 +158,30 @@ Line 407: if (value == 'guluskur' || value == 'gulusukur') return 'GÜLÜŞKÜR'
 Line 420: return 'GÜLÜŞKÜR';
 Line 422: if (_metiPattern.hasMatch(line)) return 'METİ';
 
-lib\features\temgundrap\domain\temgundrap_defaults.dart (25 oge)
-Line 1: const defaultTemgundrapUnitTitle = 'KOVANCILAR J.KOMD.ÖZ.HRK.TB.K.LIĞI';
-Line 2: const defaultTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.HRK.K.LIĞI';
-Line 3: const legacyTemgundrapIssuingUnit = 'ELAZIĞ İL J.K.LIĞI\nJ.KOMD.ÖZ.K.LIĞI';
-Line 6: 'GÖREVLENDİRME',
-Line 7: 'ASAYİŞ',
-Line 8: 'YOL EMNİYETİ',
-Line 10: 'DEVRİYE',
-Line 12: 'NAKİL EMNİYETİ',
-Line 17: const customTemgundrapOperationArea = 'ELLE EKLE';
-Line 20: 'ELAZIĞ İL J.K.LIĞI',
-Line 21: 'ELAZIĞ İL MERKEZ',
-Line 22: 'AĞIN İLÇE J.K.LIĞI',
-Line 23: 'ALACAKAYA İLÇE J.K.LIĞI',
-Line 24: 'ARICAK İLÇE J.K.LIĞI',
-Line 25: 'BASKİL İLÇE J.K.LIĞI',
-Line 26: 'KARAKOÇAN İLÇE J.K.LIĞI',
-Line 27: 'KEBAN İLÇE J.K.LIĞI',
-Line 28: 'KOVANCILAR İLÇE J.K.LIĞI',
-Line 29: 'MADEN İLÇE J.K.LIĞI',
-Line 30: 'PALU İLÇE J.K.LIĞI',
-Line 31: 'SİVRİCE İLÇE J.K.LIĞI',
-Line 36: 'TRANSİT': [],
-Line 41: 'KİRPİ': [],
-Line 45: 'MİNİBÜS': [],
-Line 46: 'OTOMOBİL': [],
+lib\features\personnel\data\personnel_demo_seeder.dart (23 oge)
+Line 22: 'Hüseyin',
+Line 24: 'İbrahim',
+Line 25: 'İsmail',
+Line 28: 'Ömer',
+Line 35: 'Gökhan',
+Line 47: 'DEMİR',
+Line 48: 'ÇELİK',
+Line 49: 'ŞAHİN',
+Line 52: 'ÖZTÜRK',
+Line 54: 'ÖZDEMİR',
+Line 56: 'DOĞAN',
+Line 57: 'KILIÇ',
+Line 59: 'ÇETİN',
+Line 60: 'KOÇ',
+Line 62: 'ÖZKAN',
+Line 63: 'ŞEN',
+Line 67: 'J.Asb.Kd.Bçvş.',
+Line 68: 'J.Asb.Bçvş.',
+Line 69: 'J.Asb.Kd.Üçvş.',
+Line 70: 'J.Asb.Üçvş.',
+Line 71: 'J.Asb.Kd.Çvş.',
+Line 72: 'Uzm.J.VII.Kad.Kıd.Çvş.',
+Line 73: 'J.Uzm.Çvş.',
 
 lib\features\activity\domain\parser\bulk_text_personnel_parser.dart (19 oge)
 Line 168: 'tim',
@@ -182,53 +200,70 @@ Line 223: 'sağol',
 Line 225: 'bilgi',
 Line 227: 'açıklama',
 Line 244: return 'METİ';
-Line 265: if (suffix == 'TIM' ||
-Line 267: suffix == 'BÖLÜK' ||
+Line 265: if (foldedSuffix == 'tim' ||
+Line 268: foldedSuffix == 'bölük') {
 Line 284: if (hasMeti && (entry.key == 'görev' || entry.key == 'gorev')) {
 
-lib\core\utils\military_structure_helper.dart (16 oge)
-Line 41: return "3'üncü Bl.";
-Line 55: return "3'üncü Bl.";
-Line 79: return "3'üncü Bl.";
-Line 85: static const String defaultUnit = 'Asayiş Timi';
-Line 89: "3'üncü Bl.",
-Line 92: "3'üncü Bl. K.H",
-Line 134: return 'GÜLÜŞKÜR';
-Line 184: return 'Nöbet Heyeti';
-Line 194: return 'Nöbet Heyeti';
-Line 227: return "3'üncü Bl. K.H";
-Line 239: return 'METİ Timi';
-Line 265: if (isNobetciHeyetiDuty(duty)) return 'Nöbet Heyeti';
-Line 287: 'Nöbet Heyeti',
-Line 299: "3'üncü Bl. K.H",
-Line 304: 'METİ Timi',
-Line 317: "3'üncü Bl.": 12,
+lib\core\utils\rank_helper.dart (15 oge)
+Line 4: const String kFallbackSpecialistRank = 'J.Uzm.Çvş.';
+Line 5: const String kCustomRankOption = 'DİĞER / ÖZEL RÜTBE';
+Line 13: 'J.Ütğm.',
+Line 14: 'J.Tğm.',
+Line 15: 'J.Astğm.',
+Line 16: 'J.Asb.Kd.Bçvş.',
+Line 17: 'J.Asb.Bçvş.',
+Line 18: 'J.Asb.Kd.Üçvş.',
+Line 19: 'J.Asb.Üçvş.',
+Line 20: 'J.Asb.Kd.Çvş.',
+Line 21: 'J.Asb.Çvş.',
+Line 24: 'J.Söz.Er',
+Line 70: return 'J.Asb.Bçvş.';
+Line 78: return 'J.Asb.Çvş.';
+Line 87: return 'J.Uzm.Çvş.';
 
-lib\core\utils\rank_helper.dart (12 oge)
-Line 2: const String kFallbackSpecialistRank = 'J.Uzm.Çvş.';
-Line 3: const String kCustomRankOption = 'DİĞER / ÖZEL RÜTBE';
-Line 11: 'J.Ütğm.',
-Line 12: 'J.Tğm.',
-Line 13: 'J.Astğm.',
-Line 14: 'J.Asb.Kd.Bçvş.',
-Line 15: 'J.Asb.Bçvş.',
-Line 16: 'J.Asb.Kd.Üçvş.',
-Line 17: 'J.Asb.Üçvş.',
-Line 18: 'J.Asb.Kd.Çvş.',
-Line 19: 'J.Asb.Çvş.',
-Line 22: 'J.Söz.Er',
+lib\features\temgundrap\domain\services\temgundrap_presets.dart (15 oge)
+Line 137: name: 'Gülüşkür - Bingöl/Başyurt (Mayın/EYP)',
+Line 139: operationArea: 'GÜLÜŞKÜR J.KRK.K.LIĞI\nBİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI',
+Line 140: purpose: 'GÖREVLENDİRME',
+Line 148: name: 'Heybet Tepe (Keşif/Gözetleme - Pusu/Dinleme)',
+Line 150: operationArea: 'KOVANCILAR-HEYBET TEPE BÖLGESİ',
+Line 151: purpose: 'TERÖRLE MÜCADELE HAREKATI KAPSAMINDA\nKEŞİF/GÖZETLEME',
+Line 159: name: 'Kovancılar AÜB. (Kışla Emniyeti / Hazır Kıta)',
+Line 161: operationArea: 'KOVANCILAR AÜB.',
+Line 162: purpose: 'KIŞLA EMNİYETİ',
+Line 171: name: 'Gülüşkür J.Krk. (1 JÖH Timi Takviye)',
+Line 173: operationArea: 'GÜLÜŞKÜR J.KRK.K.LIĞI',
+Line 174: purpose: 'GÖREVLENDİRME',
+Line 182: name: 'Gülüşkür - Tunceli/Elmalık (Mayın/EYP)',
+Line 185: 'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI',
+Line 186: purpose: 'GÖREVLENDİRME',
+
+lib\core\utils\military_structure_helper.dart (13 oge)
+Line 10: static const String defaultUnit = 'Asayiş Timi';
+Line 14: "3'üncü Bl.",
+Line 17: "3'üncü Bl. K.H",
+Line 23: 'Nöbet Heyeti',
+Line 35: "3'üncü Bl. K.H",
+Line 40: 'METİ Timi',
+Line 74: return "3'üncü Bl.";
+Line 98: return "3'üncü Bl.";
+Line 112: return "3'üncü Bl.";
+Line 136: return 'Nöbet Heyeti';
+Line 146: return 'Nöbet Heyeti';
+Line 181: if (isNobetciHeyetiDuty(duty)) return 'Nöbet Heyeti';
+Line 210: "3'üncü Bl.": 12,
 
 lib\core\utils\duty_abbreviation_mapper.dart (10 oge)
-Line 7: 'METİ': (code: 'METİ', palette: BadgePalette.green),
-Line 10: 'GÖREVLİ': (code: 'GÖR', palette: BadgePalette.green),
-Line 11: 'GARAJ NÖB.': (code: 'GAR', palette: BadgePalette.green),
-Line 12: 'MEBS NÖB.': (code: 'MEB', palette: BadgePalette.blue),
-Line 13: 'NÖB. SB.': (code: 'N.SB', palette: BadgePalette.red),
-Line 14: 'TTZA NÖB.': (code: 'TTZ', palette: BadgePalette.orange),
-Line 15: 'KULE NÖB.': (code: 'KUL', palette: BadgePalette.purple),
-Line 18: 'GÜLÜŞKÜR': (code: 'Gş', palette: BadgePalette.sky),
-Line 21: 'İZİNLİ': (code: 'İzn', palette: BadgePalette.neutral),
-Line 22: 'İSTİRAHATLİ': (code: 'İst', palette: BadgePalette.duty),
+Line 8: 'METİ': (code: 'METİ', palette: BadgePalette.green),
+Line 11: 'GÖREVLİ': (code: 'GÖR', palette: BadgePalette.green),
+Line 12: 'GARAJ NÖB.': (code: 'GAR', palette: BadgePalette.green),
+Line 13: 'MEBS NÖB.': (code: 'MEB', palette: BadgePalette.blue),
+Line 14: 'NÖB. SB.': (code: 'N.SB', palette: BadgePalette.red),
+Line 15: 'TTZA NÖB.': (code: 'TTZ', palette: BadgePalette.orange),
+Line 16: 'KULE NÖB.': (code: 'KUL', palette: BadgePalette.purple),
+Line 19: 'GÜLÜŞKÜR': (code: 'Gş', palette: BadgePalette.sky),
+Line 22: 'İZİNLİ': (code: 'İzn', palette: BadgePalette.neutral),
+Line 23: 'İSTİRAHATLİ': (code: 'İst', palette: BadgePalette.duty),
 
 lib\features\activity\domain\conflict_checker.dart (7 oge)
 Line 13: static const String nobSb = 'NÖB. SB.';
@@ -239,35 +274,36 @@ Line 17: static const String kuleNob = 'KULE NÖB.';
 Line 19: static const String guluskur = 'GÜLÜŞKÜR';
 Line 21: static const String meti = 'METİ';
 
+lib\features\temgundrap\data\temgundrap_repository.dart (6 oge)
+Line 65: 'Failed to decode TEMGÜNDRAP description templates JSON',
+Line 92: 'Failed to decode TEMGÜNDRAP approver defaults JSON',
+Line 102: throw StateError('Failed to save TEMGÜNDRAP approver defaults');
+Line 125: 'Failed to decode TEMGÜNDRAP documents JSON',
+Line 170: 'Failed to rollback TEMGÜNDRAP storage after write failure',
+Line 189: if (!saved) throw StateError('Failed to save TEMGÜNDRAP documents to storage');
+
 lib\features\personnel\services\personnel_backup_service.dart (6 oge)
-Line 53: 'birlik': p.birlik,
-Line 192: 'birlik',
-Line 403: islem: currentTeamId == null ? 'çıkarıldı' : 'eklendi',
-Line 437: final date = _readString(event, 'tarih');
-Line 441: if ((event['tarih'] != '' && TaskTeamHistory.validDay(date) == null) ||
-Line 442: (action != 'eklendi' && action != 'çıkarıldı') ||
+Line 54: 'birlik': p.birlik,
+Line 198: 'birlik',
+Line 395: islem: currentTeamId == null ? 'çıkarıldı' : 'eklendi',
+Line 429: final date = _readString(event, 'tarih');
+Line 433: if ((event['tarih'] != '' && TaskTeamHistory.validDay(date) == null) ||
+Line 434: (action != 'eklendi' && action != 'çıkarıldı') ||
 
 lib\features\temgundrap\domain\services\temgundrap_activity_converter.dart (6 oge)
-Line 132: String purpose = 'GÖREVLENDİRME';
-Line 135: purpose = 'YOL EMNİYETİ';
-Line 140: purpose = 'NAKİL EMNİYETİ';
-Line 142: purpose = 'DEVRİYE';
-Line 144: purpose = 'ASAYİŞ';
-Line 151: if (p == 'DİĞER' || p == 'GÖREVLENDİRME') continue;
+Line 142: String purpose = 'GÖREVLENDİRME';
+Line 145: purpose = 'YOL EMNİYETİ';
+Line 150: purpose = 'NAKİL EMNİYETİ';
+Line 152: purpose = 'DEVRİYE';
+Line 154: purpose = 'ASAYİŞ';
+Line 161: if (p == 'DİĞER' || p == 'GÖREVLENDİRME') continue;
 
 lib\core\database\database.dart (5 oge)
-Line 101: 'SELECT a.id, a.personel_id, f.tarih FROM faaliyet_personel_atama_table a '
-Line 107: .resolve(row.read<int>('personel_id'), row.read<String>('tarih'));
-Line 161: timAdi: 'METİ Timi',
-Line 182: "3'üncü Bl. K.H",
-Line 187: 'METİ Timi',
-
-lib\core\utils\official_roster_title.dart (5 oge)
-Line 4: static const unitName = 'KOVANCILAR JÖH TB.K.LIĞI';
-Line 5: static const defaultMemberUnit = 'J.Komd.Öz.Hrk.Tb.Klığı';
-Line 6: static const defaultActivityName = 'HEYBET TEPE PUSU FAALİYETİ';
-Line 17: ? ' ($cleanTime SAATLERİ ARASI)'
-Line 19: return '$unitName $formattedDate TARİHİ$timePart $defaultActivityName PERSONEL İSİM LİSTESİ';
+Line 97: 'SELECT a.id, a.personel_id, f.tarih FROM faaliyet_personel_atama_table a '
+Line 105: row.read<String>('tarih'),
+Line 160: timAdi: 'METİ Timi',
+Line 179: "3'üncü Bl. K.H",
+Line 184: 'METİ Timi',
 
 lib\features\activity\domain\duty_coverage.dart (5 oge)
 Line 8: 'GÜLÜŞKÜR',
@@ -283,12 +319,24 @@ Line 13: 'J.Asb.Kd.Bçvş.',
 Line 14: 'Eğt.Hrk. ve İsth.Ks.A',
 Line 16: RosterSigner('TASDİK EDEN', 'Serdar YILDIZ', 'J.Yb.', 'J.Komd.Öz.Hrk.Tb.K.'),
 
-lib\features\temgundrap\data\temgundrap_repository.dart (5 oge)
-Line 86: 'Failed to decode TEMGÜNDRAP approver defaults JSON',
-Line 94: throw StateError('Failed to save TEMGÜNDRAP approver defaults');
-Line 117: 'Failed to decode TEMGÜNDRAP documents JSON',
-Line 162: 'Failed to rollback TEMGÜNDRAP storage after write failure',
-Line 181: if (!saved) throw StateError('Failed to save TEMGÜNDRAP documents to storage');
+lib\core\utils\official_roster_title.dart (5 oge)
+Line 4: static const unitName = 'KOVANCILAR JÖH TB.K.LIĞI';
+Line 5: static const defaultMemberUnit = 'J.Komd.Öz.Hrk.Tb.Klığı';
+Line 6: static const defaultActivityName = 'HEYBET TEPE PUSU FAALİYETİ';
+Line 17: ? ' ($cleanTime SAATLERİ ARASI)'
+Line 19: return '$unitName $formattedDate TARİHİ$timePart $defaultActivityName PERSONEL İSİM LİSTESİ';
+
+lib\features\activity\services\daily_output_group_preferences.dart (4 oge)
+Line 87: excludeKeywords: ['AKŞAM', 'GECE'],
+Line 93: name: 'Nöbet-Hazır Kıta-Gülüşkür-Heybet Akşam',
+Line 98: 'GÜLÜŞKÜR',
+Line 99: 'HEYBET AKŞAM',
+
+lib\features\personnel\data\personnel_repository.dart (4 oge)
+Line 70: islem: timId == null ? 'çıkarıldı' : 'eklendi',
+Line 105: final islemStr = data.timId == null ? 'çıkarıldı' : 'eklendi';
+Line 142: islem: person.timId == null ? 'çıkarıldı' : 'eklendi',
+Line 188: islem: 'çıkarıldı',
 
 lib\core\services\task_team_history.dart (4 oge)
 Line 35: 'SELECT h.tarih, h.islem, h.tim_id, t.tim_adi FROM '
@@ -296,66 +344,55 @@ Line 46: final recordedDate = row.read<String>('tarih');
 Line 53: if ((action != 'eklendi' && action != 'çıkarıldı') ||
 Line 64: final snapshot = action == 'çıkarıldı'
 
-lib\features\activity\services\exporter\excel_xlsx_support.dart (4 oge)
-Line 24: if ('MW@%ĞÖÜ'.contains(c)) return 12.6;
-Line 119: if ('MW@%ĞÖÜ'.contains(c)) return 9;
-Line 266: if (counts.uzmanErbasCount > 0) 'J.UZM.ÇVŞ. ${counts.uzmanErbasCount}',
-Line 267: if (counts.erCount > 0) 'ER/SÖZ.ER ${counts.erCount}',
-
-lib\features\watch_roster\domain\watch_roster.dart (4 oge)
-Line 4: 'MEBS NÖB.': 'MEBS',
-Line 5: 'GARAJ NÖB.': 'GARAJ',
-Line 6: 'TTZA NÖB.': 'TTZA',
-Line 7: 'NÖB. SB.': 'NÖB. SB.',
-
-lib\features\watch_roster\services\watch_export_data.dart (4 oge)
-Line 30: 'NÖB. SB.': l10n.watchOfficer,
-Line 31: 'MEBS NÖB.': l10n.watchMebs,
-Line 32: 'GARAJ NÖB.': l10n.watchGarage,
-Line 33: 'TTZA NÖB.': l10n.watchTtza,
-
 lib\core\services\task_team_repair_service.dart (3 oge)
 Line 118: .customSelect('SELECT a.id, a.faaliyet_id, a.personel_id, f.tarih '
 Line 126: .resolve(row.read<int>('personel_id'), row.read<String>('tarih'));
 Line 139: date: row.read<String>('tarih'),
 
-lib\features\matrix\domain\team_duty_analytics_dto.dart (3 oge)
-Line 29: final Map<String, int> gorevTuruDagilimi; // {'GÜLÜŞKÜR': 12, 'HAZIR KITA': 5}
-Line 50: final String gorevKodu; // 'Gş', 'H.K', 'Nbt'
-Line 51: final String gorevTamAdi; // 'GÜLÜŞKÜR'
-
 lib\features\temgundrap\services\temgundrap_excel_exporter.dart (3 oge)
 Line 20: const sheetName = 'TEMGÜNDRAP';
-Line 193: throw StateError('Failed to encode TEMGÜNDRAP workbook');
-Line 214: title: 'TEMGÜNDRAP_${document.unitTitle}',
+Line 189: throw StateError('Failed to encode TEMGÜNDRAP workbook');
+Line 210: title: 'TEMGÜNDRAP_${document.unitTitle}',
 
-lib\features\activity\data\activity_repository_queries.dart (2 oge)
-Line 49: 'Aynı tarihte birden fazla faaliyet desteklenir. '
-Line 50: 'Tarih bazlı birleştirme veri kaybına yol açar.',
+lib\features\activity\services\exporter\excel_xlsx_support.dart (2 oge)
+Line 24: if ('MW@%ĞÖÜ'.contains(c)) return 12.6;
+Line 119: if ('MW@%ĞÖÜ'.contains(c)) return 9;
 
-lib\features\activity\services\pdf_roster_document.dart (2 oge)
-Line 101: if (counts.uzmanErbasCount > 0) 'J.UZM.ÇVŞ. ${counts.uzmanErbasCount}',
-Line 102: if (counts.erCount > 0) 'ER/SÖZ.ER ${counts.erCount}',
-
-lib\features\temgundrap\domain\temgundrap_models.dart (2 oge)
-Line 7: 'J.UZM.ÇVŞ.',
-Line 135: final lines = <String>['($totalStrength) PERSONEL'];
+lib\features\matrix\domain\team_duty_analytics_dto.dart (2 oge)
+Line 48: final String gorevKodu; // 'Gş', 'H.K', 'Nbt'
+Line 49: final String gorevTamAdi; // 'GÜLÜŞKÜR'
 
 lib\features\temgundrap\services\temgundrap_pdf_exporter.dart (2 oge)
 Line 252: await Printing.layoutPdf(name: 'TEMGÜNDRAP', onLayout: (_) async => bytes);
 Line 265: title: 'TEMGÜNDRAP_${document.unitTitle}',
 
-lib\core\database\tables.dart (1 oge)
-Line 99: TextColumn get islem => text()(); // 'eklendi', 'çıkarıldı'
+lib\features\temgundrap\domain\temgundrap_models.dart (2 oge)
+Line 8: 'J.UZM.ÇVŞ.',
+Line 136: final lines = <String>['($totalStrength) PERSONEL'];
 
 lib\features\activity\data\activity_repository_guard_import.dart (1 oge)
-Line 67: note == 'Görev Türü: $duty'.toUpperCase();
-
-lib\features\activity\domain\bulk_activity_import_preparer.dart (1 oge)
-Line 285: : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',
+Line 70: note == 'Görev Türü: $duty'.toUpperCase();
 
 lib\features\activity\domain\models\parsed_activity_block.dart (1 oge)
 Line 90: parsedActivityType; // e.g. "Gülüşkür", "Hazır Kıta", "Heybet", "İhtiyat"
 
+lib\core\utils\military_duty_order_helper.dart (1 oge)
+Line 47: return 'GÜLÜŞKÜR';
+
 lib\features\analytics\domain\monthly_analytics_rows.dart (1 oge)
 Line 14: const {'DDE', 'HEYBET AKŞAM'}.contains(duty);
+
+lib\core\database\tables.dart (1 oge)
+Line 99: TextColumn get islem => text()(); // 'eklendi', 'çıkarıldı'
+
+lib\features\personnel\domain\bulk_phone_assign_service.dart (1 oge)
+Line 17: 'ad soyad', 'adi soyadi', 'ad', 'soyad', 'isim', 'personel',
+
+lib\features\temgundrap\data\temgundrap_catalog_store.dart (1 oge)
+Line 163: throw StateError('Failed to save TEMGÜNDRAP catalog data');
+
+lib\features\personnel\data\personnel_batch_importer.dart (1 oge)
+Line 136: islem: entry.timId == null ? 'çıkarıldı' : 'eklendi',
+
+lib\features\activity\domain\bulk_activity_import_preparer.dart (1 oge)
+Line 285: : 'Görev Türü: $duty${item.person.sourceTimeRanges.isEmpty ? '' : ' (${item.person.sourceTimeRanges.join('; ')})'}',

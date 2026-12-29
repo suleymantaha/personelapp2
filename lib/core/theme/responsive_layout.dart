@@ -9,10 +9,10 @@ class AppBreakpoints {
 /// Helper extension on [BuildContext] for responsive layout checks and values
 extension ResponsiveContext on BuildContext {
   /// Screen width
-  double get screenWidth => MediaQuery.of(this).size.width;
+  double get screenWidth => MediaQuery.sizeOf(this).width;
 
   /// Screen height
-  double get screenHeight => MediaQuery.of(this).size.height;
+  double get screenHeight => MediaQuery.sizeOf(this).height;
 
   /// True if current screen is mobile (< 600px)
   bool get isMobile => screenWidth < AppBreakpoints.mobile;
@@ -22,7 +22,7 @@ extension ResponsiveContext on BuildContext {
       screenWidth >= AppBreakpoints.mobile &&
       screenWidth < AppBreakpoints.tablet;
 
-  /// True if current screen is desktop/wide (> 1024px)
+  /// True if current screen is desktop/wide (>= 1024px)
   bool get isDesktop => screenWidth >= AppBreakpoints.tablet;
 
   /// Return value based on current breakpoint
@@ -37,18 +37,6 @@ extension ResponsiveContext on BuildContext {
     if (isTablet) {
       return tablet ?? mobile;
     }
-    return mobile;
-  }
-
-  /// Calculates responsive cross axis count for grid views
-  int gridCrossAxisCount({
-    int mobile = 2,
-    int tablet = 3,
-    int desktop = 4,
-  }) {
-    if (isDesktop) return desktop;
-    if (isTablet) return tablet;
-    if (screenWidth < 360) return 1;
     return mobile;
   }
 }
@@ -76,35 +64,6 @@ class ResponsiveCenter extends StatelessWidget {
           child: child,
         ),
       ),
-    );
-  }
-}
-
-/// Widget that builds different UI depending on screen size
-class ResponsiveLayout extends StatelessWidget {
-  const ResponsiveLayout({
-    required this.mobile,
-    super.key,
-    this.tablet,
-    this.desktop,
-  });
-
-  final Widget mobile;
-  final Widget? tablet;
-  final Widget? desktop;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= AppBreakpoints.tablet) {
-          return desktop ?? tablet ?? mobile;
-        }
-        if (constraints.maxWidth >= AppBreakpoints.mobile) {
-          return tablet ?? mobile;
-        }
-        return mobile;
-      },
     );
   }
 }

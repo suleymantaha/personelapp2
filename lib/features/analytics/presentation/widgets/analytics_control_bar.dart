@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import '../../domain/period_duty_ledger.dart';
 import '../../domain/team_analytics.dart';
 import '../monthly_period_selector.dart';
@@ -72,7 +73,7 @@ class AnalyticsControlBar extends StatelessWidget {
             : '${filter.start} — ${filter.end}';
     final hasActiveFilters = filter.teamId != null ||
         filter.duty != null ||
-        filter.status != 'onaylandi';
+        filter.status != AssignmentStatus.onaylandi;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,8 +146,8 @@ class AnalyticsControlBar extends StatelessWidget {
                       data.teams[filter.teamId] ??
                           l10n.analyticsSelectedTeamFallback,
                     if (filter.duty != null) filter.duty!,
-                    if (filter.status != 'onaylandi')
-                      filter.status == 'beklemede'
+                    if (filter.status != AssignmentStatus.onaylandi)
+                      filter.status == AssignmentStatus.beklemede
                           ? l10n.analyticsStatusPending
                           : l10n.analyticsStatusRejected,
                   ].join(' · '),

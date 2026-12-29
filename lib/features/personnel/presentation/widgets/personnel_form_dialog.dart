@@ -82,6 +82,10 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
     final finalRank = (_selectedRank == kCustomRankOption)
         ? _customRankController.text.trim()
         : _selectedRank!;
+    if (_selectedRank == kCustomRankOption && finalRank.isEmpty) {
+      AppNotifications.warning(context.l10n.personnelWarningSelectRank);
+      return;
+    }
 
     var birlik = _unitController.text.trim();
     if (birlik.isEmpty && _selectedSquadId != null) {
@@ -210,32 +214,38 @@ class _PersonnelFormDialogState extends ConsumerState<PersonnelFormDialog> {
                 ],
                 const SizedBox(height: 12),
                 squadsAsync.when(
-                  data: (squads) => DropdownButtonFormField<int?>(
-                    menuMaxHeight: modernDropdownMenuMaxHeight(context),
-                    borderRadius: modernDropdownBorderRadius,
-                    dropdownColor: modernDropdownColor(context),
-                    initialValue: _selectedSquadId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.personnelSquadLabel,
-                    ),
-                    items: [
-                      DropdownMenuItem<int?>(
-                        child: Text(context.l10n.personnelIndependentSquad),
+                  data: (squads) {
+                    final validSquadId =
+                        squads.any((s) => s.id == _selectedSquadId)
+                            ? _selectedSquadId
+                            : null;
+                    return DropdownButtonFormField<int?>(
+                      menuMaxHeight: modernDropdownMenuMaxHeight(context),
+                      borderRadius: modernDropdownBorderRadius,
+                      dropdownColor: modernDropdownColor(context),
+                      initialValue: validSquadId,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.personnelSquadLabel,
                       ),
-                      ...squads.map(
-                        (sq) => DropdownMenuItem<int?>(
-                          value: sq.id,
-                          child: Text(
-                            '${sq.timAdi} (${MilitaryStructureHelper.getBolukName(sq.timAdi)})',
+                      items: [
+                        DropdownMenuItem<int?>(
+                          child: Text(context.l10n.personnelIndependentSquad),
+                        ),
+                        ...squads.map(
+                          (sq) => DropdownMenuItem<int?>(
+                            value: sq.id,
+                            child: Text(
+                              '${sq.timAdi} (${MilitaryStructureHelper.getBolukName(sq.timAdi)})',
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      setState(() => _selectedSquadId = val);
-                    },
-                  ),
+                      ],
+                      onChanged: (val) {
+                        setState(() => _selectedSquadId = val);
+                      },
+                    );
+                  },
                   loading: () => const CircularProgressIndicator(),
                   error: (err, st) => Text(
                     context.l10n.personnelSquadsLoadError(err.toString()),

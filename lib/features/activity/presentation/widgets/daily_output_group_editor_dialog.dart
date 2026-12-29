@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/activity/presentation/widgets/archive_ui_primitives.dart';
 import 'package:personelapp2/features/activity/services/daily_output_group_preferences.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class DailyOutputGroupEditorDialog extends StatefulWidget {
   const DailyOutputGroupEditorDialog({
@@ -50,7 +52,7 @@ class _DailyOutputGroupEditorDialogState
 
   List<String> _splitKeywords(String raw) => raw
       .split(',')
-      .map((e) => e.trim().toUpperCase())
+      .map((e) => TurkishStringNormalizer.toUpperTr(e.trim()))
       .where((e) => e.isNotEmpty)
       .toList();
 
@@ -307,10 +309,7 @@ class _DailyOutputGroupsManagerDialogState
   }
 
   Widget _buildGroupCard(
-    DailyOutputGroup group,
-    int index,
-    ColorScheme cs,
-    dynamic l10n,
+    DailyOutputGroup group, int index, ColorScheme cs, AppLocalizations l10n,
   ) {
     final visibleKeywords = group.todayKeywords.take(4).toList();
     final extraCount = group.todayKeywords.length - visibleKeywords.length;
@@ -363,7 +362,7 @@ class _DailyOutputGroupsManagerDialogState
             const SizedBox(height: 8),
             ArchiveMetricPill(
               icon: Icons.history_rounded,
-              label: l10n.archiveBatchCarryoverIncludedBadge as String,
+              label: l10n.archiveBatchCarryoverIncludedBadge,
               color: context.pendingColor,
             ),
           ],

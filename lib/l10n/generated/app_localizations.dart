@@ -13722,6 +13722,84 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'+1g'**
   String get temgundrapOvernightShortTag;
+
+  /// No description provided for @backupSequencesInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz yedek sıra numaraları.'**
+  String get backupSequencesInvalidError;
+
+  /// No description provided for @backupSequenceHighWaterInvalidError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Geçersiz yedek sıra üst sınırı.'**
+  String get backupSequenceHighWaterInvalidError;
+
+  /// No description provided for @backupSequenceBelowRowIdError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yedek sıra numarası mevcut kayıt kimliğinden küçük olamaz.'**
+  String get backupSequenceBelowRowIdError;
+
+  /// No description provided for @matrixMoveRequiresPermissionAndAssignmentError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Taşıma işlemi için kaldırma yetkisi ve mevcut bir görevlendirme gereklidir.'**
+  String get matrixMoveRequiresPermissionAndAssignmentError;
+
+  /// No description provided for @matrixExcelEncodeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Matris Excel dosyası oluşturulamadı.'**
+  String get matrixExcelEncodeError;
+
+  /// No description provided for @watchExcelEncodeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet Excel dosyası oluşturulamadı.'**
+  String get watchExcelEncodeError;
+
+  /// No description provided for @watchExcelArchiveEncodeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'Nöbet Excel arşivi yeniden oluşturulamadı.'**
+  String get watchExcelArchiveEncodeError;
+
+  /// No description provided for @watchPngEncodeError.
+  ///
+  /// In tr, this message translates to:
+  /// **'PNG görseli oluşturulamadı.'**
+  String get watchPngEncodeError;
+
+  /// No description provided for @rosterShortRankCountOfficer.
+  ///
+  /// In tr, this message translates to:
+  /// **'SB. {count}'**
+  String rosterShortRankCountOfficer(int count);
+
+  /// No description provided for @rosterShortRankCountNco.
+  ///
+  /// In tr, this message translates to:
+  /// **'ASB. {count}'**
+  String rosterShortRankCountNco(int count);
+
+  /// No description provided for @rosterShortRankCountSpecialistGendarmerie.
+  ///
+  /// In tr, this message translates to:
+  /// **'UZM.J. {count}'**
+  String rosterShortRankCountSpecialistGendarmerie(int count);
+
+  /// No description provided for @rosterShortRankCountSpecialistSergeant.
+  ///
+  /// In tr, this message translates to:
+  /// **'J.UZM.ÇVŞ. {count}'**
+  String rosterShortRankCountSpecialistSergeant(int count);
+
+  /// No description provided for @rosterShortRankCountEnlisted.
+  ///
+  /// In tr, this message translates to:
+  /// **'ER/SÖZ.ER {count}'**
+  String rosterShortRankCountEnlisted(int count);
 }
 
 class _AppLocalizationsDelegate

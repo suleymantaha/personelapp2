@@ -179,11 +179,11 @@ class TemgundrapTimeSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final preset in const [
+                for (final preset in [
                   (label: '07:00–10:00', sh: 7, sm: 0, eh: 10, em: 0, addDay: 0),
                   (label: '08:00–20:00', sh: 8, sm: 0, eh: 20, em: 0, addDay: 0),
-                  (label: '09:00–09:00 +1g', sh: 9, sm: 0, eh: 9, em: 0, addDay: 1),
-                  (label: '21:00–05:00 +1g', sh: 21, sm: 0, eh: 5, em: 0, addDay: 1),
+                  (label: '09:00–09:00 ${l10n.temgundrapOvernightShortTag}', sh: 9, sm: 0, eh: 9, em: 0, addDay: 1),
+                  (label: '21:00–05:00 ${l10n.temgundrapOvernightShortTag}', sh: 21, sm: 0, eh: 5, em: 0, addDay: 1),
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: 6),

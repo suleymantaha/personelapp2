@@ -251,10 +251,6 @@ abstract final class AppNavigator {
     );
   }
 
-  static void pop<T>(BuildContext context, [T? result]) {
-    Navigator.of(context).pop(result);
-  }
-
   /// Güvenli geri dönüş metodu:
   /// Stack'te geri dönülecek sayfa varsa [Navigator.pop] yapar;
   /// Stack boşsa veya doğrudan route'a girildiyse kullanıcıyı kitlemeden Dashboard'a yönlendirir.

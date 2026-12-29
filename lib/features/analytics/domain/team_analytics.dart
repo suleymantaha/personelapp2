@@ -236,8 +236,6 @@ class TeamAnalytics {
   int get unknownTeamAssignments => unknownEntries.length;
   AnalyticsMetrics get metrics =>
       AnalyticsMetrics(entries, filter.start, filter.end);
-  List<String> get duties =>
-      (entries.map((e) => e.duty).toSet().toList()..sort());
 
   List<AnalyticsMonth> get monthly {
     final result = <AnalyticsMonth>[];

@@ -12,6 +12,8 @@ const Color kTeamDeployBarLight = Color(0xFF4F46E5);
 const Color kTeamDeployBarDark = Color(0xFF818CF8);
 const Color kIndivWatchBarLight = Color(0xFFD97706);
 const Color kIndivWatchBarDark = Color(0xFFF59E0B);
+const Color kRecommendedBorderLight = Color(0xFF2E7D32);
+const Color kRecommendedBorderDark = Color(0xFF81C784);
 
 class TeamComparisonCard extends StatelessWidget {
   const TeamComparisonCard({
@@ -49,7 +51,7 @@ class TeamComparisonCard extends StatelessWidget {
         ? 0.0
         : (team.teamDutyXDays / scaleDenom).clamp(0.0, 1.0);
     final borderColor = isRecommended
-        ? (isDark ? const Color(0xFF81C784) : const Color(0xFF2E7D32))
+        ? (isDark ? kRecommendedBorderDark : kRecommendedBorderLight)
             .withValues(alpha: 0.65)
         : scheme.outlineVariant;
 

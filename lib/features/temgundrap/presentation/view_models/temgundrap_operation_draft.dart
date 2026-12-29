@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_presets.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_defaults.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
@@ -28,6 +29,24 @@ class TemgundrapOperationDraft extends ChangeNotifier {
   DateTime startAt;
   DateTime endAt;
 
+  void setIssuingUnit(String value) {
+    if (issuingUnit == value) return;
+    issuingUnit = value;
+    notifyListeners();
+  }
+
+  void setOperationArea(String value) {
+    if (operationArea == value) return;
+    operationArea = value;
+    notifyListeners();
+  }
+
+  void setPurpose(String value) {
+    if (purpose == value) return;
+    purpose = value;
+    notifyListeners();
+  }
+
   void setCommander(CommanderSnapshot value) {
     commander = value;
     notifyListeners();
@@ -51,9 +70,14 @@ class TemgundrapOperationDraft extends ChangeNotifier {
     notifyListeners();
   }
 
+  static String _plateKey(String value) => TurkishStringNormalizer.toUpperTr(
+        value.replaceAll(RegExp(r'\s+'), ''),
+      );
+
   bool addVehicle(TemgundrapVehicleAssignment value) {
-    if (vehicles
-        .any((item) => item.plate.toUpperCase() == value.plate.toUpperCase())) {
+    final key = _plateKey(value.plate);
+    if (key.isNotEmpty &&
+        vehicles.any((item) => _plateKey(item.plate) == key)) {
       return false;
     }
     vehicles.add(value);
@@ -99,7 +123,7 @@ class TemgundrapOperationDraft extends ChangeNotifier {
     if (operationArea.trim().isEmpty) {
       return localizations.temgundrapOperationAreaRequired;
     }
-    if (commander == null) {
+    if (commander == null || commander!.name.trim().isEmpty) {
       return localizations.temgundrapCommanderRequired;
     }
     if (commander!.phone.trim().isEmpty) {

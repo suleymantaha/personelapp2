@@ -10,17 +10,28 @@ window.NizamViewPersonnelModals = (() => {
   function openLeaveModal(app, person, onDone) {
     const st = ST.get();
     const today = DOM.todayIso();
-    const existing = (st.tables.reports || []).find((r) => r.personelId === person.id && r.raporBaslangic <= today && r.raporBitis >= today);
+    const personReports = (st.tables.reports || [])
+      .filter((r) => r && r.personelId === person.id && DOM.isValidIsoDate(r.raporBaslangic) && DOM.isValidIsoDate(r.raporBitis))
+      .sort((a, b) => a.raporBaslangic.localeCompare(b.raporBaslangic));
+    const existing = personReports.find((r) => r.raporBaslangic <= today && r.raporBitis >= today)
+      || personReports.find((r) => r.raporBitis >= today)
+      || null;
+    const upcomingHtml = personReports.filter((r) => r.raporBitis >= today).length > 1
+      ? `<div class="muted small mb-8">Aktif/Planlı Kayıtlar: ${personReports.filter((r) => r.raporBitis >= today).map((r) => `${DOM.esc(r.raporTuru || 'RAPORLU')} (${DOM.esc(DOM.fmtDateTr(r.raporBaslangic))}–${DOM.esc(DOM.fmtDateTr(r.raporBitis))})`).join(' · ')}</div>`
+      : '';
     const curType = existing?.raporTuru || 'İZİNLİ';
+    const initStart = DOM.safeIsoDate(existing?.raporBaslangic, today);
+    const initEnd = DOM.safeIsoDate(existing?.raporBitis, today);
     app.openModal(`İzin / Rapor Durumu — ${person.rutbe} ${person.adSoyad}`, `
+      ${upcomingHtml}
       <div class="field"><label>Durum Türü</label>
         <select class="select" id="pl-type">
           ${LEAVE_TYPES.map((t) => `<option value="${t}" ${curType === t ? 'selected' : ''}>${t}</option>`).join('')}
         </select>
       </div>
       <div class="grid-2">
-        <div class="field"><label>Başlangıç Tarihi</label><input type="date" class="input" id="pl-start" value="${existing?.raporBaslangic || today}" /></div>
-        <div class="field"><label>Bitiş Tarihi</label><input type="date" class="input" id="pl-end" value="${existing?.raporBitis || today}" /></div>
+        <div class="field"><label>Başlangıç Tarihi</label><input type="date" class="input" id="pl-start" value="${DOM.esc(initStart)}" required /></div>
+        <div class="field"><label>Bitiş Tarihi</label><input type="date" class="input" id="pl-end" value="${DOM.esc(initEnd)}" required /></div>
       </div>
       <div class="field"><label>Açıklama / Not</label><input class="input" id="pl-note" value="${DOM.esc(existing?.aciklama || '')}" placeholder="İsteğe bağlı açıklama..." /></div>
       <div class="grid-2 mt-8">
@@ -29,39 +40,47 @@ window.NizamViewPersonnelModals = (() => {
       </div>
     `, (box) => {
       box.querySelector('#pl-save').onclick = () => {
-        const sVal = box.querySelector('#pl-start').value || today;
-        const eVal = box.querySelector('#pl-end').value || sVal;
-        const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
+        const rawS = box.querySelector('#pl-start').value;
+        const rawE = box.querySelector('#pl-end').value || rawS;
+        if (!DOM.isValidIsoDate(rawS) || !DOM.isValidIsoDate(rawE)) {
+          app.toast('Lütfen geçerli bir başlangıç ve bitiş tarihi giriniz.', 'warn');
+          return;
+        }
+        const [from, to] = rawS <= rawE ? [rawS, rawE] : [rawE, rawS];
         const type = box.querySelector('#pl-type').value || 'İZİNLİ';
         const note = box.querySelector('#pl-note').value.trim() || null;
-        const curSt = ST.get();
-        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
-        curSt.tables.reports.push({
-          id: ST.nextId('reports'),
-          personelId: person.id,
-          raporTuru: type,
-          raporBaslangic: from,
-          raporBitis: to,
-          aciklama: note,
+        ST.withBatch(() => {
+          ST.trimOrSplitReports([person.id], from, to);
+          const curSt = ST.get();
+          curSt.tables.reports.push({
+            id: ST.nextId('reports'),
+            personelId: person.id,
+            raporTuru: type,
+            raporBaslangic: from,
+            raporBitis: to,
+            aciklama: note,
+          });
+          ST.save();
         });
-        ST.save();
         app.closeModal();
         app.toast(`${person.adSoyad} için ${type} kaydedildi.`, 'ok');
         onDone();
       };
       box.querySelector('#pl-clear').onclick = () => {
-        const sVal = box.querySelector('#pl-start').value || today;
-        const eVal = box.querySelector('#pl-end').value || sVal;
+        const sVal = DOM.safeIsoDate(box.querySelector('#pl-start').value, today);
+        const eVal = DOM.safeIsoDate(box.querySelector('#pl-end').value, sVal);
         const [from, to] = sVal <= eVal ? [sVal, eVal] : [eVal, sVal];
-        const curSt = ST.get();
-        curSt.tables.reports = (curSt.tables.reports || []).filter((r) => !(r.personelId === person.id && r.raporBaslangic <= to && r.raporBitis >= from));
-        const actDates = new Map(curSt.tables.activities.map((a) => [a.id, a.tarih]));
-        curSt.tables.assignments = curSt.tables.assignments.filter((a) => {
-          if (a.personelId !== person.id || DOM.isOperationalDuty(a.gorevVeyaIzin)) return true;
-          const dt = actDates.get(a.faaliyetId);
-          return !(dt && dt >= from && dt <= to);
+        ST.withBatch(() => {
+          ST.trimOrSplitReports([person.id], from, to);
+          const curSt = ST.get();
+          const actDates = new Map(curSt.tables.activities.map((a) => [a.id, a.tarih]));
+          curSt.tables.assignments = curSt.tables.assignments.filter((a) => {
+            if (a.personelId !== person.id || DOM.isOperationalDuty(a.gorevVeyaIzin)) return true;
+            const dt = actDates.get(a.faaliyetId);
+            return !(dt && dt >= from && dt <= to);
+          });
+          ST.save();
         });
-        ST.save();
         app.closeModal();
         app.toast('İzin / rapor durumu temizlendi.', 'ok');
         onDone();
@@ -96,6 +115,20 @@ window.NizamViewPersonnelModals = (() => {
     `, (box) => {
       box.querySelector('#pf-rank').onchange = (e) => {
         box.querySelector('#pf-custom-wrap').style.display = e.target.value === 'DİĞER / ÖZEL RÜTBE' ? 'flex' : 'none';
+      };
+      const sqSel = box.querySelector('#pf-sq');
+      const unitInp = box.querySelector('#pf-unit');
+      let lastSquadDefault = existing?.timId != null
+        ? DOM.getBolukName(squads.find((s) => s.id === existing.timId)?.timAdi || '')
+        : '';
+      sqSel.onchange = () => {
+        const nextSq = squads.find((s) => String(s.id) === sqSel.value);
+        const nextDefault = nextSq ? DOM.getBolukName(nextSq.timAdi) : '';
+        const curUnit = unitInp.value.trim();
+        if (!curUnit || (lastSquadDefault && curUnit === lastSquadDefault)) {
+          unitInp.value = nextDefault;
+        }
+        lastSquadDefault = nextDefault;
       };
       box.querySelector('#pf-save').onclick = () => {
         const name = box.querySelector('#pf-name').value.trim();
@@ -135,10 +168,15 @@ window.NizamViewPersonnelModals = (() => {
         if (!items.length) { app.toast('Geçerli personel satırı bulunamadı.', 'warn'); return; }
         const existingNames = new Set(ST.getActivePersonnel().map((p) => DOM.normalizeTr(p.adSoyad)));
         let added = 0;
-        for (const it of items) {
-          if (existingNames.has(DOM.normalizeTr(it.adSoyad))) continue;
-          ST.addPersonnel(it); added++;
-        }
+        ST.withBatch(() => {
+          for (const it of items) {
+            const norm = DOM.normalizeTr(it.adSoyad);
+            if (!norm || existingNames.has(norm)) continue;
+            existingNames.add(norm);
+            ST.addPersonnel(it);
+            added++;
+          }
+        });
         app.closeModal();
         app.toast(`${added} yeni personel eklendi.`, 'ok');
         onDone();
@@ -156,11 +194,13 @@ window.NizamViewPersonnelModals = (() => {
       box.querySelector('#bph-go').onclick = () => {
         const rows = BP.parseBulkPhoneText(box.querySelector('#bph-txt').value, ST.get());
         let updated = 0;
-        for (const r of rows) {
-          if (r.personId && r.phone && (r.status === 'matched' || r.status === 'conflict')) {
-            ST.updatePersonnel(r.personId, { telefon: r.phone }); updated++;
+        ST.withBatch(() => {
+          for (const r of rows) {
+            if (r.personId && r.phone && (r.status === 'matched' || r.status === 'conflict')) {
+              ST.updatePersonnel(r.personId, { telefon: r.phone }); updated++;
+            }
           }
-        }
+        });
         app.closeModal();
         app.toast(`${updated} personelin telefonu güncellendi.`, 'ok');
         onDone();

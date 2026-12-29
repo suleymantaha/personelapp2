@@ -4,14 +4,18 @@ import 'period_duty_ledger_models.dart';
 class PeriodDutyLedgerAggregator {
   const PeriodDutyLedgerAggregator._();
 
+  static const int kTeamScaleMinParticipants = 3;
+  static const double kTeamScaleMinRosterRatio = 0.40;
+
   static DutyScale classifyScale({
     required int? teamId,
     required int participants,
     required int teamRosterSize,
   }) {
     if (teamId == null || participants < 2) return DutyScale.individual;
-    if (participants >= 3) return DutyScale.team;
-    if (teamRosterSize >= 2 && participants / teamRosterSize >= 0.40) {
+    if (participants >= kTeamScaleMinParticipants) return DutyScale.team;
+    if (teamRosterSize >= 2 &&
+        participants / teamRosterSize >= kTeamScaleMinRosterRatio) {
       return DutyScale.team;
     }
     return DutyScale.individual;

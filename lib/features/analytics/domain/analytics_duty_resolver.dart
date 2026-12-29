@@ -1,4 +1,5 @@
 import 'package:personelapp2/core/utils/military_rank_normalizer.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'monthly_analytics_rows.dart';
 
@@ -36,9 +37,7 @@ class AnalyticsDutyResolver {
         : label;
   }
 
-  static String _nameKey(String value) => value
-      .trim()
-      .toUpperCase()
-      .replaceAll('İ', 'I')
-      .replaceAll(RegExp(r'\s+'), ' ');
+  static String _nameKey(String value) => TurkishStringNormalizer.toUpperDotless(
+        value.trim(),
+      ).replaceAll(RegExp(r'\s+'), ' ');
 }

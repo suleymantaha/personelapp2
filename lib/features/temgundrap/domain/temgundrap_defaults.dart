@@ -40,40 +40,31 @@ const defaultTemgundrapOperationAreas = <String>[
   customTemgundrapOperationArea,
 ];
 
+const kTemgundrapDescGuluskurBasyurt =
+    'GÜLÜŞKÜR J.KRK.K.LIĞI BİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI\n'
+    'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.';
+const kTemgundrapDescHeybetTepe =
+    'ELAZIĞ J.KOMD.ÖZ.HRK.TB.K.LIĞI HEYBET TEPE BÖLGESİNDE PUSU/DİNLEME '
+    'VE YAKIN EMNİYET GÖREVİ İCRA EDECEKTİR.';
+const kTemgundrapDescKislaEmniyeti =
+    'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK '
+    'OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK '
+    'GÖREVLENDİRİLMİŞTİR.';
+const kTemgundrapDescGuluskurTakviye =
+    'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN '
+    'GÖREVLENDİRİLMİŞTİR.';
+const kTemgundrapDescGuluskurElmalik =
+    'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI\n'
+    'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.';
+
 /// Built-in operation description templates shown in the TEMGÜNDRAP editor
 /// alongside any user-saved templates.
 const defaultTemgundrapDescriptionTemplates = <({String label, String text})>[
-  (
-    label: 'Gülüşkür - Başyurt (Mayın/EYP)',
-    text:
-        'GÜLÜŞKÜR J.KRK.K.LIĞI BİNGÖL/BAŞYURT J.KRK.K.LIĞI ARASI\n'
-        'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.',
-  ),
-  (
-    label: 'Heybet Tepe (Pusu/Dinleme)',
-    text:
-        'ELAZIĞ J.KOMD.ÖZ.HRK.TB.K.LIĞI HEYBET TEPE BÖLGESİNDE PUSU/DİNLEME '
-        'VE YAKIN EMNİYET GÖREVİ İCRA EDECEKTİR.',
-  ),
-  (
-    label: 'Kışla Emniyeti (Hazır Kıta)',
-    text:
-        'ANA ÜS BÖLGESİNİN GÜVENLİĞİ VE BÖLGEMİZDE MEYDANA GELEBİLECEK '
-        'OLAYLARA MÜDAHALE AMACI İLE KIŞLA EMNİYETİ (HAZIR KITA) OLARAK '
-        'GÖREVLENDİRİLMİŞTİR.',
-  ),
-  (
-    label: 'Gülüşkür J.Krk. (Takviye)',
-    text:
-        'GÜLÜŞKÜR J.KRK.K.LIĞINA 1 JÖH TİM UNSURU TAKVİYE İÇİN '
-        'GÖREVLENDİRİLMİŞTİR.',
-  ),
-  (
-    label: 'Gülüşkür - Elmalık (Mayın/EYP)',
-    text:
-        'GÜLÜŞKÜR J.KRK.K.LIĞI TUNCELİ/ELMALIK J.KRK.K.LIĞI ARASI\n'
-        'ŞÜPHELİ CİSİM VE MAYIN/EYP KONTROLÜ YAPMAK ÜZERE GÖREVLENDİRİLDİLER.',
-  ),
+  (label: 'Gülüşkür - Başyurt (Mayın/EYP)', text: kTemgundrapDescGuluskurBasyurt),
+  (label: 'Heybet Tepe (Pusu/Dinleme)', text: kTemgundrapDescHeybetTepe),
+  (label: 'Kışla Emniyeti (Hazır Kıta)', text: kTemgundrapDescKislaEmniyeti),
+  (label: 'Gülüşkür J.Krk. (Takviye)', text: kTemgundrapDescGuluskurTakviye),
+  (label: 'Gülüşkür - Elmalık (Mayın/EYP)', text: kTemgundrapDescGuluskurElmalik),
 ];
 
 const defaultTemgundrapVehicleCatalog = <String, List<String>>{

@@ -85,18 +85,21 @@ class _RosterOutputPreviewScreenState
     }
   }
 
-  Future<void> _editSigner(int index) => showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => RosterSignerDialog(
-          signer: _signers[index],
-          onSave: (signer) async {
-            final updated = List<RosterSigner>.of(_signers)..[index] = signer;
-            await _signatureStore.save(updated);
-            if (mounted) setState(() => _signers = updated);
-          },
-        ),
-      );
+  Future<void> _editSigner(int index) {
+    if (_busy) return Future.value();
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => RosterSignerDialog(
+        signer: _signers[index],
+        onSave: (signer) async {
+          final updated = List<RosterSigner>.of(_signers)..[index] = signer;
+          await _signatureStore.save(updated);
+          if (mounted) setState(() => _signers = updated);
+        },
+      ),
+    );
+  }
   Future<List<MilitaryRosterRow>> _validatedRows() async {
     final recordChangedMsg = context.l10n.rosterOutputRecordsChangedError;
     final refreshed = await widget.loadRows();
@@ -233,14 +236,11 @@ class _RosterOutputPreviewScreenState
       switch (action.type) {
         case ArchiveExportType.excel:
           final rows = await _exportRows(rankOrdered, rule: rule);
+          if (!mounted) return;
           await MilitaryRosterExporter.shareExcelRoster(
-            faaliyetAdi: title,
-            tarih: widget.date,
-            rows: rows,
-            mergeCells: false,
-            includeSignatures: true,
-            signers: _signers,
-            timeRange: action.timeRange,
+            faaliyetAdi: title, tarih: widget.date, rows: rows,
+            mergeCells: false, includeSignatures: true,
+            signers: _signers, timeRange: action.timeRange,
           );
         case ArchiveExportType.image:
           final rows = await _exportRows(rankOrdered, rule: rule);
@@ -285,6 +285,7 @@ class _RosterOutputPreviewScreenState
           );
         case ArchiveExportType.text:
           final rows = await _exportRows(rankOrdered, rule: rule);
+          if (!mounted) return;
           await MilitaryRosterExporter.shareTextRoster(
             faaliyetAdi: title,
             tarih: widget.date,
@@ -297,9 +298,7 @@ class _RosterOutputPreviewScreenState
     } catch (error) {
       if (mounted) {
         setState(() => _error = '$error');
-        AppNotifications.error(
-          l10n.rosterOutputExportError(error.toString()),
-        );
+        AppNotifications.error(l10n.rosterOutputExportError('$error'));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -350,9 +349,7 @@ class _RosterOutputPreviewScreenState
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
                       _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
                     ),
                   ),
                 if (_signerLoadFailed && !_signaturesReady)

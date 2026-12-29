@@ -74,7 +74,7 @@ window.NizamCrypto = (() => {
   function canonicalize(val) {
     if (Array.isArray(val)) return val.map(canonicalize);
     if (val && typeof val === 'object') {
-      const sorted = {};
+      const sorted = Object.create(null);
       Object.keys(val).sort().forEach((k) => { sorted[k] = canonicalize(val[k]); });
       return sorted;
     }

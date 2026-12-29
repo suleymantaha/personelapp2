@@ -13,19 +13,26 @@ window.NizamViewOutput = (() => {
   let previewMode = false;
   let ruleApplied = false;
   let timeRange = '';
+  let titleMeta = null;
   let includeSig = true;
   let preferredFormat = null; // 'pdf' | 'xls' | 'png' | null
   const FORMAT_LABELS = { pdf: 'A4 PDF / Yazdır', xls: 'Excel (.xls)', png: 'Tek PNG Görsel' };
 
   function renderOutput(root, app, params = {}) {
-    if (params.date && params.date !== curDate) {
-      curDate = params.date;
-      selCurrent = []; selPrev = []; previewMode = false; ruleApplied = false;
+    const isInternal = Boolean(params && params._internal);
+    const incomingDate = params && params.date ? DOM.safeIsoDate(params.date, curDate) : null;
+    if (incomingDate && incomingDate !== curDate) {
+      curDate = incomingDate;
+      selCurrent = []; selPrev = []; previewMode = false; ruleApplied = false; titleMeta = null;
+    } else if (!isInternal) {
+      previewMode = false;
+      ruleApplied = false;
+      titleMeta = null;
     }
-    const incomingFmt = params.format || null;
-    if (incomingFmt) {
+    curDate = DOM.safeIsoDate(curDate, DOM.todayIso());
+    const incomingFmt = (params && typeof params.format === 'string' && FORMAT_LABELS[params.format]) ? params.format : null;
+    if (!isInternal) {
       preferredFormat = incomingFmt;
-      delete params.format;
     }
     const st = ST.get();
     const prevDate = DOM.addDays(curDate, -1);
@@ -34,8 +41,9 @@ window.NizamViewOutput = (() => {
 
     selCurrent = selCurrent.filter((id) => curActs.some((a) => a.id === id));
     selPrev = selPrev.filter((id) => prevActs.some((a) => a.id === id));
-    if (incomingFmt && curActs.length > 0 && selCurrent.length === 0 && selPrev.length === 0) {
+    if (!isInternal && incomingFmt && curActs.length > 0) {
       selCurrent = curActs.map((a) => a.id);
+      selPrev = [];
       previewMode = true;
     }
     const allSelectedIds = [...selCurrent, ...selPrev];
@@ -45,13 +53,20 @@ window.NizamViewOutput = (() => {
       return;
     }
 
+    const activePIds = new Set(st.tables.personnel.filter((p) => p && p.aktif !== false && !p.isDemo).map((p) => p.id));
+    const selCurSet = new Set(selCurrent);
+    const selPrevSet = new Set(selPrev);
+    const actCounts = new Map();
     const pSetCur = new Set();
     const pSetPrev = new Set();
-    st.tables.assignments.forEach((a) => {
-      if (a.durum !== 'onaylandi') return;
-      if (selCurrent.includes(a.faaliyetId)) pSetCur.add(a.personelId);
-      if (selPrev.includes(a.faaliyetId)) pSetPrev.add(a.personelId);
-    });
+    for (const a of st.tables.assignments) {
+      if (a.durum !== 'onaylandi') continue;
+      if (!activePIds.has(a.personelId)) continue;
+      if (!DOM.isOperationalDuty(a.gorevVeyaIzin)) continue;
+      actCounts.set(a.faaliyetId, (actCounts.get(a.faaliyetId) || 0) + 1);
+      if (selCurSet.has(a.faaliyetId)) pSetCur.add(a.personelId);
+      if (selPrevSet.has(a.faaliyetId)) pSetPrev.add(a.personelId);
+    }
     const unionCount = new Set([...pSetCur, ...pSetPrev]).size;
     const commonCount = [...pSetCur].filter((id) => pSetPrev.has(id)).length;
 
@@ -64,7 +79,7 @@ window.NizamViewOutput = (() => {
           <button class="btn btn-icon" id="ro-back">←</button>
           <div>
             <h1 class="page-title">Çıktı Hazırla</h1>
-            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir${preferredFormat && FORMAT_LABELS[preferredFormat] ? ` · Hedef: ${FORMAT_LABELS[preferredFormat]}` : ''}</div>
+            <div class="page-sub">Bugün ve önceki gün kartlarını birleştir${preferredFormat && FORMAT_LABELS[preferredFormat] ? ` · Hedef: ${DOM.esc(FORMAT_LABELS[preferredFormat])}` : ''}</div>
           </div>
         </div>
         <button class="btn btn-sm btn-soft" id="ro-monthly-batch">📅 Ay Sonu Toplu</button>
@@ -74,7 +89,7 @@ window.NizamViewOutput = (() => {
         <div class="row-between">
           <div class="row">
             <label style="font-weight:700">Çıktı Tarihi:</label>
-            <input type="date" class="input" id="ro-date" value="${curDate}" style="width:auto" />
+            <input type="date" class="input" id="ro-date" value="${DOM.esc(curDate)}" required style="width:auto" />
           </div>
           <div class="seg-bar">
             <button class="seg-btn ${dayTab === 'today' ? 'active' : ''}" id="ro-tab-cur">Bugün (${curActs.length})</button>
@@ -85,12 +100,12 @@ window.NizamViewOutput = (() => {
 
       <div class="card mt-8">
         <div class="row-between">
-          <strong>${dayTab === 'today' ? DOM.fmtDateTr(curDate) : DOM.fmtDateTr(prevDate)} Kartları</strong>
+          <strong>${DOM.esc(dayTab === 'today' ? DOM.fmtDateTr(curDate) : DOM.fmtDateTr(prevDate))} Kartları</strong>
           <button class="btn btn-sm" id="ro-sel-all-tab">Bu Günün Tümünü Seç</button>
         </div>
         <div class="mt-8">
           ${listActs.map((a) => {
-            const cnt = st.tables.assignments.filter((x) => x.faaliyetId === a.id && x.durum === 'onaylandi').length;
+            const cnt = actCounts.get(a.id) || 0;
             const checked = selList.includes(a.id);
             return `<div class="act-card ${checked ? 'selected' : ''}" data-pick-act="${a.id}">
               <div class="row">
@@ -115,15 +130,15 @@ window.NizamViewOutput = (() => {
     root.querySelector('#ro-back').onclick = () => app.back();
     root.querySelector('#ro-monthly-batch').onclick = () => app.go('monthly-batch', { ym: curDate.slice(0, 7) });
     root.querySelector('#ro-date').onchange = (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
-      curDate = e.target.value; selCurrent = []; selPrev = []; renderOutput(root, app);
+      if (!DOM.isValidIsoDate(e.target.value)) { e.target.value = curDate; return; }
+      curDate = e.target.value; selCurrent = []; selPrev = []; titleMeta = null; renderOutput(root, app, { _internal: true });
     };
-    root.querySelector('#ro-tab-cur').onclick = () => { dayTab = 'today'; renderOutput(root, app); };
-    root.querySelector('#ro-tab-prev').onclick = () => { dayTab = 'prev'; renderOutput(root, app); };
+    root.querySelector('#ro-tab-cur').onclick = () => { dayTab = 'today'; renderOutput(root, app, { _internal: true }); };
+    root.querySelector('#ro-tab-prev').onclick = () => { dayTab = 'prev'; renderOutput(root, app, { _internal: true }); };
     root.querySelector('#ro-sel-all-tab').onclick = () => {
       if (dayTab === 'today') selCurrent = curActs.map((a) => a.id);
       else selPrev = prevActs.map((a) => a.id);
-      renderOutput(root, app);
+      renderOutput(root, app, { _internal: true });
     };
     root.querySelectorAll('[data-pick-act]').forEach((el) => {
       el.onclick = () => {
@@ -131,10 +146,10 @@ window.NizamViewOutput = (() => {
         const arr = dayTab === 'today' ? selCurrent : selPrev;
         const idx = arr.indexOf(id);
         if (idx >= 0) arr.splice(idx, 1); else arr.push(id);
-        renderOutput(root, app);
+        renderOutput(root, app, { _internal: true });
       };
     });
-    root.querySelector('#ro-go-preview').onclick = () => { previewMode = true; ruleApplied = false; renderOutput(root, app); };
+    root.querySelector('#ro-go-preview').onclick = () => { previewMode = true; ruleApplied = false; titleMeta = null; renderOutput(root, app, { _internal: true }); };
   }
 
   function renderPreview(root, app, actIds) {
@@ -142,8 +157,13 @@ window.NizamViewOutput = (() => {
     const prefs = ROS.getPrintPrefs();
     const baseRows = ROS.buildRosterRows(st, actIds, { combinedUnit: true, rankOrdered: true });
     const ruleRes = MX.applyRosterMatrixXRule(st, curDate, baseRows, true);
-    const activeRows = ruleApplied ? ruleRes.included : baseRows;
+    const xDaysMap = new Map();
+    ruleRes.included.forEach((r) => xDaysMap.set(r.personelId, r.xDays));
+    ruleRes.excluded.forEach((r) => xDaysMap.set(r.personelId, r.xDays));
+    const baseWithX = baseRows.map((r) => ({ ...r, xDays: xDaysMap.get(r.personelId) ?? 0 }));
+    const activeRows = ruleApplied ? ruleRes.included : baseWithX;
     const signers = ST.getSigners();
+    if (!titleMeta) titleMeta = ROS.resolveTitleMeta(st, actIds, { dateIso: curDate });
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -151,7 +171,7 @@ window.NizamViewOutput = (() => {
           <button class="btn btn-icon" id="rp-back">←</button>
           <div>
             <h1 class="page-title">Çıktı Önizleme</h1>
-            <div class="page-sub">${DOM.fmtDateTr(curDate)} · ${activeRows.length} Personel · ${actIds.length} Kart</div>
+            <div class="page-sub">${DOM.esc(DOM.fmtDateTr(curDate))} · ${activeRows.length} Personel · ${actIds.length} Kart</div>
           </div>
         </div>
       </div>
@@ -160,7 +180,7 @@ window.NizamViewOutput = (() => {
         <div class="row-between">
           <div>
             <span class="badge badge-danger">21+ X</span>
-            <strong style="margin-left:6px">20-X Sınır Kuralı (1–${DOM.fmtDateTr(curDate)})</strong>
+            <strong style="margin-left:6px">20-X Sınır Kuralı (1–${DOM.esc(DOM.fmtDateTr(curDate))})</strong>
             <div class="muted small">Seçilen güne kadar 20 X'i aşan personeller otomatik hariç tutulur.</div>
           </div>
           <button class="btn btn-sm ${ruleApplied ? 'btn-ok' : 'btn-primary'}" id="rp-toggle-rule">
@@ -193,13 +213,10 @@ window.NizamViewOutput = (() => {
             <div class="chip-row mt-8">${I18N.TIME_PRESETS.map((t) => `<span class="chip" data-rtp="${t}">${t}</span>`).join('')}</div>
           </div>
           <div class="field"><label>A4 Yazdırma Stili</label>
-            <select class="select" id="rp-style">
-              <option value="verticalBlock" ${prefs.style === 'verticalBlock' ? 'selected' : ''}>Stil 1: Dikey Blok</option>
-              <option value="smartPageChunk" ${prefs.style === 'smartPageChunk' ? 'selected' : ''}>Stil 2: Akıllı Sayfa Kırılımı</option>
-              <option value="headerBand" ${prefs.style === 'headerBand' ? 'selected' : ''}>Stil 3: Askeri Şerit Başlık</option>
-            </select>
+            <select class="select" id="rp-style">${window.NizamArchiveExport.printStyleOptionsHtml(prefs.style)}</select>
           </div>
         </div>
+        ${window.NizamArchiveExport.titleMetaFieldsHtml('rp', titleMeta)}
         <div class="row mt-8" style="gap:14px">
           <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-sig" ${includeSig ? 'checked' : ''} /> İmza Bloğu</label>
           <label class="row small" style="cursor:pointer"><input type="checkbox" id="rp-nosum" ${!prefs.includeSummaryInPrint ? 'checked' : ''} /> Bilgi/İcmal Yazdırma Dışı (Print_Area)</label>
@@ -224,9 +241,27 @@ window.NizamViewOutput = (() => {
       </div>
     `;
 
-    root.querySelector('#rp-back').onclick = () => { previewMode = false; renderOutput(root, app); };
+    root.querySelector('#rp-back').onclick = () => { previewMode = false; renderOutput(root, app, { _internal: true }); };
     root.querySelector('#rp-toggle-rule').onclick = () => { ruleApplied = !ruleApplied; renderPreview(root, app, actIds); };
-    root.querySelector('#rp-time').oninput = (e) => { timeRange = e.target.value; };
+    const prevEl = root.querySelector('#rp-title-prev');
+    const updatePrev = () => {
+      if (prevEl) prevEl.textContent = `Başlık: ${ROS.formatOfficialTitle(curDate, timeRange, titleMeta)}`;
+    };
+    const saveMeta = () => {
+      const stNow = ST.get();
+      const sameDayIds = actIds.filter((id) => stNow.tables.activities.some((a) => a.id === id && a.tarih === curDate));
+      ST.setActivityTitleMeta(sameDayIds.length ? sameDayIds : actIds, titleMeta);
+    };
+    const syncMetaInputs = () => {
+      titleMeta = window.NizamArchiveExport.readTitleMeta(root, 'rp');
+      updatePrev();
+    };
+    root.querySelector('#rp-time').oninput = (e) => { timeRange = e.target.value; updatePrev(); };
+    root.querySelector('#rp-bolge')?.addEventListener('input', syncMetaInputs);
+    root.querySelector('#rp-gorev')?.addEventListener('input', syncMetaInputs);
+    root.querySelector('#rp-bolge')?.addEventListener('change', () => { syncMetaInputs(); saveMeta(); });
+    root.querySelector('#rp-gorev')?.addEventListener('change', () => { syncMetaInputs(); saveMeta(); });
+    updatePrev();
     root.querySelectorAll('[data-rtp]').forEach((el) => { el.onclick = () => { timeRange = el.dataset.rtp; renderPreview(root, app, actIds); }; });
     root.querySelector('#rp-style').onchange = (e) => { ROS.savePrintPrefs({ style: e.target.value }); };
     root.querySelector('#rp-sig').onchange = (e) => { includeSig = e.target.checked; };
@@ -267,16 +302,22 @@ window.NizamViewOutput = (() => {
     };
 
     const getOpts = () => {
+      syncMetaInputs();
+      saveMeta();
       const p = ROS.getPrintPrefs();
       return {
-        title: ROS.formatOfficialTitle(curDate, timeRange), rows: activeRows, signers,
+        title: ROS.formatOfficialTitle(curDate, timeRange, titleMeta), rows: activeRows, signers,
         style: p.style, includeSignatures: includeSig,
         includeSummaryInPrint: p.includeSummaryInPrint, fitSinglePage: p.fitSinglePage, dateIso: curDate,
       };
     };
     root.querySelector('#rp-print').onclick = () => ROS.printOfficialRoster(getOpts());
     root.querySelector('#rp-xls').onclick = () => { ROS.exportOfficialExcel(getOpts(), `Secilen_Kartlar_${curDate}.xls`); app.toast('Excel indirildi (Print_Area ayarlı).', 'ok'); };
-    root.querySelector('#rp-png').onclick = () => { ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`); app.toast('PNG indirildi.', 'ok'); };
+    root.querySelector('#rp-png').onclick = () => {
+      const res = ROS.exportOfficialPng(getOpts(), `Secilen_Kartlar_${curDate}.png`);
+      if (res?.empty) { app.toast('Aktarılacak personel bulunamadı.', 'warn'); return; }
+      if (!res?.truncated) app.toast('PNG indirildi.', 'ok');
+    };
     if (preferredFormat) {
       const focusId = preferredFormat === 'pdf' ? '#rp-print' : preferredFormat === 'xls' ? '#rp-xls' : preferredFormat === 'png' ? '#rp-png' : null;
       if (focusId) root.querySelector(focusId)?.focus();
@@ -284,7 +325,7 @@ window.NizamViewOutput = (() => {
     root.querySelector('#rp-wa').onclick = () => {
       if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
       navigator.clipboard.writeText(ROS.generateWhatsAppText(getOpts()))
-        .then(() => app.toast('Panoya kopyalandı.', 'ok'))
+        .then(() => app.toast(I18N.msg.copied, 'ok'))
         .catch(() => app.toast('Kopyalanamadı.', 'warn'));
     };
   }

@@ -32,3 +32,9 @@
 - **Belirti:** `ConversationService/GetConversation` çıktısı `RUN_STATE_IDLE` görünürken ilgili konuşmanın arka plan `flutter test` veya `flutter build` komutu hala çalışıyor olabilir ve görev bittiğinde konuşma yeniden uyanıp commit atar.
 - **Kök Neden:** Asenkron arka plan komutu bekleyen konuşmalar bildirim gelene kadar sunucu tarafında `IDLE` durumunda bekler.
 - **Önleyici Aksiyon:** Paralel konuşmaları beklerken `runState == RUN_STATE_IDLE` kontrolüne ek olarak `.system_generated/tasks/` loglarını, son transcript adımını ve `git status` temizliğini doğrulamadan dal birleştirmeye başlama.
+
+## LES-006 — Flutter 3.50 `flutter gen-l10n` ve `find_hardcoded.dart` Salt-Okunur Davranışı
+- **Tarih:** 2026-12-29
+- **Belirti:** `python tool/generate_localizations.py` çalıştırıldığında `app_localizations.dart` içine 2 kullanılmayan import (`cupertino_ui`, `flutter_localizations`) eklenerek `flutter analyze` uyarısı üretir; `dart run tool/find_hardcoded.dart` raporu kendiliğinden güncellemez.
+- **Kök Neden:** Güncel Flutter 3.50 SDK `flutter gen-l10n` komutu `GlobalMaterialLocalizations.delegates` çıktısını doğal olarak üretir; `tool/find_hardcoded.dart` ise çalışma ağacını kirletmemek için yalnızca `--write-report` bayrağıyla `tool/hardcoded_report.txt` yazar.
+- **Önleyici Aksiyon:** Yerelleştirme üretiminde doğrudan `flutter gen-l10n` kullan ve `flutter analyze` ile doğrula; `hardcoded_report.txt` güncellemesi gerektiğinde `--write-report` bayrağını açıkça ver.

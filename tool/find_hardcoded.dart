@@ -1,7 +1,8 @@
 // ignore_for_file: avoid_print
 import 'dart:io';
 
-void main() {
+void main(List<String> args) {
+  final writeReport = args.contains('--write-report');
   final dir = Directory('lib');
   final turkishCharRegex = RegExp(r'[çÇğĞıİöÖşŞüÜ]');
   final commonTurkishWordsRegex = RegExp(
@@ -46,7 +47,8 @@ void main() {
         path.contains('/presentation/') ||
         path.contains('/widgets/') ||
         path.contains('/dialogs/') ||
-        path.contains('/screens/');
+        path.contains('/screens/') ||
+        path.contains('/notifications/');
 
     var inPreviewBlock = false;
     var previewBraceDepth = 0;
@@ -109,7 +111,8 @@ void main() {
       var lineHasHardcoded = false;
 
       for (final m in rawMatches) {
-        if (m.start > 0 && (line[m.start - 1] == 'r' || line[m.start - 1] == 'R')) {
+        if (m.start > 0 &&
+            (line[m.start - 1] == 'r' || line[m.start - 1] == 'R')) {
           continue;
         }
         final literal = m.group(1) ?? m.group(2) ?? '';
@@ -123,7 +126,8 @@ void main() {
 
         final hasTurkish = turkishCharRegex.hasMatch(cleaned) ||
             commonTurkishWordsRegex.hasMatch(cleaned);
-        final hasAsciiWords = isUiSink && RegExp(r'[A-Za-z]{2,}').hasMatch(cleaned);
+        final hasAsciiWords =
+            isUiSink && RegExp(r'[A-Za-z]{2,}').hasMatch(cleaned);
 
         if (hasTurkish || hasAsciiWords) {
           lineHasHardcoded = true;
@@ -149,15 +153,23 @@ void main() {
     ..sort((a, b) => b.value.length.compareTo(a.value.length));
   final totalUiLines = sortedUi.fold<int>(0, (s, e) => s + e.value.length);
 
-  print('UI / Presentation Dosyalari: ${uiFilesWithHardcoded.length} ($totalUiLines satir)');
-  print('Diger Katmanlar (Data/Domain/Utils): ${otherFilesWithHardcoded.length} dosya');
+  print(
+    'UI / Presentation Dosyalari: ${uiFilesWithHardcoded.length} ($totalUiLines satir)',
+  );
+  print(
+    'Diger Katmanlar (Data/Domain/Utils): ${otherFilesWithHardcoded.length} dosya',
+  );
   for (final e in sortedUi) {
     print('  ${e.key} -> ${e.value.length} satir');
   }
 
+  if (!writeReport) return;
+
   final buffer = StringBuffer()
     ..writeln('AKILLI L10N DENETIM RAPORU')
-    ..writeln('UI Dosyasi Sayisi: ${uiFilesWithHardcoded.length} ($totalUiLines satir)')
+    ..writeln(
+      'UI Dosyasi Sayisi: ${uiFilesWithHardcoded.length} ($totalUiLines satir)',
+    )
     ..writeln('Diger Dosya Sayisi: ${otherFilesWithHardcoded.length}\n')
     ..writeln('=== 1. BOLUM: KULLANICI ARAYUZU (UI / PRESENTATION) ===');
   for (final entry in sortedUi) {

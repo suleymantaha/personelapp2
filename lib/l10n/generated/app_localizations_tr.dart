@@ -8299,4 +8299,57 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get temgundrapOvernightShortTag => '+1g';
+
+  @override
+  String get backupSequencesInvalidError => 'Geçersiz yedek sıra numaraları.';
+
+  @override
+  String get backupSequenceHighWaterInvalidError =>
+      'Geçersiz yedek sıra üst sınırı.';
+
+  @override
+  String get backupSequenceBelowRowIdError =>
+      'Yedek sıra numarası mevcut kayıt kimliğinden küçük olamaz.';
+
+  @override
+  String get matrixMoveRequiresPermissionAndAssignmentError =>
+      'Taşıma işlemi için kaldırma yetkisi ve mevcut bir görevlendirme gereklidir.';
+
+  @override
+  String get matrixExcelEncodeError => 'Matris Excel dosyası oluşturulamadı.';
+
+  @override
+  String get watchExcelEncodeError => 'Nöbet Excel dosyası oluşturulamadı.';
+
+  @override
+  String get watchExcelArchiveEncodeError =>
+      'Nöbet Excel arşivi yeniden oluşturulamadı.';
+
+  @override
+  String get watchPngEncodeError => 'PNG görseli oluşturulamadı.';
+
+  @override
+  String rosterShortRankCountOfficer(int count) {
+    return 'SB. $count';
+  }
+
+  @override
+  String rosterShortRankCountNco(int count) {
+    return 'ASB. $count';
+  }
+
+  @override
+  String rosterShortRankCountSpecialistGendarmerie(int count) {
+    return 'UZM.J. $count';
+  }
+
+  @override
+  String rosterShortRankCountSpecialistSergeant(int count) {
+    return 'J.UZM.ÇVŞ. $count';
+  }
+
+  @override
+  String rosterShortRankCountEnlisted(int count) {
+    return 'ER/SÖZ.ER $count';
+  }
 }

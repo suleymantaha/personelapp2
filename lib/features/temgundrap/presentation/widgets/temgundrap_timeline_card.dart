@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/theme/app_theme.dart';
@@ -162,7 +163,10 @@ class _TimelineBarRow extends StatelessWidget {
                 builder: (context, constraints) {
                   final width = constraints.maxWidth;
                   final left = (span.leftFactor * width).clamp(0.0, width);
-                  final barWidth = (span.widthFactor * width).clamp(24.0, width - left);
+                  final maxBarWidth = math.max(0.0, width - left);
+                  final minBarWidth = math.min(24.0, maxBarWidth);
+                  final barWidth = (span.widthFactor * width)
+                      .clamp(minBarWidth, maxBarWidth);
                   return Container(
                     height: 18,
                     decoration: BoxDecoration(

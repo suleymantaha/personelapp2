@@ -459,7 +459,7 @@ extension ActivityRepositoryTransferOperations on ActivityRepository {
         targetActivityId ??= await db.into(db.gunlukFaaliyetTable).insert(
               GunlukFaaliyetTableCompanion.insert(
                 faaliyetAdi: trimmedName.isEmpty
-                    ? normalizedDuty.toUpperCase()
+                    ? TurkishStringNormalizer.toUpperTr(normalizedDuty)
                     : trimmedName,
                 tarih: targetDate,
                 olusturanKullanici: actor.username,

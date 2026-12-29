@@ -6,6 +6,7 @@ import 'package:personelapp2/core/database/database.dart';
 import 'package:personelapp2/core/services/task_team_history.dart';
 import 'package:personelapp2/core/utils/military_structure_helper.dart';
 import 'package:personelapp2/core/utils/rank_helper.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 class PersonnelBackupService {
@@ -139,13 +140,15 @@ class PersonnelBackupService {
     await db.transaction(() async {
       final existingSquads = await db.select(db.timTable).get();
       final squadMap = <String, int>{
-        for (final s in existingSquads) s.timAdi.toLowerCase(): s.id,
+        for (final s in existingSquads)
+          TurkishStringNormalizer.toLowerTr(s.timAdi): s.id,
       };
 
       // 1. Restore / Match Squads
       for (final squad in squads) {
         final timAdi = _readString(squad, 'timAdi');
-        if (timAdi.isEmpty || squadMap.containsKey(timAdi.toLowerCase())) {
+        final normalizedTimAdi = TurkishStringNormalizer.toLowerTr(timAdi);
+        if (timAdi.isEmpty || squadMap.containsKey(normalizedTimAdi)) {
           continue;
         }
 
@@ -160,13 +163,14 @@ class PersonnelBackupService {
                 ),
               ),
             );
-        squadMap[timAdi.toLowerCase()] = newSquadId;
+        squadMap[normalizedTimAdi] = newSquadId;
       }
 
       final targetSquadIds = <int, int>{};
       for (final squad in squads) {
         final sourceId = _readNullableInt(squad, 'id');
-        final targetId = squadMap[_readString(squad, 'timAdi').toLowerCase()];
+        final targetId =
+            squadMap[TurkishStringNormalizer.toLowerTr(_readString(squad, 'timAdi'))];
         if (sourceId != null && targetId != null) {
           targetSquadIds.putIfAbsent(sourceId, () => targetId);
         }
@@ -370,7 +374,7 @@ class PersonnelBackupService {
   }
 
   String _personnelKey(String rank, String name) =>
-      '${rank}_$name'.toLowerCase();
+      TurkishStringNormalizer.toLowerTr('${rank}_$name');
 
   Iterable<TimUyelikGecmisiTableCompanion> _backupHistory(
     int personnelId,
@@ -443,6 +447,6 @@ class PersonnelBackupService {
     final value = map[key];
     if (value == null) return fallback;
     if (value is bool) return value;
-    throw FormatException('Invalid boolean value for "$key"');
+    throw FormatException(_l10n.backupInvalidFieldError(key));
   }
 }

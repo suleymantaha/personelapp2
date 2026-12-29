@@ -6,10 +6,12 @@ import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
-import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/matrix/domain/matrix_day_cell.dart';
+import 'package:personelapp2/features/matrix/domain/matrix_day_transfer_service.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_add_dialog.dart';
 import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_copy_move_sheet.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_day_edit_dialog.dart';
+import 'package:personelapp2/features/matrix/presentation/widgets/matrix_empty_card_cleanup.dart';
 
 class MatrixDayManagementSheet extends ConsumerStatefulWidget {
   const MatrixDayManagementSheet({
@@ -58,14 +60,10 @@ class _MatrixDayManagementSheetState
     extends ConsumerState<MatrixDayManagementSheet> {
   bool _busy = false;
 
-  bool get _isAdmin => widget.session?.isAdmin == true;
+  bool get _isAdmin => MatrixDayTransferService.canRemoveFor(widget.session);
 
-  bool get _canAdd {
-    final s = widget.session;
-    if (s == null || !widget.person.aktif || widget.person.isDemo) return false;
-    if (s.isAdmin) return true;
-    return s.timId != null && widget.person.timId == s.timId;
-  }
+  bool get _canAdd =>
+      MatrixDayTransferService.canAddFor(widget.person, widget.session);
 
   Future<void> _openAddDialog() async {
     final session = widget.session;
@@ -99,74 +97,16 @@ class _MatrixDayManagementSheetState
     if (session == null || !_isAdmin || assignmentId == null) return;
     final l10n = context.l10n;
 
-    final baseDuties = DutyOrLeaveType.dutiesForRole(isAdmin: true);
-    final duties = baseDuties.contains(entry.duty)
-        ? baseDuties
-        : [entry.duty, ...baseDuties];
-    var selectedDuty = entry.duty;
-    final noteCtrl = TextEditingController(text: entry.note ?? '');
-
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(l10n.matrixManageEditDutyTitle(entry.activityName)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: selectedDuty,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.matrixDayDutyStatusLabel,
-                  border: const OutlineInputBorder(),
-                ),
-                items: duties
-                    .map(
-                      (d) => DropdownMenuItem(
-                        value: d,
-                        child: Text(d, overflow: TextOverflow.ellipsis),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) setDialogState(() => selectedDuty = v);
-                },
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: noteCtrl,
-                decoration: InputDecoration(
-                  labelText: l10n.matrixManageNoteLabel,
-                  border: const OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(ctx).pop(true),
-              child: Text(l10n.commonUpdateLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-    final note = noteCtrl.text.trim();
-    noteCtrl.dispose();
-    if (confirmed != true || !mounted) return;
+    final edit = await showMatrixDayEditDialog(context, entry: entry);
+    if (edit == null || !mounted) return;
 
     setState(() => _busy = true);
     try {
       await ref.read(activityRepositoryProvider).updateAssignmentDetails(
             assignmentId: assignmentId,
-            gorevVeyaIzin: selectedDuty,
+            gorevVeyaIzin: edit.duty,
             newStatus: entry.assignmentStatus,
-            aciklama: note.isEmpty ? null : note,
+            aciklama: edit.note,
             actor: session,
           );
       if (!mounted) return;
@@ -230,28 +170,14 @@ class _MatrixDayManagementSheetState
       await repo.deleteAssignment(assignmentId, actor: session);
       final remaining = await repo.countAssignmentsForActivity(entry.activityId);
       if (remaining == 0 && mounted) {
-        final deleteEmpty = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            title: Text(l10n.matrixManageCleanEmptyCardTitle),
-            content: Text(
-              l10n.matrixManageCleanEmptyCardConfirm(entry.activityName),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                child: Text(l10n.matrixManageKeepCard),
-              ),
-              FilledButton(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                child: Text(l10n.matrixManageDeleteCard),
-              ),
-            ],
-          ),
+        await promptAndDeleteEmptyActivities(
+          context,
+          repo: repo,
+          session: session,
+          emptied: [
+            (activityId: entry.activityId, activityName: entry.activityName),
+          ],
         );
-        if (deleteEmpty == true && mounted) {
-          await repo.deleteActivity(activityId: entry.activityId, actor: session);
-        }
       }
       if (!mounted) return;
       ref.invalidate(filteredActivitiesProvider);

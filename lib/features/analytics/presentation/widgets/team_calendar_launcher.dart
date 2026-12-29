@@ -10,6 +10,19 @@ Future<void> openAnalyticsTeamCalendar(
   BuildContext context, {
   required LedgerTeamRow team,
   required String periodStart,
+}) =>
+    openAnalyticsTeamCalendarById(
+      context,
+      teamId: team.teamId,
+      teamName: team.teamName,
+      periodStart: periodStart,
+    );
+
+Future<void> openAnalyticsTeamCalendarById(
+  BuildContext context, {
+  required int teamId,
+  required String teamName,
+  required String periodStart,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
   try {
@@ -20,15 +33,15 @@ Future<void> openAnalyticsTeamCalendar(
           : await container
               .read(personnelRepositoryProvider)
               .currentCommanderTeam(session.username);
-      if (allowed != team.teamId) return;
+      if (allowed != teamId) return;
     }
     if (!context.mounted) return;
     final d = analyticsDate(periodStart);
     final calendar = await container
         .read(matrixRepositoryProvider)
         .getTeamMonthlyCalendar(
-          timId: team.teamId,
-          timAdi: team.teamName,
+          timId: teamId,
+          timAdi: teamName,
           year: d.year,
           month: d.month,
         );

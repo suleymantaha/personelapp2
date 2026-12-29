@@ -1,137 +1,22 @@
-// Nizam Standalone v2 — TEMGUNDRAP (Hub + Form + Auto-Import from Activities + A4 Landscape Print/Excel)
+// Nizam Standalone v2 — TEMGUNDRAP Hub, Form & Operation Editor
 window.NizamViewTemgundrap = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
-  const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
+  const TE = window.NizamTemgundrapExport;
 
   let tab = 'drafts'; // drafts | archive
   let editingDoc = null;
 
   function defaultApprover() {
+    const signers = ST.getSigners ? ST.getSigners() : I18N.OFFICIAL.defaultSigners;
+    const approver = signers[1] || I18N.OFFICIAL.defaultSigners[1];
     return ST.getJsonPref('temgundrap_approver_defaults_v1', {
-      unitTitle: I18N.OFFICIAL.temgundrapUnitTitle,
-      name: I18N.OFFICIAL.defaultSigners[1].name,
-      rank: I18N.OFFICIAL.defaultSigners[1].rank,
-      duty: I18N.OFFICIAL.defaultSigners[1].role,
+      unitTitle: ST.getUnitName ? ST.getUnitName() : I18N.OFFICIAL.temgundrapUnitTitle,
+      name: approver.name,
+      rank: approver.rank,
+      duty: approver.role,
     });
-  }
-
-  function convertActivitiesToOps(state, dateIso) {
-    const acts = state.tables.activities.filter((a) => a.tarih === dateIso);
-    const pMap = ST.getPersonMap();
-    const ops = [];
-    for (const act of acts) {
-      const asgs = state.tables.assignments.filter((a) => a.faaliyetId === act.id && a.durum === 'onaylandi' && DOM.isOperationalDuty(a.gorevVeyaIzin));
-      if (!asgs.length) continue;
-      const people = asgs.map((a) => pMap.get(a.personelId)).filter(Boolean).sort((a, b) => DOM.getRankWeight(a.rutbe) - DOM.getRankWeight(b.rutbe));
-      const str = { officer: 0, nco: 0, specialistGendarmerie: 0, specialistSergeant: 0 };
-      people.forEach((p) => {
-        const w = DOM.getRankWeight(p.rutbe);
-        if (w <= 70) str.officer++;
-        else if (w <= 130) str.nco++;
-        else if (w === 140) str.specialistGendarmerie++;
-        else str.specialistSergeant++;
-      });
-      const cmd = people[0];
-      const u = DOM.upperTr(act.faaliyetAdi);
-      const area = I18N.TEMGUNDRAP_AREAS.find((ar) => u.includes(ar.split(' ')[0])) || 'HEYBET TEPE BÖLGESİ';
-      const purpose = u.includes('HEYBET') ? 'PUSU / KEŞİF' : u.includes('HAZIR') ? 'HAZIR KITA' : u.includes('DEVRİYE') ? 'DEVRİYE' : 'GÖREVLENDİRME';
-      ops.push({
-        id: 'op_' + Date.now() + '_' + act.id,
-        issuingUnit: I18N.OFFICIAL.temgundrapIssuingUnit,
-        operationArea: area,
-        commander: { personnelId: cmd?.id ?? null, name: cmd?.adSoyad || '', rank: cmd?.rutbe || '', phone: cmd?.telefon || '' },
-        strength: str,
-        vehicles: [],
-        startAt: `${dateIso}T08:00`,
-        endAt: `${dateIso}T17:00`,
-        purpose,
-        description: act.faaliyetAdi,
-      });
-    }
-    return ops;
-  }
-
-  function totalStrength(s) {
-    return (s?.officer || 0) + (s?.nco || 0) + (s?.specialistGendarmerie || 0) + (s?.specialistSergeant || 0);
-  }
-
-  function fmtDtg(isoDt) {
-    if (!isoDt || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(isoDt))) return isoDt || '';
-    const d = isoDt.slice(8, 10), m = Number(isoDt.slice(5, 7)), y = isoDt.slice(2, 4);
-    const hh = isoDt.slice(11, 13), mm = isoDt.slice(14, 16);
-    return `${d} ${hh}${mm} ${(I18N.MONTHS_TR[m - 1] || '').slice(0, 3).toUpperCase()} ${y}`;
-  }
-
-  function formatVehicles(vehicles) {
-    return (vehicles || [])
-      .map((v) => (typeof v === 'string' ? v.trim() : `${v?.model || ''} ${v?.plate || ''}`.trim()))
-      .filter(Boolean)
-      .join(', ');
-  }
-
-  function printTemgundrap(doc) {
-    const title = `${doc.unitTitle} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`;
-    const rows = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
-      return `<tr>
-        <td style="text-align:center">${i + 1}</td>
-        <td>${DOM.esc(op.issuingUnit).replace(/\n/g, '<br/>')}</td>
-        <td>${DOM.esc(op.operationArea)}</td>
-        <td>(${tot}) PERSONEL${veh ? '<br/>' + DOM.esc(veh) : ''}</td>
-        <td>${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '')}${op.commander?.phone ? '<br/>' + DOM.esc(op.commander.phone) : ''}</td>
-        <td>SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0}<br/>U.J:${op.strength?.specialistGendarmerie || 0} U.Ç:${op.strength?.specialistSergeant || 0}</td>
-        <td style="text-align:center">${DOM.esc(fmtDtg(op.startAt))}</td>
-        <td style="text-align:center">${DOM.esc(fmtDtg(op.endAt))}</td>
-        <td>${DOM.esc(op.purpose)}</td>
-        <td>${DOM.esc(op.description)}</td>
-      </tr>`;
-    }).join('');
-    const html = `<div style="font-family:Roboto,Arial,sans-serif;color:#000;font-size:8.5pt">
-      <div style="text-align:center;font-weight:700;font-size:11pt;margin-bottom:8px">${DOM.esc(title)}</div>
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="background:#D9D9D9;font-weight:700">
-          <th>S.NU</th><th>ÇIKARAN BİRLİK</th><th>OPERASYON BÖLGESİ</th><th>KUVVETİ</th><th>KOMUTAN</th><th>MEVCUT</th><th>BAŞLAMA</th><th>BİTİŞ</th><th>MAKSAT</th><th>AÇIKLAMA</th>
-        </tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      <style>#print-host th,#print-host td{border:1px solid #444;padding:4px;vertical-align:middle}</style>
-      <div style="text-align:right;margin-top:20px;font-size:9.5pt">
-        <div style="display:inline-block;text-align:center;min-width:200px">
-          <div>(İMZALI)</div><div style="height:22px"></div>
-          <strong>${DOM.esc(doc.approverName)}</strong><br/>${DOM.esc(doc.approverRank)}<br/>${DOM.esc(doc.approverDuty)}
-        </div>
-      </div>
-    </div>`;
-    ROS.printHtml(html, true);
-  }
-
-  function exportTemgundrapExcel(doc) {
-    const hdr = ['S.NU', 'ÇIKARAN BİRLİK', 'OPERASYON BÖLGESİ', 'KUVVETİ', 'KOMUTAN', 'MEVCUT', 'BAŞLAMA', 'BİTİŞ', 'MAKSAT', 'AÇIKLAMA'];
-    const rXml = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
-      const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
-      const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
-      return `<Row>
-      <Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.issuingUnit)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.operationArea)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(forceText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(cmdText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0} UJ:${op.strength?.specialistGendarmerie || 0} UÇ:${op.strength?.specialistSergeant || 0}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.startAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(fmtDtg(op.endAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.purpose)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${ROS.xmlEsc(op.description)}</Data></Cell>
-    </Row>`;
-    }).join('');
-    const ops = doc.operations || [];
-    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', ops.length + 1, hdr.length, 'R1:R1');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table><Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('')}</Row>${rXml}</Table>${pb.options}</Worksheet>`;
-    ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), `TEMGUNDRAP_${doc.date}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
 
   function reset() {
@@ -140,15 +25,28 @@ window.NizamViewTemgundrap = (() => {
 
   function render(root, app, params = {}) {
     if (params.importDate) {
-      const importDate = params.importDate;
+      const importDate = DOM.safeIsoDate(params.importDate, DOM.todayIso());
       delete params.importDate;
-      const def = defaultApprover();
-      editingDoc = {
-        id: 'tem_' + Date.now(), date: importDate, unitTitle: def.unitTitle,
-        approverName: def.name, approverRank: def.rank, approverDuty: def.duty,
-        operations: convertActivitiesToOps(ST.get(), importDate), isDraft: true,
-        updatedAt: new Date().toISOString(),
-      };
+      const existingDraft = ST.getTemgundrapDocs().find((d) => d.date === importDate && d.isDraft !== false);
+      const importedOps = TE.convertActivitiesToOps(ST.get(), importDate);
+      if (existingDraft) {
+        editingDoc = JSON.parse(JSON.stringify(existingDraft));
+        const existingActIds = new Set(editingDoc.operations.map((o) => o.sourceActivityId).filter((id) => id != null));
+        const existingKeys = new Set(editingDoc.operations.map((o) => `${DOM.normalizeTr(o.description)}|${o.startAt || ''}`));
+        const fresh = importedOps.filter((o) => {
+          if (o.sourceActivityId != null && existingActIds.has(o.sourceActivityId)) return false;
+          return !existingKeys.has(`${DOM.normalizeTr(o.description)}|${o.startAt || ''}`);
+        });
+        if (fresh.length) editingDoc.operations.push(...fresh);
+      } else {
+        const def = defaultApprover();
+        editingDoc = {
+          id: 'tem_' + Date.now(), date: importDate, unitTitle: def.unitTitle,
+          approverName: def.name, approverRank: def.rank, approverDuty: def.duty,
+          operations: importedOps, isDraft: true,
+          updatedAt: new Date().toISOString(),
+        };
+      }
     }
     if (editingDoc) { renderForm(root, app); return; }
 
@@ -175,6 +73,7 @@ window.NizamViewTemgundrap = (() => {
           <div class="muted small">${(d.operations || []).length} operasyon · ${d.isDraft !== false ? 'Taslak' : 'Arşiv'}</div>
         </div>
         <div class="row">
+          <button class="btn btn-sm btn-soft" data-tm-json="${DOM.esc(d.id)}" title="TEMGÜNDRAP.html uyumlu JSON dışa aktar">JSON</button>
           <button class="btn btn-sm btn-ok" data-tm-xls="${DOM.esc(d.id)}">Excel</button>
           <button class="btn btn-sm btn-primary" data-tm-prt="${DOM.esc(d.id)}">Yazdır</button>
           <button class="btn btn-sm btn-danger" data-tm-del="${DOM.esc(d.id)}">Sil</button>
@@ -201,8 +100,9 @@ window.NizamViewTemgundrap = (() => {
         if (found) { editingDoc = JSON.parse(JSON.stringify(found)); renderForm(root, app); }
       };
     });
-    root.querySelectorAll('[data-tm-xls]').forEach((b) => { b.onclick = () => { const d = docs.find((x) => x.id === b.dataset.tmXls); if (d) exportTemgundrapExcel(d); }; });
-    root.querySelectorAll('[data-tm-prt]').forEach((b) => { b.onclick = () => { const d = docs.find((x) => x.id === b.dataset.tmPrt); if (d) printTemgundrap(d); }; });
+    root.querySelectorAll('[data-tm-json]').forEach((b) => { b.onclick = () => { const d = docs.find((x) => x.id === b.dataset.tmJson); if (d) { TE.exportTemgundrapJson(d); app.toast('TEMGÜNDRAP JSON dışa aktarıldı.', 'ok'); } }; });
+    root.querySelectorAll('[data-tm-xls]').forEach((b) => { b.onclick = () => { const d = docs.find((x) => x.id === b.dataset.tmXls); if (d) TE.exportTemgundrapExcel(d); }; });
+    root.querySelectorAll('[data-tm-prt]').forEach((b) => { b.onclick = () => { const d = docs.find((x) => x.id === b.dataset.tmPrt); if (d) TE.printTemgundrap(d); }; });
     root.querySelectorAll('[data-tm-del]').forEach((b) => {
       b.onclick = () => {
         if (!confirm('Bu TEMGÜNDRAP çizelgesi silinsin mi?')) return;
@@ -221,6 +121,7 @@ window.NizamViewTemgundrap = (() => {
           <div><h1 class="page-title">TEMGÜNDRAP Düzenle</h1><div class="page-sub">${DOM.esc(DOM.fmtDateTr(doc.date))} · ${doc.operations.length} operasyon</div></div>
         </div>
         <div class="page-actions">
+          <button class="btn btn-sm btn-soft" id="tf-json" title="TEMGÜNDRAP.html uyumlu JSON dışa aktar">TEMGÜNDRAP JSON</button>
           <button class="btn btn-sm btn-ok" id="tf-xls">Excel</button>
           <button class="btn btn-sm btn-primary" id="tf-prt">Yazdır</button>
         </div>
@@ -229,7 +130,7 @@ window.NizamViewTemgundrap = (() => {
       <div class="card">
         <div class="grid-2">
           <div class="field"><label>Birlik Başlığı</label><input class="input" id="tf-unit" value="${DOM.esc(doc.unitTitle)}" /></div>
-          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${DOM.esc(doc.date)}" /></div>
+          <div class="field"><label>Tarih</label><input type="date" class="input" id="tf-date" value="${DOM.esc(doc.date)}" required /></div>
         </div>
         <div class="row">
           <button class="btn btn-sm btn-soft" id="tf-import">⚡ Faaliyetlerden İçe Aktar</button>
@@ -247,7 +148,7 @@ window.NizamViewTemgundrap = (() => {
             </div>
           </div>
           <div class="muted small mt-8">
-            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${totalStrength(op.strength)} kişi · ${DOM.esc(fmtDtg(op.startAt))} → ${DOM.esc(fmtDtg(op.endAt))}
+            Komutan: ${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '-')} · Mevcut: ${TE.totalStrength(op.strength)} kişi · ${DOM.esc(TE.fmtDtg(op.startAt))} → ${DOM.esc(TE.fmtDtg(op.endAt))}
           </div>
           <div class="small mt-8">${DOM.esc(op.description)}</div>
         </div>`).join('') || '<div class="empty-state">Henüz operasyon eklenmedi. "Faaliyetlerden İçe Aktar" butonuna tıklayarak bugünkü faaliyetleri otomatik dönüştürebilirsiniz.</div>'}
@@ -270,7 +171,7 @@ window.NizamViewTemgundrap = (() => {
     root.querySelector('#tf-back').onclick = () => { editingDoc = null; render(root, app); };
     root.querySelector('#tf-unit').oninput = (e) => { doc.unitTitle = e.target.value; };
     root.querySelector('#tf-date').onchange = (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = doc.date; return; }
+      if (!DOM.isValidIsoDate(e.target.value)) { e.target.value = doc.date; return; }
       doc.date = e.target.value;
       renderForm(root, app);
     };
@@ -279,17 +180,25 @@ window.NizamViewTemgundrap = (() => {
     root.querySelector('#tf-ad').oninput = (e) => { doc.approverDuty = e.target.value; };
     root.querySelector('#tf-draft').onchange = (e) => { doc.isDraft = e.target.checked; };
     root.querySelector('#tf-import').onclick = () => {
-      const ops = convertActivitiesToOps(ST.get(), doc.date);
+      const ops = TE.convertActivitiesToOps(ST.get(), doc.date);
       if (!ops.length) { app.toast('Bu tarihte onaylı faaliyet bulunamadı.', 'warn'); return; }
-      doc.operations.push(...ops);
-      app.toast(`${ops.length} faaliyet operasyona dönüştürüldü.`, 'ok');
+      const existingActIds = new Set(doc.operations.map((o) => o.sourceActivityId).filter((id) => id != null));
+      const existingKeys = new Set(doc.operations.map((o) => `${DOM.normalizeTr(o.description)}|${o.startAt || ''}`));
+      const fresh = ops.filter((o) => {
+        if (o.sourceActivityId != null && existingActIds.has(o.sourceActivityId)) return false;
+        return !existingKeys.has(`${DOM.normalizeTr(o.description)}|${o.startAt || ''}`);
+      });
+      if (!fresh.length) { app.toast('Bu tarihteki faaliyetler zaten aktarılmış.', 'warn'); return; }
+      doc.operations.push(...fresh);
+      app.toast(`${fresh.length} yeni faaliyet operasyona dönüştürüldü.`, 'ok');
       renderForm(root, app);
     };
     root.querySelector('#tf-add-op').onclick = () => openOpEditor(app, doc, -1, () => renderForm(root, app));
     root.querySelectorAll('[data-op-ed]').forEach((b) => { b.onclick = () => openOpEditor(app, doc, Number(b.dataset.opEd), () => renderForm(root, app)); });
     root.querySelectorAll('[data-op-del]').forEach((b) => { b.onclick = () => { doc.operations.splice(Number(b.dataset.opDel), 1); renderForm(root, app); }; });
-    root.querySelector('#tf-xls').onclick = () => exportTemgundrapExcel(doc);
-    root.querySelector('#tf-prt').onclick = () => printTemgundrap(doc);
+    root.querySelector('#tf-json').onclick = () => { TE.exportTemgundrapJson(doc); app.toast('TEMGÜNDRAP JSON dışa aktarıldı.', 'ok'); };
+    root.querySelector('#tf-xls').onclick = () => TE.exportTemgundrapExcel(doc);
+    root.querySelector('#tf-prt').onclick = () => TE.printTemgundrap(doc);
     root.querySelector('#tf-save').onclick = () => {
       doc.approverName = root.querySelector('#tf-an').value.trim();
       doc.approverRank = root.querySelector('#tf-ar').value.trim();
@@ -310,14 +219,19 @@ window.NizamViewTemgundrap = (() => {
     const op = idx >= 0 ? doc.operations[idx] : {
       id: 'op_' + Date.now(), issuingUnit: I18N.OFFICIAL.temgundrapIssuingUnit,
       operationArea: I18N.TEMGUNDRAP_AREAS[0], commander: { name: '', rank: '', phone: '' },
-      strength: { officer: 0, nco: 0, specialistGendarmerie: 0, specialistSergeant: 0 },
+      strength: { officer: 0, nco: 0, specialistGendarmerie: 0, specialistSergeant: 0, enlisted: 0 },
       vehicles: [], startAt: `${doc.date}T08:00`, endAt: `${doc.date}T17:00`,
       purpose: I18N.TEMGUNDRAP_PURPOSES[0], description: '',
     };
+    const clampNonNeg = (v) => Math.max(0, Math.floor(Number(v) || 0));
+    const purposeOpts = op.purpose && !I18N.TEMGUNDRAP_PURPOSES.includes(op.purpose)
+      ? [op.purpose, ...I18N.TEMGUNDRAP_PURPOSES]
+      : I18N.TEMGUNDRAP_PURPOSES;
     app.openModal(idx >= 0 ? 'Operasyonu Düzenle' : 'Yeni Operasyon', `
+      <div class="field"><label>Çıkaran Birlik</label><textarea class="textarea" id="oe-unit" style="min-height:54px">${DOM.esc(op.issuingUnit || '')}</textarea></div>
       <div class="grid-2">
         <div class="field"><label>Bölge</label><input class="input" id="oe-area" list="dl-areas" value="${DOM.esc(op.operationArea)}" /><datalist id="dl-areas">${I18N.TEMGUNDRAP_AREAS.map((a) => `<option value="${DOM.esc(a)}">`).join('')}</datalist></div>
-        <div class="field"><label>Maksat</label><select class="select" id="oe-purp">${I18N.TEMGUNDRAP_PURPOSES.map((p) => `<option ${op.purpose === p ? 'selected' : ''}>${DOM.esc(p)}</option>`).join('')}</select></div>
+        <div class="field"><label>Maksat</label><select class="select" id="oe-purp">${purposeOpts.map((p) => `<option value="${DOM.esc(p)}" ${op.purpose === p ? 'selected' : ''}>${DOM.esc(p)}</option>`).join('')}</select></div>
       </div>
       <div class="grid-3">
         <div class="field"><label>Komutan Rütbe</label><input class="input" id="oe-cr" value="${DOM.esc(op.commander?.rank || '')}" /></div>
@@ -325,10 +239,14 @@ window.NizamViewTemgundrap = (() => {
         <div class="field"><label>Telefon</label><input class="input" id="oe-cp" value="${DOM.esc(op.commander?.phone || '')}" /></div>
       </div>
       <div class="grid-4">
-        <div class="field"><label>SB</label><input type="number" class="input" id="oe-sb" value="${op.strength?.officer || 0}" /></div>
-        <div class="field"><label>ASB</label><input type="number" class="input" id="oe-asb" value="${op.strength?.nco || 0}" /></div>
-        <div class="field"><label>UZM.J.</label><input type="number" class="input" id="oe-uj" value="${op.strength?.specialistGendarmerie || 0}" /></div>
-        <div class="field"><label>UZM.ÇVŞ.</label><input type="number" class="input" id="oe-uc" value="${op.strength?.specialistSergeant || 0}" /></div>
+        <div class="field"><label>SB</label><input type="number" min="0" class="input" id="oe-sb" value="${clampNonNeg(op.strength?.officer)}" /></div>
+        <div class="field"><label>ASB</label><input type="number" min="0" class="input" id="oe-asb" value="${clampNonNeg(op.strength?.nco)}" /></div>
+        <div class="field"><label>UZM.J.</label><input type="number" min="0" class="input" id="oe-uj" value="${clampNonNeg(op.strength?.specialistGendarmerie)}" /></div>
+        <div class="field"><label>UZM.ÇVŞ.</label><input type="number" min="0" class="input" id="oe-uc" value="${clampNonNeg(op.strength?.specialistSergeant)}" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>ER / SÖZ.ER</label><input type="number" min="0" class="input" id="oe-er" value="${clampNonNeg(op.strength?.enlisted)}" /></div>
+        <div class="field"><label>Araçlar (virgülle ayırın)</label><input class="input" id="oe-veh" list="dl-vehicles" value="${DOM.esc(TE.formatVehicles(op.vehicles))}" placeholder="Örn: COBRA 23 JAA 001, KİRPİ" /><datalist id="dl-vehicles">${(I18N.TEMGUNDRAP_VEHICLES || []).map((v) => `<option value="${DOM.esc(v)}">`).join('')}</datalist></div>
       </div>
       <div class="grid-2">
         <div class="field"><label>Başlama</label><input type="datetime-local" class="input" id="oe-st" value="${DOM.esc(op.startAt)}" /></div>
@@ -338,19 +256,32 @@ window.NizamViewTemgundrap = (() => {
       <button class="btn btn-primary btn-block" id="oe-ok">Uygula</button>
     `, (box) => {
       box.querySelector('#oe-ok').onclick = () => {
+        const startAt = box.querySelector('#oe-st').value;
+        const endAt = box.querySelector('#oe-en').value;
+        if (startAt && endAt && endAt < startAt) {
+          app.toast('Bitiş zamanı başlama zamanından önce olamaz.', 'warn');
+          return;
+        }
+        const vehList = box.querySelector('#oe-veh').value
+          .split(/[,;\n]/)
+          .map((s) => s.trim())
+          .filter(Boolean);
         const next = {
           ...op,
+          issuingUnit: box.querySelector('#oe-unit').value.trim() || op.issuingUnit,
           operationArea: box.querySelector('#oe-area').value.trim() || op.operationArea,
           purpose: box.querySelector('#oe-purp').value,
           commander: { rank: box.querySelector('#oe-cr').value.trim(), name: box.querySelector('#oe-cn').value.trim(), phone: box.querySelector('#oe-cp').value.trim() },
           strength: {
-            officer: Number(box.querySelector('#oe-sb').value) || 0,
-            nco: Number(box.querySelector('#oe-asb').value) || 0,
-            specialistGendarmerie: Number(box.querySelector('#oe-uj').value) || 0,
-            specialistSergeant: Number(box.querySelector('#oe-uc').value) || 0,
+            officer: clampNonNeg(box.querySelector('#oe-sb').value),
+            nco: clampNonNeg(box.querySelector('#oe-asb').value),
+            specialistGendarmerie: clampNonNeg(box.querySelector('#oe-uj').value),
+            specialistSergeant: clampNonNeg(box.querySelector('#oe-uc').value),
+            enlisted: clampNonNeg(box.querySelector('#oe-er').value),
           },
-          startAt: box.querySelector('#oe-st').value,
-          endAt: box.querySelector('#oe-en').value,
+          vehicles: vehList,
+          startAt,
+          endAt,
           description: box.querySelector('#oe-desc').value.trim(),
         };
         if (idx >= 0) doc.operations[idx] = next; else doc.operations.push(next);

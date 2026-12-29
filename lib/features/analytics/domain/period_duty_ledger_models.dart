@@ -49,9 +49,6 @@ class LedgerOccurrence {
   final List<String> coveredDates;
   final List<AnalyticsEntry> entries;
 
-  int get participantCount =>
-      entries.map((e) => e.personnelId).toSet().length;
-
   int get xDays {
     final cells = <(int, String)>{};
     for (final entry in entries) {

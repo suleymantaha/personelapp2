@@ -1,21 +1,17 @@
-import 'dart:convert';
-import 'package:personelapp2/core/navigation/app_navigator.dart';
-import 'package:personelapp2/core/widgets/confirm_discard_changes.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_description_templates_dialog.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_catalog_manager_dialog.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operations_section.dart';
-import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_workflow_actions.dart';
-import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/navigation/app_navigator.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
-import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
-import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operation_editor_dialog.dart';
 import 'package:personelapp2/core/theme/responsive_layout.dart';
 import 'package:personelapp2/core/theme/spacing.dart';
+import 'package:personelapp2/core/widgets/confirm_discard_changes.dart';
+import 'package:personelapp2/features/temgundrap/data/temgundrap_repository.dart';
+import 'package:personelapp2/features/temgundrap/domain/services/temgundrap_schedule_shifter.dart';
+import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
+import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_dialogs.dart';
+import 'package:personelapp2/features/temgundrap/presentation/temgundrap_form_workflow_actions.dart';
 import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_form_header_cards.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_import_activities_dialog.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_operations_section.dart';
 
 class TemgundrapFormScreen extends StatefulWidget {
   const TemgundrapFormScreen({
@@ -27,6 +23,7 @@ class TemgundrapFormScreen extends StatefulWidget {
   final TemgundrapDocument? initialDocument;
   final DateTime? initialDate;
   final TemgundrapRepository? repository;
+
   @override
   State<TemgundrapFormScreen> createState() => _TemgundrapFormScreenState();
 }
@@ -58,31 +55,22 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
     _approverDuty = TextEditingController(text: initial?.approverDuty ?? '');
     _operations = [...?initial?.operations];
     _isDraft = initial?.isDraft ?? true;
-
     _baseline = _snapshot();
-    for (final controller in [
-      _unitTitle,
-      _approverName,
-      _approverRank,
-      _approverDuty,
-    ]) {
-      controller.addListener(_changed);
+    for (final c in [_unitTitle, _approverName, _approverRank, _approverDuty]) {
+      c.addListener(_changed);
     }
-    if (initial == null) {
-      _loadDefaults();
-    }
+    if (initial == null) _loadDefaults();
   }
 
-  String _snapshot() => jsonEncode({
-        'date': _date.toIso8601String(),
-        'unit': _unitTitle.text,
-        'name': _approverName.text,
-        'rank': _approverRank.text,
-        'duty': _approverDuty.text,
-        'draft': _isDraft,
-        'operations':
-            _operations.map((operation) => operation.toJson()).toList(),
-      });
+  String _snapshot() => TemgundrapFormDialogs.snapshotJson(
+        date: _date,
+        unitTitle: _unitTitle.text,
+        approverName: _approverName.text,
+        approverRank: _approverRank.text,
+        approverDuty: _approverDuty.text,
+        isDraft: _isDraft,
+        operations: _operations,
+      );
 
   bool get _dirty => _snapshot() != _baseline;
   void _changed() {
@@ -107,22 +95,16 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
   }
 
   Future<void> _loadDefaults() async {
-    try {
-      final defaults = await _repository.getApproverDefaults();
-      if (!mounted || _dirty) return;
-      setState(() {
-        _unitTitle.text = defaults.unitTitle;
-        _approverName.text = defaults.name;
-        _approverRank.text = defaults.rank;
-        _approverDuty.text = defaults.duty;
-        _baseline = _snapshot();
-      });
-    } catch (error) {
-      if (mounted) {
-        AppNotifications.error(
-            context.l10n.temgundrapApproverDefaultsLoadFailed('$error'));
-      }
-    }
+    final defaults =
+        await TemgundrapFormDialogs.loadApproverDefaults(context, _repository);
+    if (defaults == null || !mounted || _dirty) return;
+    setState(() {
+      _unitTitle.text = defaults.unitTitle;
+      _approverName.text = defaults.name;
+      _approverRank.text = defaults.rank;
+      _approverDuty.text = defaults.duty;
+      _baseline = _snapshot();
+    });
   }
 
   @override
@@ -135,25 +117,28 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
   }
 
   Future<void> _pickDate() async {
-    final value = await showDatePicker(
-      context: context,
-      initialDate: _date,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
+    final value = await TemgundrapFormDialogs.pickDocumentDate(context, _date);
     if (value != null) setState(() => _date = value);
   }
 
   Future<void> _addOperation() async {
-    final operation = await showDialog<TemgundrapOperation>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => TemgundrapOperationEditorDialog(
-        existingOperations: _operations,
-        baseDate: _date,
-      ),
+    final operation = await TemgundrapFormDialogs.openOperationEditor(
+      context,
+      existingOperations: _operations,
+      baseDate: _date,
     );
     if (operation != null) setState(() => _operations.add(operation));
+  }
+
+  Future<void> _editOperation(int index) async {
+    final operation = await TemgundrapFormDialogs.openOperationEditor(
+      context,
+      initialOperation: _operations[index],
+      existingOperations: _operations,
+      excludeOperationIndex: index,
+      baseDate: _date,
+    );
+    if (operation != null) setState(() => _operations[index] = operation);
   }
 
   Future<void> _loadLastDay() async {
@@ -187,6 +172,15 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
     );
   }
 
+  Future<void> _importFromActivities() async {
+    final toAdd = await TemgundrapFormDialogs.importFromActivities(
+      context,
+      initialDate: _date,
+      existingOperations: _operations,
+    );
+    if (toAdd.isNotEmpty && mounted) setState(() => _operations.addAll(toAdd));
+  }
+
   void _duplicateOperation(int index) {
     final copy = TemgundrapScheduleShifter.duplicate(_operations[index]);
     setState(() => _operations.insert(index + 1, copy));
@@ -201,68 +195,21 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
     });
   }
 
-  Future<void> _openCatalogManager() async {
-    final updated = await showTemgundrapCatalogManager(context);
-    if (updated != null && mounted) {
-      AppNotifications.success(context.l10n.temgundrapCatalogSaved);
-    }
-  }
-
-  Future<void> _importFromActivities() async {
-    final imported = await showDialog<List<TemgundrapOperation>>(
-      context: context,
-      barrierDismissible: true,
-      builder: (_) => TemgundrapImportActivitiesDialog(
-        initialDate: _date,
-        existingOperations: _operations,
-      ),
-    );
-    if (imported != null && imported.isNotEmpty && mounted) {
-      final existingIds = _operations.map((op) => op.id).toSet();
-      final toAdd = imported.where((op) {
-        return existingIds.add(op.id);
-      }).toList();
-
-      if (toAdd.isEmpty) {
-        AppNotifications.info(context.l10n.temgundrapAllSelectedAlreadyAdded);
-        return;
-      }
-
-      setState(() => _operations.addAll(toAdd));
-      AppNotifications.success(
-        context.l10n.temgundrapImportSuccess(toAdd.length),
-      );
-    }
-  }
-
-  Future<void> _editOperation(int index) async {
-    final operation = await showDialog<TemgundrapOperation>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => TemgundrapOperationEditorDialog(
-        initialOperation: _operations[index],
-        existingOperations: _operations,
-        excludeOperationIndex: index,
-        baseDate: _date,
-      ),
-    );
-    if (operation != null) {
-      setState(() => _operations[index] = operation);
-    }
-  }
-
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
     if (_operations.isEmpty) {
       AppNotifications.warning(
-          context.l10n.temgundrapAtLeastOneOperationRequired);
+        context.l10n.temgundrapAtLeastOneOperationRequired,
+      );
       return;
     }
     setState(() => _saving = true);
     final now = DateTime.now();
     try {
-      await _repository.save(
-        TemgundrapDocument(
+      final saved = await TemgundrapFormDialogs.saveDocument(
+        context,
+        repository: _repository,
+        document: TemgundrapDocument(
           id: widget.initialDocument?.id ??
               now.microsecondsSinceEpoch.toString(),
           date: _date,
@@ -275,128 +222,116 @@ class _TemgundrapFormScreenState extends State<TemgundrapFormScreen> {
           updatedAt: now,
         ),
       );
-      await _leave(true);
-    } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.temgundrapSaveFailed('$error'))),
-        );
-      }
+      if (saved) await _leave(true);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<bool>(
-        canPop: _allowExit || (!_saving && !_dirty),
-        onPopInvokedWithResult: (didPop, result) {
-          if (!didPop) _back();
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            actions: [
-              IconButton(
-                key: const Key('open-catalog-manager'),
-                tooltip: context.l10n.temgundrapCatalogManagerTitle,
-                icon: const Icon(Icons.tune_outlined),
-                onPressed: _saving ? null : _openCatalogManager,
-              ),
-              IconButton(
-                tooltip: context.l10n.temgundrapDescriptionTemplatesTitle,
-                icon: const Icon(Icons.description_outlined),
-                onPressed: _saving
-                    ? null
-                    : () async {
-                        try {
-                          await showTemgundrapDescriptionTemplates(context);
-                        } catch (_) {
-                          if (context.mounted) {
-                            AppNotifications.error(
-                              context.l10n
-                                  .temgundrapDescriptionTemplatesOpenSaveFailed,
-                            );
-                          }
-                        }
-                      },
-              ),
-            ],
-            leading: BackButton(onPressed: _saving ? null : _back),
-            title: Text(
-              widget.initialDocument == null
-                  ? context.l10n.temgundrapNewDocument
-                  : context.l10n.temgundrapEditDocument,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PopScope<bool>(
+      canPop: _allowExit || (!_saving && !_dirty),
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          actions: [
+            IconButton(
+              key: const Key('open-catalog-manager'),
+              tooltip: l10n.temgundrapCatalogManagerTitle,
+              icon: const Icon(Icons.tune_outlined),
+              onPressed: _saving
+                  ? null
+                  : () => TemgundrapFormDialogs.openCatalogManager(context),
             ),
-          ),
-          body: AbsorbPointer(
-            absorbing: _saving,
-            child: Form(
-              key: _formKey,
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.isMobile ? AppSpacing.compactPagePadding : AppSpacing.widePagePadding,
-                  vertical: AppSpacing.md,
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: AppSpacing.readableContentWidth),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TemgundrapFormHeaderCard(
-                          unitTitleController: _unitTitle,
-                          date: _date,
-                          onPickDate: _pickDate,
-                          validator: (value) => _required(value, context),
+            IconButton(
+              tooltip: l10n.temgundrapDescriptionTemplatesTitle,
+              icon: const Icon(Icons.description_outlined),
+              onPressed: _saving
+                  ? null
+                  : () => TemgundrapFormDialogs.openDescriptionTemplates(context),
+            ),
+          ],
+          leading: BackButton(onPressed: _saving ? null : _back),
+          title: Text(widget.initialDocument == null
+              ? l10n.temgundrapNewDocument
+              : l10n.temgundrapEditDocument),
+        ),
+        body: AbsorbPointer(
+          absorbing: _saving,
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.isMobile
+                    ? AppSpacing.compactPagePadding
+                    : AppSpacing.widePagePadding,
+                vertical: AppSpacing.md,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSpacing.readableContentWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TemgundrapFormHeaderCard(
+                        unitTitleController: _unitTitle,
+                        date: _date,
+                        onPickDate: _pickDate,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? l10n.temgundrapRequiredField
+                            : null,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TemgundrapOperationsSection(
+                        operations: _operations,
+                        onImportFromActivities: _importFromActivities,
+                        onLoadLastDay: _loadLastDay,
+                        onPickFromArchive: _pickFromArchive,
+                        onAddOperation: _addOperation,
+                        onEditOperation: _editOperation,
+                        onDeleteOperation: (i) =>
+                            setState(() => _operations.removeAt(i)),
+                        onDuplicateOperation: _duplicateOperation,
+                        onMoveOperation: _moveOperation,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TemgundrapApproverSettingsCard(
+                        nameController: _approverName,
+                        rankController: _approverRank,
+                        dutyController: _approverDuty,
+                        isDraft: _isDraft,
+                        onDraftChanged: (v) => setState(() => _isDraft = v),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      FilledButton.icon(
+                        key: const Key('save-document'),
+                        onPressed: _saving ? null : _save,
+                        icon: _saving
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Icon(Icons.save_outlined),
+                        label: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Text(l10n.temgundrapSaveDocumentButton),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
-                        TemgundrapOperationsSection(
-                          operations: _operations,
-                          onImportFromActivities: _importFromActivities,
-                          onLoadLastDay: _loadLastDay,
-                          onPickFromArchive: _pickFromArchive,
-                          onAddOperation: _addOperation,
-                          onEditOperation: _editOperation,
-                          onDeleteOperation: (i) => setState(() => _operations.removeAt(i)),
-                          onDuplicateOperation: _duplicateOperation,
-                          onMoveOperation: _moveOperation,
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        TemgundrapApproverSettingsCard(
-                          nameController: _approverName,
-                          rankController: _approverRank,
-                          dutyController: _approverDuty,
-                          isDraft: _isDraft,
-                          onDraftChanged: (value) => setState(() => _isDraft = value),
-                        ),
-                        const SizedBox(height: AppSpacing.sm),
-                        FilledButton.icon(
-                          key: const Key('save-document'),
-                          onPressed: _saving ? null : _save,
-                          icon: _saving
-                              ? const SizedBox.square(
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Icon(Icons.save_outlined),
-                          label: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            child: Text(context.l10n.temgundrapSaveDocumentButton),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
         ),
-      );
-
-  String? _required(String? value, BuildContext context) =>
-      value == null || value.trim().isEmpty
-          ? context.l10n.temgundrapRequiredField
-          : null;
+      ),
+    );
+  }
 }

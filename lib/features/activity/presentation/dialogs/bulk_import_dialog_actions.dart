@@ -2,12 +2,11 @@ part of 'bulk_import_dialog.dart';
 
 extension _BulkImportDialogActions on _BulkImportDialogState {
   Future<void> _processText() async {
+    if (_isParsing || _saveInProgress) return;
     final rawText = _textController.text;
     if (rawText.trim().isEmpty) return;
 
-    _updateState(() {
-      _isParsing = true;
-    });
+    _updateState(() => _isParsing = true);
 
     try {
       final parsingActor = ref.read(userSessionProvider);
@@ -44,7 +43,6 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
             .where((issue) => !cardIssueCodes.contains(issue.code))
             .toList();
         _parseIssues = List<BulkParseIssue>.from(draft.issues);
-        _deduplicatedPersonnelCount = draft.deduplicatedPersonnelCount;
         _ignoredLineCount = draft.ignoredLineCount;
         _previewFilter = _BulkPreviewFilter.all;
         _parseIssuesExpanded = _parseIssues.any((issue) => issue.isBlocking);
@@ -53,12 +51,12 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
           _activeIssueFocusIndex = -1;
         }
       });
-    } finally {
+    } on Object catch (e) {
       if (mounted) {
-        _updateState(() {
-          _isParsing = false;
-        });
+        AppNotifications.error(context.l10n.bulkImportError('$e'));
       }
+    } finally {
+      if (mounted) _updateState(() => _isParsing = false);
     }
   }
 
@@ -135,7 +133,6 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
         squads: _allSquads,
         keepAuditText: _keepAuditText,
         rawText: _textController.text,
-        deduplicatedPersonnelCount: _deduplicatedPersonnelCount,
         skipPreflight: true,
         isImageImport: widget.isImageImport,
         staged: _staged,
@@ -364,7 +361,6 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
         _sourceParseIssues.clear();
         _previewFilter = _BulkPreviewFilter.all;
         _parseIssuesExpanded = false;
-        _deduplicatedPersonnelCount = 0;
         _ignoredLineCount = 0;
         _focusedIssue = null;
         _activeIssueFocusIndex = -1;
@@ -389,8 +385,6 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
   }
 
   Future<void> _confirmAllSuggestions() async {
-    final aliasPairs = <({String rawName, int personnelId})>[];
-
     _updateState(() {
       for (var bIdx = 0; bIdx < _parsedBlocks.length; bIdx++) {
         final block = _parsedBlocks[bIdx];
@@ -408,10 +402,6 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
               reviewConfirmed: true,
             );
             changed = true;
-            aliasPairs.add((
-              rawName: item.rawName,
-              personnelId: item.matchedPersonnelId!,
-            ));
           }
         }
 
@@ -505,63 +495,65 @@ extension _BulkImportDialogActions on _BulkImportDialogState {
   }
 
   Future<void> _selectPersonnel(int blockIndex, int personIndex) async {
-    await _loadPersonnel();
-    if (!mounted || blockIndex >= _parsedBlocks.length) return;
-    final block = _parsedBlocks[blockIndex];
-    final item = block.personnelList[personIndex];
-    final normalizedTeam =
-        BulkImportLearningService.normalizeTeam(block.parsedTimName);
-    final preferredTeamId = _allSquads
-        .where(
-          (team) =>
-              BulkImportLearningService.normalizeTeam(team.timAdi) ==
-              normalizedTeam,
-        )
-        .map((team) => team.id)
-        .firstOrNull;
-    final disabledReasons = <int, String>{};
-    for (final otherBlock in _parsedBlocks) {
-      if (otherBlock.parsedDate != block.parsedDate) continue;
-      for (final person in otherBlock.personnelList) {
-        final id = person.matchedPersonnelId;
-        if (id == null || id == item.matchedPersonnelId) continue;
-        disabledReasons[id] = otherBlock.parsedActivityType;
-      }
-    }
+    if (_personnelPickerOpen) return;
     _personnelPickerOpen = true;
-    final pickerActor = ref.read(userSessionProvider);
-    final person = await showPersonnelPicker(
-      context: context,
-      personnel: _allPersonnel,
-      squads: _allSquads,
-      selectedPersonnelId: item.matchedPersonnelId,
-      preferredTimId: item.matchedTimId ?? preferredTeamId,
-      disabledReasons: disabledReasons,
-    );
-    _personnelPickerOpen = false;
-    if (pickerActor != ref.read(userSessionProvider)) return;
-    if (person != null &&
-        mounted &&
-        blockIndex < _parsedBlocks.length &&
-        personIndex < _parsedBlocks[blockIndex].personnelList.length) {
-      _updateState(() {
-        final currentBlock = _parsedBlocks[blockIndex];
-        final updatedList = List<ParsedPersonnelItem>.from(
-          currentBlock.personnelList,
-        );
-        updatedList[personIndex] = updatedList[personIndex].copyWith(
-          matchedPersonnelId: person.id,
-          matchedAdSoyad: person.adSoyad,
-          matchedRutbe: person.rutbe,
-          matchedTimId: person.timId,
-          matchConfidence: 1,
-          teamMismatch: false,
-          reviewConfirmed: true,
-        );
-        _parsedBlocks[blockIndex] = currentBlock.copyWith(
-          personnelList: updatedList,
-        );
-      });
+    try {
+      await _loadPersonnel();
+      if (!mounted || blockIndex >= _parsedBlocks.length) return;
+      final block = _parsedBlocks[blockIndex];
+      final item = block.personnelList[personIndex];
+      final normalizedTeam =
+          BulkImportLearningService.normalizeTeam(block.parsedTimName);
+      final preferredTeamId = _allSquads
+          .where((team) =>
+              BulkImportLearningService.normalizeTeam(team.timAdi) ==
+              normalizedTeam)
+          .map((team) => team.id)
+          .firstOrNull;
+      final disabledReasons = <int, String>{};
+      for (final otherBlock in _parsedBlocks) {
+        if (otherBlock.parsedDate != block.parsedDate) continue;
+        for (final person in otherBlock.personnelList) {
+          final id = person.matchedPersonnelId;
+          if (id == null || id == item.matchedPersonnelId) continue;
+          disabledReasons[id] = otherBlock.parsedActivityType;
+        }
+      }
+      final pickerActor = ref.read(userSessionProvider);
+      final person = await showPersonnelPicker(
+        context: context,
+        personnel: _allPersonnel,
+        squads: _allSquads,
+        selectedPersonnelId: item.matchedPersonnelId,
+        preferredTimId: item.matchedTimId ?? preferredTeamId,
+        disabledReasons: disabledReasons,
+      );
+      if (pickerActor != ref.read(userSessionProvider)) return;
+      if (person != null &&
+          mounted &&
+          blockIndex < _parsedBlocks.length &&
+          personIndex < _parsedBlocks[blockIndex].personnelList.length) {
+        _updateState(() {
+          final currentBlock = _parsedBlocks[blockIndex];
+          final updatedList = List<ParsedPersonnelItem>.from(
+            currentBlock.personnelList,
+          );
+          updatedList[personIndex] = updatedList[personIndex].copyWith(
+            matchedPersonnelId: person.id,
+            matchedAdSoyad: person.adSoyad,
+            matchedRutbe: person.rutbe,
+            matchedTimId: person.timId,
+            matchConfidence: 1,
+            teamMismatch: false,
+            reviewConfirmed: true,
+          );
+          _parsedBlocks[blockIndex] = currentBlock.copyWith(
+            personnelList: updatedList,
+          );
+        });
+      }
+    } finally {
+      _personnelPickerOpen = false;
     }
   }
 }

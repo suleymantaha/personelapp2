@@ -1,9 +1,45 @@
 import 'dart:ui' show Locale;
 
+import 'package:personelapp2/core/utils/military_duty_order_helper.dart';
 import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
+export 'military_duty_order_helper.dart';
+
 class MilitaryStructureHelper {
+  static const String defaultUnit = 'Asayiş Timi';
+  static const List<String> commonUnits = [
+    "1'inci Bl.",
+    "2'nci Bl.",
+    "3'üncü Bl.",
+    "1'inci Bl. K.H",
+    "2'nci Bl. K.H",
+    "3'üncü Bl. K.H",
+    'K.H',
+  ];
+
+  /// Official Jandarma Squad/Tim ordering
+  static const List<String> officialSquadOrder = [
+    'Nöbet Heyeti',
+    'K.H',
+    "1'inci Bl. K.H",
+    '1-B Timi',
+    '2-B Timi',
+    '3-B Timi',
+    '4-B Timi',
+    "2'nci Bl. K.H",
+    '5-B Timi',
+    '6-B Timi',
+    '7-B Timi',
+    '8-B Timi',
+    "3'üncü Bl. K.H",
+    '9-B Timi',
+    '10-B Timi',
+    '11-B Timi',
+    '12-B Timi',
+    'METİ Timi',
+  ];
+
   static int? _teamNumber(String value) {
     final normalized = value.toUpperCase().replaceAll('İ', 'I').trim();
     final match = RegExp(
@@ -12,35 +48,41 @@ class MilitaryStructureHelper {
     return match == null ? null : int.tryParse(match.group(1)!);
   }
 
-  /// Maps squad/tim name or raw birlik text to its parent Jandarma Bölük (Company) title
+  static String? _companyHqNumber(String upper) {
+    if (upper.contains("1'INCI BL. K.H") ||
+        upper.contains("1'INCI BÖLÜK K.H") ||
+        upper.contains('1. BL. K.H') ||
+        upper.contains('1. BL K.H') ||
+        upper.contains('1. BÖLÜK K.H') ||
+        upper.contains('1.BL.K.H')) {
+      return "1'inci Bl.";
+    }
+    if (upper.contains("2'NCI BL. K.H") ||
+        upper.contains("2'NCI BÖLÜK K.H") ||
+        upper.contains('2. BL. K.H') ||
+        upper.contains('2. BL K.H') ||
+        upper.contains('2. BÖLÜK K.H') ||
+        upper.contains('2.BL.K.H')) {
+      return "2'nci Bl.";
+    }
+    if (upper.contains("3'ÜNCÜ BL. K.H") ||
+        upper.contains("3'ÜNCÜ BÖLÜK K.H") ||
+        upper.contains('3. BL. K.H') ||
+        upper.contains('3. BL K.H') ||
+        upper.contains('3. BÖLÜK K.H') ||
+        upper.contains('3.BL.K.H')) {
+      return "3'üncü Bl.";
+    }
+    return null;
+  }
+
+  /// Maps squad/tim name or raw birlik text to its parent Jandarma Bölük title.
   static String getBolukName(String timOrBirlik) {
     final s = timOrBirlik.toUpperCase().replaceAll('İ', 'I').trim();
 
-    // Check for Headquarters (Karargah) units first (company K.H maps to parent Bölük)
-    if (s.contains("1'INCI BL. K.H") ||
-        s.contains("1'INCI BÖLÜK K.H") ||
-        s.contains('1. BL. K.H') ||
-        s.contains('1. BL K.H') ||
-        s.contains('1. BÖLÜK K.H') ||
-        s.contains('1.BL.K.H')) {
-      return "1'inci Bl.";
-    }
-    if (s.contains("2'NCI BL. K.H") ||
-        s.contains("2'NCI BÖLÜK K.H") ||
-        s.contains('2. BL. K.H') ||
-        s.contains('2. BL K.H') ||
-        s.contains('2. BÖLÜK K.H') ||
-        s.contains('2.BL.K.H')) {
-      return "2'nci Bl.";
-    }
-    if (s.contains("3'ÜNCÜ BL. K.H") ||
-        s.contains("3'ÜNCÜ BÖLÜK K.H") ||
-        s.contains('3. BL. K.H') ||
-        s.contains('3. BL K.H') ||
-        s.contains('3. BÖLÜK K.H') ||
-        s.contains('3.BL.K.H')) {
-      return "3'üncü Bl.";
-    }
+    final companyFromHq = _companyHqNumber(s);
+    if (companyFromHq != null) return companyFromHq;
+
     if (s == 'K.H' ||
         s == 'KH' ||
         s.contains('TABUR K.H') ||
@@ -56,7 +98,6 @@ class MilitaryStructureHelper {
       return "3'üncü Bl.";
     }
 
-    // Extract legacy company/team labels with digit boundary checks.
     if (RegExp(r'(?:^|\D)[1-4]-B').hasMatch(s) ||
         s.contains('1. BÖLÜK') ||
         s.contains("1'INCI")) {
@@ -74,103 +115,22 @@ class MilitaryStructureHelper {
     return timOrBirlik.isNotEmpty ? timOrBirlik : defaultUnit;
   }
 
-  static const String defaultUnit = 'Asayiş Timi';
-  static const List<String> commonUnits = [
-    "1'inci Bl.",
-    "2'nci Bl.",
-    "3'üncü Bl.",
-    "1'inci Bl. K.H",
-    "2'nci Bl. K.H",
-    "3'üncü Bl. K.H",
-    'K.H',
-  ];
+  static int getDutyCategoryOrder(String duty) =>
+      MilitaryDutyOrderHelper.getDutyCategoryOrder(duty);
 
-  /// Returns primary roster category order: 10 (Nöbet Heyeti), 20 (Operasyonel), 30 (Hazır Kıta), 40 (Gülüşkür)
-  static int getDutyCategoryOrder(String duty) {
-    final upper = duty.toUpperCase().trim();
-    if (isNobetciHeyetiDuty(duty)) return 10;
-    if (upper.contains('HAZIR KITA') || upper.contains('HAZIRKITA')) return 30;
-    if (upper.contains('GÜLÜŞKÜR') || upper.contains('GULUSKUR')) return 40;
-    return 20; // Operasyonel görevler (HEYBET, Devriye, Pusu vb.)
-  }
+  static int getNobetHeyetiDutyOrder(String duty) =>
+      MilitaryDutyOrderHelper.getNobetHeyetiDutyOrder(duty);
 
-  /// Returns the official internal order of duties in the Nöbet Heyeti group.
-  ///
-  /// Unknown or legacy guard-duty labels are kept after the known duties while
-  /// the export sorter applies rank, name and assignment id as stable
-  /// tie-breakers.
-  static int getNobetHeyetiDutyOrder(String duty) {
-    final normalized =
-        duty.toUpperCase().replaceAll(RegExp(r'[^A-ZÇĞİÖŞÜ0-9]+'), ' ').trim();
-    if (normalized.contains('HEYBET KOMUTANI')) return 10;
-    if (normalized.contains('NÖB SB') ||
-        normalized.contains('NOB SB') ||
-        normalized.contains('NÖBET SUBAY') ||
-        normalized.contains('NOBET SUBAY')) {
-      return 20;
-    }
-    if (normalized.contains('MEBS')) return 30;
-    if (normalized.contains('GARAJ')) return 40;
-    if (normalized.contains('TTZA')) return 50;
-    if (normalized.contains('KULE')) return 60;
-    return 999;
-  }
+  static String getDigerCellText(String duty, {String? aciklama}) =>
+      MilitaryDutyOrderHelper.getDigerCellText(duty, aciklama: aciklama);
 
-  /// Returns text for the DİĞER (Görev/Açıklama) column based on duty category
-  static String getDigerCellText(String duty, {String? aciklama}) {
-    final upper = duty.toUpperCase().trim();
-    if (upper.contains('HAZIR KITA') || upper.contains('HAZIRKITA')) {
-      return 'HAZIR KITA';
-    }
-    if (upper.contains('GÜLÜŞKÜR') || upper.contains('GULUSKUR')) {
-      return 'GÜLÜŞKÜR';
-    }
-    if (isNobetciHeyetiDuty(duty)) {
-      final explanation = aciklama?.trim() ?? '';
-      return explanation.isNotEmpty ? explanation : duty.trim();
-    }
-    return ''; // Operasyonel görevler için DİĞER kısmına yazı yazılmayacak (BOŞ)
-  }
+  static String getRosterGroupCode(String duty) =>
+      MilitaryDutyOrderHelper.getRosterGroupCode(duty);
 
-  /// Returns the stable grouping code shared by PDF and Excel exporters.
-  static String getRosterGroupCode(String duty) {
-    final upper = duty.toUpperCase().trim();
-    if (upper.contains('HAZIR KITA') || upper.contains('HAZIRKITA')) {
-      return 'HAZIR_KITA';
-    }
-    if (upper.contains('GÜLÜŞKÜR') || upper.contains('GULUSKUR')) {
-      return 'GULUSKUR';
-    }
-    if (isNobetciHeyetiDuty(duty)) {
-      return 'NOBET_HEYETI';
-    }
-    return 'DIGER';
-  }
+  static bool isNobetciHeyetiDuty(String duty) =>
+      MilitaryDutyOrderHelper.isNobetciHeyetiDuty(duty);
 
-  /// Returns duty group order weight: 1 for operational/guard duties, 2 for Hazır Kıta, 3 for Gülüşkür
-  static int getDutyGroupOrder(String duty) {
-    final upper = duty.toUpperCase().trim();
-    if (upper.contains('HAZIR KITA') || upper.contains('HAZIRKITA')) return 2;
-    if (upper.contains('GÜLÜŞKÜR') || upper.contains('GULUSKUR')) return 3;
-    return 1;
-  }
-
-  /// Checks if a duty string represents a guard duty (Nöbetçiler / Nöbetçi Heyeti)
-  static bool isNobetciHeyetiDuty(String duty) {
-    final d = duty.toUpperCase().trim();
-    if (d.contains('HAZIR KITA') ||
-        d.contains('GÜLÜŞKÜR') ||
-        d.contains('GULUSKUR')) {
-      return false;
-    }
-    return d.contains('NÖB') ||
-        d.contains('NÖBET') ||
-        d.contains('NOBET') ||
-        d.contains('HEYBET KOMUTANI') ||
-        d == 'KAZANCI';
-  }
-
-  /// Maps raw squad/tim or birlik text to its official standardized Jandarma squad name
+  /// Maps raw squad/tim or birlik text to its official standardized Jandarma squad name.
   static String getOfficialBirlikName(String timOrBirlik, {String? duty}) {
     if (duty != null && isNobetciHeyetiDuty(duty)) {
       return 'Nöbet Heyeti';
@@ -182,66 +142,29 @@ class MilitaryStructureHelper {
     final upper = TurkishStringNormalizer.toUpperDotless(s);
     final lowerTr = TurkishStringNormalizer.toLowerTr(s);
 
-    // 0. Check Nöbet Heyeti directly
     if (upper.contains('NÖBET HEYETI') || upper.contains('NOBET HEYETI')) {
       return 'Nöbet Heyeti';
     }
 
-    // 1. Direct exact match check
     for (final official in officialSquadOrder) {
       if (TurkishStringNormalizer.toLowerTr(official) == lowerTr) {
         return official;
       }
     }
 
-    // 2. Specific Company Headquarters (Bölük K.H)
-    if (upper.contains("1'INCI BL. K.H") ||
-        upper.contains("1'INCI BÖLÜK K.H") ||
-        upper.contains('1. BL. K.H') ||
-        upper.contains('1. BL K.H') ||
-        upper.contains('1. BÖLÜK K.H') ||
-        upper.contains('1.BL.K.H')) {
-      return "1'inci Bl. K.H";
-    }
-    if (upper.contains("2'NCI BL. K.H") ||
-        upper.contains("2'NCI BÖLÜK K.H") ||
-        upper.contains('2. BL. K.H') ||
-        upper.contains('2. BL K.H') ||
-        upper.contains('2. BÖLÜK K.H') ||
-        upper.contains('2.BL.K.H')) {
-      return "2'nci Bl. K.H";
-    }
-    if (upper.contains("3'ÜNCÜ BL. K.H") ||
-        upper.contains("3'ÜNCÜ BÖLÜK K.H") ||
-        upper.contains('3. BL. K.H') ||
-        upper.contains('3. BL K.H') ||
-        upper.contains('3. BÖLÜK K.H') ||
-        upper.contains('3.BL.K.H')) {
-      return "3'üncü Bl. K.H";
-    }
+    final companyFromHq = _companyHqNumber(upper);
+    if (companyFromHq != null) return '$companyFromHq K.H';
 
-    // 3. Main Battalion Headquarters / Karargah / K.H Birliği -> 'K.H'
     if (upper.contains('K.H') ||
         upper.contains('KH') ||
         upper.contains('KARARGAH')) {
       return 'K.H';
     }
 
-    // 4. METİ Timi match
-    if (upper.contains('METI')) {
-      return 'METİ Timi';
-    }
+    if (upper.contains('METI')) return 'METİ Timi';
 
-    // 5. Tim matches (1-B, 1/B, "1 / B", "1. Tim", etc.)
     final teamNumber = _teamNumber(upper);
     if (teamNumber != null) return '$teamNumber-B Timi';
-
-    // 6. Exact match fallback with officialSquadOrder
-    for (final official in officialSquadOrder) {
-      if (TurkishStringNormalizer.toLowerTr(official) == lowerTr) {
-        return official;
-      }
-    }
 
     return timOrBirlik;
   }
@@ -275,35 +198,12 @@ class MilitaryStructureHelper {
     return getOfficialBirlikName(teamOrFallback, duty: duty);
   }
 
-  /// Official Jandarma Squad/Tim ordering
-  static const List<String> officialSquadOrder = [
-    'Nöbet Heyeti',
-    'K.H',
-    "1'inci Bl. K.H",
-    '1-B Timi',
-    '2-B Timi',
-    '3-B Timi',
-    '4-B Timi',
-    "2'nci Bl. K.H",
-    '5-B Timi',
-    '6-B Timi',
-    '7-B Timi',
-    '8-B Timi',
-    "3'üncü Bl. K.H",
-    '9-B Timi',
-    '10-B Timi',
-    '11-B Timi',
-    '12-B Timi',
-    'METİ Timi',
-  ];
-
-  /// Returns weight/index for sorting squads according to official military order
+  /// Returns weight/index for sorting squads according to official military order.
   static int getSquadOrderWeight(String squadName, {String? duty}) {
     final officialName = getOfficialBirlikName(squadName, duty: duty);
 
-    // Special-duty rows use parent-company labels. These labels previously all
-    // fell through to 999, so rank sorting could interleave companies and split
-    // the consecutive blocks required by PDF/Excel cell merging.
+    // Special-duty rows use parent-company labels. Keep consecutive blocks
+    // required by PDF/Excel cell merging.
     final companyIndex = const {
       "1'inci Bl.": 2,
       "2'nci Bl.": 7,
@@ -314,27 +214,13 @@ class MilitaryStructureHelper {
     final idx = officialSquadOrder.indexOf(officialName);
     if (idx != -1) return idx;
 
-    // Fallback search
+    final normalizedSquad = TurkishStringNormalizer.toLowerTr(squadName.trim());
     for (var i = 0; i < officialSquadOrder.length; i++) {
-      if (officialSquadOrder[i].toLowerCase() ==
-          squadName.trim().toLowerCase()) {
+      if (TurkishStringNormalizer.toLowerTr(officialSquadOrder[i]) ==
+          normalizedSquad) {
         return i;
       }
     }
     return 999;
-  }
-
-  /// Sorts a list of items by squad name according to official military order
-  static List<T> sortSquads<T>(
-    List<T> squads,
-    String Function(T) nameExtractor,
-  ) {
-    return List<T>.from(squads)
-      ..sort((a, b) {
-        final wA = getSquadOrderWeight(nameExtractor(a));
-        final wB = getSquadOrderWeight(nameExtractor(b));
-        if (wA != wB) return wA.compareTo(wB);
-        return nameExtractor(a).compareTo(nameExtractor(b));
-      });
   }
 }

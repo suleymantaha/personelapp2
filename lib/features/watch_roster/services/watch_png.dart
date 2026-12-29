@@ -2,17 +2,25 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
+import 'package:personelapp2/core/theme/document_palette.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'watch_export_data.dart';
 
 Future<void>? _fonts;
 const _width = 1400;
 const _maxHeight = 4096;
+const _pageSplitThresholdHeight = 3000;
 const _margin = 32.0;
 const _line = 32.0;
-const _ink = ui.Color(0xFF1B365D);
-const _grid = ui.Color(0xFFA7B8CE);
-const _paper = ui.Color(0xFFFFFFFF);
-const _header = ui.Color(0xFFE8EEF5);
+
+ui.Color _hexColor(String hex) =>
+    ui.Color(int.parse(hex.replaceFirst('#', ''), radix: 16) | 0xFF000000);
+
+final _ink = _hexColor(DocumentPalette.titleTextHex);
+final _grid = _hexColor(DocumentPalette.analyticsBorderHex);
+const _paper = DocumentPalette.paper;
+final _header = _hexColor(DocumentPalette.titleBackgroundHex);
+final _markedCell = _hexColor(DocumentPalette.dutyHex);
 
 Future<void> _loadFonts() async {
   final loader = FontLoader('WatchExport')
@@ -104,7 +112,11 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
       final image = await picture.toImage(_width, (y + _margin).ceil());
       try {
         final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (bytes == null) throw StateError('PNG encoding failed');
+        if (bytes == null) {
+          throw StateError(
+            lookupAppLocalizations(const ui.Locale('tr')).watchPngEncodeError,
+          );
+        }
         result.add(
             bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes));
       } finally {
@@ -127,7 +139,10 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
       while (offset < height) {
         final room = ((_maxHeight - _margin - y - 24) / _line).floor() * _line;
         if (hasContentOnPage &&
-            (room < _line || (offset == 0 && height > room && height < 3000))) {
+            (room < _line ||
+                (offset == 0 &&
+                    height > room &&
+                    height < _pageSplitThresholdHeight))) {
           await finish();
           start();
           continue;
@@ -141,7 +156,7 @@ Future<List<Uint8List>> generateWatchPng(WatchExportData data) async {
               ui.Rect.fromLTWH(x, y, widths[i], slice + 24),
               ui.Paint()
                 ..color = i < row.length && row[i].contains('*')
-                    ? const ui.Color(0xFFFFF9C4)
+                    ? _markedCell
                     : _paper);
           canvas.drawRect(
               ui.Rect.fromLTWH(x, y, widths[i], slice + 24),

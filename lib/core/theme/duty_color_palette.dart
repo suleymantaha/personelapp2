@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 
 /// Single source of truth for duty colors across analytics ribbons,
 /// monthly distribution bars, and matrix calendar tiles.
@@ -114,14 +115,9 @@ class DutyColorPalette {
     return palette[hash % palette.length];
   }
 
-  static String _normalize(String value) => value
-      .toUpperCase()
-      .replaceAll('İ', 'I')
-      .replaceAll('Ş', 'S')
-      .replaceAll('Ğ', 'G')
-      .replaceAll('Ü', 'U')
-      .replaceAll('Ö', 'O')
-      .replaceAll('Ç', 'C')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
+  static String _normalize(String value) =>
+      TurkishStringNormalizer.foldAscii(value)
+          .toUpperCase()
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
 }

@@ -4,11 +4,14 @@ import 'package:share_plus/share_plus.dart';
 import '../../activity/services/roster_share_file.dart';
 import '../domain/watch_roster.dart';
 import '../services/watch_excel.dart';
+import '../services/watch_export_cleanup.dart';
 import '../services/watch_export_data.dart';
 import '../services/watch_pdf.dart';
 import '../services/watch_png.dart';
 
 enum _Format { xlsx, pdf, png }
+
+const _exportFilePrefix = 'nobet_cizelgesi';
 
 class WatchExportAction extends StatefulWidget {
   const WatchExportAction(
@@ -28,10 +31,13 @@ class _WatchExportActionState extends State<WatchExportAction> {
     if (busy || roster == null) return;
     final month = widget.month;
     final box = context.findRenderObject() as RenderBox?;
-    final origin =
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final origin = box != null && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
     setState(() => busy = true);
     try {
+      await cleanOldWatchExports();
+      if (!mounted) return;
       final data = WatchExportData.fromRoster(month, roster, context.l10n);
       final parts = switch (format) {
         _Format.xlsx => [generateWatchExcel(data)],
@@ -39,7 +45,7 @@ class _WatchExportActionState extends State<WatchExportAction> {
         _Format.png => await generateWatchPng(data),
       };
       final prefix =
-          'nobet_cizelgesi_${month.toIso8601String().substring(0, 7)}';
+          '${_exportFilePrefix}_${month.toIso8601String().substring(0, 7)}';
       final files = <XFile>[];
       for (var index = 0; index < parts.length; index++) {
         final suffix = parts.length == 1
@@ -55,7 +61,8 @@ class _WatchExportActionState extends State<WatchExportAction> {
       }
       await SharePlus.instance.share(ShareParams(
           files: files, subject: data.title, sharePositionOrigin: origin));
-    } catch (_) {
+    } catch (error) {
+      debugPrint('Watch roster export failed: $error');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(context.l10n.watchExportFailed)));

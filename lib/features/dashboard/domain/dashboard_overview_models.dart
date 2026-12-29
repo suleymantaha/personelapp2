@@ -67,7 +67,10 @@ class DashboardOverviewData {
     this.temgundrapOpCount = 0,
     this.temgundrapIsDraft,
     this.lastBackupAt,
+    this.asOf,
   });
+
+  static const int backupFreshnessDays = 7;
 
   factory DashboardOverviewData.placeholder(DateTime now) {
     final todayDate = DateTime(now.year, now.month, now.day);
@@ -82,6 +85,7 @@ class DashboardOverviewData {
       activePersonnelCount: 0,
       squadCount: 0,
       squadNames: const {},
+      asOf: now,
       today: DashboardDayPlan(
         date: todayDate,
         dateIso: iso(todayDate),
@@ -115,6 +119,7 @@ class DashboardOverviewData {
   final int temgundrapOpCount;
   final bool? temgundrapIsDraft;
   final DateTime? lastBackupAt;
+  final DateTime? asOf;
 
   /// Automatically focuses tomorrow when today already has active cards and
   /// tomorrow still has expected cards waiting to be entered.
@@ -124,6 +129,8 @@ class DashboardOverviewData {
   bool get isBackupRecent {
     final stamp = lastBackupAt;
     if (stamp == null) return false;
-    return DateTime.now().difference(stamp).inDays <= 7;
+    final reference = asOf ?? DateTime.now();
+    final delta = reference.difference(stamp);
+    return !delta.isNegative && delta.inDays <= backupFreshnessDays;
   }
 }

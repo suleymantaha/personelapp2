@@ -33,10 +33,14 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
                 context: context,
                 database: db,
               );
+              if (!mounted) return;
               if (res == true) {
                 ref
                   ..invalidate(allPersonnelProvider)
-                  ..invalidate(allSquadsProvider);
+                  ..invalidate(allSquadsProvider)
+                  ..invalidate(allCommandersProvider)
+                  ..invalidate(filteredActivitiesProvider)
+                  ..invalidate(pendingAssignmentsProvider);
               }
             },
           ),
@@ -86,10 +90,14 @@ extension _PersonnelManagementAppBar on _PersonnelManagementScreenState {
                   context: context,
                   database: db,
                 );
+                if (!mounted) return;
                 if (res == true) {
                   ref
                     ..invalidate(allPersonnelProvider)
-                    ..invalidate(allSquadsProvider);
+                    ..invalidate(allSquadsProvider)
+                    ..invalidate(allCommandersProvider)
+                    ..invalidate(filteredActivitiesProvider)
+                    ..invalidate(pendingAssignmentsProvider);
                 }
               }
             },

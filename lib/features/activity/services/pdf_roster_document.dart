@@ -94,13 +94,7 @@ pw.Widget pdfBuilderSummaryBox(List<MilitaryRosterRow> rows) {
 
 pw.Widget _buildSummaryColumn(String title, RankSummaryCounts counts) {
   final l10n = lookupAppLocalizations(const Locale('tr'));
-  final lines = [
-    if (counts.subayCount > 0) 'SB. ${counts.subayCount}',
-    if (counts.astsubayCount > 0) 'ASB. ${counts.astsubayCount}',
-    if (counts.uzmanJandarmaCount > 0) 'UZM.J. ${counts.uzmanJandarmaCount}',
-    if (counts.uzmanErbasCount > 0) 'J.UZM.ÇVŞ. ${counts.uzmanErbasCount}',
-    if (counts.erCount > 0) 'ER/SÖZ.ER ${counts.erCount}',
-  ];
+  final lines = formatRankCountLines(counts, l10n);
   return pw.Container(
     decoration: pw.BoxDecoration(border: pw.Border.all(width: 0.8)),
     child: pw.Column(

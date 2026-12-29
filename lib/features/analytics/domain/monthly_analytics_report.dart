@@ -1,6 +1,7 @@
 import 'dart:ui' show Locale;
 import 'package:personelapp2/l10n/generated/app_localizations.dart';
 import 'monthly_analytics_rows.dart';
+import 'period_duty_ledger.dart';
 import 'team_analytics.dart';
 import 'x_day_summary.dart';
 export 'monthly_analytics_rows.dart';
@@ -9,8 +10,12 @@ export 'x_day_summary.dart';
 /// Immutable source-date report shared by UI and XLSX. Covered days deliberately
 /// do not turn a single assignment into multiple new assignments.
 class MonthlyAnalyticsReport {
-  factory MonthlyAnalyticsReport(
-      {required TeamAnalytics data, required DateTime asOf}) {
+  factory MonthlyAnalyticsReport({
+    required TeamAnalytics data,
+    required DateTime asOf,
+    DutyScaleFilter scaleFilter = DutyScaleFilter.all,
+    PeriodDutyLedger? ledger,
+  }) {
     final l10n = lookupAppLocalizations(const Locale('tr'));
     final rows = _selectedRows(data);
     final byDate = <String, List<AnalyticsEntry>>{};
@@ -40,7 +45,12 @@ class MonthlyAnalyticsReport {
           duties: _duties(entries),
           teams: _teams(data, entries, l10n)));
     }
-    return MonthlyAnalyticsReport._(data, asOf, rows, days, l10n);
+    final summary = ledger != null
+        ? AnalyticsExecutiveSummary.fromLedger(ledger)
+        : AnalyticsExecutiveSummary.fromLedger(
+            PeriodDutyLedger.fromAnalytics(data, scaleFilter: scaleFilter),
+          );
+    return MonthlyAnalyticsReport._(data, asOf, rows, days, l10n, summary);
   }
 
   MonthlyAnalyticsReport._(
@@ -49,6 +59,7 @@ class MonthlyAnalyticsReport {
     List<AnalyticsEntry> rows,
     List<MonthlyAnalyticsDay> daily,
     AppLocalizations l10n,
+    this.executiveSummary,
   )   : start = data.filter.start,
         end = data.filter.end,
         teamLabel = data.filter.teamId == null
@@ -75,8 +86,7 @@ class MonthlyAnalyticsReport {
             .length,
         days = List.unmodifiable(daily),
         duties = List.unmodifiable(_duties(rows)),
-        teams = List.unmodifiable(_teams(data, rows, l10n, includeEmpty: true)),
-        executiveSummary = AnalyticsExecutiveSummary.fromAnalytics(data);
+        teams = List.unmodifiable(_teams(data, rows, l10n, includeEmpty: true));
 
   final String start, end, teamLabel, dutyLabel, status;
   final DateTime asOf;

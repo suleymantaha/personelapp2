@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
 import '../../domain/analytics_command_cockpit.dart';
 import '../../domain/period_duty_ledger.dart';
+import '../../domain/x_day_insights.dart';
 import 'analytics_warnings_sheet.dart';
 
 class AnalyticsKpiStrip extends StatelessWidget {
@@ -54,9 +55,9 @@ class AnalyticsKpiStrip extends StatelessWidget {
             countFmt.format(ledger.activePersonnelCount),
             countFmt.format(ledger.rosterCount),
           );
-    final balanceColor = ledger.balanceScore >= 75
+    final balanceColor = ledger.balanceScore >= kBalanceScoreGood
         ? scheme.primary
-        : ledger.balanceScore >= 50
+        : ledger.balanceScore >= kBalanceScoreModerate
             ? scheme.tertiary
             : scheme.error;
 

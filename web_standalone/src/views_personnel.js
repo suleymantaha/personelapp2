@@ -22,7 +22,7 @@ window.NizamViewPersonnel = (() => {
       }
     }
     for (const rep of (st.tables.reports || [])) {
-      if (rep.raporBaslangic <= today && rep.raporBitis >= today) {
+      if (DOM.isValidIsoDate(rep.raporBaslangic) && DOM.isValidIsoDate(rep.raporBitis) && rep.raporBaslangic <= today && rep.raporBitis >= today) {
         map.set(rep.personelId, {
           type: rep.raporTuru || 'RAPORLU',
           note: rep.aciklama || '',
@@ -120,6 +120,7 @@ window.NizamViewPersonnel = (() => {
       btn.onclick = () => {
         const [gid, idxStr] = (btn.dataset.pUp ?? btn.dataset.pDn).split(':');
         const g = groups.find((x) => String(x.id) === gid);
+        if (!g) return;
         const i = Number(idxStr);
         const j = btn.dataset.pUp !== undefined ? i - 1 : i + 1;
         const pids = g.mems.map((p) => p.id);
@@ -261,8 +262,23 @@ window.NizamViewPersonnel = (() => {
         <button class="btn btn-block mt-8" id="pa-bak">💾 Yedekle ve Geri Yükle</button>
       `, (box) => {
         box.querySelector('#pa-squad').onclick = () => {
-          const name = prompt('Yeni tim adı:');
-          if (name && name.trim()) { ST.addSquad(name.trim()); app.closeModal(); app.toast('Tim eklendi.', 'ok'); render(root, app); }
+          app.closeModal();
+          app.openModal('Yeni Tim Oluştur', `
+            <div class="field"><label>Tim Adı *</label><input class="input" id="ns-name" placeholder="Örn: 13-B Timi" /></div>
+            <button class="btn btn-primary btn-block mt-8" id="ns-save">Oluştur</button>
+          `, (sbox) => {
+            const inp = sbox.querySelector('#ns-name');
+            inp?.focus();
+            sbox.querySelector('#ns-save').onclick = () => {
+              const name = (inp?.value || '').trim();
+              if (!name) { app.toast('Lütfen geçerli bir tim adı giriniz.', 'warn'); return; }
+              const added = ST.addSquad(name);
+              if (added === null || added === false) { app.toast('Bu tim adı zaten mevcut veya geçersiz.', 'warn'); return; }
+              app.closeModal();
+              app.toast('Tim eklendi.', 'ok');
+              render(root, app);
+            };
+          });
         };
         box.querySelector('#pa-phone').onclick = () => { app.closeModal(); PM.openBulkPhoneModal(app, () => render(root, app)); };
         box.querySelector('#pa-order').onclick = () => {

@@ -6,19 +6,25 @@ window.NizamModals = (() => {
   const ROS = window.NizamRoster;
   const CODEC = window.NizamBackupCodec;
 
+  const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+
   function openBulkImport(app, defaultDate) {
     let blocks = [];
+    let curDate = DOM.safeIsoDate(defaultDate, DOM.todayIso());
+    let rawText = '';
     const renderStep1 = () => {
       app.openModal('Metinden / WhatsApp Toplu İçe Aktar', `
-        <div class="field"><label>Varsayılan Tarih</label><input type="date" class="input" id="bi-date" value="${defaultDate || DOM.todayIso()}" /></div>
+        <div class="field"><label>Varsayılan Tarih</label><input type="date" class="input" id="bi-date" value="${DOM.esc(curDate)}" required /></div>
         <div class="field"><label>WhatsApp / Görev Listesi Metni</label>
-          <textarea class="textarea" id="bi-raw" placeholder="24.12.2026 Heybet&#10;1. J.Ütğm. Ali Veli&#10;2. J.Uzm.Çvş. Mehmet Kaya"></textarea>
+          <textarea class="textarea" id="bi-raw" placeholder="24.12.2026 Heybet&#10;1. J.Ütğm. Ali Veli&#10;2. J.Uzm.Çvş. Mehmet Kaya">${DOM.esc(rawText)}</textarea>
         </div>
         <button class="btn btn-primary btn-block" id="bi-parse">Ayrıştır ve Kartları Oluştur</button>
       `, (box) => {
         box.querySelector('#bi-parse').onclick = () => {
-          const dt = box.querySelector('#bi-date').value || DOM.todayIso();
-          blocks = BP.parseBulkActivityText(box.querySelector('#bi-raw').value, ST.get(), dt);
+          const dtVal = box.querySelector('#bi-date').value;
+          curDate = DOM.safeIsoDate(dtVal, DOM.todayIso());
+          rawText = box.querySelector('#bi-raw').value;
+          blocks = BP.parseBulkActivityText(rawText, ST.get(), curDate);
           if (!blocks.length) { app.toast('Ayrıştırılacak personel satırı bulunamadı.', 'warn'); return; }
           renderStep2();
         };
@@ -31,7 +37,7 @@ window.NizamModals = (() => {
         const matchedCount = b.rows.filter((r) => r.personId != null).length;
         return `<div class="card">
           <div class="row-between">
-            <strong>${DOM.esc(b.title)} · ${DOM.fmtDateTr(b.date)}</strong>
+            <strong>${DOM.esc(b.title)} · ${DOM.esc(DOM.fmtDateTr(b.date))}</strong>
             <span class="badge ${matchedCount === b.rows.length ? 'badge-ok' : 'badge-warn'}">${matchedCount}/${b.rows.length} eşleşti</span>
           </div>
           <div class="mt-8">
@@ -64,23 +70,55 @@ window.NizamModals = (() => {
         });
         box.querySelector('#bi-back').onclick = renderStep1;
         box.querySelector('#bi-commit').onclick = () => {
-          let totalSaved = 0;
+          const stNow = ST.get();
+          let conflictCount = 0;
+          const prepared = [];
           for (const b of blocks) {
+            const safeDate = DOM.safeIsoDate(b.date, curDate);
             const valid = b.rows.filter((r) => r.personId != null);
             if (!valid.length) continue;
-            valid.forEach((r) => {
-              const p = ST.getPersonMap().get(r.personId);
-              if (p && DOM.normalizeTr(r.parsedName) !== DOM.normalizeTr(p.adSoyad)) ST.learnAlias(r.parsedName, p.id);
-            });
-            const ex = ST.get().tables.activities.find((a) => a.tarih === b.date && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(b.title));
-            ST.createActivityWithAssignments({
-              faaliyetAdi: b.title, tarih: b.date, mergeIntoId: ex?.id ?? null,
-              items: valid.map((r) => ({ personelId: r.personId, gorevVeyaIzin: r.duty, durum: 'onaylandi' })),
-            });
-            totalSaved += valid.length;
+            const ex = stNow.tables.activities.find((a) => a.tarih === safeDate && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(b.title));
+            const okRows = [];
+            for (const r of valid) {
+              const conf = DOM.checkConflicts(stNow, safeDate, [r.personId], r.duty, ex?.id ?? null);
+              if (conf.has(r.personId)) conflictCount++;
+              else okRows.push(r);
+            }
+            prepared.push({ block: { ...b, date: safeDate }, ex, okRows, allValid: valid });
           }
+          let skipConflicts = false;
+          if (conflictCount > 0) {
+            const totalOk = prepared.reduce((s, p) => s + p.okRows.length, 0);
+            if (!confirm(`${conflictCount} personelde aynı gün görev/rapor çakışması tespit edildi. Çakışanlar atlanarak ${totalOk} görevlendirme kaydedilsin mi?`)) {
+              return;
+            }
+            skipConflicts = true;
+          }
+          let totalSaved = 0;
+          ST.withBatch(() => {
+            for (const item of prepared) {
+              const rowsToSave = skipConflicts ? item.okRows : item.allValid;
+              if (!rowsToSave.length) continue;
+              rowsToSave.forEach((r) => {
+                const p = ST.getPersonMap().get(r.personId);
+                if (p && DOM.normalizeTr(r.parsedName) !== DOM.normalizeTr(p.adSoyad)) ST.learnAlias(r.parsedName, p.id);
+              });
+              ST.createActivityWithAssignments({
+                faaliyetAdi: item.block.title, tarih: item.block.date, mergeIntoId: item.ex?.id ?? null,
+                items: rowsToSave.map((r) => ({ personelId: r.personId, gorevVeyaIzin: r.duty, durum: 'onaylandi' })),
+              });
+              totalSaved += rowsToSave.length;
+            }
+            if (totalSaved > 0) {
+              ST.addBulkImportHistory({
+                kartSayisi: prepared.length,
+                atamaSayisi: totalSaved,
+                kaynak: 'web',
+              });
+            }
+          });
           app.closeModal();
-          app.toast(`${totalSaved} görevlendirme kaydedildi.`, 'ok');
+          app.toast(conflictCount > 0 ? `${totalSaved} görevlendirme kaydedildi (${conflictCount} çakışma atlandı).` : `${totalSaved} görevlendirme kaydedildi.`, 'ok');
           app.refresh();
         };
       }, true);
@@ -96,7 +134,7 @@ window.NizamModals = (() => {
     app.openModal('Tam Yedekleme & Geri Yükle (.nizam v2)', `
       <div class="card">
         <div class="card-title">Dışa Aktar (Mobil Uygulama ile %100 Uyumlu)</div>
-        <div class="muted small mb-8">Personel: ${st.tables.personnel.length} · Tim: ${st.tables.squads.length} · Faaliyet: ${st.tables.activities.length} · Atama: ${st.tables.assignments.length}${lastIso ? ' · Son yedek: ' + DOM.fmtDateTr(lastIso.slice(0, 10)) : ''}</div>
+        <div class="muted small mb-8">Personel: ${st.tables.personnel.length} · Tim: ${st.tables.squads.length} · Faaliyet: ${st.tables.activities.length} · Atama: ${st.tables.assignments.length}${lastIso ? ' · Son yedek: ' + DOM.esc(DOM.fmtDateTr(lastIso.slice(0, 10))) : ''}</div>
         <div class="grid-2 mt-8">
           <button class="btn btn-primary" id="bk-dl">💾 .nizam Dosyası İndir</button>
           <button class="btn btn-soft" id="bk-copy">📋 Yedek Metnini Kopyala</button>
@@ -137,29 +175,44 @@ window.NizamModals = (() => {
         const json = CODEC.exportJson(ST.get());
         ROS.downloadBlob(json, CODEC.makeBackupFilename(), 'application/json;charset=utf-8');
         app.toast('Yedek dosyası indirildi.', 'ok');
+        app.refresh({ preserveScroll: true });
       };
       box.querySelector('#bk-copy').onclick = () => {
         const json = CODEC.exportJson(ST.get());
         if (!navigator.clipboard?.writeText) { app.toast('Pano erişimi desteklenmiyor.', 'warn'); return; }
         navigator.clipboard.writeText(json)
-          .then(() => app.toast('Yedek panoya kopyalandı.', 'ok'))
+          .then(() => {
+            ST.setPref('nizam_last_backup_iso', new Date().toISOString());
+            app.toast(window.NizamI18n.msg.copied, 'ok');
+            app.refresh({ preserveScroll: true });
+          })
           .catch(() => app.toast('Kopyalanamadı.', 'warn'));
       };
       box.querySelector('#bk-file').onchange = (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
+        if (f.size > MAX_BACKUP_BYTES) {
+          e.target.value = '';
+          app.toast('Yedek dosyası 10 MB sınırını aşıyor.', 'warn');
+          return;
+        }
         const reader = new FileReader();
         reader.onload = () => { box.querySelector('#bk-paste').value = String(reader.result || ''); validateText(reader.result); };
+        reader.onerror = () => { app.toast('Yedek dosyası okunamadı.', 'warn'); };
         reader.readAsText(f, 'utf-8');
       };
       box.querySelector('#bk-check').onclick = () => validateText(box.querySelector('#bk-paste').value);
       restoreBtn.onclick = () => {
         if (!parsedBackup) return;
         if (!confirm('Mevcut tarayıcı verileri bu yedek ile değiştirilecek. Onaylıyor musunuz?')) return;
-        ST.replaceAll(parsedBackup.state);
+        const ok = ST.replaceAll(parsedBackup.state);
+        if (ok === false) {
+          app.toast('Yedek depolamaya yazılamadı (tarayıcı kotası dolu olabilir).', 'warn');
+          return;
+        }
         ST.syncFromSuiteStorage();
         app.closeModal();
-        app.toast('Yedek başarıyla geri yüklendi.', 'ok');
+        app.toast(window.NizamI18n.msg.restored, 'ok');
         app.go('dashboard');
       };
     });
@@ -168,10 +221,22 @@ window.NizamModals = (() => {
   function openSettings(app) {
     const suiteId = ST.getSuiteTheme();
     const themes = window.NizamI18n.SUITE.themes;
-    app.openModal('Ayarlar', `
+    app.openModal(window.NizamI18n.SUITE.settingsTitle, `
       <div class="card">
         <strong>Hesap: admin</strong>
         <div class="muted small">Rol: Birlik Yöneticisi (Admin) · Çevrimdışı Tek Dosya Kurum Sürümü</div>
+      </div>
+      <div class="card mt-8">
+        <div class="card-title">Resmî Çıktı Birlik Bilgileri</div>
+        <div class="field">
+          <label>Ana Birlik Adı (liste ve 20-X başlıklarında)</label>
+          <input class="input" id="st-unit" maxlength="200" value="${DOM.esc(ST.getUnitName())}" placeholder="${DOM.esc(window.NizamI18n.OFFICIAL.unitName)}" />
+        </div>
+        <div class="field mt-8">
+          <label>Alt Birlik Adı (birleşik listede 'Birliği' sütunu)</label>
+          <input class="input" id="st-subunit" maxlength="200" value="${DOM.esc(ST.getSubUnitName())}" placeholder="${DOM.esc(window.NizamI18n.OFFICIAL.defaultMemberUnit)}" />
+        </div>
+        <button class="btn btn-primary btn-block mt-8" id="st-unit-save">Birlik Bilgilerini Kaydet</button>
       </div>
       <div class="card mt-8">
         <div class="card-title">${DOM.esc(window.NizamI18n.SUITE.suiteThemeTitle)}</div>
@@ -186,6 +251,13 @@ window.NizamModals = (() => {
       </div>
       <button class="btn btn-primary btn-block mt-12" id="st-bak">Tam Yedekleme (.nizam v2)</button>
     `, (box) => {
+      box.querySelector('#st-unit-save').onclick = () => {
+        ST.setUnitName(box.querySelector('#st-unit').value);
+        ST.setSubUnitName(box.querySelector('#st-subunit').value);
+        app.toast('Birlik bilgileri kaydedildi.', 'ok');
+        app.closeModal();
+        app.refresh();
+      };
       box.querySelectorAll('[data-st-suite]').forEach((btn) => {
         btn.onclick = () => {
           ST.setSuiteTheme(btn.getAttribute('data-st-suite'));
@@ -201,7 +273,11 @@ window.NizamModals = (() => {
     const st = ST.get();
     const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
     const pMap = ST.getPersonMap();
-    const pending = st.tables.assignments.filter((a) => a.durum === 'beklemede');
+    const pending = st.tables.assignments.filter((a) => {
+      if (a.durum !== 'beklemede' || !actMap.has(a.faaliyetId)) return false;
+      const p = pMap.get(a.personelId);
+      return Boolean(p && p.aktif !== false && !p.isDemo);
+    });
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -216,7 +292,7 @@ window.NizamModals = (() => {
         return `<div class="card row-between">
           <div>
             <strong>${DOM.esc(p?.rutbe || '')} ${DOM.esc(p?.adSoyad || '')}</strong>
-            <div class="muted small">${DOM.esc(act?.faaliyetAdi || '')} · ${DOM.fmtDateTr(act?.tarih)} · ${DOM.esc(a.gorevVeyaIzin)}</div>
+            <div class="muted small">${DOM.esc(act?.faaliyetAdi || '')} · ${DOM.esc(DOM.fmtDateTr(act?.tarih))} · ${DOM.esc(a.gorevVeyaIzin)}</div>
           </div>
           <div class="row">
             <button class="btn btn-sm btn-ok" data-ap-ok="${a.id}">Onayla</button>

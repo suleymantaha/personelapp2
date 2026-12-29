@@ -7,9 +7,11 @@ import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/core/providers/providers.dart';
 import 'package:personelapp2/core/widgets/modern_action_menu.dart';
 import 'package:personelapp2/features/activity/data/activity_repository.dart';
+import 'package:personelapp2/features/activity/domain/conflict_checker.dart';
 import 'package:personelapp2/features/activity/presentation/activity_detail_screen.dart';
 import 'package:personelapp2/features/activity/presentation/dialogs/bulk_import_dialog.dart';
 import 'package:personelapp2/features/activity/presentation/dialogs/task_team_confirmation.dart';
+import 'package:personelapp2/features/activity/presentation/widgets/activity_summary_card.dart';
 import 'package:personelapp2/features/activity/services/roster_image_import_service.dart';
 import 'package:personelapp2/features/dashboard/domain/dashboard_overview_models.dart';
 import 'package:personelapp2/features/dashboard/presentation/providers/dashboard_providers.dart';
@@ -33,6 +35,7 @@ class DashboardActions {
         initialText: initialText,
       ),
     );
+    if (!context.mounted) return;
     ref.invalidate(activityRepositoryProvider);
     ref.read(dashboardRefreshTickProvider.notifier).state++;
   }
@@ -61,6 +64,7 @@ class DashboardActions {
           isImageImport: true,
         ),
       );
+      if (!context.mounted) return;
       ref.invalidate(activityRepositoryProvider);
       ref.read(dashboardRefreshTickProvider.notifier).state++;
     } on RosterImageImportUnsupportedException catch (e) {
@@ -100,10 +104,25 @@ class DashboardActions {
         MaterialPageRoute(
           builder: (_) => ActivityDetailScreen(
             activityId: item.activityId!,
-            actionsBuilder: (_, __, ___, ____) => const SizedBox.shrink(),
+            actionsBuilder: isAdmin
+                ? (ctx, detailRef, current, assignments) => ActivityCard(
+                      activity: current,
+                      onDateChanged: (_) => detailRef
+                          .read(dashboardRefreshTickProvider.notifier)
+                          .state++,
+                    ).buildAdminActions(
+                      ctx,
+                      detailRef,
+                      hasPending: assignments
+                          .any((a) => a.durum == AssignmentStatus.beklemede),
+                    )
+                : (_, __, ___, ____) => const SizedBox.shrink(),
           ),
         ),
       );
+      if (context.mounted) {
+        ref.read(dashboardRefreshTickProvider.notifier).state++;
+      }
       return;
     }
 

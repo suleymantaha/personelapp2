@@ -12,13 +12,13 @@ class AppTheme {
 
   static ThemeData get darkMilitaryTheme => _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
-    final dark = brightness == Brightness.dark;
-    final custom = dark ? AppCustomColors.dark : AppCustomColors.light;
-    final background =
-        dark ? AppColors.backgroundDark : AppColors.backgroundLight;
-    final surface = dark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final scheme = ColorScheme.fromSeed(
+  static ColorScheme _buildColorScheme({
+    required Brightness brightness,
+    required bool dark,
+    required Color surface,
+    required AppCustomColors custom,
+  }) {
+    return ColorScheme.fromSeed(
       seedColor: AppColors.primaryLight,
       brightness: brightness,
       primary: dark ? AppColors.primaryDark : AppColors.primaryLight,
@@ -47,6 +47,20 @@ class AppTheme {
       outlineVariant: custom.cardBorderColor,
       shadow: custom.shadowColor,
       surfaceTint: AppColors.transparent,
+    );
+  }
+
+  static ThemeData _build(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final custom = dark ? AppCustomColors.dark : AppCustomColors.light;
+    final background =
+        dark ? AppColors.backgroundDark : AppColors.backgroundLight;
+    final surface = dark ? AppColors.surfaceDark : AppColors.surfaceLight;
+    final scheme = _buildColorScheme(
+      brightness: brightness,
+      dark: dark,
+      surface: surface,
+      custom: custom,
     );
     final radius = BorderRadius.circular(AppSpacing.cardRadius);
     final border = OutlineInputBorder(

@@ -177,11 +177,7 @@ class AppBackupService {
       final count = await PersonnelBackupService(
         db,
       ).importBackupJson(jsonString);
-      final legacyPrefs = await _preferences();
-      await legacyPrefs.setString(
-        lastBackupIsoPrefKey,
-        DateTime.now().toIso8601String(),
-      );
+      await _recordLastBackupTimestampBestEffort();
       return AppBackupRestoreResult(legacy: true, importedPersonnel: count);
     }
 
@@ -297,6 +293,19 @@ class AppBackupService {
       if (!await saved) {
         throw StateError(_l10n.backupPreferenceSaveError(entry.key));
       }
+    }
+  }
+
+  Future<void> _recordLastBackupTimestampBestEffort() async {
+    try {
+      final prefs = await _preferences();
+      await prefs.setString(
+        lastBackupIsoPrefKey,
+        DateTime.now().toIso8601String(),
+      );
+    } on Object {
+      // Legacy v1 restore imports DB records only; ignore unavailable
+      // preference storage (e.g., headless tests without binding).
     }
   }
 }

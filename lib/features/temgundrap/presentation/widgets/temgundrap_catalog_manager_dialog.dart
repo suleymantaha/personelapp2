@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:personelapp2/core/extensions/l10n_extension.dart';
+import 'package:personelapp2/core/notifications/app_notification.dart';
+import 'package:personelapp2/core/utils/turkish_string_normalizer.dart';
 import 'package:personelapp2/features/temgundrap/data/temgundrap_catalog_store.dart';
+import 'package:personelapp2/l10n/generated/app_localizations.dart';
 
 Future<TemgundrapCatalogData?> showTemgundrapCatalogManager(
   BuildContext context, {
@@ -13,8 +16,16 @@ Future<TemgundrapCatalogData?> showTemgundrapCatalogManager(
     context: context,
     builder: (_) => _CatalogManagerDialog(initial: initial),
   );
-  if (updated != null) await catalogStore.save(updated);
-  return updated;
+  if (updated == null) return null;
+  try {
+    await catalogStore.save(updated);
+    return updated;
+  } catch (error) {
+    if (context.mounted) {
+      AppNotifications.error(context.l10n.temgundrapSaveFailed('$error'));
+    }
+    return null;
+  }
 }
 
 class _CatalogManagerDialog extends StatefulWidget {
@@ -55,8 +66,8 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
   }
 
   void _addVehicle() {
-    final model = _modelController.text.trim().toUpperCase();
-    final plate = _plateController.text.trim().toUpperCase();
+    final model = TurkishStringNormalizer.toUpperTr(_modelController.text.trim());
+    final plate = TurkishStringNormalizer.toUpperTr(_plateController.text.trim());
     if (model.isEmpty) return;
     setState(() {
       final list = _vehicles.putIfAbsent(model, () => []);
@@ -66,7 +77,7 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
   }
 
   void _addListItem(List<String> target, TextEditingController controller) {
-    final value = controller.text.trim().toUpperCase();
+    final value = TurkishStringNormalizer.toUpperTr(controller.text.trim());
     if (value.isEmpty || target.contains(value)) return;
     setState(() {
       target.add(value);
@@ -139,7 +150,7 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
     );
   }
 
-  Widget _buildVehiclesTab(dynamic l10n) {
+  Widget _buildVehiclesTab(AppLocalizations l10n) {
     final rows = <(String model, String plate)>[
       for (final entry in _vehicles.entries)
         for (final plate in entry.value) (entry.key, plate),
@@ -155,7 +166,7 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: l10n.temgundrapCatalogModelLabel as String,
+                  labelText: l10n.temgundrapCatalogModelLabel,
                 ),
               ),
             ),
@@ -167,8 +178,8 @@ class _CatalogManagerDialogState extends State<_CatalogManagerDialog> {
                 textCapitalization: TextCapitalization.characters,
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: l10n.temgundrapPlateLabel as String,
-                  hintText: l10n.temgundrapPlateHint as String,
+                  labelText: l10n.temgundrapPlateLabel,
+                  hintText: l10n.temgundrapPlateHint,
                 ),
                 onSubmitted: (_) => _addVehicle(),
               ),

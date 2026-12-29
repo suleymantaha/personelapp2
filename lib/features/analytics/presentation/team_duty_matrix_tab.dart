@@ -46,16 +46,23 @@ class TeamDutyMatrixTab extends StatelessWidget {
         .expand((t) => t.cellsByDuty.values.map((c) => c.xDays))
         .fold<int>(1, math.max);
 
-    final outsideByDuty = <String, int>{};
+    final outsideCellsByDuty = <String, Set<(int, String)>>{};
     if (outside != null) {
       for (final occ in outside.occurrences) {
-        outsideByDuty.update(
-          occ.duty,
-          (v) => v + occ.xDays,
-          ifAbsent: () => occ.xDays,
-        );
+        final cells = outsideCellsByDuty.putIfAbsent(occ.duty, () => {});
+        for (final entry in occ.entries) {
+          for (final d in occ.coveredDates) {
+            if (entry.coveredDates.contains(d)) {
+              cells.add((entry.personnelId, d));
+            }
+          }
+        }
       }
     }
+    final outsideByDuty = {
+      for (final item in outsideCellsByDuty.entries)
+        item.key: item.value.length,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

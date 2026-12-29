@@ -228,8 +228,9 @@ int _writeThreeBoxSummary({
     );
   }
 
-  final detailRows =
-      summaries.map((summary) => _rankSummaryLines(summary.$2)).toList();
+  final detailRows = summaries
+      .map((summary) => formatRankCountLines(summary.$2, l10n))
+      .toList();
   final maxRankLines = detailRows
       .map((lines) => lines.length)
       .fold<int>(0, (maximum, length) => length > maximum ? length : maximum);
@@ -258,14 +259,6 @@ int _writeThreeBoxSummary({
   }
   return startRow + maxRankLines + 1;
 }
-
-List<String> _rankSummaryLines(RankSummaryCounts counts) => [
-      if (counts.subayCount > 0) 'SB. ${counts.subayCount}',
-      if (counts.astsubayCount > 0) 'ASB. ${counts.astsubayCount}',
-      if (counts.uzmanJandarmaCount > 0) 'UZM.J. ${counts.uzmanJandarmaCount}',
-      if (counts.uzmanErbasCount > 0) 'J.UZM.ÇVŞ. ${counts.uzmanErbasCount}',
-      if (counts.erCount > 0) 'ER/SÖZ.ER ${counts.erCount}',
-    ];
 
 void _writeMergedSummaryCell(
   Sheet sheet, {

@@ -104,6 +104,15 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
     required this.onTap,
   });
 
+  static const List<Color> _heroGradientDark = [
+    Color(0xFF312E81),
+    Color(0xFF1E2448),
+  ];
+  static const List<Color> _heroGradientLight = [
+    Color(0xFF4F46E5),
+    Color(0xFF3730A3),
+  ];
+
   final String title, subtitle, badge;
   final VoidCallback onTap;
 
@@ -113,9 +122,7 @@ class _PrimaryActivityHeroCard extends StatelessWidget {
     final gradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: dark
-          ? const [Color(0xFF312E81), Color(0xFF1E2448)]
-          : const [Color(0xFF4F46E5), Color(0xFF3730A3)],
+      colors: dark ? _heroGradientDark : _heroGradientLight,
     );
 
     return Semantics(

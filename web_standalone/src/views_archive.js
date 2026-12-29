@@ -1,8 +1,9 @@
-// Nizam Standalone v2 — Activity Archive (Summary Cards + Date Range & Turkish Search) + Activity Detail 1:1
+// Nizam Standalone v2 — Activity Archive (Summary Cards + Date Range & Turkish Search)
 window.NizamViewArchive = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const I18N = window.NizamI18n;
+  const ROS = window.NizamRoster;
   const openExportSheet = (...args) => window.NizamArchiveExport.openExportSheet(...args);
 
   let curDate = DOM.todayIso();
@@ -13,7 +14,6 @@ window.NizamViewArchive = (() => {
   let selectMode = false;
   let selectedActIds = new Set();
   let reorderMode = false;
-  let openDetailSquads = new Set();
 
   function getOrderedDayActivities(state, dateIso) {
     const acts = state.tables.activities.filter((a) => a.tarih === dateIso).sort((a, b) => b.id - a.id);
@@ -76,25 +76,112 @@ window.NizamViewArchive = (() => {
           <div style="min-width:0">
             <div style="font-weight:800;font-size:15px">${DOM.esc(act.faaliyetAdi)}</div>
             <div class="row mt-8" style="gap:6px">
-              ${rangeMode ? `<span class="pill">${DOM.fmtDateTr(act.tarih)}</span>` : ''}
+              ${rangeMode ? `<span class="pill">${DOM.esc(DOM.fmtDateTr(act.tarih))}</span>` : ''}
               <span class="pill">${timSet.size} Tim · ${valid.length} Personel</span>
               ${pend ? `<span class="badge badge-warn">${pend} Bekliyor</span>` : ''}
               ${rej ? `<span class="badge badge-danger">${rej} Red</span>` : ''}
             </div>
           </div>
         </div>
-        ${reorderMode && !rangeMode ? `<div class="row">
+        ${reorderMode && !rangeMode && !searchQuery.trim() ? `<div class="row">
           <button class="btn btn-sm btn-icon" data-mv-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
           <button class="btn btn-sm btn-icon" data-mv-dn="${idx}" ${idx === acts.length - 1 ? 'disabled' : ''}>↓</button>
         </div>` : `<button class="btn btn-sm btn-icon" data-act-menu="${act.id}">⋮</button>`}
       </div>`;
     }).join('') || `<div class="empty-state">
-      <div>${rangeMode ? 'Seçili tarih aralığında' : DOM.fmtDateTr(curDate) + ' tarihinde'} eşleşen faaliyet kartı yok.</div>
+      <div>${rangeMode ? 'Seçili tarih aralığında' : DOM.esc(DOM.fmtDateTr(curDate)) + ' tarihinde'} eşleşen faaliyet kartı yok.</div>
       <div class="row" style="justify-content:center;margin-top:10px">
         <button class="btn btn-primary" id="ar-new-empty">+ Faaliyet Oluştur</button>
         ${!isToday && !rangeMode ? '<button class="btn" id="ar-today-empty">Bugüne Dön</button>' : ''}
       </div>
     </div>`;
+  }
+
+  function openCardMenuModal(root, app, st, act) {
+    const actId = act.id;
+    const pend = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'beklemede').length;
+    app.openModal(`Kart İşlemleri — ${act.faaliyetAdi}`, `
+      <div class="field">
+        ${pend ? `<button class="btn btn-ok btn-block" id="am-appr">✓ Tümünü Onayla (${pend})</button>` : ''}
+        <button class="btn btn-block mt-8" id="am-ren">✏️ Yeniden Adlandır</button>
+        <button class="btn btn-block mt-8" id="am-meta">🏷️ Bölge / Görev Şekli</button>
+        <button class="btn btn-block mt-8" id="am-dt">📅 Tarihi Değiştir</button>
+        <button class="btn btn-block mt-8" id="am-cp">📋 Başka Güne Kopyala</button>
+        <button class="btn btn-danger btn-block mt-8" id="am-del">🗑️ Kartı Sil</button>
+      </div>
+    `, (box) => {
+      box.querySelector('#am-appr')?.addEventListener('click', () => { ST.approveAllForActivity(actId); app.closeModal(); app.toast('Onaylandı.', 'ok'); renderArchive(root, app); });
+      box.querySelector('#am-ren').onclick = () => {
+        app.openModal('Kartı Yeniden Adlandır', `
+          <div class="field"><label>Yeni Kart Adı *</label><input class="input" id="am-ren-inp" value="${DOM.esc(act.faaliyetAdi)}" /></div>
+          <button class="btn btn-primary btn-block mt-8" id="am-ren-ok">Kaydet</button>
+        `, (rbox) => {
+          const inp = rbox.querySelector('#am-ren-inp');
+          inp?.focus();
+          rbox.querySelector('#am-ren-ok').onclick = () => {
+            const n = (inp?.value || '').trim();
+            if (!n) { app.toast('Lütfen geçerli bir kart adı girin.', 'warn'); return; }
+            ST.updateActivity(actId, { faaliyetAdi: n });
+            app.closeModal();
+            renderArchive(root, app);
+          };
+        });
+      };
+      box.querySelector('#am-meta').onclick = () => {
+        const AE = window.NizamArchiveExport;
+        app.openModal(`Bölge / Görev Şekli — ${act.faaliyetAdi}`, `
+          ${AE.titleMetaFieldsHtml('am', { bolge: act.bolge || '', gorevSekli: act.gorevSekli || '' })}
+          <button class="btn btn-primary btn-block mt-12" id="am-meta-save">Kaydet</button>
+        `, (mbox) => {
+          const prevEl = mbox.querySelector('#am-title-prev');
+          const updatePrev = () => {
+            if (prevEl) prevEl.textContent = `Başlık: ${ROS.formatOfficialTitle(act.tarih, '', AE.readTitleMeta(mbox, 'am'))}`;
+          };
+          mbox.querySelector('#am-bolge')?.addEventListener('input', updatePrev);
+          mbox.querySelector('#am-gorev')?.addEventListener('input', updatePrev);
+          updatePrev();
+          mbox.querySelector('#am-meta-save').onclick = () => {
+            ST.setActivityTitleMeta([actId], AE.readTitleMeta(mbox, 'am'));
+            app.toast('Bölge / görev şekli kaydedildi.', 'ok');
+            app.closeModal();
+            renderArchive(root, app);
+          };
+        });
+      };
+      box.querySelector('#am-dt').onclick = () => {
+        app.openModal('Kart Tarihini Değiştir', `
+          <div class="field"><label>Yeni Tarih</label><input type="date" class="input" id="am-dt-inp" value="${DOM.esc(act.tarih)}" /></div>
+          <button class="btn btn-primary btn-block mt-8" id="am-dt-ok">Tarihi Güncelle</button>
+        `, (dbox) => {
+          dbox.querySelector('#am-dt-ok').onclick = () => {
+            const d = (dbox.querySelector('#am-dt-inp')?.value || '').trim();
+            if (!DOM.isValidIsoDate(d)) { app.toast('Geçersiz tarih formatı (YYYY-AA-GG).', 'warn'); return; }
+            ST.updateActivity(actId, { tarih: d });
+            app.closeModal();
+            renderArchive(root, app);
+          };
+        });
+      };
+      box.querySelector('#am-cp').onclick = () => {
+        app.openModal('Kartı Başka Güne Kopyala', `
+          <div class="field"><label>Hedef Tarih</label><input type="date" class="input" id="am-cp-inp" value="${DOM.esc(DOM.addDays(act.tarih, 1))}" /></div>
+          <button class="btn btn-primary btn-block mt-8" id="am-cp-ok">Kopyala</button>
+        `, (cbox) => {
+          cbox.querySelector('#am-cp-ok').onclick = () => {
+            const d = (cbox.querySelector('#am-cp-inp')?.value || '').trim();
+            if (!DOM.isValidIsoDate(d)) { app.toast('Geçersiz tarih formatı (YYYY-AA-GG).', 'warn'); return; }
+            ST.copyActivityToDate(actId, d);
+            app.closeModal();
+            app.toast(`${DOM.fmtDateTr(d)} tarihine kopyalandı.`, 'ok');
+          };
+        });
+      };
+      box.querySelector('#am-del').onclick = () => {
+        if (confirm(`"${act.faaliyetAdi}" kartı silinsin mi?`)) {
+          ST.deleteActivity(actId); app.closeModal(); app.toast(I18N.msg.deleted, 'ok'); renderArchive(root, app);
+        }
+      };
+    });
   }
 
   function bindListEvents(root, app, st, acts) {
@@ -129,49 +216,29 @@ window.NizamViewArchive = (() => {
     root.querySelectorAll('[data-act-menu]').forEach((btn) => {
       btn.onclick = (e) => {
         e.stopPropagation();
-        const actId = Number(btn.dataset.actMenu);
-        const act = st.tables.activities.find((a) => a.id === actId);
-        if (!act) return;
-        const pend = st.tables.assignments.filter((a) => a.faaliyetId === actId && a.durum === 'beklemede').length;
-        app.openModal(`Kart İşlemleri — ${act.faaliyetAdi}`, `
-          <div class="field">
-            ${pend ? `<button class="btn btn-ok btn-block" id="am-appr">✓ Tümünü Onayla (${pend})</button>` : ''}
-            <button class="btn btn-block mt-8" id="am-ren">✏️ Yeniden Adlandır</button>
-            <button class="btn btn-block mt-8" id="am-dt">📅 Tarihi Değiştir</button>
-            <button class="btn btn-block mt-8" id="am-cp">📋 Başka Güne Kopyala</button>
-            <button class="btn btn-danger btn-block mt-8" id="am-del">🗑️ Kartı Sil</button>
-          </div>
-        `, (box) => {
-          box.querySelector('#am-appr')?.addEventListener('click', () => { ST.approveAllForActivity(actId); app.closeModal(); app.toast('Onaylandı.', 'ok'); renderArchive(root, app); });
-          box.querySelector('#am-ren').onclick = () => {
-            const n = prompt('Yeni kart adı:', act.faaliyetAdi);
-            if (n && n.trim()) { ST.updateActivity(actId, { faaliyetAdi: n.trim() }); app.closeModal(); renderArchive(root, app); }
-          };
-          box.querySelector('#am-dt').onclick = () => {
-            const d = prompt('Yeni tarih (YYYY-AA-GG):', act.tarih);
-            if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { ST.updateActivity(actId, { tarih: d }); app.closeModal(); renderArchive(root, app); }
-          };
-          box.querySelector('#am-cp').onclick = () => {
-            const d = prompt('Kopyalanacak tarih (YYYY-AA-GG):', DOM.addDays(act.tarih, 1));
-            if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) { ST.copyActivityToDate(actId, d); app.closeModal(); app.toast(`${DOM.fmtDateTr(d)} tarihine kopyalandı.`, 'ok'); }
-          };
-          box.querySelector('#am-del').onclick = () => {
-            if (confirm(`"${act.faaliyetAdi}" kartı silinsin mi?`)) { ST.deleteActivity(actId); app.closeModal(); renderArchive(root, app); }
-          };
-        });
+        const act = st.tables.activities.find((a) => a.id === Number(btn.dataset.actMenu));
+        if (act) openCardMenuModal(root, app, st, act);
       };
     });
   }
 
   function renderArchive(root, app, params = {}) {
-    if (params.date) { curDate = params.date; rangeStart = params.date; rangeEnd = params.date; }
+    if (params.date) {
+      const safeD = DOM.safeIsoDate(params.date, curDate);
+      if (safeD !== curDate) selectedActIds.clear();
+      curDate = safeD; rangeStart = safeD; rangeEnd = safeD;
+    }
     const st = ST.get();
+    const validActIds = new Set(st.tables.activities.map((a) => a.id));
+    for (const id of [...selectedActIds]) {
+      if (!validActIds.has(id)) selectedActIds.delete(id);
+    }
     const acts = getFilteredActivities(st);
     const isToday = curDate === DOM.todayIso();
     const [fromIso, toIso] = getRangeBounds();
     const subLabel = rangeMode
-      ? `${DOM.fmtDateTr(fromIso)} – ${DOM.fmtDateTr(toIso)} · ${acts.length} Kart`
-      : `${DOM.fmtDateTr(curDate)} · ${acts.length} Kart`;
+      ? `${DOM.esc(DOM.fmtDateTr(fromIso))} – ${DOM.esc(DOM.fmtDateTr(toIso))} · ${acts.length} Kart`
+      : `${DOM.esc(DOM.fmtDateTr(curDate))} · ${acts.length} Kart`;
 
     root.innerHTML = `
       <div class="page-hdr">
@@ -190,11 +257,11 @@ window.NizamViewArchive = (() => {
 
       <div class="card">
         ${rangeMode ? `<div class="grid-2">
-          <div class="field" style="margin-bottom:0"><label>Başlangıç Tarihi</label><input type="date" class="input" id="ar-sdate" value="${rangeStart}" /></div>
-          <div class="field" style="margin-bottom:0"><label>Bitiş Tarihi</label><input type="date" class="input" id="ar-edate" value="${rangeEnd}" /></div>
+          <div class="field" style="margin-bottom:0"><label>Başlangıç Tarihi</label><input type="date" class="input" id="ar-sdate" value="${DOM.esc(rangeStart)}" required /></div>
+          <div class="field" style="margin-bottom:0"><label>Bitiş Tarihi</label><input type="date" class="input" id="ar-edate" value="${DOM.esc(rangeEnd)}" required /></div>
         </div>` : `<div class="row-between">
           <button class="btn btn-icon" id="ar-prev">‹</button>
-          <input type="date" class="input" id="ar-date" value="${curDate}" style="width:auto;min-width:155px;text-align:center;font-weight:700" />
+          <input type="date" class="input" id="ar-date" value="${DOM.esc(curDate)}" required style="width:auto;min-width:155px;text-align:center;font-weight:700" />
           <button class="btn btn-icon" id="ar-next">›</button>
         </div>`}
         <div class="row mt-8" style="gap:8px;flex-wrap:wrap">
@@ -205,7 +272,7 @@ window.NizamViewArchive = (() => {
         <div class="grid-3 mt-8">
           <button class="btn btn-sm ${selectMode ? 'btn-primary' : ''}" id="ar-sel-mode">☑ ${selectMode ? 'Seçimi Bitir' : 'Seç'}</button>
           <button class="btn btn-sm" id="ar-merge">🔗 Birleştir</button>
-          <button class="btn btn-sm ${reorderMode ? 'btn-primary' : ''}" id="ar-reorder" ${rangeMode ? 'disabled' : ''}>⇅ ${reorderMode ? 'Sırayı Bitir' : 'Sırala'}</button>
+          <button class="btn btn-sm ${reorderMode ? 'btn-primary' : ''}" id="ar-reorder" ${rangeMode || searchQuery.trim() ? 'disabled' : ''}>⇅ ${reorderMode ? 'Sırayı Bitir' : 'Sırala'}</button>
         </div>
       </div>
 
@@ -226,7 +293,7 @@ window.NizamViewArchive = (() => {
     root.querySelector('#ar-prev')?.addEventListener('click', () => { curDate = DOM.addDays(curDate, -1); selectedActIds.clear(); renderArchive(root, app); });
     root.querySelector('#ar-next')?.addEventListener('click', () => { curDate = DOM.addDays(curDate, 1); selectedActIds.clear(); renderArchive(root, app); });
     root.querySelector('#ar-date')?.addEventListener('change', (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = curDate; return; }
+      if (!DOM.isValidIsoDate(e.target.value)) { e.target.value = curDate; return; }
       curDate = e.target.value; selectedActIds.clear(); renderArchive(root, app);
     });
     root.querySelector('#ar-range-tgl').onclick = () => {
@@ -236,18 +303,21 @@ window.NizamViewArchive = (() => {
       renderArchive(root, app);
     };
     root.querySelector('#ar-sdate')?.addEventListener('change', (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = rangeStart; return; }
+      if (!DOM.isValidIsoDate(e.target.value)) { e.target.value = rangeStart; return; }
       rangeStart = e.target.value; selectedActIds.clear(); renderArchive(root, app);
     });
     root.querySelector('#ar-edate')?.addEventListener('change', (e) => {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) { e.target.value = rangeEnd; return; }
+      if (!DOM.isValidIsoDate(e.target.value)) { e.target.value = rangeEnd; return; }
       rangeEnd = e.target.value; selectedActIds.clear(); renderArchive(root, app);
     });
     root.querySelector('#ar-search').oninput = (e) => {
       searchQuery = e.target.value;
+      if (searchQuery.trim() && reorderMode) reorderMode = false;
       const curActs = getFilteredActivities(st);
       const listEl = root.querySelector('#ar-list');
       const subEl = root.querySelector('#ar-sub');
+      const reordBtn = root.querySelector('#ar-reorder');
+      if (reordBtn) reordBtn.disabled = rangeMode || Boolean(searchQuery.trim());
       if (listEl) {
         listEl.innerHTML = buildCardsHtml(st, curActs);
         bindListEvents(root, app, st, curActs);
@@ -262,150 +332,13 @@ window.NizamViewArchive = (() => {
     root.querySelector('#ar-daily-batch').onclick = () => app.go('daily-batch', { date: curDate });
     root.querySelector('#ar-merge').onclick = () => app.go('roster-output', { date: curDate });
     root.querySelector('#ar-sel-mode').onclick = () => { selectMode = !selectMode; reorderMode = false; selectedActIds.clear(); renderArchive(root, app); };
-    root.querySelector('#ar-reorder').onclick = () => { if (rangeMode) return; reorderMode = !reorderMode; selectMode = false; renderArchive(root, app); };
-    root.querySelector('#ar-sel-all')?.addEventListener('click', () => { acts.forEach((a) => selectedActIds.add(a.id)); renderArchive(root, app); });
+    root.querySelector('#ar-reorder').onclick = () => { if (rangeMode || searchQuery.trim()) return; reorderMode = !reorderMode; selectMode = false; renderArchive(root, app); };
+    root.querySelector('#ar-sel-all')?.addEventListener('click', () => { getFilteredActivities(ST.get()).forEach((a) => selectedActIds.add(a.id)); renderArchive(root, app); });
     root.querySelector('#ar-sel-clr')?.addEventListener('click', () => { selectedActIds.clear(); renderArchive(root, app); });
     root.querySelector('#ar-sel-export')?.addEventListener('click', () => openExportSheet(app, [...selectedActIds], rangeMode ? fromIso : curDate, 'Seçilen Kartlar'));
 
     bindListEvents(root, app, st, acts);
   }
 
-  function renderDetail(root, app, params = {}) {
-    const st = ST.get();
-    const act = st.tables.activities.find((a) => a.id === params.activityId);
-    if (!act) { app.go('activity-archive'); return; }
-    const sqMap = ST.getSquadMap();
-    const pMap = ST.getPersonMap();
-    const asgs = st.tables.assignments.filter((a) => a.faaliyetId === act.id);
-
-    // Group by squad (official squad weight order, inside by rank -> sortOrder -> name)
-    const groups = new Map();
-    for (const a of asgs) {
-      const p = pMap.get(a.personelId);
-      if (!p) continue;
-      const tid = a.gorevTimId ?? p.timId ?? 0;
-      const tName = a.gorevTimAdi || sqMap.get(tid)?.timAdi || 'Tim Dışı';
-      if (!groups.has(tid)) groups.set(tid, { tid, tName, rows: [] });
-      groups.get(tid).rows.push({ asg: a, person: p });
-    }
-    const orderedGroups = [...groups.values()].sort((a, b) => DOM.getSquadOrderWeight(a.tName) - DOM.getSquadOrderWeight(b.tName));
-    orderedGroups.forEach((g) => g.rows.sort((a, b) => DOM.comparePersonnelWithinTeam(a.person, b.person)));
-
-    const groupsHtml = orderedGroups.map((g) => {
-      const open = openDetailSquads.size === 0 || openDetailSquads.has(g.tid);
-      return `<div class="acc-card">
-        <div class="acc-hdr" data-dt-sq="${g.tid}">
-          <div class="row"><strong>${DOM.esc(g.tName)}</strong><span class="pill">${g.rows.length}</span></div>
-          <span class="muted">${open ? '▲' : '▼'}</span>
-        </div>
-        ${open ? `<div class="acc-body">
-          ${g.rows.map(({ asg, person }, i) => `<div class="member-row">
-            <div class="member-no">${i + 1}.</div>
-            <div class="member-info">
-              <div class="member-name">${DOM.esc(person.adSoyad)}</div>
-              <div class="member-sub">${DOM.esc(person.rutbe)}${asg.aciklama ? ' · ' + DOM.esc(asg.aciklama) : ''}</div>
-            </div>
-            <span class="pill">${DOM.esc(asg.gorevVeyaIzin)}</span>
-            <button class="btn btn-sm btn-icon" data-asg-edit="${asg.id}">⋮</button>
-          </div>`).join('')}
-        </div>` : ''}
-      </div>`;
-    }).join('') || `<div class="empty-state">Bu kartta personel yok.</div>`;
-
-    root.innerHTML = `
-      <div class="page-hdr">
-        <div class="page-hdr-left">
-          <button class="btn btn-icon" id="dt-back">←</button>
-          <div>
-            <h1 class="page-title">${DOM.esc(act.faaliyetAdi)}</h1>
-            <div class="page-sub">${DOM.fmtDateTr(act.tarih)} · ${asgs.length} Personel · ${orderedGroups.length} Tim</div>
-          </div>
-        </div>
-        <div class="page-actions">
-          <button class="btn btn-sm btn-primary" id="dt-export">🖨️ Çıktı Al</button>
-          <button class="btn btn-sm btn-soft" id="dt-tem">📑 TEMGÜNDRAP</button>
-          <button class="btn btn-sm" id="dt-add-p">+ Kişi Ekle</button>
-        </div>
-      </div>
-      ${groupsHtml}
-    `;
-
-    root.querySelector('#dt-back').onclick = () => app.back();
-    root.querySelector('#dt-export').onclick = () => openExportSheet(app, [act.id], act.tarih, act.faaliyetAdi);
-    root.querySelector('#dt-tem').onclick = () => app.go('temgundrap', { importDate: act.tarih });
-
-    root.querySelectorAll('[data-dt-sq]').forEach((el) => {
-      el.onclick = () => {
-        const id = Number(el.dataset.dtSq);
-        if (openDetailSquads.size === 0) orderedGroups.forEach((g) => openDetailSquads.add(g.tid));
-        if (openDetailSquads.has(id)) openDetailSquads.delete(id); else openDetailSquads.add(id);
-        renderDetail(root, app, params);
-      };
-    });
-
-    root.querySelector('#dt-add-p').onclick = () => {
-      const inCard = new Set(asgs.map((a) => a.personelId));
-      const avail = ST.getActivePersonnel().filter((p) => !inCard.has(p.id)).sort(DOM.comparePersonnelWithinTeam);
-      app.openModal('Karta Personel Ekle', `
-        <div class="field"><label>Personel</label>
-          <select class="select" id="ap-pid">${avail.map((p) => `<option value="${p.id}">${DOM.esc(p.rutbe)} ${DOM.esc(p.adSoyad)}</option>`).join('')}</select>
-        </div>
-        <div class="field"><label>Görev</label>
-          <select class="select" id="ap-duty">${I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}">${DOM.esc(d.key)}</option>`).join('')}</select>
-        </div>
-        <div class="field"><label>Açıklama</label><input class="input" id="ap-note" /></div>
-        <button class="btn btn-primary btn-block" id="ap-save">Ekle</button>
-      `, (box) => {
-        box.querySelector('#ap-save').onclick = () => {
-          const pid = Number(box.querySelector('#ap-pid').value);
-          if (!pid) return;
-          ST.createActivityWithAssignments({
-            faaliyetAdi: act.faaliyetAdi, tarih: act.tarih, mergeIntoId: act.id,
-            items: [{ personelId: pid, gorevVeyaIzin: box.querySelector('#ap-duty').value, aciklama: box.querySelector('#ap-note').value.trim() || null }],
-          });
-          app.closeModal();
-          renderDetail(root, app, params);
-        };
-      });
-    };
-
-    root.querySelectorAll('[data-asg-edit]').forEach((btn) => {
-      btn.onclick = () => {
-        const asg = st.tables.assignments.find((x) => x.id === Number(btn.dataset.asgEdit));
-        const person = pMap.get(asg.personelId);
-        const sameDayOthers = st.tables.activities.filter((a) => a.tarih === act.tarih && a.id !== act.id);
-        app.openModal(`${person.rutbe} ${person.adSoyad}`, `
-          <div class="field"><label>Görev / Durum</label>
-            <select class="select" id="ae-duty">${I18N.DUTY_TYPES.map((d) => `<option value="${DOM.esc(d.key)}" ${asg.gorevVeyaIzin === d.key ? 'selected' : ''}>${DOM.esc(d.key)}</option>`).join('')}</select>
-          </div>
-          <div class="field"><label>Açıklama</label><input class="input" id="ae-note" value="${DOM.esc(asg.aciklama || '')}" /></div>
-          ${sameDayOthers.length ? `<div class="field"><label>Başka Karta Taşı</label>
-            <select class="select" id="ae-move"><option value="">Bu kartta kalsın</option>${sameDayOthers.map((o) => `<option value="${o.id}">${DOM.esc(o.faaliyetAdi)}</option>`).join('')}</select>
-          </div>` : ''}
-          <div class="grid-2 mt-8">
-            <button class="btn btn-primary" id="ae-save">Kaydet</button>
-            <button class="btn btn-danger" id="ae-del">Karttan Çıkar</button>
-          </div>
-        `, (box) => {
-          box.querySelector('#ae-save').onclick = () => {
-            const mv = Number(box.querySelector('#ae-move')?.value || 0);
-            ST.updateAssignment(asg.id, {
-              gorevVeyaIzin: box.querySelector('#ae-duty').value,
-              aciklama: box.querySelector('#ae-note').value.trim() || null,
-              faaliyetId: mv || asg.faaliyetId,
-            });
-            app.closeModal();
-            renderDetail(root, app, params);
-          };
-          box.querySelector('#ae-del').onclick = () => {
-            ST.deleteAssignment(asg.id);
-            app.closeModal();
-            renderDetail(root, app, params);
-          };
-        });
-      };
-    });
-  }
-
-  return { renderArchive, renderDetail, openExportSheet };
+  return { renderArchive, openExportSheet };
 })();

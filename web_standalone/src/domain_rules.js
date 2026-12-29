@@ -1,6 +1,19 @@
-// Nizam Standalone v2 — 1:1 Flutter Domain Rules (Ranks, Squads, Coverage, Conflicts, Export Order)
+// Nizam Standalone v2 — Core Domain Rules (Turkish Text, Ranks, Dates, Duty Classification)
 window.NizamDomain = (() => {
   const I18N = window.NizamI18n;
+
+  const RULES = Object.freeze({
+    MAX_X_LIMIT: 20,
+    NEAR_X_THRESHOLD: 18,
+    CONSEC_WARN_DAYS: 4,
+    TEAM_SCALE_MIN_MEMBERS: 3,
+    TEAM_SCALE_MIN_ROSTER: 2,
+    TEAM_SCALE_MIN_RATIO: 0.4,
+    MAX_BATCH_DAYS: 31,
+    MAX_TITLE_META_LEN: 120,
+    MAX_UNIT_NAME_LEN: 200,
+    MAX_HISTORY_STACK: 30,
+  });
 
   function normalizeTr(s) {
     return String(s || '')
@@ -34,21 +47,21 @@ window.NizamDomain = (() => {
       if (k === rk || k === rk.replace(/^J/, '') || ('J' + k) === rk) return r;
     }
     if (k.includes('ALB')) return 'J.Alb.';
-    if (k.includes('YRB') || k.includes('YB')) return 'J.Yb.';
-    if (k.includes('BNB')) return 'J.Bnb.';
+    if (k.includes('YRB') || k.includes('YB') || k.includes('YARBAY')) return 'J.Yb.';
+    if (k.includes('BNB') || k.includes('BINBASI')) return 'J.Bnb.';
     if (k.includes('YZB') || k.includes('YUZBASI')) return 'J.Yzb.';
-    if (k.includes('UTGM')) return 'J.Ütğm.';
-    if (k.includes('ASTGM')) return 'J.Astğm.';
+    if (k.includes('UTGM') || k.includes('USTEGMEN')) return 'J.Ütğm.';
+    if (k.includes('ASTGM') || k.includes('ASTEGMEN')) return 'J.Astğm.';
     if (k.includes('TGM') || k.includes('TEGMEN')) return 'J.Tğm.';
-    if (k.includes('KDBCVS')) return 'J.Asb.Kd.Bçvş.';
-    if (k.includes('BCVS')) return 'J.Asb.Bçvş.';
-    if (k.includes('KDUCVS')) return 'J.Asb.Kd.Üçvş.';
-    if (k.includes('UCVS')) return 'J.Asb.Üçvş.';
-    if (k.includes('KDCVS')) return 'J.Asb.Kd.Çvş.';
-    if (k.includes('ASB') || k.includes('ASTSB')) return 'J.Asb.Çvş.';
+    if (k.includes('KDBCVS') || k.includes('KIDEMLIBASCAVUS') || k.includes('KDBASCAVUS')) return 'J.Asb.Kd.Bçvş.';
+    if (k.includes('BCVS') || k.includes('BASCAVUS')) return 'J.Asb.Bçvş.';
+    if (k.includes('KDUCVS') || k.includes('KIDEMLIUSTCAVUS') || k.includes('KDUSTCAVUS')) return 'J.Asb.Kd.Üçvş.';
+    if (k.includes('UCVS') || k.includes('USTCAVUS')) return 'J.Asb.Üçvş.';
+    if (k.includes('KDCVS') || k.includes('KIDEMLICAVUS') || k.includes('KDCAVUS')) return 'J.Asb.Kd.Çvş.';
+    if (k.includes('ASB') || k.includes('ASTSB') || k.includes('ASTSUBAY')) return 'J.Asb.Çvş.';
     if (k.includes('UZMJ') || k.includes('UZMJANDARMA')) return 'Uzm.J.';
     if (k.includes('UZM')) return 'J.Uzm.Çvş.';
-    if (k.includes('SOZER')) return 'J.Söz.Er';
+    if (k.includes('SOZER') || k.includes('SOZLESMELIER')) return 'J.Söz.Er';
     if (k === 'ER' || k === 'JER') return 'J.Er';
     return clean;
   }
@@ -60,25 +73,108 @@ window.NizamDomain = (() => {
     return 300;
   }
 
+  function getRankBucket(rank) {
+    const w = getRankWeight(rank);
+    if (w <= 70) return 'officer';
+    if (w <= 130) return 'nco';
+    if (w === 140) return 'specialistGendarmerie';
+    if (w === 150) return 'specialistSergeant';
+    return 'enlisted';
+  }
+
+  function isValidIsoDate(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+  }
+
+  function isValidYm(s) {
+    return typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
+  }
+
+  function todayIso() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  function safeIsoDate(s, fallback) {
+    return isValidIsoDate(s) ? s : (fallback || todayIso());
+  }
+
+  function safeYm(s, fallback) {
+    return isValidYm(s) ? s : (fallback || todayIso().slice(0, 7));
+  }
+
+  function shiftYm(ym, delta) {
+    if (!isValidYm(ym)) return todayIso().slice(0, 7);
+    const [y, m] = ym.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1 + delta, 1));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function dowIndex(ym, day) {
+    const [y, m] = String(ym || '').split('-').map(Number);
+    return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
+  }
+
+  function fmtDateTr(iso) {
+    const s = String(iso ?? '');
+    if (isValidIsoDate(s.slice(0, 10))) {
+      const [y, m, d] = s.slice(0, 10).split('-');
+      return `${d}.${m}.${y}`;
+    }
+    return s;
+  }
+
+  function sanitizeFilename(name, fallback = 'dosya') {
+    const cleaned = String(name ?? '')
+      .replace(/[\\/:*?"<>|\s]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return cleaned || fallback;
+  }
+
+  function excelSafeCell(v) {
+    const s = String(v ?? '');
+    return /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  }
+
+  function esc(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function isOperationalDuty(duty) {
     const u = normKey(duty);
     if (!u) return false;
     return !(u.includes('IZIN') || u.includes('ISTIRAHAT') || u.includes('RAPOR') || u.includes('SEVK'));
   }
 
-  const TWO_DAY_KEYS = new Set(['HAZIRKITA', 'GULUSKUR', 'NOBSB', 'GARAJNOB', 'TTZANOB', 'MEBSNOB', 'KAZANCI']);
+  const TWO_DAY_KEYS = new Set([
+    'HAZIRKITA', 'GULUSKUR', 'NOBSB', 'NOBETCISUBAY', 'NOBETSUBAY', 'NOBETSUBAYI',
+    'GARAJNOB', 'TTZANOB', 'MEBSNOB', 'KAZANCI',
+  ]);
   function isTwoDayDuty(duty) {
     return TWO_DAY_KEYS.has(normKey(duty));
   }
 
   function addDays(iso, delta) {
-    const [y, m, d] = iso.split('-').map(Number);
-    const dt = new Date(Date.UTC(y, m - 1, d + delta));
+    const base = isValidIsoDate(iso) ? iso : todayIso();
+    const [y, m, d] = base.split('-').map(Number);
+    const step = Number.isFinite(Number(delta)) ? Math.trunc(Number(delta)) : 0;
+    const dt = new Date(Date.UTC(y, m - 1, d + step));
     return dt.toISOString().slice(0, 10);
   }
 
   function coveredDates(sourceIso, duty) {
-    return isTwoDayDuty(duty) ? [sourceIso, addDays(sourceIso, 1)] : [sourceIso];
+    const base = safeIsoDate(sourceIso);
+    return isTwoDayDuty(duty) ? [base, addDays(base, 1)] : [base];
   }
 
   function getDutyColor(duty, isDark) {
@@ -90,6 +186,8 @@ window.NizamDomain = (() => {
         return isDark ? d.dark : d.light;
       }
     }
+    if (u === 'nobet') return isDark ? '#8B5CF6' : '#7C3AED';
+    if (u === 'gorev') return isDark ? '#10B981' : '#059669';
     if (u.includes('dde')) return isDark ? '#14B8A6' : '#0D9488';
     if (u.includes('egitim')) return isDark ? '#A855F7' : '#9333EA';
     const pal = isDark ? I18N.TEAM_COLORS_DARK : I18N.TEAM_COLORS_LIGHT;
@@ -107,14 +205,14 @@ window.NizamDomain = (() => {
     if (u.includes('hazir')) return 'H.K';
     if (u.includes('guluskur')) return 'Gş';
     if (u.includes('meti')) return 'METİ';
-    return String(duty || '-').trim().slice(0, 4).toUpperCase();
+    return upperTr(String(duty || '-').trim().slice(0, 4));
   }
 
   function getDutyGroupCode(duty) {
     const k = normKey(duty);
     if (k.includes('HAZIRKITA')) return 'HAZIR_KITA';
     if (k.includes('GULUSKUR')) return 'GULUSKUR';
-    if (k.includes('HEYBETKOMUTAN') || k.includes('NOBSB') || k.includes('NOBETSUBAY') ||
+    if (k.includes('HEYBETKOMUTAN') || k.includes('NOBSB') || k.includes('NOBETSUBAY') || k.includes('NOBETCISUBAY') ||
         k.includes('MEBS') || k.includes('GARAJ') || k.includes('TTZA') ||
         k.includes('KULE') || k.includes('KAZANCI') || k.includes('NOBETCI')) return 'NOBET_HEYETI';
     return 'DIGER';
@@ -132,186 +230,22 @@ window.NizamDomain = (() => {
   function getNobetHeyetiDutyOrder(duty) {
     const k = normKey(duty);
     if (k.includes('HEYBETKOMUTAN')) return 10;
-    if (k.includes('NOBSB') || k.includes('NOBETSUBAY')) return 20;
+    if (k.includes('NOBSB') || k.includes('NOBETSUBAY') || k.includes('NOBETCISUBAY')) return 20;
     if (k.includes('MEBS')) return 30;
     if (k.includes('GARAJ')) return 40;
     if (k.includes('TTZA')) return 50;
     if (k.includes('KULE')) return 60;
+    if (k.includes('KAZANCI')) return 70;
+    if (k.includes('NOBETCI')) return 80;
     return 999;
   }
 
-  function getBolukName(timAdi) {
-    const s = normalizeTr(timAdi);
-    if (s.includes('meti')) return 'METİ Timi';
-    const m = s.match(/\b(\d{1,2})\s*[-/ ]?\s*b\b/) || s.match(/\b(\d{1,2})\s*\.?\s*tim/);
-    if (m) {
-      const n = Number(m[1]);
-      if (n >= 1 && n <= 4) return "1'inci Bl.";
-      if (n >= 5 && n <= 8) return "2'nci Bl.";
-      if (n >= 9 && n <= 12) return "3'üncü Bl.";
-    }
-    if (s.includes('1') && s.includes('bl')) return "1'inci Bl.";
-    if (s.includes('2') && s.includes('bl')) return "2'nci Bl.";
-    if (s.includes('3') && s.includes('bl')) return "3'üncü Bl.";
-    if (s.includes('k.h') || s === 'kh') return 'K.H';
-    return timAdi || 'Asayiş Timi';
-  }
-
-  function getSquadOrderWeight(name) {
-    const n = normalizeTr(name);
-    if (n === 'nobet heyeti') return 0;
-    if (n === 'k.h' || n === 'kh') return 1;
-    if (n === "1'inci bl.") return 2;
-    if (n === "2'nci bl.") return 7;
-    if (n === "3'üncü bl.") return 12;
-    const idx = I18N.DEFAULT_SQUADS.findIndex((s) => normalizeTr(s) === n);
-    return idx >= 0 ? idx + 1 : 100;
-  }
-
-  function orderDisplaySquads(squads) {
-    return [...squads].sort((a, b) => {
-      const sa = a.sortOrder ?? 999999;
-      const sb = b.sortOrder ?? 999999;
-      if (sa !== sb) return sa - sb;
-      const wa = getSquadOrderWeight(a.timAdi);
-      const wb = getSquadOrderWeight(b.timAdi);
-      if (wa !== wb) return wa - wb;
-      return String(a.timAdi || '').localeCompare(String(b.timAdi || ''), 'tr');
-    });
-  }
-
-  function comparePersonnelWithinTeam(a, b) {
-    const sa = a.sortOrder ?? 999999;
-    const sb = b.sortOrder ?? 999999;
-    if (sa !== sb) return sa - sb;
-    const wa = getRankWeight(a.rutbe);
-    const wb = getRankWeight(b.rutbe);
-    if (wa !== wb) return wa - wb;
-    const nc = String(a.adSoyad || '').localeCompare(String(b.adSoyad || ''), 'tr');
-    return nc !== 0 ? nc : (a.id - b.id);
-  }
-
-  function getOfficialBirlikName(timOrBirlik, duty) {
-    if (duty && getDutyGroupCode(duty) === 'NOBET_HEYETI') return 'Nöbet Heyeti';
-    const raw = String(timOrBirlik || '').trim();
-    if (!raw) return 'K.H';
-    const s = normalizeTr(raw);
-    if (s.includes('nobet heyeti')) return 'Nöbet Heyeti';
-    for (const off of I18N.DEFAULT_SQUADS) {
-      if (normalizeTr(off) === s) return off;
-    }
-    if ((s.includes('1') && s.includes('bl') && s.includes('k.h')) || s.includes('1.bl.k.h')) return "1'inci Bl. K.H";
-    if ((s.includes('2') && s.includes('bl') && s.includes('k.h')) || s.includes('2.bl.k.h')) return "2'nci Bl. K.H";
-    if ((s.includes('3') && s.includes('bl') && s.includes('k.h')) || s.includes('3.bl.k.h')) return "3'üncü Bl. K.H";
-    if (s.includes('k.h') || s === 'kh' || s.includes('karargah')) return 'K.H';
-    if (s.includes('meti')) return 'METİ Timi';
-    const m = s.match(/(?:^|\D)(1[0-2]|[1-9])\s*(?:[-/]|(?:\.?\s*tim))/);
-    if (m) return `${Number(m[1])}-B Timi`;
-    return raw;
-  }
-
-  function getRosterBirlikName(duty, squadName, fallbackBirlik) {
-    const g = getDutyGroupCode(duty);
-    if (g === 'NOBET_HEYETI') return 'Nöbet Heyeti';
-    const base = (squadName && squadName.trim()) ? squadName.trim() : (fallbackBirlik && fallbackBirlik.trim() ? fallbackBirlik.trim() : 'K.H');
-    if (g === 'HAZIR_KITA' || g === 'GULUSKUR') return getBolukName(base);
-    return getOfficialBirlikName(base, duty);
-  }
-
-  function getDigerCellText(duty, aciklama) {
-    const g = getDutyGroupCode(duty);
-    if (g === 'HAZIR_KITA') return 'HAZIR KITA';
-    if (g === 'GULUSKUR') return 'GÜLÜŞKÜR';
-    if (g === 'NOBET_HEYETI') return (aciklama && aciklama.trim()) ? aciklama.trim() : (duty || '');
-    return '';
-  }
-
-  function orderAssignmentsForExport(items, squadMap, personMap) {
-    return [...items].sort((a, b) => {
-      const ca = getDutyCategoryOrder(a.gorevVeyaIzin);
-      const cb = getDutyCategoryOrder(b.gorevVeyaIzin);
-      if (ca !== cb) return ca - cb;
-      if (ca === 10) {
-        const na = getNobetHeyetiDutyOrder(a.gorevVeyaIzin);
-        const nb = getNobetHeyetiDutyOrder(b.gorevVeyaIzin);
-        if (na !== nb) return na - nb;
-      } else {
-        const sqA = a.gorevTimAdi || (squadMap.get(a.gorevTimId)?.timAdi) || (squadMap.get(personMap.get(a.personelId)?.timId)?.timAdi) || '';
-        const sqB = b.gorevTimAdi || (squadMap.get(b.gorevTimId)?.timAdi) || (squadMap.get(personMap.get(b.personelId)?.timId)?.timAdi) || '';
-        const bA = getRosterBirlikName(a.gorevVeyaIzin, sqA, personMap.get(a.personelId)?.birlik);
-        const bB = getRosterBirlikName(b.gorevVeyaIzin, sqB, personMap.get(b.personelId)?.birlik);
-        const wa = getSquadOrderWeight(bA);
-        const wb = getSquadOrderWeight(bB);
-        if (wa !== wb) return wa - wb;
-        const bc = bA.localeCompare(bB, 'tr');
-        if (bc !== 0) return bc;
-      }
-      const pA = personMap.get(a.personelId);
-      const pB = personMap.get(b.personelId);
-      const ra = getRankWeight(pA?.rutbe);
-      const rb = getRankWeight(pB?.rutbe);
-      if (ra !== rb) return ra - rb;
-      const tA = squadMap.get(a.gorevTimId ?? pA?.timId)?.sortOrder ?? 999999;
-      const tB = squadMap.get(b.gorevTimId ?? pB?.timId)?.sortOrder ?? 999999;
-      if (tA !== tB) return tA - tB;
-      const psA = (pA && pA.timId === a.gorevTimId) ? (pA.sortOrder ?? 999999) : 999999;
-      const psB = (pB && pB.timId === b.gorevTimId) ? (pB.sortOrder ?? 999999) : 999999;
-      if (psA !== psB) return psA - psB;
-      const nc = String(pA?.adSoyad || '').localeCompare(String(pB?.adSoyad || ''), 'tr');
-      return nc !== 0 ? nc : ((a.id || 0) - (b.id || 0));
-    });
-  }
-
-  function checkConflicts(state, dateIso, personnelIds, duty, excludeActivityId = null) {
-    const targetDates = new Set(coveredDates(dateIso, duty));
-    const actMap = new Map(state.tables.activities.map((a) => [a.id, a]));
-    const conflicts = new Map();
-    const pidSet = new Set(personnelIds);
-
-    for (const r of (state.tables.reports || [])) {
-      if (!pidSet.has(r.personelId)) continue;
-      for (const d of targetDates) {
-        if (d >= r.raporBaslangic && d <= r.raporBitis) {
-          conflicts.set(r.personelId, `Raporlu (${r.raporBaslangic} - ${r.raporBitis})`);
-        }
-      }
-    }
-    for (const asg of state.tables.assignments) {
-      if (!pidSet.has(asg.personelId) || asg.durum === 'reddedildi') continue;
-      if (excludeActivityId != null && asg.faaliyetId === excludeActivityId) continue;
-      const act = actMap.get(asg.faaliyetId);
-      if (!act) continue;
-      const cov = coveredDates(act.tarih, asg.gorevVeyaIzin);
-      if (cov.some((d) => targetDates.has(d))) {
-        conflicts.set(asg.personelId, `${act.faaliyetAdi} (${asg.gorevVeyaIzin} · ${act.tarih})`);
-      }
-    }
-    return conflicts;
-  }
-
-  function fmtDateTr(iso) {
-    if (!iso || iso.length < 10) return iso || '';
-    const [y, m, d] = iso.slice(0, 10).split('-');
-    return `${d}.${m}.${y}`;
-  }
-
-  function todayIso() {
-    const d = new Date();
-    const p = (n) => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-  }
-
-  function esc(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
   return {
-    normalizeTr, upperTr, normKey, normalizeRank, getRankWeight,
+    RULES,
+    normalizeTr, upperTr, normKey, normalizeRank, getRankWeight, getRankBucket,
+    isValidIsoDate, isValidYm, safeIsoDate, safeYm, shiftYm, dowIndex,
+    fmtDateTr, todayIso, sanitizeFilename, excelSafeCell, esc,
     isOperationalDuty, isTwoDayDuty, addDays, coveredDates,
-    getDutyColor, getDutyShort, getDutyGroupCode, getDutyCategoryOrder,
-    getNobetHeyetiDutyOrder, getBolukName, getSquadOrderWeight,
-    orderDisplaySquads, comparePersonnelWithinTeam, getRosterBirlikName,
-    getDigerCellText, orderAssignmentsForExport, checkConflicts,
-    fmtDateTr, todayIso, esc,
+    getDutyColor, getDutyShort, getDutyGroupCode, getDutyCategoryOrder, getNobetHeyetiDutyOrder,
   };
 })();

@@ -6,18 +6,21 @@ window.NizamMatrixBulk = (() => {
   const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
 
+  const cellEsc = (v) => (typeof ROS.cellEsc === 'function' ? ROS.cellEsc(v) : ROS.xmlEsc(typeof DOM.excelSafeCell === 'function' ? DOM.excelSafeCell(v) : v));
+  const runBatch = (fn) => (typeof ST.withBatch === 'function' ? ST.withBatch(fn) : (fn(), ST.save()));
+
   function exportMatrixExcel(mx, people) {
     const hdrCells = ['S.No', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Toplam X']
-      .map((h) => `<Cell ss:StyleID="mxHdr"><Data ss:Type="String">${ROS.xmlEsc(h)}</Data></Cell>`).join('');
+      .map((h) => `<Cell ss:StyleID="mxHdr"><Data ss:Type="String">${cellEsc(h)}</Data></Cell>`).join('');
     let rowsXml = `<Row ss:Height="22">${hdrCells}</Row>`;
     people.forEach((p, idx) => {
       const pMap = mx.cells.get(p.id) || new Map();
       const dayCells = Array.from({ length: mx.totalDays }, (_, i) => {
         const c = pMap.get(i + 1)?.displayCode || '-';
         const sid = c === 'X' ? 'mxX' : (c === 'İZ' || c === 'İST') ? 'mxL' : (c === 'RAP' || c === 'SVK') ? 'mxR' : c === 'B' ? 'mxB' : 'mxE';
-        return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${c}</Data></Cell>`;
+        return `<Cell ss:StyleID="${sid}"><Data ss:Type="String">${cellEsc(c)}</Data></Cell>`;
       }).join('');
-      rowsXml += `<Row ss:Height="18"><Cell ss:StyleID="mxE"><Data ss:Type="Number">${idx + 1}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.rutbe)}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${ROS.xmlEsc(p.adSoyad)}</Data></Cell>${dayCells}<Cell ss:StyleID="mxX"><Data ss:Type="Number">${mx.xTotals.get(p.id) || 0}</Data></Cell></Row>`;
+      rowsXml += `<Row ss:Height="18"><Cell ss:StyleID="mxE"><Data ss:Type="Number">${idx + 1}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${cellEsc(p.rutbe)}</Data></Cell><Cell ss:StyleID="mxTxt"><Data ss:Type="String">${cellEsc(p.adSoyad)}</Data></Cell>${dayCells}<Cell ss:StyleID="mxX"><Data ss:Type="Number">${mx.xTotals.get(p.id) || 0}</Data></Cell></Row>`;
     });
     const pb = ROS.buildLandscapePrintBlock('Aylık Faaliyet Matrisi', people.length + 1, mx.totalDays + 4, 'R1:R1');
     const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
@@ -70,11 +73,21 @@ window.NizamMatrixBulk = (() => {
         <div class="chip-row mb-8" style="max-height:74px;overflow-y:auto">${sqChips}</div>
         <div id="mbx-list" style="max-height:34vh;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-md);padding:6px 10px">${listHtml}</div>
       </div>
+      <div id="mbx-warn" class="card mt-8" style="display:none;padding:10px;border-color:var(--warn)"></div>
       <div class="grid-2 mt-8">
         <button class="btn btn-primary" id="mbx-apply">Seçili Günlere Uygula</button>
         <button class="btn btn-danger" id="mbx-clear">Seçili Günleri Temizle</button>
       </div>
     `, (box) => {
+      const warnBox = box.querySelector('#mbx-warn');
+      const applyBtn = box.querySelector('#mbx-apply');
+      let pendingApplyKey = null;
+      const resetApplyWarn = () => {
+        pendingApplyKey = null;
+        if (warnBox) { warnBox.style.display = 'none'; warnBox.innerHTML = ''; }
+        if (applyBtn) applyBtn.textContent = 'Seçili Günlere Uygula';
+      };
+
       const getSelectedPids = () => [...box.querySelectorAll('[data-mbx-p]:checked')].map((el) => Number(el.value));
       const parseDayRange = () => {
         const rawS = Number(String(box.querySelector('#mbx-sday').value || '').trim());
@@ -86,14 +99,21 @@ window.NizamMatrixBulk = (() => {
         return rawS <= rawE ? [rawS, rawE] : [rawE, rawS];
       };
 
-      box.querySelector('#mbx-all').onclick = () => box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = true; });
-      box.querySelector('#mbx-none').onclick = () => box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = false; });
+      ['#mbx-sday', '#mbx-eday', '#mbx-duty', '#mbx-note'].forEach((sel) => {
+        box.querySelector(sel)?.addEventListener('input', resetApplyWarn);
+        box.querySelector(sel)?.addEventListener('change', resetApplyWarn);
+      });
+      box.querySelectorAll('[data-mbx-p]').forEach((c) => c.addEventListener('change', resetApplyWarn));
+
+      box.querySelector('#mbx-all').onclick = () => { box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = true; }); resetApplyWarn(); };
+      box.querySelector('#mbx-none').onclick = () => { box.querySelectorAll('[data-mbx-p]').forEach((c) => { c.checked = false; }); resetApplyWarn(); };
       box.querySelectorAll('[data-mbx-sq]').forEach((btn) => {
         btn.onclick = () => {
           const gid = btn.dataset.mbxSq;
           const checks = [...box.querySelectorAll(`[data-mbx-p][data-mbx-g="${gid}"]`)];
           const allChecked = checks.length > 0 && checks.every((c) => c.checked);
           checks.forEach((c) => { c.checked = !allChecked; });
+          resetApplyWarn();
         };
       });
 
@@ -105,16 +125,52 @@ window.NizamMatrixBulk = (() => {
         const [from, to] = range;
         const duty = box.querySelector('#mbx-duty').value;
         const note = box.querySelector('#mbx-note').value.trim() || null;
+        const isTwoDay = DOM.isTwoDayDuty(duty);
+        const applyKey = `${from}-${to}|${duty}|${pids.join(',')}`;
+
+        const stCur = ST.get();
+        const pMap = ST.getPersonMap();
+        const conflictNotes = [];
         for (let d = from; d <= to; d++) {
           const dateIso = `${ym}-${String(d).padStart(2, '0')}`;
-          const ex = ST.get().tables.activities.find((a) => a.tarih === dateIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(duty));
-          ST.createActivityWithAssignments({
-            faaliyetAdi: duty,
-            tarih: dateIso,
-            mergeIntoId: ex?.id ?? null,
-            items: pids.map((pid) => ({ personelId: pid, gorevVeyaIzin: duty, aciklama: note })),
-          });
+          const ex = stCur.tables.activities.find((a) => a.tarih === dateIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(duty));
+          const cMap = DOM.checkConflicts(stCur, dateIso, pids, duty, ex?.id ?? null);
+          for (const [pid, reason] of cMap.entries()) {
+            const pName = pMap.get(pid)?.adSoyad || `#${pid}`;
+            conflictNotes.push(`${DOM.fmtDateTr(dateIso)} · ${pName}: ${reason}`);
+          }
         }
+        const consecutiveTwoDay = isTwoDay && to > from;
+
+        if ((conflictNotes.length > 0 || consecutiveTwoDay) && pendingApplyKey !== applyKey) {
+          pendingApplyKey = applyKey;
+          const warnParts = [];
+          if (consecutiveTwoDay) {
+            warnParts.push(`<div><strong>2 Günlük Görev Uyarısı:</strong> "${DOM.esc(duty)}" otomatik olarak ertesi günü (d+1) de kapsar. Ardışık günlere (${from}–${to}) toplu uygulamak çakışan/mükerrer devam günleri üretir.</div>`);
+          }
+          if (conflictNotes.length > 0) {
+            const sample = conflictNotes.slice(0, 5).map((s) => `<li>${DOM.esc(s)}</li>`).join('');
+            const more = conflictNotes.length > 5 ? `<div class="muted small">... ve ${conflictNotes.length - 5} çakışma daha</div>` : '';
+            warnParts.push(`<div class="${consecutiveTwoDay ? 'mt-8' : ''}"><strong>${conflictNotes.length} Çakışma Tespit Edildi:</strong><ul class="small" style="margin:4px 0 0 16px">${sample}</ul>${more}</div>`);
+          }
+          warnBox.innerHTML = `${warnParts.join('')}<div class="muted small mt-8">Devam etmek için aşağıdaki butona tekrar tıklayın.</div>`;
+          warnBox.style.display = 'block';
+          applyBtn.textContent = 'Uyarıya Rağmen Uygula';
+          return;
+        }
+
+        runBatch(() => {
+          for (let d = from; d <= to; d++) {
+            const dateIso = `${ym}-${String(d).padStart(2, '0')}`;
+            const ex = ST.get().tables.activities.find((a) => a.tarih === dateIso && DOM.normalizeTr(a.faaliyetAdi) === DOM.normalizeTr(duty));
+            ST.createActivityWithAssignments({
+              faaliyetAdi: duty,
+              tarih: dateIso,
+              mergeIntoId: ex?.id ?? null,
+              items: pids.map((pid) => ({ personelId: pid, gorevVeyaIzin: duty, aciklama: note })),
+            });
+          }
+        });
         app.closeModal();
         app.toast(`${pids.length} personel için ${to - from + 1} gün işlendi.`, 'ok');
         onRefresh();
@@ -132,30 +188,23 @@ window.NizamMatrixBulk = (() => {
         const targetDates = new Set();
         for (let d = from; d <= to; d++) targetDates.add(`${ym}-${String(d).padStart(2, '0')}`);
 
-        const st = ST.get();
-        const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
-        st.tables.assignments = st.tables.assignments.filter((a) => {
-          if (!pidSet.has(a.personelId)) return true;
-          const act = actMap.get(a.faaliyetId);
-          return !(act && targetDates.has(act.tarih));
+        runBatch(() => {
+          const st = ST.get();
+          const actMap = new Map(st.tables.activities.map((a) => [a.id, a]));
+          const touchedActIds = new Set();
+          st.tables.assignments = st.tables.assignments.filter((a) => {
+            if (!pidSet.has(a.personelId)) return true;
+            const act = actMap.get(a.faaliyetId);
+            if (!act || !act.tarih) return true;
+            const cov = DOM.coveredDates(act.tarih, a.gorevVeyaIzin);
+            const hit = cov.some((d) => targetDates.has(d));
+            if (hit) touchedActIds.add(a.faaliyetId);
+            return !hit;
+          });
+          const remainingActIds = new Set(st.tables.assignments.map((a) => a.faaliyetId));
+          st.tables.activities = st.tables.activities.filter((act) => !(touchedActIds.has(act.id) && !remainingActIds.has(act.id)));
+          ST.trimOrSplitReports(pids, startIso, endIso);
         });
-        const remainingActIds = new Set(st.tables.assignments.map((a) => a.faaliyetId));
-        st.tables.activities = st.tables.activities.filter((act) => !(targetDates.has(act.tarih) && !remainingActIds.has(act.id)));
-        const nextReports = [];
-        for (const r of (st.tables.reports || [])) {
-          if (!pidSet.has(r.personelId) || r.raporBitis < startIso || r.raporBaslangic > endIso) {
-            nextReports.push(r);
-            continue;
-          }
-          if (r.raporBaslangic < startIso) {
-            nextReports.push({ ...r, raporBitis: DOM.addDays(startIso, -1) });
-          }
-          if (r.raporBitis > endIso) {
-            nextReports.push({ ...r, id: ST.nextId('reports') + nextReports.length, raporBaslangic: DOM.addDays(endIso, 1) });
-          }
-        }
-        st.tables.reports = nextReports;
-        ST.save();
         app.closeModal();
         app.toast('Seçili günler temizlendi.', 'ok');
         onRefresh();

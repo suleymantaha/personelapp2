@@ -106,6 +106,7 @@ class _MonthlyBatchOutputScreenState
   }
 
   Future<void> _openCarryoverRules() async {
+    if (_exporting) return;
     final changed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -155,6 +156,7 @@ class _MonthlyBatchOutputScreenState
               .watchMonthlyMatrix(_yearMonth, timId: widget.selectedSquadId)
               .first
           : null;
+      if (!mounted) return;
 
       final exporter = MonthlyBatchRosterExporter(ref.read(databaseProvider));
       if (_format == MonthlyBatchExportFormat.excelMultiSheet) {

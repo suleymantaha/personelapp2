@@ -49,7 +49,12 @@ class TeamAnalyticsRepository {
         scope: scope,
         allTeamNames: allTeamNames,
       );
-      final reportLeaves = await _medicalReportDates(filter, scope);
+      final reportLeaves = await _medicalReportDates(
+        filter,
+        scope: scope,
+        rosterIds: roster.map((r) => r.personnelId).toSet(),
+        rows: rows,
+      );
       return _aggregate(
         rows,
         filter,
@@ -126,9 +131,22 @@ class TeamAnalyticsRepository {
   }
 
   Future<Map<int, Set<String>>> _medicalReportDates(
-    AnalyticsFilter filter,
-    int? scope,
-  ) async {
+    AnalyticsFilter filter, {
+    required int? scope,
+    required Set<int> rosterIds,
+    required List<TypedResult> rows,
+  }) async {
+    final scoped = scope != null || filter.teamId != null;
+    final eligibleIds = <int>{...rosterIds};
+    if (scoped) {
+      for (final row in rows) {
+        final a = row.readTable(db.faaliyetPersonelAtamaTable);
+        if (scope != null && a.gorevTimId != scope) continue;
+        if (filter.teamId != null && a.gorevTimId != filter.teamId) continue;
+        eligibleIds.add(a.personelId);
+      }
+      if (eligibleIds.isEmpty) return const {};
+    }
     final query = db.select(db.raporKayitTable).join([
       innerJoin(
         db.personelTable,
@@ -142,14 +160,12 @@ class TeamAnalyticsRepository {
             ) &
             db.raporKayitTable.raporBitis.isBiggerOrEqualValue(filter.start),
       );
-    if (scope != null) query.where(db.personelTable.timId.equals(scope));
-    final selectedTeam = filter.teamId;
-    if (selectedTeam != null) {
-      query.where(db.personelTable.timId.equals(selectedTeam));
+    if (scoped) {
+      query.where(db.raporKayitTable.personelId.isIn(eligibleIds));
     }
-    final rows = await query.get();
+    final reportRows = await query.get();
     final result = <int, Set<String>>{};
-    for (final row in rows) {
+    for (final row in reportRows) {
       final r = row.readTable(db.raporKayitTable);
       final start = DateTime.tryParse(r.raporBaslangic);
       final end = DateTime.tryParse(r.raporBitis);

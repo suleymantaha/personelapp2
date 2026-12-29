@@ -4,22 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:personelapp2/core/notifications/app_notification.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_formatters.dart';
 import 'package:personelapp2/features/temgundrap/domain/temgundrap_models.dart';
-import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_searchable_picker_sheet.dart';
+import 'package:personelapp2/features/temgundrap/presentation/widgets/temgundrap_contact_phone_sheet.dart';
 import 'package:personelapp2/features/temgundrap/services/device_contact_picker.dart';
 
-class TemgundrapCommanderOption {
-  const TemgundrapCommanderOption({
-    required this.id,
-    required this.name,
-    required this.rank,
-    this.phone = '',
-  });
-
-  final int id;
-  final String name;
-  final String rank;
-  final String phone;
-}
+export 'temgundrap_contact_phone_sheet.dart' show TemgundrapCommanderOption;
 
 class TemgundrapCommanderPicker extends StatefulWidget {
   const TemgundrapCommanderPicker({
@@ -52,12 +40,38 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
   @override
   void initState() {
     super.initState();
-    final initial = widget.initialValue;
+    _syncFromInitial(widget.initialValue);
+  }
+
+  @override
+  void didUpdateWidget(covariant TemgundrapCommanderPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final prev = oldWidget.initialValue;
+    final next = widget.initialValue;
+    final initialChanged = prev?.personnelId != next?.personnelId ||
+        prev?.name != next?.name ||
+        prev?.rank != next?.rank ||
+        prev?.phone != next?.phone;
+    if (initialChanged || oldWidget.options != widget.options) {
+      _syncFromInitial(next);
+    }
+  }
+
+  void _syncFromInitial(CommanderSnapshot? initial) {
+    _selected = null;
     if (initial != null) {
       for (final option in widget.options) {
-        if (option.id == initial.personnelId) _selected = option;
+        if (option.id == initial.personnelId) {
+          _selected = option;
+          break;
+        }
       }
-      _phoneController.text = TemgundrapFormatters.phone(initial.phone);
+      final formatted = TemgundrapFormatters.phone(initial.phone);
+      if (_phoneController.text != formatted) {
+        _phoneController.text = formatted;
+      }
+    } else if (_phoneController.text.isNotEmpty) {
+      _phoneController.clear();
     }
   }
 
@@ -69,20 +83,38 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
 
   void _emit() {
     final selected = _selected;
-    if (selected == null) return;
-    widget.onChanged(CommanderSnapshot(
-      personnelId: selected.id,
-      name: selected.name,
-      rank: selected.rank,
-      phone: TemgundrapFormatters.phone(_phoneController.text),
-    ));
+    final phone = TemgundrapFormatters.phone(_phoneController.text);
+    if (selected != null) {
+      widget.onChanged(CommanderSnapshot(
+        personnelId: selected.id,
+        name: selected.name,
+        rank: selected.rank,
+        phone: phone,
+      ));
+      return;
+    }
+    final fallback = widget.initialValue;
+    if (fallback != null && fallback.name.trim().isNotEmpty) {
+      widget.onChanged(CommanderSnapshot(
+        personnelId: fallback.personnelId,
+        name: fallback.name,
+        rank: fallback.rank,
+        phone: phone,
+      ));
+    }
   }
 
   Future<void> _rememberPhone(String value) async {
     final selected = _selected;
     final phone = TemgundrapFormatters.phone(value);
     if (selected != null && TemgundrapFormatters.isValidTurkishMobile(phone)) {
-      await widget.onPhoneLearned?.call(selected.id, phone);
+      try {
+        await widget.onPhoneLearned?.call(selected.id, phone);
+      } catch (error) {
+        debugPrint(
+          'TemgundrapCommanderPicker onPhoneLearned failed: ${error.runtimeType}',
+        );
+      }
     }
   }
 
@@ -93,48 +125,18 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
     }
     setState(() => _pickingContact = true);
     try {
-      final phones = await widget.contactPicker.pickPhoneNumbers();
-      if (phones.isEmpty || !mounted) return;
-      final rawPhone = phones.length == 1
-          ? phones.single
-          : await showModalBottomSheet<String>(
-              context: context,
-              showDragHandle: true,
-              builder: (context) => SafeArea(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      title: Text(
-                        context.l10n.temgundrapSelectNumberToUse,
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    ...phones.map(
-                      (phone) => ListTile(
-                        leading: const Icon(Icons.phone_outlined),
-                        title: Text(TemgundrapFormatters.phone(phone)),
-                        onTap: () => Navigator.pop(context, phone),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-      if (rawPhone == null || !mounted) return;
-      final phone = TemgundrapFormatters.phone(rawPhone);
-      if (!TemgundrapFormatters.isValidTurkishMobile(phone)) {
-        AppNotifications.warning(
-          context.l10n.temgundrapNoValidPhoneFound,
-        );
-        return;
-      }
+      final phone = await pickCommanderPhoneFromContacts(
+        context,
+        contactPicker: widget.contactPicker,
+      );
+      if (phone == null || !mounted) return;
       _phoneController.text = phone;
       _emit();
       await _rememberPhone(phone);
       if (mounted) {
         AppNotifications.success(
-            context.l10n.temgundrapPhoneMatchedWithPersonnel);
+          context.l10n.temgundrapPhoneMatchedWithPersonnel,
+        );
       }
     } finally {
       if (mounted) setState(() => _pickingContact = false);
@@ -142,21 +144,12 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
   }
 
   Future<void> _searchCommander() async {
-    final pickedId = await showTemgundrapSearchSheet<int>(
-      context: context,
-      title: context.l10n.temgundrapOperationCommander,
-      selectedValue: _selected?.id,
-      options: [
-        for (final item in widget.options)
-          TemgundrapSearchOption(
-            value: item.id,
-            label: '${item.rank} ${item.name}',
-            subtitle: TemgundrapFormatters.phone(item.phone),
-          ),
-      ],
+    final selected = await searchCommanderOption(
+      context,
+      options: widget.options,
+      selectedId: _selected?.id,
     );
-    if (pickedId == null || !mounted) return;
-    final selected = widget.options.firstWhere((item) => item.id == pickedId);
+    if (selected == null || !mounted) return;
     setState(() {
       _selected = selected;
       _phoneController.text = TemgundrapFormatters.phone(selected.phone);
@@ -187,28 +180,34 @@ class _TemgundrapCommanderPickerState extends State<TemgundrapCommanderPicker> {
           ],
         ),
         const SizedBox(height: 8),
-        DropdownButtonFormField<int>(
-          key: const Key('commander-picker'),
-          initialValue: _selected?.id,
-          isExpanded: true,
-          decoration: InputDecoration(
-            isDense: true,
-            labelText: context.l10n.temgundrapSelectFromPersonnelList,
+        KeyedSubtree(
+          key: ValueKey('commander-dd-${_selected?.id}'),
+          child: DropdownButtonFormField<int>(
+            key: const Key('commander-picker'),
+            initialValue: _selected?.id,
+            isExpanded: true,
+            decoration: InputDecoration(
+              isDense: true,
+              labelText: context.l10n.temgundrapSelectFromPersonnelList,
+            ),
+            items: widget.options
+                .map((item) => DropdownMenuItem(
+                      value: item.id,
+                      child: Text('${item.rank} ${item.name}', overflow: TextOverflow.ellipsis),
+                    ))
+                .toList(),
+            onChanged: (id) {
+              if (id == null) return;
+              final selected =
+                  widget.options.where((item) => item.id == id).firstOrNull;
+              if (selected == null) return;
+              setState(() {
+                _selected = selected;
+                _phoneController.text = TemgundrapFormatters.phone(selected.phone);
+              });
+              _emit();
+            },
           ),
-          items: widget.options
-              .map((item) => DropdownMenuItem(
-                    value: item.id,
-                    child: Text('${item.rank} ${item.name}', overflow: TextOverflow.ellipsis),
-                  ))
-              .toList(),
-          onChanged: (id) {
-            final selected = widget.options.firstWhere((item) => item.id == id);
-            setState(() {
-              _selected = selected;
-              _phoneController.text = TemgundrapFormatters.phone(selected.phone);
-            });
-            _emit();
-          },
         ),
         const SizedBox(height: 10),
         TextFormField(

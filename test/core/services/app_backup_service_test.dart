@@ -278,6 +278,91 @@ void main() {
       expect(restoredHistory.single.hamMetin?.length, 40000);
     },
   );
+
+  test(
+    'legacy v1 restore succeeds even when preferences storage throws',
+    () async {
+      final serviceWithFailingPrefs = AppBackupService(
+        db,
+        preferences: () => Future.error(StateError('Binding not initialized')),
+      );
+      const legacy = '{"version":1,"squads":[],"personnel":['
+          '{"id":1,"adSoyad":"Offline Personel","rutbe":"J.Er",'
+          '"birlik":"Merkez","timId":null,"kayitTarihi":"2026-08-01"}'
+          '],"aliases":[]}';
+
+      final result = await serviceWithFailingPrefs.restoreBackupJson(legacy);
+
+      expect(result.legacy, isTrue);
+      expect(result.importedPersonnel, 1);
+      expect(
+        (await db.select(db.personelTable).get()).single.adSoyad,
+        'Offline Personel',
+      );
+    },
+  );
+
+  test(
+    'backup roundtrips carryover, daily output groups, catalog, and description templates preferences',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        'monthly_batch_carryover_duties_v1',
+        ['HEYBET', 'METİ'],
+      );
+      await prefs.setString(
+        'daily_output_groups_v1',
+        '[{"id":"g1","name":"Özel Grup","todayKeywords":["HEYBET"]}]',
+      );
+      await prefs.setString(
+        'temgundrap_catalog_v1',
+        '{"defaultsVersion":2,"vehicles":{"KİRPİ":["23 JAA 001"]},"operationAreas":["BÖLGE 1"],"purposes":["ASAYİŞ"],"customPresets":[]}',
+      );
+      await prefs.setString(
+        'temgundrap_description_templates_v1',
+        '{"ASAYİŞ":["Özel açıklama 1"]}',
+      );
+
+      final backup = await service.exportBackupJson();
+
+      await prefs.remove('monthly_batch_carryover_duties_v1');
+      await prefs.remove('daily_output_groups_v1');
+      await prefs.remove('temgundrap_catalog_v1');
+      await prefs.remove('temgundrap_description_templates_v1');
+
+      await service.restoreBackupJson(backup);
+
+      expect(
+        prefs.getStringList('monthly_batch_carryover_duties_v1'),
+        ['HEYBET', 'METİ'],
+      );
+      expect(prefs.getString('daily_output_groups_v1'), contains('Özel Grup'));
+      expect(prefs.getString('temgundrap_catalog_v1'), contains('23 JAA 001'));
+      expect(
+        prefs.getString('temgundrap_description_templates_v1'),
+        contains('Özel açıklama 1'),
+      );
+    },
+  );
+
+  test(
+    'backup rejects malformed schema for extended preference keys',
+    () async {
+      final envelope =
+          jsonDecode(await service.exportBackupJson()) as Map<String, dynamic>;
+      final payload = envelope['payload'] as Map<String, dynamic>;
+      final preferences =
+          Map<String, dynamic>.from(payload['preferences'] as Map);
+      preferences['temgundrap_description_templates_v1'] = '{"ASAYİŞ":123}';
+      payload['preferences'] = preferences;
+      envelope['checksum'] = AppBackupService.computeCanonicalChecksum(payload);
+
+      await expectLater(
+        service.restoreBackupJson(jsonEncode(envelope)),
+        throwsA(isA<FormatException>()),
+      );
+    },
+  );
 }
 
 Future<void> _seedAllData(AppDatabase db) async {

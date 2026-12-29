@@ -42,6 +42,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   late int _selectedTab;
   DutyScaleFilter _scaleFilter = DutyScaleFilter.all;
   WorkloadSortMode _personnelMode = WorkloadSortMode.highLoad;
+  int _warningsTrigger = 0;
   bool _exporting = false;
 
   @override
@@ -72,6 +73,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
   void _jumpToPersonnelWarnings(AnalyticsCommandCockpit cockpit) {
     setState(() {
       _selectedTab = 2;
+      _warningsTrigger++;
       if (cockpit.exceptions.near20XCount > 0) {
         _personnelMode = WorkloadSortMode.near20X;
       } else if (cockpit.exceptions.streak4PlusCount > 0) {
@@ -116,6 +118,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
           final report = MonthlyAnalyticsReport(
             data: data,
             asOf: DateTime.now(),
+            ledger: ledger,
           );
           final bytes = MonthlyAnalyticsExcelExporter.generate(report);
           final file = await createRosterShareFile(
@@ -130,7 +133,8 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
             ),
           );
       }
-    } catch (_) {
+    } catch (error) {
+      debugPrint('TeamAnalyticsScreen export failed: ${error.runtimeType}');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -271,6 +275,7 @@ class _TeamAnalyticsScreenState extends ConsumerState<TeamAnalyticsScreen> {
                     _ => PersonnelWorkloadTab(
                         ledger: ledger,
                         initialMode: _personnelMode,
+                        modeTrigger: _warningsTrigger,
                       ),
                   },
                 ],
