@@ -40,8 +40,10 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+/android/build/
 
 # IDE / Export files
+.vscode/settings.json
 .trae/
 .codex-remote-attachments/
 *.xls
