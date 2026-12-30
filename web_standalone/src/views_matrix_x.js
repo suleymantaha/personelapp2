@@ -30,9 +30,9 @@ window.NizamViewMatrixX = (() => {
       const empty = Math.max(0, Math.max(mx.totalDays, used, 1) - used);
       const ribbonSegs = dutyEntries.map(([dk, val]) => {
         const col = DOM.getDutyColor(dk, isDark);
-        return `<div class="x-rib-seg" style="flex:${val};background:${col}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
+        return `<div class="x-rib-seg" style="flex:${val};background:${col};color:${DOM.getContrastInk(col)}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
       }).join('')
-        + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)">İzn ${stP.leaveDays}</div>` : '')
+        + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--leave-bg);color:var(--leave)">İzn ${stP.leaveDays}</div>` : '')
         + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
       const firstDow = DOM.dowIndex(curYm, 1);
       const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
@@ -171,9 +171,9 @@ window.NizamViewMatrixX = (() => {
 
         const ribbonSegs = dutyEntries.map(([dk, val]) => {
           const col = DOM.getDutyColor(dk, isDark);
-          return `<div class="x-rib-seg" style="flex:${val};background:${col}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
+          return `<div class="x-rib-seg" style="flex:${val};background:${col};color:${DOM.getContrastInk(col)}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
         }).join('')
-          + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)" title="İzin/Rapor: ${stP.leaveDays}g">İzn ${stP.leaveDays}</div>` : '')
+          + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--leave-bg);color:var(--leave)" title="İzin/Rapor: ${stP.leaveDays}g">İzn ${stP.leaveDays}</div>` : '')
           + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
 
         const breakdown = dutyEntries.slice(0, 4).map(([dk, val]) => `${dk} ${val}g`).join(' · ');

@@ -170,7 +170,8 @@ window.NizamApp = (() => {
       if (ST.syncFromSuiteStorage()) renderCurrent();
     };
     window.addEventListener('storage', (e) => {
-      if (e.key === window.NizamI18n.SUITE.themeKey && e.newValue) {
+      const suite = window.NizamI18n.SUITE;
+      if ((e.key === suite.themeKey || e.key === suite.portalLegacyThemeKey) && e.newValue) {
         ST.setSuiteTheme(e.newValue, { persistSuite: false });
         renderCurrent();
       }

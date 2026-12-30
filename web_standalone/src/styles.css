@@ -42,9 +42,9 @@ body {
 .brand { display: flex; align-items: center; gap: clamp(10px, 0.9vw, 14px); min-width: 0; cursor: pointer; }
 .brand-emblem {
   width: clamp(34px, 2.3vw, 42px); height: clamp(34px, 2.3vw, 42px); border-radius: 11px; flex-shrink: 0;
-  background: linear-gradient(135deg, #D32F2F, #B71C1C);
-  color: #FFF; display: grid; place-items: center; font-weight: 800; font-size: clamp(16px, 1.1vw, 20px);
-  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.3);
+  background: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent); display: grid; place-items: center; font-weight: 800; font-size: clamp(16px, 1.1vw, 20px);
+  box-shadow: var(--bbs-shadow-sm);
 }
 .brand-title { font-size: clamp(17px, 1.15vw, 22px); font-weight: 800; letter-spacing: -0.2px; line-height: 1.15; }
 .brand-sub { font-size: clamp(11.5px, 0.72vw, 13.5px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -91,8 +91,8 @@ body {
 }
 .btn:hover:not(:disabled) { background: var(--surface-hi); border-color: var(--primary); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-.btn-primary:hover:not(:disabled) { opacity: 0.92; background: var(--primary); }
+.btn-primary { background: var(--bbs-accent-solid); border-color: var(--bbs-accent-solid); color: var(--bbs-on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--bbs-accent-solid-hover); border-color: var(--bbs-accent-solid-hover); color: var(--bbs-on-accent); }
 .btn-soft { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
 .btn-ok { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
 .btn-warn { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
@@ -119,7 +119,7 @@ body {
   cursor: pointer; user-select: none; transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 .chip:hover:not(.active) { border-color: var(--primary); color: var(--primary); background: var(--surface-hi); }
-.chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.chip.active { background: var(--bbs-accent-solid); border-color: var(--bbs-accent-solid); color: var(--bbs-on-accent); }
 .tag-static {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
@@ -130,10 +130,10 @@ body {
 .input, .select, .textarea {
   width: 100%; min-height: 38px; padding: 7px 11px;
   border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px;
+  background: var(--bbs-input); color: var(--text); font: inherit; font-size: 13.5px;
 }
 .textarea { min-height: 110px; resize: vertical; line-height: 1.4; }
-.input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--bbs-focus-ring); box-shadow: 0 0 0 3px var(--bbs-focus-halo); }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .field label { font-size: 12px; font-weight: 700; color: var(--text-sec); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -182,18 +182,20 @@ body {
 /* Tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
-table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
+table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--bbs-border-subtle); text-align: left; }
+table.tbl th { background: var(--bbs-table-head); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
+table.tbl tbody tr:nth-child(even) td { background: var(--bbs-table-zebra); }
+table.tbl tbody tr:hover td { background: var(--bbs-table-hover); }
 
 /* Modal & Toast */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 90; background: rgba(16, 18, 24, 0.58);
+  position: fixed; inset: 0; z-index: 90; background: var(--bbs-backdrop);
   display: flex; align-items: center; justify-content: center; padding: 14px;
 }
 .modal-box {
   width: 100%; max-width: min(720px, 92vw); max-height: 90vh; overflow-y: auto;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r-xl); padding: clamp(16px, 1.5vw, 24px); box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  border-radius: var(--r-xl); padding: clamp(16px, 1.5vw, 24px); box-shadow: var(--bbs-shadow-lg);
 }
 .modal-lg { max-width: min(1040px, 94vw); }
 .modal-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -205,11 +207,11 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   pointer-events: none;
 }
 .toast {
-  background: var(--toast-bg, #202331); color: var(--toast-fg, #FFFFFF);
-  border: 1px solid var(--toast-border, transparent);
+  background: var(--toast-bg, var(--bbs-toast-bg)); color: var(--toast-fg, var(--bbs-toast-fg));
+  border: 1px solid var(--toast-border, var(--bbs-toast-border));
   padding: 10px 14px; border-radius: 12px;
-  font-size: 13px; font-weight: 600; box-shadow: var(--toast-shadow, 0 6px 20px rgba(0, 0, 0, 0.28));
-  border-left: 4px solid var(--primary); pointer-events: auto;
+  font-size: 13px; font-weight: 600; box-shadow: var(--toast-shadow, var(--bbs-shadow-md));
+  border-left: 4px solid var(--bbs-accent); pointer-events: auto;
 }
 .toast.ok { border-left-color: var(--ok); }
 .toast.warn { border-left-color: var(--warn); }
@@ -237,5 +239,5 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   body { background: #FFF !important; color: #000 !important; }
   .no-print { display: none !important; }
   #print-host { display: block !important; width: 100%; color: #000; font-family: Roboto, Arial, sans-serif; }
-  @page { margin: 10mm; }
+  #print-host, #print-host * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }

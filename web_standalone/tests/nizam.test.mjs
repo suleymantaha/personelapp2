@@ -19,6 +19,7 @@ const CORE_MODULES = [
   'store_prefs.js',
   'matrix_engine.js',
   'roster_engine.js',
+  'roster_metrics.js',
   'roster_print.js',
   'roster_exporters.js',
   'roster_png.js',
@@ -1277,4 +1278,131 @@ test('Wave2A-7: views_temgundrap Excel widths/&#10;/draft reuse, views_analytics
   assert.equal(trimmed.length, 2, 'Clearing middle of a 10-day report must preserve both remaining edges');
   assert.equal(trimmed[0].raporBitis, '2026-12-04');
   assert.equal(trimmed[1].raporBaslangic, '2026-12-07');
+});
+
+test('Export-Parity: roster_metrics, 7-col Excel with 3-box summary, A4 print footer/styles & 11-col TEMGUNDRAP', () => {
+  const ctx = createSandbox();
+  const ROS = ctx.NizamRoster;
+  const ST = ctx.NizamStore;
+  ST.load();
+  loadExtraModules(ctx, ['views_temgundrap_export.js', 'views_matrix_x_export.js']);
+
+  // 1) roster_metrics height & pagination planner
+  const shortH = ROS.estimateTitleRowHeight('TEST LİSTE');
+  const longH = ROS.estimateTitleRowHeight('ÖRNEK JANDARMA KOMANDO BÖLÜK KOMUTANLIĞI 30 ARALIK 2026 TARİHİ (06.00-18.00 SAATLERİ ARASI) UZUN BAŞLIKLI OPERASYONEL FAALİYETİ PERSONEL İSİM LİSTESİ');
+  assert.ok(shortH >= 32, 'Title height minimum must be 32pt');
+  assert.ok(longH > shortH, 'Wrapped multi-line title height must exceed single-line title');
+
+  const smallPlan = ROS.planExcelPrint(new Array(20).fill(18), 56, new Set(), { fixedScale: true });
+  assert.equal(smallPlan.scale, null, '20-row roster should fit single page via FitToPage');
+  assert.deepEqual(Array.from(smallPlan.breaks), []);
+
+  const twoPageHeights = new Array(60).fill(20);
+  const inside = new Set([28, 29, 30, 31, 32]);
+  const twoPagePlan = ROS.planExcelPrint(twoPageHeights, 56, inside, { fixedScale: true });
+  assert.ok(twoPagePlan.scale >= 84 && twoPagePlan.scale <= 90, `Expected 84..90 scale, got ${twoPagePlan.scale}`);
+  assert.equal(twoPagePlan.breaks.length, 1, 'Expected single break for 2-page roster');
+  assert.equal(inside.has(twoPagePlan.breaks[0]), false, 'Break must respect merged group boundary');
+
+  // 2) 7-column Excel with 3-box summary & page break splitting of merged unit block
+  const sampleRows = Array.from({ length: 80 }, (_, i) => ({
+    sNu: i + 1,
+    birligi: i < 65 ? '1-B TİMİ' : '2-B TİMİ',
+    rutbe: 'J.Uzm.Çvş.',
+    adSoyad: `PERSONEL ${i + 1}`,
+    diger: i >= 65 ? 'HAZIR KITA' : 'NÖBET',
+    groupCode: i >= 65 ? 'HAZIR_KITA' : 'DIGER',
+  }));
+  const wsXml = ROS.buildRosterWorksheetXml('Liste', {
+    title: 'TEST 7 SÜTUN LİSTESİ',
+    rows: sampleRows,
+    signers: ST.getSigners(),
+    includeSignatures: false,
+    fitSinglePage: true,
+  });
+  assert.ok(wsXml.includes('C7"'), 'Print_Area must span 7 columns (C7)');
+  assert.ok(wsXml.includes('HAZIR KITA') && wsXml.includes('GÜLÜŞKÜR') && wsXml.includes('Diğer Tüm Personel'), 'Excel must include 3-box Rank Summary');
+  assert.ok(wsXml.includes('<PageBreaks') && wsXml.includes('<Scale>'), 'Multi-page Excel must include Scale and PageBreaks');
+  const mergeMatches = wsXml.match(/ss:Index="2" ss:MergeDown="/g) || [];
+  assert.ok(mergeMatches.length >= 2, 'Merged 1-B TİMİ spanning page break must split and repeat across pages');
+
+  // 3) A4 Print HTML includes footer, table-layout:fixed, and supports headerBand + signed mode
+  const printHtml = ROS.buildPrintHtml({
+    title: 'TEST A4',
+    rows: sampleRows.slice(0, 10),
+    signers: ST.getSigners(),
+    dateIso: '2026-12-30',
+    style: 'headerBand',
+    includeSignatures: false,
+    includeSummaryInPrint: true,
+  });
+  assert.ok(printHtml.includes('Sayfa 1 / 1 · 30.12.2026'), 'Print HTML must include page footer with date');
+  assert.ok(printHtml.includes('table-layout:fixed'), 'Print HTML must use fixed table layout');
+  assert.ok(printHtml.includes('background:#EEEEEE;'), 'headerBand style must apply stripe background');
+
+  const signedHtml = ROS.buildPrintHtml({
+    title: 'TEST İMZALI',
+    rows: sampleRows.slice(0, 5),
+    signers: ST.getSigners(),
+    dateIso: '2026-12-30',
+    style: 'verticalBlock',
+    includeSignatures: true,
+  });
+  assert.ok(signedHtml.includes('TANZİM EDEN') && signedHtml.includes('TASDİK EDEN'), 'Signed print must render signer blocks');
+
+  // 4) TEMGUNDRAP 11-col nested header in both Excel & Print HTML
+  let capturedTemXml = '';
+  let capturedTemPrint = '';
+  const origDownload = ROS.downloadBlob;
+  const origPrint = ROS.printHtml;
+  ROS.downloadBlob = (content) => { capturedTemXml = String(content); };
+  ROS.printHtml = (html) => { capturedTemPrint = String(html); };
+  try {
+    const doc = {
+      date: '2026-12-30',
+      unitTitle: 'TEST BİRLİK',
+      approverName: 'KOMUTAN',
+      approverRank: 'J.Yzb.',
+      approverDuty: 'Bl.K.',
+      operations: [{
+        issuingUnit: '1-B TİMİ',
+        operationArea: 'HEYBET TEPE',
+        commander: { name: 'Ali Veli', rank: 'J.Ütğm.', phone: '532 000 00 00' },
+        strength: { officer: 1, nco: 2, specialistGendarmerie: 3, specialistSergeant: 4, enlisted: 0 },
+        vehicles: ['KİRPİ-II'],
+        startAt: '2026-12-30T08:00',
+        endAt: '2026-12-30T17:00',
+        purpose: 'PUSU',
+        description: 'Test görev',
+      }],
+    };
+    ctx.NizamTemgundrapExport.exportTemgundrapExcel(doc);
+    assert.ok(capturedTemXml.includes('C11"'), 'TEMGUNDRAP Excel Print_Area must span 11 columns');
+    assert.ok(capturedTemXml.includes('R1:R3"'), 'TEMGUNDRAP Excel Print_Titles must repeat 3 header rows');
+    assert.ok(capturedTemXml.includes('ss:MergeAcross="3"') && capturedTemXml.includes('MEVCUDU'), 'TEMGUNDRAP Excel must emit nested KUVVETİ/MEVCUDU header');
+    assert.ok(capturedTemXml.includes('SUBAY&#10;ASTSUBAY') && capturedTemXml.includes('TOPLAM'), 'TEMGUNDRAP Excel must split MEVCUDU labels and counts');
+
+    ctx.NizamTemgundrapExport.printTemgundrap(doc);
+    assert.ok(capturedTemPrint.includes('colspan="4"') && capturedTemPrint.includes('rowspan="2"'), 'TEMGUNDRAP print must use 2-tier nested header');
+    assert.ok(capturedTemPrint.includes('tg-lbl') && capturedTemPrint.includes('tg-cnt'), 'TEMGUNDRAP print must split MEVCUDU label/count columns');
+  } finally {
+    ROS.downloadBlob = origDownload;
+    ROS.printHtml = origPrint;
+  }
+
+  // 5) 20-X Excel & Print use mobile DocumentPalette (#4A5D36 / #C8E6C9 / #E0E0E0 / #FFCDD2)
+  let captured20X = '';
+  let captured20XPrint = '';
+  ROS.downloadBlob = (content) => { captured20X = String(content); };
+  ROS.printHtml = (html) => { captured20XPrint = String(html); };
+  try {
+    const p = ST.addPersonnel({ adSoyad: 'Test Kişi', rutbe: 'J.Uzm.Çvş.', timId: 1 });
+    ctx.NizamMatrixXExport.export20XExcel('2026-12', [{ name: '1-B Timi', mems: [p] }]);
+    assert.ok(captured20X.includes('#4A5D36') && captured20X.includes('#C8E6C9') && captured20X.includes('#E0E0E0') && captured20X.includes('#FFCDD2'), '20-X Excel must use mobile DocumentPalette');
+    ctx.NizamMatrixXExport.print20XSchedule('2026-12', [{ name: '1-B Timi', mems: [p] }]);
+    assert.ok(captured20XPrint.includes('table-layout:fixed') && captured20XPrint.includes('#4A5D36'), '20-X print must use fixed layout and olive header');
+  } finally {
+    ROS.downloadBlob = origDownload;
+    ROS.printHtml = origPrint;
+  }
 });

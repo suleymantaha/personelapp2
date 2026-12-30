@@ -4,32 +4,373 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.8V9H23v14h-3.2L12.2 13.2V23H9z' fill='%238b5cf6'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#11141B" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181D27'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.8V9H23v14h-3.2L12.2 13.2V23H9z' fill='%236C9BF5'/%3E%3C/svg%3E" />
   <title>Nizam — Çevrimdışı Tek Dosya Kurum Sürümü</title>
   <script>
     (function () {
+      var VALID = { obsidian: "#11141B", tactical: "#101715", light: "#EDF1F6", warm: "#EFEAE0" };
+      var id = "";
       try {
         if (!window.name) window.name = "nizam_app";
         var s = localStorage.getItem("birlik_suite_theme") || localStorage.getItem("birlik_portal_theme_v2") || localStorage.getItem("nizam_standalone_theme");
-        if (s === "obsidian" || s === "tactical" || s === "light" || s === "warm") {
-          document.documentElement.setAttribute("data-theme", s);
-          return;
-        }
-        var raw = localStorage.getItem("nizam_standalone_state_v2") || localStorage.getItem("nizam_standalone_state_v1");
-        if (raw) {
-          var st = JSON.parse(raw);
-          var mode = st && st.preferences && st.preferences.app_theme_mode === "dark" ? "obsidian" : "light";
-          document.documentElement.setAttribute("data-theme", mode);
-          return;
+        if (s && VALID[s]) {
+          id = s;
+        } else {
+          var raw = localStorage.getItem("nizam_standalone_state_v2") || localStorage.getItem("nizam_standalone_state_v1");
+          if (raw) {
+            var st = JSON.parse(raw);
+            id = st && st.preferences && st.preferences.app_theme_mode === "dark" ? "obsidian" : "light";
+          }
         }
       } catch (e) {}
-      document.documentElement.setAttribute(
-        "data-theme",
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "obsidian"
-      );
+      if (!VALID[id]) {
+        try {
+          id = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "obsidian";
+        } catch (e) { id = "obsidian"; }
+      }
+      document.documentElement.setAttribute("data-theme", id);
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute("content", VALID[id]);
     })();
   </script>
   <style>
+/* Birlik Belge Sistemi — Kanonik Ergonomik Tema Tokenları (--bbs-*) & Evrensel Ergonomi */
+
+/* 1. OBSİDYEN KOYU (Varsayılan — Derin Dingin Arduvaz Koyu, Sıfır Halasyon) */
+:root,
+[data-theme="obsidian"],
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bbs-desk: #0D1016;
+  --bbs-bg: #11141B;
+  --bbs-bg-subtle: #151922;
+  --bbs-surface: #181D27;
+  --bbs-surface-2: #1F2633;
+  --bbs-surface-3: #273040;
+  --bbs-input: #131720;
+  --bbs-topbar: rgba(21, 25, 34, 0.90);
+  --bbs-backdrop: rgba(8, 10, 15, 0.68);
+  --bbs-border-subtle: #232B3A;
+  --bbs-border: #2D374A;
+  --bbs-border-strong: #3D4A62;
+  --bbs-focus-ring: #6C9BF5;
+  --bbs-focus-halo: rgba(108, 155, 245, 0.24);
+  --bbs-text: #E4E9F2;
+  --bbs-text-secondary: #B0BACD;
+  --bbs-text-muted: #8996AD;
+  --bbs-text-disabled: #5C687E;
+  --bbs-accent: #6C9BF5;
+  --bbs-accent-hover: #84ADF8;
+  --bbs-accent-text: #7BA7F7;
+  --bbs-accent-solid: #3367CC;
+  --bbs-accent-solid-hover: #4176DC;
+  --bbs-on-accent: #F8FAFC;
+  --bbs-accent-soft: rgba(108, 155, 245, 0.14);
+  --bbs-accent-border: rgba(108, 155, 245, 0.34);
+  --bbs-success: #56C895;
+  --bbs-success-solid: #237E56;
+  --bbs-success-solid-hover: #2B9164;
+  --bbs-success-soft: rgba(86, 200, 149, 0.14);
+  --bbs-success-border: rgba(86, 200, 149, 0.32);
+  --bbs-warning: #E4B458;
+  --bbs-warning-solid: #94620E;
+  --bbs-warning-solid-hover: #A87012;
+  --bbs-warning-soft: rgba(228, 180, 88, 0.14);
+  --bbs-warning-border: rgba(228, 180, 88, 0.32);
+  --bbs-danger: #EA7F7F;
+  --bbs-danger-solid: #BC3E3E;
+  --bbs-danger-solid-hover: #CE4A4A;
+  --bbs-danger-soft: rgba(234, 127, 127, 0.14);
+  --bbs-danger-border: rgba(234, 127, 127, 0.34);
+  --bbs-info: #64B9DE;
+  --bbs-info-solid: #207599;
+  --bbs-info-solid-hover: #2886AE;
+  --bbs-info-soft: rgba(100, 185, 222, 0.14);
+  --bbs-info-border: rgba(100, 185, 222, 0.32);
+  --bbs-mod-ops: #6C9BF5;
+  --bbs-mod-ops-solid: #3367CC;
+  --bbs-mod-ops-soft: rgba(108, 155, 245, 0.14);
+  --bbs-mod-doc: #56C895;
+  --bbs-mod-doc-solid: #237E56;
+  --bbs-mod-doc-soft: rgba(86, 200, 149, 0.14);
+  --bbs-mod-niz: #A78BFA;
+  --bbs-mod-niz-solid: #6946C6;
+  --bbs-mod-niz-soft: rgba(167, 139, 250, 0.14);
+  --bbs-table-head: #1C222E;
+  --bbs-table-zebra: #151A23;
+  --bbs-table-hover: #232B3B;
+  --bbs-table-selected: rgba(108, 155, 245, 0.17);
+  --bbs-table-selected-border: rgba(108, 155, 245, 0.42);
+  --bbs-table-weekend: rgba(148, 163, 184, 0.055);
+  --bbs-table-grid: rgba(148, 163, 184, 0.11);
+  --bbs-sticky-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.45);
+  --bbs-paper-bg: #FFFFFF;
+  --bbs-paper-ink: #111827;
+  --bbs-paper-muted: #4B5563;
+  --bbs-paper-border: #D1D5DB;
+  --bbs-paper-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --bbs-selection-bg: rgba(108, 155, 245, 0.30);
+  --bbs-selection-fg: #F1F5FC;
+  --bbs-scrollbar-track: #131720;
+  --bbs-scrollbar-thumb: #313C50;
+  --bbs-scrollbar-thumb-hover: #44536E;
+  --bbs-toast-bg: #1F2633;
+  --bbs-toast-fg: #E4E9F2;
+  --bbs-toast-border: #38455C;
+  --bbs-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --bbs-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --bbs-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.52);
+  --bbs-ambient-glow: rgba(108, 155, 245, 0.055);
+}
+
+/* 2. TAKTİK ZÜMRÜT (Derin Mat Çam / Orman Arduvazı — Sıfır Neon) */
+[data-theme="tactical"] {
+  color-scheme: dark;
+  --bbs-desk: #0C1210;
+  --bbs-bg: #101715;
+  --bbs-bg-subtle: #141D1A;
+  --bbs-surface: #17221E;
+  --bbs-surface-2: #1E2C27;
+  --bbs-surface-3: #263731;
+  --bbs-input: #121B18;
+  --bbs-topbar: rgba(20, 29, 26, 0.90);
+  --bbs-backdrop: rgba(7, 12, 10, 0.70);
+  --bbs-border-subtle: #23322C;
+  --bbs-border: #2E4139;
+  --bbs-border-strong: #3F574D;
+  --bbs-focus-ring: #5CC09B;
+  --bbs-focus-halo: rgba(92, 192, 155, 0.24);
+  --bbs-text: #E3ECE8;
+  --bbs-text-secondary: #ACC0B7;
+  --bbs-text-muted: #869D93;
+  --bbs-text-disabled: #596E65;
+  --bbs-accent: #5CC09B;
+  --bbs-accent-hover: #74CFAF;
+  --bbs-accent-text: #66C8A4;
+  --bbs-accent-solid: #25795A;
+  --bbs-accent-solid-hover: #2E8C69;
+  --bbs-on-accent: #F4FAF7;
+  --bbs-accent-soft: rgba(92, 192, 155, 0.14);
+  --bbs-accent-border: rgba(92, 192, 155, 0.34);
+  --bbs-success: #68CA95;
+  --bbs-success-solid: #257D50;
+  --bbs-success-solid-hover: #2E905E;
+  --bbs-success-soft: rgba(104, 202, 149, 0.14);
+  --bbs-success-border: rgba(104, 202, 149, 0.32);
+  --bbs-warning: #E1B55A;
+  --bbs-warning-solid: #936310;
+  --bbs-warning-solid-hover: #A67115;
+  --bbs-warning-soft: rgba(225, 181, 90, 0.14);
+  --bbs-warning-border: rgba(225, 181, 90, 0.32);
+  --bbs-danger: #E8807E;
+  --bbs-danger-solid: #B8403E;
+  --bbs-danger-solid-hover: #CA4C4A;
+  --bbs-danger-soft: rgba(232, 128, 126, 0.14);
+  --bbs-danger-border: rgba(232, 128, 126, 0.34);
+  --bbs-info: #6ABBD2;
+  --bbs-info-solid: #21758F;
+  --bbs-info-solid-hover: #2A87A4;
+  --bbs-info-soft: rgba(106, 187, 210, 0.14);
+  --bbs-info-border: rgba(106, 187, 210, 0.32);
+  --bbs-mod-ops: #6BA4E0;
+  --bbs-mod-ops-solid: #2D65A3;
+  --bbs-mod-ops-soft: rgba(107, 164, 224, 0.14);
+  --bbs-mod-doc: #5CC09B;
+  --bbs-mod-doc-solid: #25795A;
+  --bbs-mod-doc-soft: rgba(92, 192, 155, 0.14);
+  --bbs-mod-niz: #A794E0;
+  --bbs-mod-niz-solid: #6551A8;
+  --bbs-mod-niz-soft: rgba(167, 148, 224, 0.14);
+  --bbs-table-head: #1B2723;
+  --bbs-table-zebra: #141E1A;
+  --bbs-table-hover: #22322C;
+  --bbs-table-selected: rgba(92, 192, 155, 0.17);
+  --bbs-table-selected-border: rgba(92, 192, 155, 0.42);
+  --bbs-table-weekend: rgba(148, 184, 168, 0.055);
+  --bbs-table-grid: rgba(148, 184, 168, 0.11);
+  --bbs-sticky-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.48);
+  --bbs-paper-border: #D1D5DB;
+  --bbs-paper-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.56), 0 2px 6px rgba(0, 0, 0, 0.36);
+  --bbs-selection-bg: rgba(92, 192, 155, 0.30);
+  --bbs-selection-fg: #F0FAF6;
+  --bbs-scrollbar-track: #121B18;
+  --bbs-scrollbar-thumb: #31453D;
+  --bbs-scrollbar-thumb-hover: #445F54;
+  --bbs-toast-bg: #1E2C27;
+  --bbs-toast-fg: #E3ECE8;
+  --bbs-toast-border: #395047;
+  --bbs-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --bbs-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.40);
+  --bbs-shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.54);
+  --bbs-ambient-glow: rgba(92, 192, 155, 0.05);
+}
+
+/* 3. SAFİR AÇIK (Yumuşak Serin Alabaster / Sis Gündüz — Göz Almayan Açık) */
+[data-theme="light"] {
+  color-scheme: light;
+  --bbs-desk: #DFE6F0;
+  --bbs-bg: #EDF1F6;
+  --bbs-bg-subtle: #E3E9F1;
+  --bbs-surface: #F8FAFC;
+  --bbs-surface-2: #F1F5F9;
+  --bbs-surface-3: #E6ECF3;
+  --bbs-input: #FCFDFE;
+  --bbs-topbar: rgba(248, 250, 252, 0.92);
+  --bbs-backdrop: rgba(15, 23, 42, 0.46);
+  --bbs-border-subtle: #DCE3EC;
+  --bbs-border: #CBD4E1;
+  --bbs-border-strong: #ADBACB;
+  --bbs-focus-ring: #2558B8;
+  --bbs-focus-halo: rgba(37, 88, 184, 0.20);
+  --bbs-text: #1B2432;
+  --bbs-text-secondary: #455367;
+  --bbs-text-muted: #5B6A80;
+  --bbs-text-disabled: #8A98AB;
+  --bbs-accent: #2558B8;
+  --bbs-accent-hover: #1D4799;
+  --bbs-accent-text: #2558B8;
+  --bbs-accent-solid: #2558B8;
+  --bbs-accent-solid-hover: #1E499C;
+  --bbs-on-accent: #F8FAFC;
+  --bbs-accent-soft: rgba(37, 88, 184, 0.10);
+  --bbs-accent-border: rgba(37, 88, 184, 0.26);
+  --bbs-success: #196E47;
+  --bbs-success-solid: #1C774E;
+  --bbs-success-solid-hover: #166340;
+  --bbs-success-soft: rgba(25, 110, 71, 0.10);
+  --bbs-success-border: rgba(25, 110, 71, 0.26);
+  --bbs-warning: #8E5A0A;
+  --bbs-warning-solid: #9A620C;
+  --bbs-warning-solid-hover: #825209;
+  --bbs-warning-soft: rgba(142, 90, 10, 0.10);
+  --bbs-warning-border: rgba(142, 90, 10, 0.28);
+  --bbs-danger: #B53030;
+  --bbs-danger-solid: #BE3636;
+  --bbs-danger-solid-hover: #A32B2B;
+  --bbs-danger-soft: rgba(181, 48, 48, 0.10);
+  --bbs-danger-border: rgba(181, 48, 48, 0.26);
+  --bbs-info: #1A6887;
+  --bbs-info-solid: #1D7294;
+  --bbs-info-solid-hover: #175F7C;
+  --bbs-info-soft: rgba(26, 104, 135, 0.10);
+  --bbs-info-border: rgba(26, 104, 135, 0.26);
+  --bbs-mod-ops: #2558B8;
+  --bbs-mod-ops-solid: #2558B8;
+  --bbs-mod-ops-soft: rgba(37, 88, 184, 0.10);
+  --bbs-mod-doc: #196E47;
+  --bbs-mod-doc-solid: #1C774E;
+  --bbs-mod-doc-soft: rgba(25, 110, 71, 0.10);
+  --bbs-mod-niz: #5B45B0;
+  --bbs-mod-niz-solid: #5B45B0;
+  --bbs-mod-niz-soft: rgba(91, 69, 176, 0.10);
+  --bbs-table-head: #ECF1F7;
+  --bbs-table-zebra: #F3F6FA;
+  --bbs-table-hover: #E7EEF7;
+  --bbs-table-selected: rgba(37, 88, 184, 0.12);
+  --bbs-table-selected-border: rgba(37, 88, 184, 0.36);
+  --bbs-table-weekend: rgba(27, 36, 50, 0.04);
+  --bbs-table-grid: rgba(27, 36, 50, 0.09);
+  --bbs-sticky-shadow: 4px 0 12px -4px rgba(15, 23, 42, 0.14);
+  --bbs-paper-border: #CBD5E1;
+  --bbs-paper-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --bbs-selection-bg: rgba(37, 88, 184, 0.18);
+  --bbs-selection-fg: #1B2432;
+  --bbs-scrollbar-track: #E7ECF3;
+  --bbs-scrollbar-thumb: #B6C3D4;
+  --bbs-scrollbar-thumb-hover: #96A7BD;
+  --bbs-toast-bg: #1E293B;
+  --bbs-toast-fg: #F8FAFC;
+  --bbs-toast-border: #334155;
+  --bbs-shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.06);
+  --bbs-shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+  --bbs-shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+  --bbs-ambient-glow: rgba(37, 88, 184, 0.035);
+}
+
+/* 4. SICAK KAĞIT (Arşivsel Keten / Parşömen Okuma Modu — Düşük Mavi Işık) */
+[data-theme="warm"] {
+  color-scheme: light;
+  --bbs-desk: #E2DBCD;
+  --bbs-bg: #EFEAE0;
+  --bbs-bg-subtle: #E6E0D3;
+  --bbs-surface: #FAF7F1;
+  --bbs-surface-2: #F3EEE4;
+  --bbs-surface-3: #EAE3D6;
+  --bbs-input: #FCFBF7;
+  --bbs-topbar: rgba(250, 247, 241, 0.93);
+  --bbs-backdrop: rgba(36, 31, 26, 0.46);
+  --bbs-border-subtle: #E2DACB;
+  --bbs-border: #D2C7B5;
+  --bbs-border-strong: #B7A994;
+  --bbs-focus-ring: #875119;
+  --bbs-focus-halo: rgba(135, 81, 25, 0.22);
+  --bbs-text: #241F1A;
+  --bbs-text-secondary: #52493E;
+  --bbs-text-muted: #685D50;
+  --bbs-text-disabled: #968A7B;
+  --bbs-accent: #875119;
+  --bbs-accent-hover: #6F4112;
+  --bbs-accent-text: #875119;
+  --bbs-accent-solid: #875119;
+  --bbs-accent-solid-hover: #714313;
+  --bbs-on-accent: #FCFBF7;
+  --bbs-accent-soft: rgba(135, 81, 25, 0.11);
+  --bbs-accent-border: rgba(135, 81, 25, 0.28);
+  --bbs-success: #226942;
+  --bbs-success-solid: #267349;
+  --bbs-success-solid-hover: #1E5E3B;
+  --bbs-success-soft: rgba(34, 105, 66, 0.10);
+  --bbs-success-border: rgba(34, 105, 66, 0.26);
+  --bbs-warning: #8A560D;
+  --bbs-warning-solid: #965E10;
+  --bbs-warning-solid-hover: #7D4D0B;
+  --bbs-warning-soft: rgba(138, 86, 13, 0.11);
+  --bbs-warning-border: rgba(138, 86, 13, 0.28);
+  --bbs-danger: #AD312E;
+  --bbs-danger-solid: #B73734;
+  --bbs-danger-solid-hover: #9C2B29;
+  --bbs-danger-soft: rgba(173, 49, 46, 0.10);
+  --bbs-danger-border: rgba(173, 49, 46, 0.26);
+  --bbs-info: #21627A;
+  --bbs-info-solid: #256C86;
+  --bbs-info-solid-hover: #1D5970;
+  --bbs-info-soft: rgba(33, 98, 122, 0.10);
+  --bbs-info-border: rgba(33, 98, 122, 0.26);
+  --bbs-mod-ops: #2A558F;
+  --bbs-mod-ops-solid: #2A558F;
+  --bbs-mod-ops-soft: rgba(42, 85, 143, 0.10);
+  --bbs-mod-doc: #226942;
+  --bbs-mod-doc-solid: #267349;
+  --bbs-mod-doc-soft: rgba(34, 105, 66, 0.10);
+  --bbs-mod-niz: #64488F;
+  --bbs-mod-niz-solid: #64488F;
+  --bbs-mod-niz-soft: rgba(100, 72, 143, 0.10);
+  --bbs-table-head: #ECE5D8;
+  --bbs-table-zebra: #F5F0E7;
+  --bbs-table-hover: #E9E1D3;
+  --bbs-table-selected: rgba(135, 81, 25, 0.13);
+  --bbs-table-selected-border: rgba(135, 81, 25, 0.36);
+  --bbs-table-weekend: rgba(36, 31, 26, 0.04);
+  --bbs-table-grid: rgba(36, 31, 26, 0.09);
+  --bbs-sticky-shadow: 4px 0 12px -4px rgba(36, 31, 26, 0.14);
+  --bbs-paper-border: #D2C7B5;
+  --bbs-paper-shadow: 0 8px 24px -6px rgba(36, 31, 26, 0.14), 0 1px 3px rgba(36, 31, 26, 0.08);
+  --bbs-selection-bg: rgba(135, 81, 25, 0.20);
+  --bbs-selection-fg: #241F1A;
+  --bbs-scrollbar-track: #E7E0D3;
+  --bbs-scrollbar-thumb: #BFB39F;
+  --bbs-scrollbar-thumb-hover: #A59781;
+  --bbs-toast-bg: #2C2620;
+  --bbs-toast-fg: #FAF7F1;
+  --bbs-toast-border: #463D34;
+  --bbs-shadow-sm: 0 1px 4px rgba(36, 31, 26, 0.06);
+  --bbs-shadow-md: 0 6px 20px rgba(36, 31, 26, 0.08);
+  --bbs-shadow-lg: 0 16px 36px rgba(36, 31, 26, 0.13);
+  --bbs-ambient-glow: rgba(135, 81, 25, 0.04);
+}
+
+
 /* Nizam Standalone v2 — Base Layout, Surfaces, Controls, Accordions, Modals, Toast & Print */
 :root {
   --suite-pad-x: clamp(10px, 1.2vw, 22px);
@@ -74,9 +415,9 @@ body {
 .brand { display: flex; align-items: center; gap: clamp(10px, 0.9vw, 14px); min-width: 0; cursor: pointer; }
 .brand-emblem {
   width: clamp(34px, 2.3vw, 42px); height: clamp(34px, 2.3vw, 42px); border-radius: 11px; flex-shrink: 0;
-  background: linear-gradient(135deg, #D32F2F, #B71C1C);
-  color: #FFF; display: grid; place-items: center; font-weight: 800; font-size: clamp(16px, 1.1vw, 20px);
-  box-shadow: 0 2px 6px rgba(211, 47, 47, 0.3);
+  background: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent); display: grid; place-items: center; font-weight: 800; font-size: clamp(16px, 1.1vw, 20px);
+  box-shadow: var(--bbs-shadow-sm);
 }
 .brand-title { font-size: clamp(17px, 1.15vw, 22px); font-weight: 800; letter-spacing: -0.2px; line-height: 1.15; }
 .brand-sub { font-size: clamp(11.5px, 0.72vw, 13.5px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -123,8 +464,8 @@ body {
 }
 .btn:hover:not(:disabled) { background: var(--surface-hi); border-color: var(--primary); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
-.btn-primary:hover:not(:disabled) { opacity: 0.92; background: var(--primary); }
+.btn-primary { background: var(--bbs-accent-solid); border-color: var(--bbs-accent-solid); color: var(--bbs-on-accent); }
+.btn-primary:hover:not(:disabled) { background: var(--bbs-accent-solid-hover); border-color: var(--bbs-accent-solid-hover); color: var(--bbs-on-accent); }
 .btn-soft { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
 .btn-ok { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
 .btn-warn { background: var(--warn-bg); border-color: transparent; color: var(--warn); }
@@ -151,7 +492,7 @@ body {
   cursor: pointer; user-select: none; transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 .chip:hover:not(.active) { border-color: var(--primary); color: var(--primary); background: var(--surface-hi); }
-.chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+.chip.active { background: var(--bbs-accent-solid); border-color: var(--bbs-accent-solid); color: var(--bbs-on-accent); }
 .tag-static {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 3px 9px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
@@ -162,10 +503,10 @@ body {
 .input, .select, .textarea {
   width: 100%; min-height: 38px; padding: 7px 11px;
   border-radius: var(--r-md); border: 1px solid var(--border);
-  background: var(--surface); color: var(--text); font: inherit; font-size: 13.5px;
+  background: var(--bbs-input); color: var(--text); font: inherit; font-size: 13.5px;
 }
 .textarea { min-height: 110px; resize: vertical; line-height: 1.4; }
-.input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--bbs-focus-ring); box-shadow: 0 0 0 3px var(--bbs-focus-halo); }
 .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
 .field label { font-size: 12px; font-weight: 700; color: var(--text-sec); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -214,18 +555,20 @@ body {
 /* Tables */
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
 table.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; }
-table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
+table.tbl th, table.tbl td { padding: 7px 9px; border-bottom: 1px solid var(--bbs-border-subtle); text-align: left; }
+table.tbl th { background: var(--bbs-table-head); font-weight: 700; color: var(--text-sec); white-space: nowrap; }
+table.tbl tbody tr:nth-child(even) td { background: var(--bbs-table-zebra); }
+table.tbl tbody tr:hover td { background: var(--bbs-table-hover); }
 
 /* Modal & Toast */
 .modal-backdrop {
-  position: fixed; inset: 0; z-index: 90; background: rgba(16, 18, 24, 0.58);
+  position: fixed; inset: 0; z-index: 90; background: var(--bbs-backdrop);
   display: flex; align-items: center; justify-content: center; padding: 14px;
 }
 .modal-box {
   width: 100%; max-width: min(720px, 92vw); max-height: 90vh; overflow-y: auto;
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--r-xl); padding: clamp(16px, 1.5vw, 24px); box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+  border-radius: var(--r-xl); padding: clamp(16px, 1.5vw, 24px); box-shadow: var(--bbs-shadow-lg);
 }
 .modal-lg { max-width: min(1040px, 94vw); }
 .modal-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -237,11 +580,11 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   pointer-events: none;
 }
 .toast {
-  background: var(--toast-bg, #202331); color: var(--toast-fg, #FFFFFF);
-  border: 1px solid var(--toast-border, transparent);
+  background: var(--toast-bg, var(--bbs-toast-bg)); color: var(--toast-fg, var(--bbs-toast-fg));
+  border: 1px solid var(--toast-border, var(--bbs-toast-border));
   padding: 10px 14px; border-radius: 12px;
-  font-size: 13px; font-weight: 600; box-shadow: var(--toast-shadow, 0 6px 20px rgba(0, 0, 0, 0.28));
-  border-left: 4px solid var(--primary); pointer-events: auto;
+  font-size: 13px; font-weight: 600; box-shadow: var(--toast-shadow, var(--bbs-shadow-md));
+  border-left: 4px solid var(--bbs-accent); pointer-events: auto;
 }
 .toast.ok { border-left-color: var(--ok); }
 .toast.warn { border-left-color: var(--warn); }
@@ -269,7 +612,7 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   body { background: #FFF !important; color: #000 !important; }
   .no-print { display: none !important; }
   #print-host { display: block !important; width: 100%; color: #000; font-family: Roboto, Arial, sans-serif; }
-  @page { margin: 10mm; }
+  #print-host, #print-host * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 
 
@@ -282,7 +625,7 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 5px;
 }
-.seg-btn.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--bbs-shadow-sm); }
 
 .duty-tiles {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(130px, 10.5vw, 195px), 1fr));
@@ -313,17 +656,17 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
 .hero-card {
   grid-column: span 2;
   background: linear-gradient(135deg, var(--hero-a), var(--hero-b));
-  color: #FFF; border-radius: var(--r-xl); padding: clamp(16px, 1.35vw, 22px);
+  color: var(--bbs-on-accent); border-radius: var(--r-xl); padding: clamp(16px, 1.35vw, 22px);
   cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start;
   gap: clamp(12px, 1vw, 16px);
-  box-shadow: var(--hero-shadow, 0 6px 18px rgba(79, 70, 229, 0.28));
+  box-shadow: var(--hero-shadow);
   transition: transform 0.12s, box-shadow 0.12s;
 }
-.hero-card:hover { transform: translateY(-1px); box-shadow: var(--hero-shadow-hover, 0 10px 24px rgba(79, 70, 229, 0.34)); }
-.hero-card .pill { background: rgba(0,0,0,0.22); color: #FFF; }
+.hero-card:hover { transform: translateY(-1px); box-shadow: var(--hero-shadow-hover); }
+.hero-card .pill { background: rgba(0,0,0,0.24); color: var(--bbs-on-accent); }
 .hero-ico {
   width: clamp(38px, 2.5vw, 44px); height: clamp(38px, 2.5vw, 44px); border-radius: 12px;
-  background: rgba(255,255,255,0.16); display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  background: rgba(255,255,255,0.14); display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
 }
 .hero-title { font-size: clamp(18px, 1.35vw, 24px); font-weight: 800; line-height: 1.15; }
 .hero-sub { font-size: clamp(12px, 0.8vw, 14px); opacity: 0.88; margin-top: 3px; }
@@ -331,18 +674,18 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
 }
 .hero-kpi {
-  background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.16);
   border-radius: var(--r-md); padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
 }
 .hero-kpi-val { font-size: clamp(16px, 1.25vw, 22px); font-weight: 800; line-height: 1.1; }
-.hero-kpi-lbl { font-size: 11px; opacity: 0.84; font-weight: 600; }
+.hero-kpi-lbl { font-size: 11px; opacity: 0.86; font-weight: 600; }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 2px; }
 .hero-chip {
-  border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.12); color: #FFF;
+  border: 1px solid rgba(255,255,255,0.26); background: rgba(255,255,255,0.12); color: var(--bbs-on-accent);
   padding: 5px 11px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700;
   cursor: pointer; transition: background 0.12s, border-color 0.12s;
 }
-.hero-chip:hover { background: rgba(255,255,255,0.24); border-color: rgba(255,255,255,0.5); }
+.hero-chip:hover { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.48); }
 
 .quick-stack {
   grid-column: span 2;
@@ -423,27 +766,29 @@ table.tbl th { background: var(--bg2); font-weight: 700; color: var(--text-sec);
 /* Matrix & 20-X */
 .matrix-wrap { overflow: auto; flex: 1; min-height: 0; max-height: calc(100dvh - 220px); position: relative; border-radius: 0 0 var(--r-lg) var(--r-lg); }
 table.mx { border-collapse: separate; border-spacing: 0; font-size: 11.5px; width: max-content; min-width: 100%; }
-table.mx thead th { position: sticky; top: 0; z-index: 4; background: var(--bg2); border-bottom: 2px solid var(--border); }
-table.mx th, table.mx td { border-right: 1px solid rgba(128,136,160,0.16); border-bottom: 1px solid rgba(128,136,160,0.14); text-align: center; height: 40px; }
-table.mx tbody tr:hover td { background-color: var(--mx-row-hover, rgba(80, 72, 200, 0.06)); }
-table.mx tbody tr:hover td.mx-sticky { background-color: var(--surface-hi); }
-table.mx .mx-sticky { position: sticky; left: 0; z-index: 3; background: var(--surface); text-align: left; padding: 5px 10px; width: 245px; min-width: 245px; max-width: 245px; border-right: 2px solid var(--border); }
-table.mx th.mx-sticky { z-index: 5; background: var(--bg2); }
+table.mx thead th { position: sticky; top: 0; z-index: 4; background: var(--bbs-table-head); border-bottom: 2px solid var(--border); }
+table.mx th, table.mx td { border-right: 1px solid var(--bbs-table-grid); border-bottom: 1px solid var(--bbs-table-grid); text-align: center; height: 40px; }
+table.mx tbody tr:nth-child(even) td { background-color: var(--bbs-table-zebra); }
+table.mx tbody tr:nth-child(even) td.mx-sticky { background-color: var(--bbs-table-zebra); }
+table.mx tbody tr:hover td { background-color: var(--bbs-table-hover); }
+table.mx tbody tr:hover td.mx-sticky { background-color: var(--bbs-table-hover); }
+table.mx .mx-sticky { position: sticky; left: 0; z-index: 3; background: var(--surface); text-align: left; padding: 5px 10px; width: 245px; min-width: 245px; max-width: 245px; border-right: 2px solid var(--border); box-shadow: var(--bbs-sticky-shadow); }
+table.mx th.mx-sticky { z-index: 5; background: var(--bbs-table-head); }
 table.mx .mx-day { width: 34px; min-width: 34px; padding: 3px 2px; cursor: pointer; position: relative; font-weight: 700; transition: transform 0.1s; }
 table.mx.mx-compact .mx-day { width: 29px; min-width: 29px; padding: 2px 1px; font-size: 10.5px; }
-table.mx .mx-wknd { background-color: rgba(128,136,160,0.07); }
+table.mx .mx-wknd { background-color: var(--bbs-table-weekend); }
 table.mx .mx-today-hdr { background: var(--warn-bg) !important; color: var(--warn) !important; border-bottom-color: var(--warn) !important; }
 table.mx .mx-today-col {
-  background-color: var(--mx-today-bg, rgba(180, 83, 9, 0.07));
-  box-shadow: inset 1.5px 0 0 var(--mx-today-ring, rgba(180, 83, 9, 0.55)), inset -1.5px 0 0 var(--mx-today-ring, rgba(180, 83, 9, 0.55));
+  background-color: var(--mx-today-bg);
+  box-shadow: inset 1.5px 0 0 var(--mx-today-ring), inset -1.5px 0 0 var(--mx-today-ring);
 }
 .mx-pill {
   display: inline-flex; align-items: center; justify-content: center;
   width: 26px; height: 26px; border-radius: 7px; font-weight: 800; font-size: 11px;
-  transition: transform 0.1s, filter 0.1s;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 table.mx.mx-compact .mx-pill { width: 23px; height: 24px; border-radius: 6px; font-size: 9.5px; }
-table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12); }
+table.mx .mx-day:hover .mx-pill { transform: scale(1.08); box-shadow: inset 0 0 0 1px var(--bbs-border-strong); }
 .mx-dow { display: block; font-size: 9px; font-weight: 600; opacity: 0.68; line-height: 1; margin-top: 2px; }
 .mx-prog { height: 3px; border-radius: 99px; background: var(--bg2); overflow: hidden; margin-top: 4px; width: 100%; }
 .mx-prog > div { height: 100%; border-radius: 99px; }
@@ -465,7 +810,7 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
 }
 .x-rib-seg {
   display: flex; align-items: center; justify-content: center;
-  color: #FFF; font-size: 10px; font-weight: 800; padding: 0 3px;
+  color: var(--bbs-on-accent); font-size: 10px; font-weight: 800; padding: 0 3px;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
 .x-leg-pill {
@@ -526,202 +871,89 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.1); filter: brightness(1.12
   .dock-card { padding: 12px 14px; }
   .input, .select, .textarea { font-size: 16px; }
   .modal-backdrop { align-items: flex-end; padding: 0; }
-  .modal-box { border-radius: 20px 20px 0 0; max-height: 92vh; }
+  .modal-box { border-radius: 20px 20px 0 0; max-height: 92dvh; }
+  .btn { min-height: 42px; }
+  .btn-sm { min-height: 40px; }
   table.mx .mx-sticky { width: 148px; min-width: 148px; max-width: 148px; }
 }
 
 
-/* Birlik Belge Sistemi — Unified 4-Theme Suite Integration & Topbar Chrome */
-:root,
-[data-theme="light"] {
-  color-scheme: light;
-  --bg: #edf2f9;
-  --bg2: #e3eaf5;
-  --surface: #ffffff;
-  --surface-hi: #f5f8fd;
-  --topbar-bg: rgba(255, 255, 255, 0.9);
-  --border: #d5dfed;
-  --border-strong: #b8c7dd;
-  --grid-line: rgba(15, 23, 42, 0.045);
-  --glow-a: rgba(99, 102, 241, 0.11);
-  --glow-b: rgba(37, 99, 235, 0.09);
-  --text: #0f172a;
-  --text-sec: #334155;
-  --muted: #475569;
-  --primary: #4f46e5;
-  --primary-fg: #ffffff;
-  --primary-soft: #e0e7ff;
-  --hero-a: #4f46e5;
-  --hero-b: #3730a3;
-  --ok: #15803d;
-  --ok-bg: #dcfce7;
-  --warn: #b45309;
-  --warn-bg: #fef3c7;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --leave: #334155;
-  --leave-bg: #e2e8f0;
-  --shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.05);
-  --hero-shadow: 0 6px 18px rgba(79, 70, 229, 0.26);
-  --hero-shadow-hover: 0 10px 24px rgba(79, 70, 229, 0.34);
-  --mx-row-hover: rgba(79, 70, 229, 0.06);
-  --mx-today-bg: rgba(180, 83, 9, 0.07);
-  --mx-today-ring: rgba(180, 83, 9, 0.55);
-  --near20-border: rgba(185, 28, 28, 0.55);
-  --indiv-bar: #d97706;
-  --toast-bg: #0f172a;
-  --toast-fg: #f8fafc;
-  --toast-border: rgba(15, 23, 42, 0.16);
-  --toast-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+/* Birlik Belge Sistemi — Canonical --bbs-* Aliasing & Topbar Suite Chrome */
+:root {
+  --bg: var(--bbs-bg);
+  --bg2: var(--bbs-bg-subtle);
+  --surface: var(--bbs-surface);
+  --surface-hi: var(--bbs-surface-2);
+  --topbar-bg: var(--bbs-topbar);
+  --border: var(--bbs-border);
+  --border-strong: var(--bbs-border-strong);
+  --text: var(--bbs-text);
+  --text-sec: var(--bbs-text-secondary);
+  --muted: var(--bbs-text-muted);
+  --primary: var(--bbs-accent-text);
+  --primary-fg: var(--bbs-on-accent);
+  --primary-soft: var(--bbs-accent-soft);
+  --ok: var(--bbs-success);
+  --ok-bg: var(--bbs-success-soft);
+  --warn: var(--bbs-warning);
+  --warn-bg: var(--bbs-warning-soft);
+  --danger: var(--bbs-danger);
+  --danger-bg: var(--bbs-danger-soft);
+  --leave: var(--bbs-text-secondary);
+  --leave-bg: var(--bbs-surface-3);
+  --shadow: var(--bbs-shadow-sm);
+  --hero-shadow: var(--bbs-shadow-md);
+  --hero-shadow-hover: var(--bbs-shadow-lg);
+  --mx-row-hover: var(--bbs-table-hover);
+  --mx-today-bg: var(--bbs-warning-soft);
+  --mx-today-ring: var(--bbs-warning-border);
+  --near20-border: var(--bbs-danger-border);
+  --indiv-bar: var(--bbs-warning);
+  --toast-bg: var(--bbs-toast-bg);
+  --toast-fg: var(--bbs-toast-fg);
+  --toast-border: var(--bbs-toast-border);
+  --toast-shadow: var(--bbs-shadow-md);
+  --hero-a: #24488F;
+  --hero-b: #1A2948;
 }
 
 [data-theme="obsidian"],
 [data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #070b12;
-  --bg2: #0d1320;
-  --surface: #11192a;
-  --surface-hi: #182338;
-  --topbar-bg: rgba(12, 18, 30, 0.88);
-  --border: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(148, 163, 184, 0.3);
-  --grid-line: rgba(148, 163, 184, 0.06);
-  --glow-a: rgba(139, 92, 246, 0.17);
-  --glow-b: rgba(59, 130, 246, 0.14);
-  --text: #f8fafc;
-  --text-sec: #cbd5e1;
-  --muted: #8b9bb4;
-  --primary: #a78bfa;
-  --primary-fg: #1e1b4b;
-  --primary-soft: rgba(139, 92, 246, 0.18);
-  --hero-a: #4c1d95;
-  --hero-b: #1e293b;
-  --ok: #4ade80;
-  --ok-bg: rgba(22, 163, 74, 0.22);
-  --warn: #fcd34d;
-  --warn-bg: rgba(217, 119, 6, 0.22);
-  --danger: #fca5a5;
-  --danger-bg: rgba(220, 38, 38, 0.24);
-  --leave: #e2e8f0;
-  --leave-bg: rgba(100, 116, 139, 0.24);
-  --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65);
-  --hero-shadow: 0 8px 22px rgba(76, 29, 149, 0.42);
-  --hero-shadow-hover: 0 12px 28px rgba(76, 29, 149, 0.52);
-  --mx-row-hover: rgba(167, 139, 250, 0.09);
-  --mx-today-bg: rgba(252, 211, 77, 0.08);
-  --mx-today-ring: rgba(252, 211, 77, 0.52);
-  --near20-border: rgba(252, 165, 165, 0.55);
-  --indiv-bar: #f59e0b;
-  --toast-bg: #1e293b;
-  --toast-fg: #f8fafc;
-  --toast-border: rgba(148, 163, 184, 0.24);
-  --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --hero-a: #24488F;
+  --hero-b: #1A2948;
 }
 
 [data-theme="tactical"] {
-  color-scheme: dark;
-  --bg: #060e0e;
-  --bg2: #0c1818;
-  --surface: #0e1d1d;
-  --surface-hi: #142929;
-  --topbar-bg: rgba(10, 21, 21, 0.9);
-  --border: rgba(94, 234, 212, 0.16);
-  --border-strong: rgba(94, 234, 212, 0.3);
-  --grid-line: rgba(94, 234, 212, 0.055);
-  --glow-a: rgba(20, 184, 166, 0.18);
-  --glow-b: rgba(56, 189, 248, 0.12);
-  --text: #f0fdfa;
-  --text-sec: #ccfbf1;
-  --muted: #7fa6a3;
-  --primary: #2dd4bf;
-  --primary-fg: #042f2e;
-  --primary-soft: rgba(20, 184, 166, 0.18);
-  --hero-a: #115e59;
-  --hero-b: #0f2929;
-  --ok: #6ee7b7;
-  --ok-bg: rgba(16, 185, 129, 0.22);
-  --warn: #fcd34d;
-  --warn-bg: rgba(217, 119, 6, 0.22);
-  --danger: #fca5a5;
-  --danger-bg: rgba(220, 38, 38, 0.24);
-  --leave: #ccfbf1;
-  --leave-bg: rgba(45, 212, 191, 0.14);
-  --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.72);
-  --hero-shadow: 0 8px 22px rgba(17, 94, 89, 0.44);
-  --hero-shadow-hover: 0 12px 28px rgba(17, 94, 89, 0.56);
-  --mx-row-hover: rgba(45, 212, 191, 0.09);
-  --mx-today-bg: rgba(252, 211, 77, 0.08);
-  --mx-today-ring: rgba(252, 211, 77, 0.52);
-  --near20-border: rgba(252, 165, 165, 0.55);
-  --indiv-bar: #f59e0b;
-  --toast-bg: #132a2a;
-  --toast-fg: #f0fdfa;
-  --toast-border: rgba(94, 234, 212, 0.26);
-  --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+  --hero-a: #1D5E46;
+  --hero-b: #15352B;
+}
+
+[data-theme="light"] {
+  --hero-a: #2558B8;
+  --hero-b: #1B418A;
 }
 
 [data-theme="warm"] {
-  color-scheme: light;
-  --bg: #eae4d8;
-  --bg2: #e2dacb;
-  --surface: #fcfaf5;
-  --surface-hi: #f4efe4;
-  --topbar-bg: rgba(252, 250, 245, 0.92);
-  --border: rgba(41, 37, 36, 0.14);
-  --border-strong: rgba(41, 37, 36, 0.26);
-  --grid-line: rgba(41, 37, 36, 0.05);
-  --glow-a: rgba(15, 118, 110, 0.09);
-  --glow-b: rgba(79, 70, 229, 0.08);
-  --text: #1c1917;
-  --text-sec: #44403c;
-  --muted: #514d47;
-  --primary: #0f766e;
-  --primary-fg: #ffffff;
-  --primary-soft: #ccfbf1;
-  --hero-a: #0f766e;
-  --hero-b: #115e59;
-  --ok: #15803d;
-  --ok-bg: #dcfce7;
-  --warn: #b45309;
-  --warn-bg: #fef3c7;
-  --danger: #b91c1c;
-  --danger-bg: #fee2e2;
-  --leave: #44403c;
-  --leave-bg: #e7e5e4;
-  --shadow: 0 12px 28px -10px rgba(41, 37, 36, 0.12), 0 1px 2px rgba(41, 37, 36, 0.05);
-  --hero-shadow: 0 6px 18px rgba(15, 118, 110, 0.24);
-  --hero-shadow-hover: 0 10px 24px rgba(15, 118, 110, 0.32);
-  --mx-row-hover: rgba(15, 118, 110, 0.07);
-  --mx-today-bg: rgba(180, 83, 9, 0.09);
-  --mx-today-ring: rgba(180, 83, 9, 0.62);
-  --near20-border: rgba(185, 28, 28, 0.58);
-  --indiv-bar: #b45309;
-  --toast-bg: #292524;
-  --toast-fg: #fafaf9;
-  --toast-border: rgba(41, 37, 36, 0.22);
-  --toast-shadow: 0 8px 24px rgba(41, 37, 36, 0.26);
+  --hero-a: #7B4917;
+  --hero-b: #5B3611;
 }
 
 body {
-  background-color: var(--bg);
-  background-image:
-    radial-gradient(46rem 26rem at 15% 6%, var(--glow-a), transparent 72%),
-    radial-gradient(44rem 24rem at 85% 8%, var(--glow-b), transparent 72%),
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-color: var(--bbs-bg);
+  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, var(--bbs-ambient-glow), transparent 70%);
 }
 
 .topbar {
-  background: var(--topbar-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.22);
+  background: var(--bbs-topbar);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--bbs-shadow-sm);
 }
 
 .brand-emblem {
-  background: linear-gradient(145deg, var(--hero-a), var(--hero-b));
-  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent);
+  box-shadow: var(--bbs-shadow-sm);
 }
 
 .suite-nav {
@@ -783,7 +1015,7 @@ body {
 
 .suite-sw-btn.is-active {
   border-color: transparent;
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--primary);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--bbs-focus-ring);
 }
 
 .suite-theme-grid {
@@ -810,10 +1042,10 @@ body {
   transition: border-color 0.14s, background-color 0.14s;
 }
 
-.suite-theme-opt:hover { border-color: var(--primary); }
+.suite-theme-opt:hover { border-color: var(--bbs-accent-border); }
 .suite-theme-opt.is-active {
   background: var(--primary-soft);
-  border-color: var(--primary);
+  border-color: var(--bbs-accent-border);
   color: var(--primary);
 }
 
@@ -834,8 +1066,54 @@ body {
 
 @media (max-width: 640px) {
   .suite-nav { max-width: 100%; }
-  .suite-swatches { padding: 3px 5px; }
+  .suite-link {
+    min-height: 40px;
+    min-width: 38px;
+    padding: 6px 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #btn-top-backup {
+    min-height: 40px;
+    min-width: 38px;
+    padding: 6px 10px;
+  }
+  .suite-swatches { padding: 4px 7px; gap: 7px; }
+  .suite-sw-btn { width: 26px; height: 26px; }
   .suite-theme-grid { grid-template-columns: 1fr; }
+}
+
+/* Evrensel Ergonomi: Seçim, Odak Halkası, Kaydırma Çubuğu & Hareket Azaltma */
+::selection {
+  background: var(--bbs-selection-bg);
+  color: var(--bbs-selection-fg);
+}
+:focus-visible {
+  outline: 2px solid var(--bbs-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--bbs-focus-halo);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bbs-scrollbar-thumb) var(--bbs-scrollbar-track);
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--bbs-scrollbar-track); }
+::-webkit-scrollbar-thumb {
+  background: var(--bbs-scrollbar-thumb);
+  border-radius: 999px;
+  border: 2px solid var(--bbs-scrollbar-track);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--bbs-scrollbar-thumb-hover); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media print {
@@ -856,10 +1134,7 @@ body {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border-strong, var(--border));
-  box-shadow:
-    0 22px 48px -12px rgba(0, 0, 0, 0.34),
-    0 4px 14px -4px rgba(0, 0, 0, 0.14),
-    0 0 0 1px var(--border);
+  box-shadow: var(--bbs-shadow-lg), 0 0 0 1px var(--border);
   font-family: inherit;
   user-select: none;
   opacity: 0;
@@ -1019,11 +1294,11 @@ body {
 }
 
 .mdp-day.is-selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-fg, #ffffff);
+  background: var(--bbs-accent-solid);
+  border-color: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent);
   font-weight: 800;
-  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+  box-shadow: var(--bbs-shadow-sm);
 }
 
 .mdp-day.is-disabled {
@@ -1065,9 +1340,9 @@ body {
 }
 
 .mdp-cell-btn.is-selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-fg, #ffffff);
+  background: var(--bbs-accent-solid);
+  border-color: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent);
   font-weight: 700;
 }
 
@@ -1112,7 +1387,7 @@ body {
 
 .mdp-quick-btn.is-primary {
   background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  border-color: var(--bbs-accent-border);
   color: var(--primary);
 }
 
@@ -1184,10 +1459,10 @@ input[type="date"] {
           </a>
         </nav>
         <div class="suite-swatches" role="group" aria-label="Birlik Ortak Tema Seçimi">
-          <button type="button" class="suite-sw-btn" data-suite-sw="obsidian" title="Obsidyen Koyu" aria-label="Obsidyen Koyu" style="--sw:linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="tactical" title="Taktik Zümrüt" aria-label="Taktik Zümrüt" style="--sw:linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="light" title="Safir Açık" aria-label="Safir Açık" style="--sw:linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="warm" title="Sıcak Kağıt" aria-label="Sıcak Kağıt" style="--sw:linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="obsidian" title="Obsidyen Koyu" aria-label="Obsidyen Koyu" style="--sw:linear-gradient(135deg,#181D27 52%,#6C9BF5 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="tactical" title="Taktik Zümrüt" aria-label="Taktik Zümrüt" style="--sw:linear-gradient(135deg,#17221E 52%,#5CC09B 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="light" title="Safir Açık" aria-label="Safir Açık" style="--sw:linear-gradient(135deg,#EDF1F6 52%,#2558B8 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="warm" title="Sıcak Kağıt" aria-label="Sıcak Kağıt" style="--sw:linear-gradient(135deg,#EFEAE0 52%,#875119 52%)"></button>
         </div>
         <button class="btn btn-sm btn-warn" id="btn-top-backup">Yedek Al</button>
         <button class="btn btn-sm btn-icon" id="btn-top-settings" title="Ayarlar" aria-label="Ayarlar">
@@ -1219,11 +1494,11 @@ window.NizamI18n = (() => {
   ];
 
   const DUTY_TYPES = [
-    { key: 'HEYBET KOMUTANI', short: 'HEY', light: '#4F46E5', dark: '#6366F1', twoDay: false, op: true, adminOnly: true },
+    { key: 'HEYBET KOMUTANI', short: 'HEY', light: '#4F46E5', dark: '#818CF8', twoDay: false, op: true, adminOnly: true },
     { key: 'NÖB. SB.', short: 'N.SB', light: '#DC2626', dark: '#EF4444', twoDay: true, op: true, adminOnly: true },
     { key: 'MEBS NÖB.', short: 'MEB', light: '#DB2777', dark: '#EC4899', twoDay: true, op: true, adminOnly: true },
     { key: 'GARAJ NÖB.', short: 'GAR', light: '#EA580C', dark: '#F97316', twoDay: true, op: true, adminOnly: true },
-    { key: 'TTZA NÖB.', short: 'TTZ', light: '#BE123C', dark: '#E11D48', twoDay: true, op: true, adminOnly: true },
+    { key: 'TTZA NÖB.', short: 'TTZ', light: '#BE123C', dark: '#FB7185', twoDay: true, op: true, adminOnly: true },
     { key: 'KULE NÖB.', short: 'KUL', light: '#A21CAF', dark: '#C026D3', twoDay: false, op: true, adminOnly: true },
     { key: 'KAZANCI', short: 'KZN', light: '#92400E', dark: '#D97706', twoDay: true, op: true, adminOnly: true },
     { key: 'HEYBET', short: 'HEY', light: '#2563EB', dark: '#3B82F6', twoDay: false, op: true, adminOnly: false },
@@ -1232,7 +1507,7 @@ window.NizamI18n = (() => {
     { key: 'METİ', short: 'METİ', light: '#4D8A1E', dark: '#65B32E', twoDay: false, op: true, adminOnly: false },
     { key: 'GÖREVLİ', short: 'GÖR', light: '#059669', dark: '#10B981', twoDay: false, op: true, adminOnly: false },
     { key: 'NÖBETÇİ', short: 'Nbt', light: '#7C3AED', dark: '#8B5CF6', twoDay: false, op: true, adminOnly: false },
-    { key: 'DİĞER', short: 'DİĞ', light: '#475569', dark: '#64748B', twoDay: false, op: true, adminOnly: false },
+    { key: 'DİĞER', short: 'DİĞ', light: '#475569', dark: '#94A3B8', twoDay: false, op: true, adminOnly: false },
     { key: 'İZİNLİ', short: 'İzn', light: '#64748B', dark: '#94A3B8', twoDay: false, op: false, adminOnly: false },
     { key: 'İSTİRAHATLİ', short: 'İst', light: '#71717A', dark: '#A1A1AA', twoDay: false, op: false, adminOnly: false },
     { key: 'RAPORLU', short: 'Rpr', light: '#6B7280', dark: '#9CA3AF', twoDay: false, op: false, adminOnly: false },
@@ -1297,11 +1572,17 @@ window.NizamI18n = (() => {
     portalLegacyThemeKey: 'birlik_portal_theme_v2',
     legacyThemeKey: 'nizam_standalone_theme',
     themes: [
-      { id: 'obsidian', label: 'Obsidyen Koyu', mode: 'dark', sw: 'linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)' },
-      { id: 'tactical', label: 'Taktik Zümrüt', mode: 'dark', sw: 'linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)' },
-      { id: 'light', label: 'Safir Açık', mode: 'light', sw: 'linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)' },
-      { id: 'warm', label: 'Sıcak Kağıt', mode: 'light', sw: 'linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)' },
+      { id: 'obsidian', label: 'Obsidyen Koyu', mode: 'dark', sw: 'linear-gradient(135deg,#181D27 52%,#6C9BF5 52%)' },
+      { id: 'tactical', label: 'Taktik Zümrüt', mode: 'dark', sw: 'linear-gradient(135deg,#17221E 52%,#5CC09B 52%)' },
+      { id: 'light', label: 'Safir Açık', mode: 'light', sw: 'linear-gradient(135deg,#EDF1F6 52%,#2558B8 52%)' },
+      { id: 'warm', label: 'Sıcak Kağıt', mode: 'light', sw: 'linear-gradient(135deg,#EFEAE0 52%,#875119 52%)' },
     ],
+    themeColors: {
+      obsidian: '#11141B',
+      tactical: '#101715',
+      light: '#EDF1F6',
+      warm: '#EFEAE0',
+    },
     adminRoleLabel: 'Yönetici',
     backupFresh: 'Yedek Güncel',
     backupTake: 'Yedek Al',
@@ -1623,7 +1904,7 @@ window.NizamDomain = (() => {
 
   function getDutyColor(duty, isDark) {
     const u = normalizeTr(duty);
-    if (u.includes('heybet') && u.includes('komutan')) return isDark ? '#6366F1' : '#4F46E5';
+    if (u.includes('heybet') && u.includes('komutan')) return isDark ? '#818CF8' : '#4F46E5';
     if (u.includes('heybet') && u.includes('aksam')) return isDark ? '#60A5FA' : '#1D4ED8';
     for (const d of I18N.DUTY_TYPES) {
       if (normalizeTr(d.key) === u || (u.includes(normalizeTr(d.key)) && d.key.length >= 4)) {
@@ -1684,13 +1965,24 @@ window.NizamDomain = (() => {
     return 999;
   }
 
+  function getContrastInk(hex) {
+    const h = String(hex || '').trim().replace(/^#/, '');
+    const full = h.length === 3 ? h.replace(/(.)/g, '$1$1') : h.slice(0, 6);
+    if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#F8FAFC';
+    const lin = (c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    const lum = 0.2126 * lin(parseInt(full.slice(0, 2), 16))
+      + 0.7152 * lin(parseInt(full.slice(2, 4), 16))
+      + 0.0722 * lin(parseInt(full.slice(4, 6), 16));
+    return lum > 0.19 ? '#11161D' : '#F8FAFC';
+  }
+
   return {
     RULES,
     normalizeTr, upperTr, normKey, normalizeRank, getRankWeight, getRankBucket,
     isValidIsoDate, isValidYm, safeIsoDate, safeYm, shiftYm, dowIndex,
     fmtDateTr, todayIso, sanitizeFilename, excelSafeCell, esc,
     isOperationalDuty, isTwoDayDuty, addDays, coveredDates,
-    getDutyColor, getDutyShort, getDutyGroupCode, getDutyCategoryOrder, getNobetHeyetiDutyOrder,
+    getDutyColor, getContrastInk, getDutyShort, getDutyGroupCode, getDutyCategoryOrder, getNobetHeyetiDutyOrder,
   };
 })();
 
@@ -2891,11 +3183,20 @@ window.NizamStore = (() => {
   function applyDomSuiteTheme(suiteId) {
     if (typeof document === 'undefined') return;
     document.documentElement?.setAttribute?.('data-theme', suiteId);
+    const tc = I18N.SUITE?.themeColors?.[suiteId];
+    if (tc && typeof document.querySelector === 'function') {
+      const mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', tc);
+    }
     if (typeof document.querySelectorAll === 'function') {
       document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
         const active = btn.getAttribute('data-suite-sw') === suiteId;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-st-suite]').forEach((btn) => {
+        const active = btn.getAttribute('data-st-suite') === suiteId;
+        btn.classList.toggle('is-active', active);
       });
     }
   }
@@ -3526,29 +3827,276 @@ window.NizamRoster = (() => {
 })();
 
 
+/* === roster_metrics.js === */
+// Nizam Standalone v2 — Mobile-Parity Roster Metrics & Excel Pagination Planner
+// Ported from excel_xlsx_support.dart & excel_xlsx_pagination.dart
+(() => {
+  const ROS = window.NizamRoster;
+
+  const PRINTABLE_HEIGHT = 772.0; // A4 portrait ~791.5pt with 0.35in margins minus hardware safety
+  const NORMAL_PRINT_SCALE = 90;
+  const MINIMUM_PRINT_SCALE = 84;
+  const SINGLE_PAGE_MIN_SCALE = 75;
+  const ROSTER_HEADER_HEIGHT = 24.0;
+  const TITLE_AVAILABLE_WIDTH = 553.0; // 760px at 96dpi less side margins
+  const COL_W_BIRLIGI_PT = 114.0;
+  const COL_W_RUTBE_PT = 90.0;
+  const COL_W_ADSOYAD_PT = 153.0;
+  const COL_W_DIGER_PT = 126.0;
+
+  function printedRowHeight(height) {
+    return Math.ceil(height / 0.75) * 0.75;
+  }
+
+  function titleGlyphWidth(c) {
+    if ('ilI.,:;!| '.includes(c)) return 3.7;
+    if ('MW@%ĞÖÜ'.includes(c)) return 12.6;
+    if (c.toUpperCase() === c && c.toLowerCase() !== c) return 9.5;
+    return 7.3;
+  }
+
+  function estimateTitleRowHeight(title) {
+    const str = String(title ?? '');
+    let lines = 0;
+    for (const paragraph of str.split('\n')) {
+      lines++;
+      let used = 0;
+      for (const word of paragraph.split(/\s+/)) {
+        if (!word) continue;
+        let width = 0;
+        for (const ch of word) width += titleGlyphWidth(ch);
+        if (used > 0 && used + 3.7 + width > TITLE_AVAILABLE_WIDTH) {
+          lines++;
+          used = 0;
+        }
+        if (width > TITLE_AVAILABLE_WIDTH) {
+          lines += Math.ceil(width / TITLE_AVAILABLE_WIDTH) - 1;
+          used = width % TITLE_AVAILABLE_WIDTH;
+        } else {
+          used += (used === 0 ? 0 : 3.7) + width;
+        }
+      }
+    }
+    const height = Math.max(1, lines) * 18.0 + 16.0;
+    return height < 32 ? 32 : height;
+  }
+
+  function bodyGlyphWidth(c) {
+    if ('ilI.,:;!| '.includes(c)) return 2.6;
+    if ('MW@%ĞÖÜ'.includes(c)) return 9.0;
+    if (c.toUpperCase() === c && c.toLowerCase() !== c) return 6.8;
+    return 5.2;
+  }
+
+  function estimateTextLines(text, widthPt, fontRatio = 1) {
+    const str = String(text ?? '');
+    const space = 2.6 * fontRatio;
+    let count = 0;
+    for (const paragraph of str.split(/\r\n?|\n/)) {
+      let used = 0;
+      count++;
+      for (const word of paragraph.split(' ')) {
+        let wordWidth = 0;
+        for (const ch of word) wordWidth += bodyGlyphWidth(ch);
+        wordWidth *= fontRatio;
+        if (used > 0 && used + space + wordWidth > widthPt) {
+          count++;
+          used = 0;
+        }
+        if (wordWidth > widthPt) {
+          const extra = Math.ceil(wordWidth / widthPt) - 1;
+          count += extra;
+          used = wordWidth - extra * widthPt;
+        } else {
+          used += (used === 0 ? 0 : space) + wordWidth;
+        }
+      }
+    }
+    return Math.max(1, count);
+  }
+
+  function baseExcelRowHeight(row) {
+    const longest = Math.max(
+      String(row?.adSoyad ?? '').length,
+      String(row?.diger ?? '').length,
+      String(row?.rutbe ?? '').length
+    );
+    return longest > 32 ? 32 : 20;
+  }
+
+  function estimateRosterRowHeight(row, { compact = false, signed = false, includeBirligi = true, includeDiger = true } = {}) {
+    const fontRatio = signed ? 1.0 : 1.1;
+    const candidates = [
+      estimateTextLines(row?.rutbe || '', COL_W_RUTBE_PT, fontRatio),
+      estimateTextLines(row?.adSoyad || '', COL_W_ADSOYAD_PT, fontRatio),
+    ];
+    if (includeBirligi) candidates.push(estimateTextLines(row?.birligi || '', COL_W_BIRLIGI_PT, fontRatio));
+    if (includeDiger) candidates.push(estimateTextLines(row?.diger || '', COL_W_DIGER_PT, fontRatio));
+    const maxLines = Math.max(...candidates);
+    const wrapped = signed ? maxLines * 12.0 + 2.0 : maxLines * 13.2 + 1.0;
+    return compact ? wrapped : Math.max(baseExcelRowHeight(row), wrapped);
+  }
+
+  function ensureMergedGroupHeights(heights, startIdx, endIdx, text, widthPt, signed = false) {
+    if (endIdx <= startIdx || !String(text ?? '').trim()) return;
+    const fontRatio = signed ? 1.0 : 1.1;
+    const lines = estimateTextLines(text, widthPt, fontRatio);
+    const needed = signed ? lines * 12.0 + 2.0 : lines * 13.2 + 1.0;
+    let current = 0;
+    for (let i = startIdx; i <= endIdx; i++) current += heights[i];
+    if (current >= needed) return;
+    const extra = (needed - current) / (endIdx - startIdx + 1);
+    for (let i = startIdx; i <= endIdx; i++) heights[i] += extra;
+  }
+
+  function needsCompactExcelRows(rows, titleHeight, sectionHeight = 0) {
+    let height = printedRowHeight(titleHeight) + printedRowHeight(ROSTER_HEADER_HEIGHT) + sectionHeight;
+    const onePage = PRINTABLE_HEIGHT * 100 / NORMAL_PRINT_SCALE;
+    for (let i = 0; i < rows.length; i++) {
+      height += printedRowHeight(estimateRosterRowHeight(rows[i], { compact: false }));
+      if (height > onePage) return true;
+    }
+    return height > onePage;
+  }
+
+  function fillExcelPages(cuts, heights, insideMerge, available) {
+    const last = cuts.length - 1;
+    const furthest = new Array(cuts.length).fill(last);
+    const remainingPages = new Array(cuts.length).fill(0);
+    let end = last;
+    for (let start = last - 1; start >= 0; start--) {
+      while (end > start + 1 && heights[cuts[end]] - heights[cuts[start]] > available) {
+        end--;
+      }
+      furthest[start] = end;
+      remainingPages[start] = remainingPages[end] + 1;
+    }
+    const breaks = [];
+    let start = 0;
+    while (furthest[start] < last) {
+      const limit = furthest[start];
+      let cut = limit;
+      for (let cand = limit; cand > start; cand--) {
+        if (heights[cuts[limit]] - heights[cuts[cand]] > 42) break;
+        if (remainingPages[cand] === remainingPages[limit] && !insideMerge.has(cuts[cand])) {
+          cut = cand;
+          break;
+        }
+      }
+      breaks.push(cuts[cut]);
+      start = cut;
+    }
+    return breaks;
+  }
+
+  function planExcelPrint(rowHeights, headerHeight, insideMerge = new Set(), { fixedScale = true, lastBreakRow = null } = {}) {
+    if (!fixedScale || !Array.isArray(rowHeights) || rowHeights.length === 0) {
+      return { scale: null, breaks: [] };
+    }
+    const n = rowHeights.length;
+    const prefix = new Array(n + 1).fill(0);
+    for (let i = 0; i < n; i++) {
+      prefix[i + 1] = prefix[i] + printedRowHeight(rowHeights[i]);
+    }
+    const totalHeight = prefix[n];
+    const capacity = (scale) => PRINTABLE_HEIGHT * 100 / scale - headerHeight;
+    if (totalHeight <= capacity(SINGLE_PAGE_MIN_SCALE)) {
+      return { scale: null, breaks: [] };
+    }
+
+    const maxBreak = lastBreakRow !== null ? Math.min(n - 1, lastBreakRow) : n - 1;
+    const candidates = [];
+    for (let r = 1; r <= maxBreak; r++) candidates.push(r);
+    if (!candidates.length) return { scale: NORMAL_PRINT_SCALE, breaks: [] };
+
+    let bestTwoPages = null;
+    for (let scale = NORMAL_PRINT_SCALE; scale >= MINIMUM_PRINT_SCALE; scale--) {
+      const available = capacity(scale);
+      if (totalHeight > 2 * available) continue;
+      let bestFill = null;
+      let boundaryFill = null;
+      let bestFirst = -1;
+      let boundaryFirst = -1;
+      for (const r of candidates) {
+        const firstPage = prefix[r];
+        const lastPage = totalHeight - firstPage;
+        if (Math.max(firstPage, lastPage) > available) continue;
+        if (firstPage > bestFirst) {
+          bestFirst = firstPage;
+          bestFill = r;
+        }
+        if (!insideMerge.has(r) && firstPage > boundaryFirst) {
+          boundaryFirst = firstPage;
+          boundaryFill = r;
+        }
+      }
+      if (boundaryFill !== null && boundaryFirst >= available * 0.85) {
+        return { scale, breaks: [boundaryFill] };
+      }
+      if (bestFill !== null && bestTwoPages === null) {
+        bestTwoPages = { scale, breaks: [bestFill] };
+      }
+    }
+    if (bestTwoPages !== null) return bestTwoPages;
+
+    const cuts = [0, ...candidates, n];
+    return {
+      scale: NORMAL_PRINT_SCALE,
+      breaks: fillExcelPages(cuts, prefix, insideMerge, capacity(NORMAL_PRINT_SCALE)),
+    };
+  }
+
+  Object.assign(ROS, {
+    ROSTER_METRICS: {
+      PRINTABLE_HEIGHT,
+      NORMAL_PRINT_SCALE,
+      MINIMUM_PRINT_SCALE,
+      SINGLE_PAGE_MIN_SCALE,
+      ROSTER_HEADER_HEIGHT,
+      COL_W_BIRLIGI_PT,
+      COL_W_RUTBE_PT,
+      COL_W_ADSOYAD_PT,
+      COL_W_DIGER_PT,
+    },
+    printedRowHeight,
+    estimateTitleRowHeight,
+    estimateTextLines,
+    estimateRosterRowHeight,
+    ensureMergedGroupHeights,
+    needsCompactExcelRows,
+    planExcelPrint,
+  });
+})();
+
+
 /* === roster_print.js === */
-// Nizam Standalone v2 — Roster A4 Print Engine (Native thead Flow + DOM-Measured Vertical-Block Pagination)
+// Nizam Standalone v2 — Roster A4 Print Engine (Universal DOM-Measured Pagination, Tail Balance, Footer)
+// Ported from pdf_roster_pagination.dart, pdf_roster_document.dart & pdf_roster_styles.dart
 (() => {
   const ROS = window.NizamRoster;
   const DOM = window.NizamDomain;
 
+  const MIN_TAIL_ROWS = 5;
+
   const PRINT_CSS = `<style>
     #print-host .rp-doc,#print-host .rp-page,.rp-probe .rp-doc,.rp-probe .rp-page{font-family:Roboto,Arial,sans-serif;color:#000;box-sizing:border-box;}
+    #print-host .rp-page{min-height:279mm;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;}
+    #print-host .rp-page-body{flex:1 1 auto;}
     #print-host .rp-break,.rp-probe .rp-break{page-break-after:always;break-after:page;}
-    #print-host .rp-title,.rp-probe .rp-title{background:#E0E0E0;border:0.8px solid #333;padding:3.5px 8px;text-align:center;font-weight:700;font-size:9.8pt;margin-bottom:3px;}
-    #print-host .rp-tbl,.rp-probe .rp-tbl{width:100%;border-collapse:collapse;font-size:8.4pt;border:0.6px solid #333;}
+    #print-host .rp-title,.rp-probe .rp-title{background:#E0E0E0;border:0.6pt solid #424242;padding:5pt 6pt;text-align:center;font-weight:700;font-size:11pt;line-height:1.2;margin-bottom:5pt;}
+    #print-host .rp-tbl,.rp-probe .rp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;border:0.5pt solid #424242;}
     #print-host .rp-tbl thead,.rp-probe .rp-tbl thead{display:table-header-group;}
     #print-host .rp-tbl tbody tr,.rp-probe .rp-tbl tbody tr{break-inside:avoid;page-break-inside:avoid;}
-    #print-host .rp-tbl th.rp-tcell,.rp-probe .rp-tbl th.rp-tcell{background:#E0E0E0;border:0.8px solid #333;padding:3.5px 8px;text-align:center;font-weight:700;font-size:9.8pt;}
-    #print-host .rp-tbl tr.rp-hrow th,.rp-probe .rp-tbl tr.rp-hrow th{background:#D9D9D9;font-weight:700;font-size:8.6pt;border:0.6px solid #333;padding:2px 4px;text-align:center;}
-    #print-host .rp-tbl td,.rp-probe .rp-tbl td{border:0.6px solid #333;padding:1.2px 4px;vertical-align:middle;line-height:1.18;}
-    #print-host .rp-tbl.rp-compact,.rp-probe .rp-tbl.rp-compact{font-size:7.8pt;}
-    #print-host .rp-tbl.rp-compact tr.rp-hrow th,.rp-probe .rp-tbl.rp-compact tr.rp-hrow th{font-size:8pt;padding:1.5px 3.5px;}
-    #print-host .rp-tbl.rp-compact td,.rp-probe .rp-tbl.rp-compact td{padding:0.8px 3.5px;line-height:1.12;}
+    #print-host .rp-tbl tr.rp-hrow th,.rp-probe .rp-tbl tr.rp-hrow th{background:#D9D9D9;font-weight:700;font-size:9pt;border:0.5pt solid #424242;padding:3pt;text-align:center;}
+    #print-host .rp-tbl td,.rp-probe .rp-tbl td{border-left:0.5pt solid #424242;border-right:0.5pt solid #424242;border-bottom:0.5pt solid #424242;padding:1.8pt 3pt;vertical-align:middle;line-height:1.18;word-wrap:break-word;overflow-wrap:break-word;}
+    #print-host .rp-tbl.rp-compact,.rp-probe .rp-tbl.rp-compact{font-size:8.2pt;}
+    #print-host .rp-tbl.rp-compact tr.rp-hrow th,.rp-probe .rp-tbl.rp-compact tr.rp-hrow th{font-size:8.6pt;padding:2pt 3pt;}
+    #print-host .rp-tbl.rp-compact td,.rp-probe .rp-tbl.rp-compact td{padding:0.6pt 3pt;line-height:1.13;}
     #print-host .rp-closing,.rp-probe .rp-closing{break-inside:avoid;page-break-inside:avoid;break-before:avoid;page-break-before:avoid;}
+    #print-host .rp-footer,.rp-probe .rp-footer{display:flex;justify-content:space-between;align-items:center;padding-top:4pt;font-size:7.5pt;color:#616161;}
   </style>`;
 
-  function buildTableHtml(rows, { title, style, mergeGroups, compact, titleInThead = false }) {
+  function buildTableHtml(rows, { style, mergeGroups, compact }) {
     const unitBlocks = ROS.computeBlocks(rows, ROS.sameUnit);
     const dutyBlocks = ROS.computeBlocks(rows, ROS.sameDuty);
 
@@ -3560,38 +4108,33 @@ window.NizamRoster = (() => {
       const mUnit = mergeGroups ? uBlk : null;
       const mDuty = mergeGroups && ROS.isSpecialDuty(r) ? dBlk : null;
       const band = style === 'headerBand' && i === uBlk.first;
-      const rowBg = band ? 'background:#E0E0E0;' : 'background:#FFFFFF;';
+      const rowBg = band ? 'background:#EEEEEE;' : 'background:#FFFFFF;';
 
       const uMid = mUnit ? Math.floor((mUnit.first + mUnit.last) / 2) : i;
       const dMid = mDuty ? Math.floor((mDuty.first + mDuty.last) / 2) : i;
+      const rawDetail = (r.diger || '').trim();
+      const detailText = (!rawDetail && !compact) ? '-' : (r.diger || '');
       const uText = (!mUnit || i === uMid) ? DOM.esc(r.birligi) : '';
-      const dText = (!mDuty || i === dMid) ? DOM.esc(r.diger || '') : '';
+      const dText = (!mDuty || i === dMid) ? DOM.esc(detailText) : '';
 
       const uBdr = (mUnit && i < mUnit.last) ? 'border-bottom:none;' : '';
-      const uTop = (mUnit && i > mUnit.first) ? 'border-top:none;' : '';
       const dBdr = (mDuty && i < mDuty.last) ? 'border-bottom:none;' : '';
-      const dTop = (mDuty && i > mDuty.first) ? 'border-top:none;' : '';
 
       const uBold = style !== 'smartPageChunk' ? 'font-weight:700;' : '';
-      const dAlign = (!ROS.isSpecialDuty(r) && (r.diger || '').trim()) ? 'text-align:left;' : 'text-align:center;';
+      const dAlign = (!ROS.isSpecialDuty(r) && rawDetail) ? 'text-align:left;' : 'text-align:center;';
       const dBold = ROS.isSpecialDuty(r) ? 'font-weight:700;' : '';
 
       bodyHtml += `<tr style="${rowBg}">
         <td style="text-align:center;">${r.sNu}</td>
-        <td style="text-align:center;${uBold}${uBdr}${uTop}">${uText}</td>
+        <td style="text-align:center;${uBold}${uBdr}">${uText}</td>
         <td style="text-align:center;">${DOM.esc(r.rutbe)}</td>
         <td style="text-align:left;font-weight:700;">${DOM.esc(r.adSoyad)}</td>
-        <td style="${dAlign}${dBold}${dBdr}${dTop}">${dText}</td>
+        <td style="${dAlign}${dBold}${dBdr}">${dText}</td>
       </tr>`;
     }
 
-    const titleRow = titleInThead
-      ? `<tr class="rp-trow"><th colspan="5" class="rp-tcell">${DOM.esc(title)}</th></tr>`
-      : '';
-
-    return `<table class="rp-tbl ${compact ? 'rp-compact' : ''}">
+    return `<table class="rp-tbl${compact ? ' rp-compact' : ''}">
       <thead>
-        ${titleRow}
         <tr class="rp-hrow">
           <th style="width:7%;">S. NU</th>
           <th style="width:20%;">BİRLİĞİ</th>
@@ -3606,10 +4149,10 @@ window.NizamRoster = (() => {
 
   function buildClosingHtml({ rows, signers, includeSignatures, includeSummaryInPrint }) {
     if (includeSignatures && signers && signers.length >= 2) {
-      return `<div class="rp-closing" style="display:flex;justify-content:space-between;margin-top:12px;">
-        ${signers.map((s) => `<div style="width:42%;text-align:center;font-size:8.6pt;line-height:1.25;">
+      return `<div class="rp-closing" style="display:flex;justify-content:space-between;margin-top:10pt;">
+        ${signers.map((s) => `<div style="width:175pt;text-align:center;font-size:9pt;line-height:1.25;">
           <div style="font-weight:700;">${DOM.esc(s.title)}</div>
-          <div style="height:20px;"></div>
+          <div style="height:22pt;"></div>
           <div style="font-weight:700;">${DOM.esc(s.name)}</div>
           <div>${DOM.esc(s.rank)}</div>
           <div>${DOM.esc(s.role)}</div>
@@ -3623,12 +4166,12 @@ window.NizamRoster = (() => {
         { label: 'GÜLÜŞKÜR', lines: ROS.formatBucketLines(sum.guluskur) },
         { label: 'Diğer Tüm Personel', lines: ROS.formatBucketLines(sum.diger) },
       ];
-      return `<div class="rp-closing" style="margin-top:6px;">
-        <div style="font-size:8.5pt;font-weight:700;margin-bottom:3px;">Rütbe İcmali</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          ${boxes.map((b) => `<div style="border:0.8px solid #333;font-size:7.8pt;">
-            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:2px 4px;border-bottom:0.8px solid #333;">${b.label}</div>
-            <div style="padding:3px 5px;line-height:1.25;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:2px;' : ''}">${l}</div>`).join('')}</div>
+      return `<div class="rp-closing" style="margin-top:6pt;">
+        <div style="font-size:9pt;font-weight:700;margin-bottom:3pt;">Rütbe İcmali</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6pt;">
+          ${boxes.map((b) => `<div style="border:0.8pt solid #000;font-size:8.5pt;">
+            <div style="background:#D9D9D9;font-weight:700;text-align:center;padding:4pt 5pt;border-bottom:0.8pt solid #000;">${DOM.esc(b.label)}</div>
+            <div style="padding:5pt 6pt;line-height:1.28;">${b.lines.map((l, idx) => `<div style="${idx === b.lines.length - 1 ? 'font-weight:700;margin-top:3pt;' : ''}">${DOM.esc(l)}</div>`).join('')}</div>
           </div>`).join('')}
         </div>
       </div>`;
@@ -3636,68 +4179,113 @@ window.NizamRoster = (() => {
     return '';
   }
 
-  function measureVerticalBlockPages(rows, { title, style, compact, closingHtml }) {
+  function buildFooterHtml(pageNum, totalPages, dateStr, signed) {
+    const leftText = signed ? '' : 'Nizam Personel Sistemi';
+    const rightText = dateStr ? `Sayfa ${pageNum} / ${totalPages} · ${DOM.esc(dateStr)}` : `Sayfa ${pageNum} / ${totalPages}`;
+    return `<div class="rp-footer"><span>${leftText}</span><span>${rightText}</span></div>`;
+  }
+
+  function measureRosterPages(rows, { title, style, mergeGroups, compact, closingHtml, includeSignatures }) {
     if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') {
       return null;
     }
+    if (!rows.length) return [[]];
+
     const probe = document.createElement('div');
     probe.className = 'rp-probe';
-    probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:198mm;visibility:hidden;pointer-events:none;';
+    probe.style.cssText = 'position:fixed;left:-10000px;top:0;width:195.2mm;visibility:hidden;pointer-events:none;';
     probe.innerHTML = `${PRINT_CSS}
-      <div id="rp-a4-ref" style="height:281mm;"></div>
+      <div id="rp-a4-ref" style="height:280mm;"></div>
       <div class="rp-page" id="rp-m-wrap">
         <div class="rp-title">${DOM.esc(title)}</div>
-        ${buildTableHtml(rows, { title, style, mergeGroups: false, compact, titleInThead: false })}
+        ${buildTableHtml(rows, { style, mergeGroups: false, compact })}
         ${closingHtml}
+        ${buildFooterHtml(99, 99, '30.12.2026', includeSignatures)}
       </div>`;
     document.body.appendChild(probe);
     try {
       const a4Px = probe.querySelector('#rp-a4-ref').getBoundingClientRect().height;
       if (!a4Px || a4Px < 200) return null;
-      const titleH = probe.querySelector('.rp-title').getBoundingClientRect().height + 4;
+      const titleH = probe.querySelector('.rp-title').getBoundingClientRect().height + 7;
       const theadH = probe.querySelector('thead').getBoundingClientRect().height;
+      const footerH = probe.querySelector('.rp-footer').getBoundingClientRect().height + 6;
       const closingEl = probe.querySelector('.rp-closing');
-      const closingH = closingEl ? (closingEl.getBoundingClientRect().height + 10) : 0;
-      const trNodes = probe.querySelectorAll('tbody tr');
-      const rowHeights = Array.from(trNodes, (tr) => tr.getBoundingClientRect().height);
-      const bodyBudget = a4Px - titleH - theadH - 2;
+      const closingH = closingEl ? (closingEl.getBoundingClientRect().height + 12) : 0;
+      const rowHeights = Array.from(probe.querySelectorAll('tbody tr'), (tr) => tr.getBoundingClientRect().height);
+      const bodyBudget = a4Px - titleH - theadH - footerH - 2;
+
+      const sumRange = (s, e) => {
+        let total = 0;
+        for (let k = s; k < e; k++) total += rowHeights[k];
+        return total;
+      };
 
       const unitBlocks = ROS.computeBlocks(rows, ROS.sameUnit);
       const dutyBlocks = ROS.computeBlocks(rows, ROS.sameDuty);
       const insideMerge = new Set();
-      for (let i = 1; i < rows.length; i++) {
-        if (unitBlocks[i].first < i || (ROS.isSpecialDuty(rows[i]) && dutyBlocks[i].first < i)) insideMerge.add(i);
+      if (mergeGroups) {
+        for (let i = 1; i < rows.length; i++) {
+          if (unitBlocks[i].first < i || (ROS.isSpecialDuty(rows[i]) && dutyBlocks[i].first < i)) {
+            insideMerge.add(i);
+          }
+        }
+      }
+
+      // Keep at least 2 rows with signatures, or 1 row with summary (matching pdf_roster_pagination.dart)
+      let closingRows = (includeSignatures && rows.length > 1) ? 2 : (closingH > 0 ? 1 : 0);
+      while (closingRows > 0 && sumRange(rows.length - closingRows, rows.length) + closingH > bodyBudget) {
+        closingRows--;
       }
 
       const pages = [];
       let start = 0;
       while (start < rows.length) {
-        let sum = 0;
+        const rem = rows.length - start;
+        if (sumRange(start, rows.length) + closingH <= bodyBudget) {
+          pages.push(rows.slice(start));
+          return pages;
+        }
+        const stop = Math.max(start + 1, rows.length - closingRows);
         let end = start;
-        while (end < rows.length && sum + rowHeights[end] <= bodyBudget) {
-          sum += rowHeights[end];
+        let acc = 0;
+        while (end < stop && acc + rowHeights[end] <= bodyBudget) {
+          acc += rowHeights[end];
           end++;
         }
-        if (end === start) end = start + 1;
-        if (end === rows.length) {
-          if (sum + closingH <= bodyBudget || rows.length - start <= 2) {
-            pages.push(rows.slice(start, end));
-            break;
-          }
-          let pull = end - 1;
-          while (pull > start + 1 && rowHeights.slice(pull).reduce((a, b) => a + b, 0) + closingH <= bodyBudget) {
-            if (end - pull >= 3) break;
-            pull--;
-          }
-          end = Math.max(start + 1, pull);
-        } else {
-          for (let cand = end; cand >= Math.max(start + 10, end - 4); cand--) {
+        if (end === start) end = Math.min(stop, start + 1);
+
+        // Pull back slightly to avoid splitting merged blocks
+        if (mergeGroups && end < stop) {
+          for (let cand = end; cand >= Math.max(start + 8, end - 5); cand--) {
             if (!insideMerge.has(cand)) { end = cand; break; }
           }
         }
+
+        // Rebalance tail when fewer than MIN_TAIL_ROWS would remain on the final page
+        if (closingRows > 0 && rows.length - end < MIN_TAIL_ROWS) {
+          let balanced = false;
+          for (let split = start + Math.floor(rem / 2); split < end; split++) {
+            if (mergeGroups && insideMerge.has(split)) continue;
+            if (sumRange(start, split) <= bodyBudget && sumRange(split, rows.length) + closingH <= bodyBudget) {
+              pages.push(rows.slice(start, split));
+              pages.push(rows.slice(split));
+              return pages;
+            }
+          }
+          if (!balanced && start + Math.floor(rem / 2) > start) {
+            const split = start + Math.floor(rem / 2);
+            if (sumRange(start, split) <= bodyBudget && sumRange(split, rows.length) + closingH <= bodyBudget) {
+              pages.push(rows.slice(start, split));
+              pages.push(rows.slice(split));
+              return pages;
+            }
+          }
+        }
+
         pages.push(rows.slice(start, end));
         start = end;
       }
+      if (!pages.length) pages.push([]);
       return pages;
     } finally {
       probe.remove();
@@ -3707,7 +4295,7 @@ window.NizamRoster = (() => {
   function buildRosterPagesHtml(opts, isLastItem = true) {
     const prefs = ROS.getPrintPrefs();
     const {
-      title, rows, signers,
+      title, rows = [], signers, dateIso = '',
       style = prefs.style,
       includeSignatures = false,
       includeSummaryInPrint = prefs.includeSummaryInPrint,
@@ -3716,30 +4304,24 @@ window.NizamRoster = (() => {
 
     const mergeGroups = !includeSignatures && style === 'verticalBlock';
     const closingHtml = buildClosingHtml({ rows, signers, includeSignatures, includeSummaryInPrint });
+    const closingRes = includeSignatures ? 8 : (includeSummaryInPrint ? 9 : 0);
+    const compact = fitSinglePage ? (rows.length > 52 - closingRes) : (rows.length > 60 - closingRes);
+    const dateStr = dateIso ? DOM.fmtDateTr(dateIso) : '';
 
-    if (!mergeGroups) {
-      const closingRes = includeSignatures ? 8 : (includeSummaryInPrint ? 9 : 0);
-      const compact = fitSinglePage
-        ? (rows.length > 56 - closingRes)
-        : (rows.length > 62 - closingRes);
-      return `<div class="rp-doc${isLastItem ? '' : ' rp-break'}">
-        ${buildTableHtml(rows, { title, style, mergeGroups: false, compact, titleInThead: true })}
-        ${closingHtml}
-      </div>`;
-    }
-
-    const compact = fitSinglePage ? rows.length > 56 : rows.length > 62;
-    const measuredPages = measureVerticalBlockPages(rows, { title, style, compact, closingHtml });
-    const pages = measuredPages || ROS.paginateRows(rows, { includeSignatures, includeSummaryInPrint, fitSinglePage, forExcel: false }).pages;
+    const measured = measureRosterPages(rows, { title, style, mergeGroups, compact, closingHtml, includeSignatures });
+    const pages = measured || ROS.paginateRows(rows, { includeSignatures, includeSummaryInPrint, fitSinglePage, forExcel: false }).pages;
     const totalPages = pages.length;
 
     return pages.map((pageRows, pIdx) => {
-      const isVeryLast = isLastItem && pIdx === totalPages - 1;
       const isLastOfDoc = pIdx === totalPages - 1;
+      const isVeryLast = isLastItem && isLastOfDoc;
       return `<div class="rp-page${isVeryLast ? '' : ' rp-break'}">
-        <div class="rp-title">${DOM.esc(title)}</div>
-        ${buildTableHtml(pageRows, { title, style, mergeGroups: true, compact, titleInThead: false })}
-        ${isLastOfDoc ? closingHtml : ''}
+        <div class="rp-page-body">
+          <div class="rp-title">${DOM.esc(title)}</div>
+          ${buildTableHtml(pageRows, { style, mergeGroups, compact })}
+          ${isLastOfDoc ? closingHtml : ''}
+        </div>
+        ${buildFooterHtml(pIdx + 1, totalPages, dateStr, includeSignatures)}
       </div>`;
     }).join('');
   }
@@ -3765,8 +4347,8 @@ window.NizamRoster = (() => {
     host.innerHTML = '';
     const seq = ++printSeq;
     const pageRule = landscape
-      ? '<style>@page{size:A4 landscape;margin:5mm 6mm;}</style>'
-      : '<style>@page{size:A4 portrait;margin:5mm 6mm;}</style>';
+      ? '<style>@page{size:A4 landscape;margin:7.8mm;}</style>'
+      : '<style>@page{size:A4 portrait;margin:8.5mm 7.4mm;}</style>';
     host.innerHTML = pageRule + html;
     const cleanup = () => {
       if (printSeq === seq && host) host.innerHTML = '';
@@ -3788,10 +4370,14 @@ window.NizamRoster = (() => {
 
 
 /* === roster_exporters.js === */
-// Nizam Standalone v2 — Excel SpreadsheetML Exporters (Print_Area, Print_Titles, PageBreaks)
+// Nizam Standalone v2 — Excel SpreadsheetML Exporters (7-Col Shared Grid, 3-Box Summary, Mobile Print Parity)
 (() => {
   const ROS = window.NizamRoster;
   const DOM = window.NizamDomain;
+
+  // 7-column grid totaling 760px (= 570pt) matching excel_xlsx_layout.dart
+  // Edges: [0, 75, 234, 253.33, 365, 506.67, 580, 760] px -> ×0.75 pt
+  const GRID_COLS_PT = [56.25, 119.25, 14.5, 83.75, 106.25, 55, 135];
 
   function xmlEsc(s) {
     return String(s ?? '')
@@ -3826,42 +4412,126 @@ window.NizamRoster = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
+  function computeSplitBlocks(rows, pred) {
+    const blocks = new Array(rows.length);
+    for (let first = 0; first < rows.length;) {
+      let last = first;
+      while (last + 1 < rows.length && pred(rows[first], rows[last + 1], last + 1)) last++;
+      const b = { first, last };
+      for (let i = first; i <= last; i++) blocks[i] = b;
+      first = last + 1;
+    }
+    return blocks;
+  }
+
+  function buildThreeBoxSummaryXml(sum, hdrStyle, cellStyle) {
+    const boxes = [
+      { label: 'HAZIR KITA', lines: ROS.formatBucketLines(sum.hazirKita), idx: 1, merge: 2 },
+      { label: 'GÜLÜŞKÜR', lines: ROS.formatBucketLines(sum.guluskur), idx: 4, merge: 1 },
+      { label: 'Diğer Tüm Personel', lines: ROS.formatBucketLines(sum.diger), idx: 6, merge: 1 },
+    ];
+    // Split detail lines from trailing "Toplam N" line
+    const details = boxes.map((b) => ({
+      items: b.lines.slice(0, Math.max(0, b.lines.length - 1)),
+      total: b.lines[b.lines.length - 1] || 'Toplam 0',
+    }));
+    const maxLines = Math.max(0, ...details.map((d) => d.items.length));
+
+    let xml = `<Row ss:Height="20">${boxes.map((b) =>
+      `<Cell ss:Index="${b.idx}" ss:MergeAcross="${b.merge}" ss:StyleID="${hdrStyle}"><Data ss:Type="String">${cellEsc(b.label)}</Data></Cell>`
+    ).join('')}</Row>`;
+
+    for (let li = 0; li < maxLines; li++) {
+      xml += `<Row ss:Height="17">${boxes.map((b, bi) => {
+        const val = li < details[bi].items.length ? details[bi].items[li] : '';
+        return `<Cell ss:Index="${b.idx}" ss:MergeAcross="${b.merge}" ss:StyleID="${cellStyle}"><Data ss:Type="String">${cellEsc(val)}</Data></Cell>`;
+      }).join('')}</Row>`;
+    }
+
+    xml += `<Row ss:Height="18">${boxes.map((b, bi) =>
+      `<Cell ss:Index="${b.idx}" ss:MergeAcross="${b.merge}" ss:StyleID="${cellStyle}"><Data ss:Type="String">${cellEsc(details[bi].total)}</Data></Cell>`
+    ).join('')}</Row>`;
+
+    return xml;
+  }
+
   function buildRosterWorksheetXml(sheetName, opts) {
     const { title, rows, signers, includeSignatures = true, fitSinglePage = true } = opts;
     const safeName = String(sheetName || 'Liste').replace(/[\\/*?:[\]]/g, '_').replace(/^'+|'+$/g, '').trim().slice(0, 31).replace(/^'+|'+$/g, '').trim() || 'Liste';
     const escName = xmlEsc(safeName.replace(/'/g, "''"));
     const mergeCells = !includeSignatures;
     const sum = ROS.computeRankSummary(rows);
+    const M = ROS.ROSTER_METRICS;
 
-    const { pages, compact, breaks } = ROS.paginateRows(rows, {
-      includeSignatures,
-      includeSummaryInPrint: false,
-      fitSinglePage,
-      forExcel: true,
+    const titleH = ROS.estimateTitleRowHeight(title);
+    const headerRowH = M.ROSTER_HEADER_HEIGHT;
+    const compactRows = includeSignatures || (fitSinglePage && ROS.needsCompactExcelRows(rows, titleH));
+
+    // Pre-compute raw vertical blocks for accurate height calculation
+    const rawUnitBlocks = computeSplitBlocks(rows, (a, b) => ROS.sameUnit(a, b));
+    const rawDutyBlocks = computeSplitBlocks(rows, (a, b) => ROS.sameDuty(a, b));
+
+    const rowHeights = rows.map((r, i) => {
+      const mergedBirligi = mergeCells && rawUnitBlocks[i].last > rawUnitBlocks[i].first;
+      const mergedDiger = mergeCells && ROS.isSpecialDuty(r) && rawDutyBlocks[i].last > rawDutyBlocks[i].first;
+      return ROS.estimateRosterRowHeight(r, {
+        compact: compactRows,
+        signed: includeSignatures,
+        includeBirligi: !mergedBirligi,
+        includeDiger: !mergedDiger,
+      });
     });
-    const breakSet = new Set(breaks);
 
-    const sameUnitNoBreak = (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameUnit(a, b);
-    const sameDutyNoBreak = (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameDuty(a, b);
-
-    const computeSplitBlocks = (pred) => {
-      const blocks = new Array(rows.length);
-      for (let first = 0; first < rows.length;) {
-        let last = first;
-        while (last + 1 < rows.length && pred(rows[first], rows[last + 1], last + 1)) last++;
-        const b = { first, last };
-        for (let i = first; i <= last; i++) blocks[i] = b;
-        first = last + 1;
+    if (mergeCells) {
+      for (let i = 0; i < rows.length;) {
+        const blk = rawUnitBlocks[i];
+        if (blk.last > blk.first) {
+          ROS.ensureMergedGroupHeights(rowHeights, blk.first, blk.last, rows[i].birligi, M.COL_W_BIRLIGI_PT, includeSignatures);
+        }
+        i = blk.last + 1;
       }
-      return blocks;
-    };
+      for (let i = 0; i < rows.length;) {
+        const blk = rawDutyBlocks[i];
+        if (ROS.isSpecialDuty(rows[i]) && blk.last > blk.first) {
+          ROS.ensureMergedGroupHeights(rowHeights, blk.first, blk.last, rows[i].diger, M.COL_W_DIGER_PT, includeSignatures);
+        }
+        i = blk.last + 1;
+      }
+    }
 
-    const unitBlocks = computeSplitBlocks(sameUnitNoBreak);
-    const dutyBlocks = computeSplitBlocks(sameDutyNoBreak);
-    const rowH = compact ? 15.5 : 17.5;
+    const insideMerge = new Set();
+    if (mergeCells) {
+      for (let i = 1; i < rows.length; i++) {
+        if (rawUnitBlocks[i].first < i || (ROS.isSpecialDuty(rows[i]) && rawDutyBlocks[i].first < i)) {
+          insideMerge.add(i);
+        }
+      }
+    }
 
-    let rXml = `<Row ss:Height="30"><Cell ss:MergeAcross="4" ss:StyleID="title"><Data ss:Type="String">${cellEsc(title)}</Data></Cell></Row>`;
-    rXml += `<Row ss:Height="22">${['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'].map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${h}</Data></Cell>`).join('')}</Row>`;
+    const printedHeaderH = ROS.printedRowHeight(titleH) + ROS.printedRowHeight(headerRowH);
+    const plan = ROS.planExcelPrint(rowHeights, printedHeaderH, insideMerge, {
+      fixedScale: fitSinglePage && compactRows,
+      lastBreakRow: includeSignatures && rows.length > 2 ? rows.length - 2 : null,
+    });
+    const breakSet = new Set(plan.breaks);
+
+    // Split vertical blocks across page breaks so merged labels repeat on the next page
+    const unitBlocks = computeSplitBlocks(rows, (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameUnit(a, b));
+    const dutyBlocks = computeSplitBlocks(rows, (a, b, idxNext) => !breakSet.has(idxNext) && ROS.sameDuty(a, b));
+
+    const cStyle = includeSignatures ? 'sCell' : 'cell';
+    const cBStyle = includeSignatures ? 'sCellB' : 'cellB';
+    const cCStyle = includeSignatures ? 'sCellC' : 'cellC';
+    const cCBStyle = includeSignatures ? 'sCellCB' : 'cellCB';
+    const hStyle = includeSignatures ? 'sHdr' : 'hdr';
+
+    let rXml = `<Row ss:Height="${titleH.toFixed(2)}"><Cell ss:MergeAcross="6" ss:StyleID="title"><Data ss:Type="String">${cellEsc(title)}</Data></Cell></Row>`;
+    rXml += `<Row ss:Height="${headerRowH}">` +
+      `<Cell ss:Index="1" ss:StyleID="${hStyle}"><Data ss:Type="String">S. NU</Data></Cell>` +
+      `<Cell ss:Index="2" ss:StyleID="${hStyle}"><Data ss:Type="String">BİRLİĞİ</Data></Cell>` +
+      `<Cell ss:Index="3" ss:MergeAcross="1" ss:StyleID="${hStyle}"><Data ss:Type="String">RÜTBE</Data></Cell>` +
+      `<Cell ss:Index="5" ss:MergeAcross="1" ss:StyleID="${hStyle}"><Data ss:Type="String">ADI SOYADI</Data></Cell>` +
+      `<Cell ss:Index="7" ss:StyleID="${hStyle}"><Data ss:Type="String">DİĞER</Data></Cell></Row>`;
     let rowCount = 2;
 
     for (let i = 0; i < rows.length; i++) {
@@ -3874,65 +4544,66 @@ window.NizamRoster = (() => {
       let c2 = '';
       if (!uSpan || i === uBlk.first) {
         const md = uSpan ? ` ss:MergeDown="${uBlk.last - uBlk.first}"` : '';
-        c2 = `<Cell ss:Index="2"${md} ss:StyleID="cellCB"><Data ss:Type="String">${cellEsc(r.birligi)}</Data></Cell>`;
+        c2 = `<Cell ss:Index="2"${md} ss:StyleID="${cCBStyle}"><Data ss:Type="String">${cellEsc(r.birligi)}</Data></Cell>`;
       }
-      let c5 = '';
+      let c7 = '';
       if (!dSpan || i === dBlk.first) {
         const md = dSpan ? ` ss:MergeDown="${dBlk.last - dBlk.first}"` : '';
-        const sid = ROS.isSpecialDuty(r) ? 'cellCB' : 'cell';
-        c5 = `<Cell ss:Index="5"${md} ss:StyleID="${sid}"><Data ss:Type="String">${cellEsc(r.diger || '')}</Data></Cell>`;
+        const sid = ROS.isSpecialDuty(r) ? cCBStyle : cStyle;
+        c7 = `<Cell ss:Index="7"${md} ss:StyleID="${sid}"><Data ss:Type="String">${cellEsc(r.diger || '')}</Data></Cell>`;
       }
-      rXml += `<Row ss:Height="${rowH}">
-        <Cell ss:Index="1" ss:StyleID="cellC"><Data ss:Type="Number">${r.sNu}</Data></Cell>
-        ${c2}
-        <Cell ss:Index="3" ss:StyleID="cellC"><Data ss:Type="String">${cellEsc(r.rutbe)}</Data></Cell>
-        <Cell ss:Index="4" ss:StyleID="cellB"><Data ss:Type="String">${cellEsc(r.adSoyad)}</Data></Cell>
-        ${c5}
-      </Row>`;
+      rXml += `<Row ss:Height="${rowHeights[i].toFixed(2)}">` +
+        `<Cell ss:Index="1" ss:StyleID="${cCStyle}"><Data ss:Type="Number">${r.sNu}</Data></Cell>` +
+        c2 +
+        `<Cell ss:Index="3" ss:MergeAcross="1" ss:StyleID="${cCStyle}"><Data ss:Type="String">${cellEsc(r.rutbe)}</Data></Cell>` +
+        `<Cell ss:Index="5" ss:MergeAcross="1" ss:StyleID="${cBStyle}"><Data ss:Type="String">${cellEsc(r.adSoyad)}</Data></Cell>` +
+        c7 + `</Row>`;
       rowCount++;
     }
 
     if (includeSignatures && signers && signers.length >= 2) {
       rXml += `<Row ss:Height="14"></Row>`;
-      rXml += `<Row ss:Height="18"><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[0].title)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[1].title)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="18"><Cell ss:Index="1" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[0].title)}</Data></Cell><Cell ss:Index="5" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[1].title)}</Data></Cell></Row>`;
       rXml += `<Row ss:Height="24"></Row>`;
-      rXml += `<Row ss:Height="18"><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[0].name)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[1].name)}</Data></Cell></Row>`;
-      rXml += `<Row ss:Height="17"><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[0].rank)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[1].rank)}</Data></Cell></Row>`;
-      rXml += `<Row ss:Height="17"><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[0].role)}</Data></Cell><Cell/><Cell ss:MergeAcross="1" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[1].role)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="18"><Cell ss:Index="1" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[0].name)}</Data></Cell><Cell ss:Index="5" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${cellEsc(signers[1].name)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="17"><Cell ss:Index="1" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[0].rank)}</Data></Cell><Cell ss:Index="5" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[1].rank)}</Data></Cell></Row>`;
+      rXml += `<Row ss:Height="17"><Cell ss:Index="1" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[0].role)}</Data></Cell><Cell ss:Index="5" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${cellEsc(signers[1].role)}</Data></Cell></Row>`;
       rowCount += 6;
     }
 
     const lastPrintRow = rowCount;
-
     rXml += `<Row ss:Height="12"></Row>`;
-    rXml += `<Row ss:Height="20"><Cell ss:StyleID="hdr"><Data ss:Type="String">HAZIR KITA</Data></Cell><Cell ss:StyleID="cell"><Data ss:Type="String">${cellEsc(ROS.formatBucketLines(sum.hazirKita).join(' | '))}</Data></Cell><Cell ss:StyleID="hdr"><Data ss:Type="String">GÜLÜŞKÜR</Data></Cell><Cell ss:MergeAcross="1" ss:StyleID="cell"><Data ss:Type="String">${cellEsc(ROS.formatBucketLines(sum.guluskur).join(' | '))}</Data></Cell></Row>`;
-    rXml += `<Row ss:Height="20"><Cell ss:StyleID="hdr"><Data ss:Type="String">DİĞER PERSONEL</Data></Cell><Cell ss:MergeAcross="3" ss:StyleID="cell"><Data ss:Type="String">${cellEsc(ROS.formatBucketLines(sum.diger).join(' | '))}</Data></Cell></Row>`;
+    rXml += buildThreeBoxSummaryXml(sum, hStyle, cStyle);
 
-    const isSinglePage = pages.length <= 1;
-    const printXml = isSinglePage
+    const printXml = plan.scale === null
       ? '<FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>1</FitHeight></Print>'
-      : '<FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>';
+      : `<Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><Scale>${plan.scale}</Scale></Print>`;
 
-    const breaksXml = breaks.length
-      ? `<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel"><RowBreaks>${breaks.map((b) => `<RowBreak><Row>${b + 2}</Row></RowBreak>`).join('')}</RowBreaks></PageBreaks>`
+    const breaksXml = plan.breaks.length
+      ? `<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel"><RowBreaks>${plan.breaks.map((b) => `<RowBreak><Row>${b + 2}</Row></RowBreak>`).join('')}</RowBreaks></PageBreaks>`
       : '';
 
-    return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Names><NamedRange ss:Name="Print_Area" ss:RefersTo="='${escName}'!R1C1:R${lastPrintRow}C5"/><NamedRange ss:Name="Print_Titles" ss:RefersTo="='${escName}'!R1:R2"/></Names><Table>
-      <Column ss:Width="38"/><Column ss:Width="118"/><Column ss:Width="90"/><Column ss:Width="188"/><Column ss:Width="112"/>
-      ${rXml}
-    </Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DoNotDisplayGridlines/><PageSetup><Layout x:Orientation="Portrait" x:CenterHorizontal="1"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></PageSetup>${printXml}</WorksheetOptions>${breaksXml}</Worksheet>`;
+    const colXml = GRID_COLS_PT.map((w) => `<Column ss:Width="${w}"/>`).join('');
+
+    return `<Worksheet ss:Name="${xmlEsc(safeName)}"><Names><NamedRange ss:Name="Print_Area" ss:RefersTo="='${escName}'!R1C1:R${lastPrintRow}C7"/><NamedRange ss:Name="Print_Titles" ss:RefersTo="='${escName}'!R1:R2"/></Names><Table>${colXml}${rXml}</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DoNotDisplayGridlines/><PageSetup><Layout x:Orientation="Portrait" x:CenterHorizontal="1"/><PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/></PageSetup>${printXml}</WorksheetOptions>${breaksXml}</Worksheet>`;
   }
 
   function wrapSpreadsheetXml(worksheetsXml) {
+    const bdr = '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders>';
     return `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel">
 <Styles>
-  <Style ss:ID="title"><Font ss:FontName="Calibri" ss:Size="13" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>
-  <Style ss:ID="hdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="cell"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="cellB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="cellC"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="cellCB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="title"><Font ss:FontName="Calibri" ss:Size="14" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>
+  <Style ss:ID="hdr"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/><Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="cell"><Font ss:FontName="Calibri" ss:Size="11"/><Alignment ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="cellB"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/><Alignment ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="cellC"><Font ss:FontName="Calibri" ss:Size="11"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="cellCB"><Font ss:FontName="Calibri" ss:Size="11" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="sHdr"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Interior ss:Color="#D9D9D9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="sCell"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="sCellB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="sCellC"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="sCellCB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
   <Style ss:ID="sigB"><Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
   <Style ss:ID="sig"><Font ss:FontName="Calibri" ss:Size="10"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
 </Styles>${worksheetsXml}</Workbook>`;
@@ -3976,38 +4647,81 @@ window.NizamRoster = (() => {
 
 
 /* === roster_png.js === */
-// Nizam Standalone v2 — Canvas PNG Roster Exporter
+// Nizam Standalone v2 — Dynamic Canvas PNG Roster Exporter (Zero Truncation, Mobile 760px×1.5 Ratio)
+// Ported from spreadsheet_image_layout.dart
 (() => {
   const ROS = window.NizamRoster;
 
-  function wrapCanvasText(ctx, text, maxWidth, maxLines = 2) {
-    const words = String(text || '').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return [''];
-    const lines = [];
-    let cur = '';
-    for (const w of words) {
-      const test = cur ? `${cur} ${w}` : w;
-      if (ctx.measureText(test).width <= maxWidth || !cur) {
-        cur = test;
+  // Mobile 760px column widths scaled ×1.5 -> 1140px table + 24px side padding = 1188px
+  const COLS = [112, 239, 197, 322, 270];
+  const PAD = 24;
+  const W = PAD * 2 + COLS.reduce((a, b) => a + b, 0); // 1188
+  const COL_X = COLS.reduce((acc, w, i) => { acc.push(i === 0 ? PAD : acc[i - 1] + COLS[i - 1]); return acc; }, []);
+  const FONT = 'Roboto, Arial, sans-serif';
+  const MAX_CANVAS_H = 16000;
+  const HDR_H = 38;
+  const LINE_H = 18;
+  const CELL_PAD_X = 8;
+  const MIN_ROW_H = 30;
+
+  function breakLongWord(ctx, word, maxWidth) {
+    const parts = [];
+    let chunk = '';
+    for (const ch of word) {
+      const test = chunk + ch;
+      if (chunk && ctx.measureText(test).width > maxWidth) {
+        parts.push(chunk);
+        chunk = ch;
       } else {
-        lines.push(cur);
-        cur = w;
-        if (lines.length === maxLines - 1) break;
+        chunk = test;
       }
     }
-    const usedWords = lines.join(' ').split(/\s+/).filter(Boolean).length;
-    if (lines.length < maxLines) {
-      const rest = words.slice(usedWords).join(' ');
-      if (rest) lines.push(rest);
-    }
-    if (lines.length === maxLines) {
-      let last = lines[maxLines - 1];
-      while (last.length > 3 && ctx.measureText(last).width > maxWidth) {
-        last = last.slice(0, -1);
+    if (chunk) parts.push(chunk);
+    return parts;
+  }
+
+  function wrapCanvasLines(ctx, text, maxWidth) {
+    const raw = String(text ?? '').replace(/\r\n?/g, '\n');
+    const safeMax = Math.max(20, maxWidth);
+    const out = [];
+    for (const para of raw.split('\n')) {
+      const words = para.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        out.push('');
+        continue;
       }
-      if (last !== lines[maxLines - 1]) lines[maxLines - 1] = `${last.trimEnd()}…`;
+      let cur = '';
+      for (const word of words) {
+        const test = cur ? `${cur} ${word}` : word;
+        if (ctx.measureText(test).width <= safeMax) {
+          cur = test;
+          continue;
+        }
+        if (cur) { out.push(cur); cur = ''; }
+        if (ctx.measureText(word).width <= safeMax) {
+          cur = word;
+        } else {
+          const chunks = breakLongWord(ctx, word, safeMax);
+          for (let i = 0; i < chunks.length - 1; i++) out.push(chunks[i]);
+          cur = chunks[chunks.length - 1] || '';
+        }
+      }
+      if (cur) out.push(cur);
     }
-    return lines;
+    return out.length ? out : [''];
+  }
+
+  function drawLines(ctx, lines, x, y, w, h, { align = 'center', font = `13.5px ${FONT}`, color = '#000', lineH = LINE_H } = {}) {
+    ctx.fillStyle = color;
+    ctx.font = font;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    const tx = align === 'left' ? x + CELL_PAD_X : x + w / 2;
+    const totalH = lines.length * lineH;
+    const startY = y + (h - totalH) / 2 + lineH / 2;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], tx, startY + i * lineH);
+    }
   }
 
   function exportOfficialPng(opts, filename) {
@@ -4017,8 +4731,74 @@ window.NizamRoster = (() => {
     const mergeCells = !includeSignatures;
     const unitBlocks = ROS.computeBlocks(rows, ROS.sameUnit);
     const dutyBlocks = ROS.computeBlocks(rows, ROS.sameDuty);
-    const W = 1120, pad = 32, rowH = 30, hdrH = 34;
-    const MAX_CANVAS_H = 16000;
+
+    const probe = document.createElement('canvas').getContext('2d');
+    const titleFont = `bold 18px ${FONT}`;
+    const hdrFont = `bold 13.5px ${FONT}`;
+    const bodyFont = `13.5px ${FONT}`;
+    const bodyBoldFont = `bold 13.5px ${FONT}`;
+
+    probe.font = titleFont;
+    const titleLines = wrapCanvasLines(probe, title, W - PAD * 2 - 24);
+    const titleH = Math.max(54, titleLines.length * 24 + 22);
+
+    // Measure every cell with real glyph widths — zero truncation
+    const rowLines = rows.map((r, idx) => {
+      const mUnit = mergeCells && unitBlocks[idx].last > unitBlocks[idx].first;
+      const mDuty = mergeCells && ROS.isSpecialDuty(r) && dutyBlocks[idx].last > dutyBlocks[idx].first;
+      probe.font = bodyFont;
+      const lNum = [String(r.sNu)];
+      const lRank = wrapCanvasLines(probe, r.rutbe, COLS[2] - CELL_PAD_X * 2);
+      probe.font = bodyBoldFont;
+      const lName = wrapCanvasLines(probe, r.adSoyad, COLS[3] - CELL_PAD_X * 2);
+      const lUnit = mUnit ? [''] : wrapCanvasLines(probe, r.birligi, COLS[1] - CELL_PAD_X * 2);
+      probe.font = ROS.isSpecialDuty(r) ? bodyBoldFont : bodyFont;
+      const lDuty = mDuty ? [''] : wrapCanvasLines(probe, r.diger || '', COLS[4] - CELL_PAD_X * 2);
+      return { lNum, lUnit, lRank, lName, lDuty };
+    });
+
+    const rowHeights = rowLines.map((rl) => {
+      const maxL = Math.max(rl.lNum.length, rl.lUnit.length, rl.lRank.length, rl.lName.length, rl.lDuty.length);
+      return Math.max(MIN_ROW_H, maxL * LINE_H + 12);
+    });
+
+    // Distribute merged block text heights across spanned rows
+    const mergedUnitLines = new Map();
+    const mergedDutyLines = new Map();
+    if (mergeCells) {
+      for (let i = 0; i < rows.length;) {
+        const ub = unitBlocks[i];
+        if (ub.last > ub.first) {
+          probe.font = bodyBoldFont;
+          const lines = wrapCanvasLines(probe, rows[i].birligi, COLS[1] - CELL_PAD_X * 2);
+          mergedUnitLines.set(i, lines);
+          const needed = lines.length * LINE_H + 12;
+          const cur = rowHeights.slice(ub.first, ub.last + 1).reduce((a, b) => a + b, 0);
+          if (needed > cur) {
+            const extra = (needed - cur) / (ub.last - ub.first + 1);
+            for (let k = ub.first; k <= ub.last; k++) rowHeights[k] += extra;
+          }
+        }
+        i = ub.last + 1;
+      }
+      for (let i = 0; i < rows.length;) {
+        const db = dutyBlocks[i];
+        if (ROS.isSpecialDuty(rows[i]) && db.last > db.first) {
+          probe.font = bodyBoldFont;
+          const lines = wrapCanvasLines(probe, rows[i].diger || '', COLS[4] - CELL_PAD_X * 2);
+          mergedDutyLines.set(i, lines);
+          const needed = lines.length * LINE_H + 12;
+          const cur = rowHeights.slice(db.first, db.last + 1).reduce((a, b) => a + b, 0);
+          if (needed > cur) {
+            const extra = (needed - cur) / (db.last - db.first + 1);
+            for (let k = db.first; k <= db.last; k++) rowHeights[k] += extra;
+          }
+        }
+        i = db.last + 1;
+      }
+    }
+
+    const tableH = rowHeights.reduce((a, b) => a + b, 0);
     const sum = ROS.computeRankSummary(rows);
     const showSum = !includeSignatures && includeSummaryInPrint;
     const sumBoxes = showSum ? [
@@ -4027,108 +4807,109 @@ window.NizamRoster = (() => {
       { label: 'Diğer Tüm Personel', lines: ROS.formatBucketLines(sum.diger) },
     ] : [];
     const maxSumLines = sumBoxes.length ? Math.max(1, ...sumBoxes.map((b) => b.lines.length)) : 0;
-    const sumBoxH = showSum ? (24 + 12 + maxSumLines * 16 + 8) : 0;
+    const sumBoxH = showSum ? (30 + 12 + maxSumLines * 19 + 10) : 0;
+    const sigH = includeSignatures ? 132 : 0;
+
+    const rawH = PAD * 2 + titleH + HDR_H + tableH + sigH + (showSum ? sumBoxH + 18 : 12);
+    const truncated = rawH > MAX_CANVAS_H;
+    const H = Math.min(Math.ceil(rawH), MAX_CANVAS_H);
 
     const c = document.createElement('canvas');
-    const measureCtx = c.getContext('2d');
-    measureCtx.font = 'bold 16.5px Roboto, Arial, sans-serif';
-    const titleLines = wrapCanvasText(measureCtx, title, W - pad * 2 - 24, 2);
-    const titleH = titleLines.length > 1 ? 66 : 54;
-
-    const rawH = pad * 2 + titleH + hdrH + rows.length * rowH + (includeSignatures ? 130 : 0) + (showSum ? sumBoxH + 20 : 12);
-    const truncated = rawH > MAX_CANVAS_H;
-    const H = Math.min(rawH, MAX_CANVAS_H);
     c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
 
-    const cols = [64, 210, 165, 395, W - pad * 2 - 64 - 210 - 165 - 395];
-    const colX = [pad, pad + 64, pad + 274, pad + 439, pad + 834];
-    let y = pad;
-
-    ctx.fillStyle = '#E8EEF5'; ctx.fillRect(pad, y, W - pad * 2, titleH);
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; ctx.strokeRect(pad, y, W - pad * 2, titleH);
-    ctx.fillStyle = '#1B365D'; ctx.font = 'bold 16.5px Roboto, Arial, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (titleLines.length === 1) {
-      ctx.fillText(titleLines[0], W / 2, y + titleH / 2);
-    } else {
-      const lineGap = 22;
-      const startY = y + titleH / 2 - ((titleLines.length - 1) * lineGap) / 2;
-      titleLines.forEach((ln, li) => ctx.fillText(ln, W / 2, startY + li * lineGap));
-    }
+    let y = PAD;
+    ctx.fillStyle = '#E8EEF5';
+    ctx.fillRect(PAD, y, W - PAD * 2, titleH);
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(PAD, y, W - PAD * 2, titleH);
+    drawLines(ctx, titleLines, PAD, y, W - PAD * 2, titleH, { align: 'center', font: titleFont, color: '#1B365D', lineH: 24 });
     y += titleH;
 
     ['S. NU', 'BİRLİĞİ', 'RÜTBE', 'ADI SOYADI', 'DİĞER'].forEach((h, i) => {
-      ctx.fillStyle = '#D9D9D9'; ctx.fillRect(colX[i], y, cols[i], hdrH);
-      ctx.strokeRect(colX[i], y, cols[i], hdrH);
-      ctx.fillStyle = '#000'; ctx.font = 'bold 13px Roboto, Arial, sans-serif';
-      ctx.textAlign = 'center'; ctx.fillText(h, colX[i] + cols[i] / 2, y + hdrH / 2);
+      ctx.fillStyle = '#D9D9D9';
+      ctx.fillRect(COL_X[i], y, COLS[i], HDR_H);
+      ctx.strokeRect(COL_X[i], y, COLS[i], HDR_H);
+      drawLines(ctx, [h], COL_X[i], y, COLS[i], HDR_H, { align: 'center', font: hdrFont, color: '#000' });
     });
-    y += hdrH;
-    const dataTop = y;
+    y += HDR_H;
 
-    rows.forEach((r, idx) => {
-      const ry = dataTop + idx * rowH;
-      if (ry + rowH > H - 20) return;
-      ctx.strokeStyle = '#555'; ctx.lineWidth = 0.8;
-      [0, 2, 3].forEach((ci) => {
-        ctx.strokeRect(colX[ci], ry, cols[ci], rowH);
-        ctx.fillStyle = '#000';
-        ctx.font = ci === 3 ? 'bold 12.5px Roboto, Arial, sans-serif' : '12.5px Roboto, Arial, sans-serif';
-        ctx.textAlign = ci === 3 ? 'left' : 'center';
-        const txt = ci === 0 ? String(r.sNu) : ci === 2 ? r.rutbe : r.adSoyad;
-        ctx.fillText(txt.slice(0, 40), ci === 3 ? colX[ci] + 8 : colX[ci] + cols[ci] / 2, ry + rowH / 2);
-      });
-      const ub = unitBlocks[idx];
-      if (!mergeCells || idx === ub.first) {
-        const bh = mergeCells ? (ub.last - ub.first + 1) * rowH : rowH;
-        ctx.strokeRect(colX[1], ry, cols[1], bh);
-        ctx.fillStyle = '#000'; ctx.font = 'bold 12.5px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(r.birligi.slice(0, 24), colX[1] + cols[1] / 2, ry + bh / 2);
+    const rowY = [y];
+    for (let i = 0; i < rows.length; i++) rowY.push(rowY[i] + rowHeights[i]);
+
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 0.9;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const ry = rowY[i];
+      const rh = rowHeights[i];
+      if (ry + rh > H - 16) break;
+      const rl = rowLines[i];
+
+      ctx.strokeRect(COL_X[0], ry, COLS[0], rh);
+      drawLines(ctx, rl.lNum, COL_X[0], ry, COLS[0], rh, { align: 'center', font: bodyFont });
+
+      ctx.strokeRect(COL_X[2], ry, COLS[2], rh);
+      drawLines(ctx, rl.lRank, COL_X[2], ry, COLS[2], rh, { align: 'center', font: bodyFont });
+
+      ctx.strokeRect(COL_X[3], ry, COLS[3], rh);
+      drawLines(ctx, rl.lName, COL_X[3], ry, COLS[3], rh, { align: 'left', font: bodyFont });
+
+      const ub = unitBlocks[i];
+      if (!mergeCells || i === ub.first) {
+        const bh = mergeCells ? (rowY[ub.last + 1] - ry) : rh;
+        const lines = (mergeCells && mergedUnitLines.get(i)) || wrapCanvasLines(ctx, r.birligi, COLS[1] - CELL_PAD_X * 2);
+        ctx.strokeRect(COL_X[1], ry, COLS[1], bh);
+        drawLines(ctx, lines, COL_X[1], ry, COLS[1], bh, { align: 'center', font: bodyBoldFont });
       }
-      const db = dutyBlocks[idx];
+
+      const db = dutyBlocks[i];
       const sp = ROS.isSpecialDuty(r);
-      if (!mergeCells || !sp || idx === db.first) {
-        const bh = (mergeCells && sp) ? (db.last - db.first + 1) * rowH : rowH;
-        ctx.strokeRect(colX[4], ry, cols[4], bh);
-        ctx.fillStyle = '#000';
-        ctx.font = sp ? 'bold 12.5px Roboto, Arial, sans-serif' : '12.5px Roboto, Arial, sans-serif';
-        ctx.textAlign = sp ? 'center' : 'left';
-        ctx.fillText((r.diger || '').slice(0, 24), sp ? colX[4] + cols[4] / 2 : colX[4] + 8, ry + bh / 2);
+      if (!mergeCells || !sp || i === db.first) {
+        const bh = (mergeCells && sp) ? (rowY[db.last + 1] - ry) : rh;
+        const lines = (mergeCells && sp && mergedDutyLines.get(i)) || wrapCanvasLines(ctx, r.diger || '', COLS[4] - CELL_PAD_X * 2);
+        ctx.strokeRect(COL_X[4], ry, COLS[4], bh);
+        drawLines(ctx, lines, COL_X[4], ry, COLS[4], bh, { align: sp ? 'center' : 'left', font: sp ? bodyBoldFont : bodyFont });
       }
-    });
-    y = dataTop + rows.length * rowH;
+    }
+    y = rowY[rows.length];
 
     if (includeSignatures && signers && signers.length >= 2 && y + 100 <= H) {
       y += 22;
       [0, 1].forEach((idx) => {
-        const s = signers[idx]; const cx = idx === 0 ? pad + 210 : W - pad - 210;
+        const s = signers[idx];
+        const cx = idx === 0 ? PAD + 220 : W - PAD - 220;
         ctx.fillStyle = '#000'; ctx.textAlign = 'center';
-        ctx.font = 'bold 13px Roboto, Arial, sans-serif'; ctx.fillText(s.title, cx, y);
-        ctx.fillText(s.name, cx, y + 48);
-        ctx.font = '12.5px Roboto, Arial, sans-serif';
-        ctx.fillText(s.rank, cx, y + 66); ctx.fillText(s.role, cx, y + 84);
+        ctx.font = `bold 13.5px ${FONT}`; ctx.fillText(s.title, cx, y);
+        ctx.fillText(s.name, cx, y + 50);
+        ctx.font = `13px ${FONT}`;
+        ctx.fillText(s.rank, cx, y + 69);
+        ctx.fillText(s.role, cx, y + 88);
       });
     } else if (showSum && y + sumBoxH <= H) {
-      y += 12;
-      const boxW = (W - pad * 2 - 20) / 3;
+      y += 14;
+      const boxW = (W - PAD * 2) / 3;
       sumBoxes.forEach((b, i) => {
-        const bx = pad + i * (boxW + 10);
-        ctx.strokeStyle = '#555'; ctx.strokeRect(bx, y, boxW, sumBoxH);
-        ctx.fillStyle = '#EFEFEF'; ctx.fillRect(bx, y, boxW, 24); ctx.strokeRect(bx, y, boxW, 24);
-        ctx.fillStyle = '#000'; ctx.font = 'bold 12px Roboto, Arial, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(b.label, bx + boxW / 2, y + 12);
-        ctx.textAlign = 'left';
-        b.lines.forEach((l, li) => {
-          ctx.font = li === b.lines.length - 1 ? 'bold 11.5px Roboto, Arial, sans-serif' : '11.5px Roboto, Arial, sans-serif';
-          ctx.fillText(l, bx + 10, y + 36 + li * 16);
+        const bx = PAD + i * boxW;
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+        ctx.strokeRect(bx, y, boxW, sumBoxH);
+        ctx.fillStyle = '#D9D9D9';
+        ctx.fillRect(bx, y, boxW, 30);
+        ctx.strokeRect(bx, y, boxW, 30);
+        drawLines(ctx, [b.label], bx, y, boxW, 30, { align: 'center', font: `bold 13px ${FONT}` });
+        ctx.textAlign = 'left'; ctx.fillStyle = '#000';
+        b.lines.forEach((ln, li) => {
+          ctx.font = li === b.lines.length - 1 ? `bold 12.5px ${FONT}` : `12.5px ${FONT}`;
+          ctx.fillText(ln, bx + 12, y + 44 + li * 19);
         });
       });
     }
 
     if (truncated) {
-      const warnMsg = `Liste çok uzun (${rows.length} satır); PNG görsel yüksekliği 16000px sınırında kesildi. Tam çıktı için PDF veya Excel kullanın.`;
+      const warnMsg = `Liste çok uzun (${rows.length} satır); PNG görsel yüksekliği ${MAX_CANVAS_H}px sınırında kesildi. Tam çıktı için PDF veya Excel kullanın.`;
       if (typeof opts.onWarn === 'function') opts.onWarn(warnMsg);
       else window.NizamApp?.toast?.(warnMsg, 'warn');
     }
@@ -7105,7 +7886,7 @@ window.NizamViewPersonnel = (() => {
 
 
 /* === views_matrix_x_export.js === */
-// Nizam Standalone v2 — 20-X Schedule Excel & Landscape Print Exporters
+// Nizam Standalone v2 — 20-X Schedule Excel & Landscape Print Exporters (Mobile DocumentPalette Parity)
 window.NizamMatrixXExport = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
@@ -7114,6 +7895,13 @@ window.NizamMatrixXExport = (() => {
   const I18N = window.NizamI18n;
 
   const cellEsc = (v) => (typeof ROS.cellEsc === 'function' ? ROS.cellEsc(v) : ROS.xmlEsc(typeof DOM.excelSafeCell === 'function' ? DOM.excelSafeCell(v) : v));
+
+  function codeBg(code) {
+    if (code === 'X') return '#C8E6C9';
+    if (code === 'İZ' || code === 'İST') return '#E0E0E0';
+    if (code === 'RAP' || code === 'SVK') return '#FFCDD2';
+    return '#FFFFFF';
+  }
 
   function export20XExcel(curYm, groups) {
     const st = ST.get();
@@ -7126,7 +7914,7 @@ window.NizamMatrixXExport = (() => {
     const totalCols = 4 + mx.totalDays + 4;
     const hdrs = ['S.No', 'Birliği / Tim', 'Rütbesi', 'Adı Soyadı', ...Array.from({ length: mx.totalDays }, (_, i) => String(i + 1)), 'Tim X', 'Ferdi X', 'Toplam X', 'İzin'];
     let rowsXml = `<Row ss:Height="26"><Cell ss:MergeAcross="${totalCols - 1}" ss:StyleID="xTitle"><Data ss:Type="String">${cellEsc(title)}</Data></Cell></Row>`;
-    rowsXml += `<Row ss:Height="20">${hdrs.map((h) => `<Cell ss:StyleID="xHdr"><Data ss:Type="String">${cellEsc(h)}</Data></Cell>`).join('')}</Row>`;
+    rowsXml += `<Row ss:Height="22">${hdrs.map((h) => `<Cell ss:StyleID="xHdr"><Data ss:Type="String">${cellEsc(h)}</Data></Cell>`).join('')}</Row>`;
     let seq = 0;
     groups.forEach((g) => {
       g.mems.forEach((p) => {
@@ -7152,16 +7940,17 @@ window.NizamMatrixXExport = (() => {
       });
     });
     const pb = ROS.buildLandscapePrintBlock('20-X Resmi Çizelge', seq + 2, totalCols, 'R1:R2');
+    const bdr = '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders>';
     const xml = `<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel"><Styles>
   <Style ss:ID="xTitle"><Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#1B365D"/><Interior ss:Color="#E8EEF5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-  <Style ss:ID="xHdr"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#334155" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-  <Style ss:ID="xTxt"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xCell"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xOn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xWarn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xLv"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-  <Style ss:ID="xRp"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#FFE4E6" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
+  <Style ss:ID="xHdr"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#4A5D36" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>${bdr}</Style>
+  <Style ss:ID="xTxt"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Vertical="Center"/>${bdr}</Style>
+  <Style ss:ID="xCell"><Font ss:FontName="Calibri" ss:Size="9"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>${bdr}</Style>
+  <Style ss:ID="xOn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#C8E6C9" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>${bdr}</Style>
+  <Style ss:ID="xWarn"><Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/><Interior ss:Color="#FEE2E2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>${bdr}</Style>
+  <Style ss:ID="xLv"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#E0E0E0" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>${bdr}</Style>
+  <Style ss:ID="xRp"><Font ss:FontName="Calibri" ss:Size="9"/><Interior ss:Color="#FFCDD2" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/>${bdr}</Style>
 </Styles><Worksheet ss:Name="20-X Resmi Çizelge">${pb.names}<Table><Column ss:Width="28"/><Column ss:Width="76"/><Column ss:Width="74"/><Column ss:Width="136"/>${Array.from({ length: mx.totalDays }, () => '<Column ss:Width="20"/>').join('')}<Column ss:Width="36"/><Column ss:Width="38"/><Column ss:Width="44"/><Column ss:Width="34"/>${rowsXml}</Table>${pb.options}</Worksheet></Workbook>`;
     ROS.downloadBlob(xml, `20X_Cizelge_${curYm.replace('-', '_')}.xls`, 'application/vnd.ms-excel;charset=utf-8');
   }
@@ -7171,7 +7960,11 @@ window.NizamMatrixXExport = (() => {
     const mx = MX.buildMonthlyMatrix(st, curYm);
     const ledger = MX.computePeriodDutyLedger(st, `${curYm}-01`, `${curYm}-${String(mx.totalDays).padStart(2, '0')}`);
     const pStatMap = new Map(ledger.people.map((x) => [x.person.id, x]));
+    const [yr, mo] = curYm.split('-').map(Number);
+    const mName = I18N.MONTHS_TR[(mo - 1) % 12] || curYm;
     const totalCols = 4 + mx.totalDays + 3;
+    const fixedPct = 2.8 + 7.2 + 6.8 + 12.2 + 3.6 + 2.8 + 2.8; // 38.2%
+    const dayPct = ((100 - fixedPct) / mx.totalDays).toFixed(3);
     let seq = 0;
     const bodyRows = [];
     groups.forEach((g) => {
@@ -7179,21 +7972,29 @@ window.NizamMatrixXExport = (() => {
         seq++;
         const pMap = mx.cells.get(p.id) || new Map();
         const stP = pStatMap.get(p.id) || { xDays: 0, teamXDays: 0, indivXDays: 0, leaveDays: 0 };
-        const dayTds = Array.from({ length: mx.totalDays }, (_, i) => `<td style="text-align:center">${DOM.esc(pMap.get(i + 1)?.displayCode || '-')}</td>`).join('');
-        bodyRows.push(`<tr><td style="text-align:center">${seq}</td><td>${DOM.esc(g.name)}</td><td>${DOM.esc(p.rutbe)}</td><td><b>${DOM.esc(p.adSoyad)}</b></td>${dayTds}<td style="text-align:center">${stP.teamXDays}/${stP.indivXDays}</td><td style="text-align:center;font-weight:700">${stP.xDays}</td><td style="text-align:center">${stP.leaveDays}</td></tr>`);
+        const dayTds = Array.from({ length: mx.totalDays }, (_, i) => {
+          const code = pMap.get(i + 1)?.displayCode || '-';
+          const fw = code === 'X' ? 'font-weight:700;' : '';
+          return `<td style="text-align:center;background:${codeBg(code)};${fw}">${DOM.esc(code)}</td>`;
+        }).join('');
+        const xBg = stP.xDays >= DOM.RULES.MAX_X_LIMIT ? '#FEE2E2' : '#C8E6C9';
+        bodyRows.push(`<tr><td style="text-align:center">${seq}</td><td>${DOM.esc(g.name)}</td><td>${DOM.esc(p.rutbe)}</td><td><b>${DOM.esc(p.adSoyad)}</b></td>${dayTds}<td style="text-align:center">${stP.teamXDays}/${stP.indivXDays}</td><td style="text-align:center;font-weight:700;background:${xBg}">${stP.xDays}</td><td style="text-align:center">${stP.leaveDays}</td></tr>`);
       });
     });
+    const dayCols = Array.from({ length: mx.totalDays }, () => `<col style="width:${dayPct}%"/>`).join('');
     const dayThs = Array.from({ length: mx.totalDays }, (_, i) => `<th>${i + 1}</th>`).join('');
     const html = `<style>
-      #print-host .rp-tbl{width:100%;border-collapse:collapse;font-size:7.2pt;border:0.6px solid #333}
-      #print-host .rp-tbl thead{display:table-header-group}
-      #print-host .rp-tbl tbody tr{break-inside:avoid;page-break-inside:avoid}
-      #print-host .rp-tbl th,#print-host .rp-tbl td{border:0.5px solid #444;padding:1.5px 2px}
-      #print-host .rp-tbl th{background:#D9D9D9;font-weight:700;text-align:center}
+      #print-host .mx-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.3pt;border:0.6pt solid #333;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      #print-host .mx-tbl thead{display:table-header-group}
+      #print-host .mx-tbl tbody tr{break-inside:avoid;page-break-inside:avoid}
+      #print-host .mx-tbl th,#print-host .mx-tbl td{border:0.45pt solid #444;padding:1.4pt 1pt;overflow:hidden;word-wrap:break-word}
+      #print-host .mx-tbl th{background:#4A5D36;color:#FFFFFF;font-weight:700;text-align:center}
+      #print-host .mx-tbl tr.mx-title th{background:#E8EEF5;color:#1B365D;font-size:9pt;padding:4pt}
     </style>
-    <table class="rp-tbl">
+    <table class="mx-tbl">
+      <colgroup><col style="width:2.8%"/><col style="width:7.2%"/><col style="width:6.8%"/><col style="width:12.2%"/>${dayCols}<col style="width:3.6%"/><col style="width:2.8%"/><col style="width:2.8%"/></colgroup>
       <thead>
-        <tr><th colspan="${totalCols}" style="background:#E8EEF5;font-size:9pt;padding:4px">${DOM.esc(window.NizamStore?.getUnitName?.() || I18N.OFFICIAL.unitName)} — ${DOM.esc(curYm)} 20-X RESMİ ÇİZELGESİ</th></tr>
+        <tr class="mx-title"><th colspan="${totalCols}">${DOM.esc(window.NizamStore?.getUnitName?.() || I18N.OFFICIAL.unitName)} — ${DOM.esc(mName)} ${DOM.esc(String(yr))} 20-X RESMİ ÇİZELGESİ</th></tr>
         <tr><th>S.N</th><th>Birliği</th><th>Rütbe</th><th>Adı Soyadı</th>${dayThs}<th>T/F</th><th>X</th><th>İzn</th></tr>
       </thead>
       <tbody>${bodyRows.join('')}</tbody>
@@ -7238,9 +8039,9 @@ window.NizamViewMatrixX = (() => {
       const empty = Math.max(0, Math.max(mx.totalDays, used, 1) - used);
       const ribbonSegs = dutyEntries.map(([dk, val]) => {
         const col = DOM.getDutyColor(dk, isDark);
-        return `<div class="x-rib-seg" style="flex:${val};background:${col}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
+        return `<div class="x-rib-seg" style="flex:${val};background:${col};color:${DOM.getContrastInk(col)}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
       }).join('')
-        + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)">İzn ${stP.leaveDays}</div>` : '')
+        + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--leave-bg);color:var(--leave)">İzn ${stP.leaveDays}</div>` : '')
         + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
       const firstDow = DOM.dowIndex(curYm, 1);
       const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
@@ -7379,9 +8180,9 @@ window.NizamViewMatrixX = (() => {
 
         const ribbonSegs = dutyEntries.map(([dk, val]) => {
           const col = DOM.getDutyColor(dk, isDark);
-          return `<div class="x-rib-seg" style="flex:${val};background:${col}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
+          return `<div class="x-rib-seg" style="flex:${val};background:${col};color:${DOM.getContrastInk(col)}" title="${DOM.esc(dk)}: ${val}g">${DOM.esc(DOM.getDutyShort(dk))} ${val}</div>`;
         }).join('')
-          + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--muted)" title="İzin/Rapor: ${stP.leaveDays}g">İzn ${stP.leaveDays}</div>` : '')
+          + (stP.leaveDays > 0 ? `<div class="x-rib-seg" style="flex:${stP.leaveDays};background:var(--leave-bg);color:var(--leave)" title="İzin/Rapor: ${stP.leaveDays}g">İzn ${stP.leaveDays}</div>` : '')
           + (empty > 0 ? `<div style="flex:${empty}"></div>` : '');
 
         const breakdown = dutyEntries.slice(0, 4).map(([dk, val]) => `${dk} ${val}g`).join(' · ');
@@ -8463,12 +9264,14 @@ window.NizamViewAnalytics = (() => {
 
 
 /* === views_temgundrap_export.js === */
-// Nizam Standalone v2 — TEMGUNDRAP Activity Conversion, DTG Formatter & Print/Excel/JSON Exporters
+// Nizam Standalone v2 — TEMGUNDRAP Activity Conversion, DTG Formatter & Mobile-Parity 11-Col Exporters
 window.NizamTemgundrapExport = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
+
+  const EXCEL_COL_WIDTHS = [36, 123, 146, 95, 168, 78, 26, 123, 123, 157, 134];
 
   function convertActivitiesToOps(state, dateIso) {
     const acts = state.tables.activities.filter((a) => a.tarih === dateIso);
@@ -8511,6 +9314,21 @@ window.NizamTemgundrapExport = (() => {
     return (s?.enlisted || 0) > 0 ? `${base} ER:${s.enlisted}` : base;
   }
 
+  function buildStrengthColumns(s) {
+    const entries = [
+      ['SUBAY', s?.officer || 0],
+      ['ASTSUBAY', s?.nco || 0],
+      ['UZMAN J.', s?.specialistGendarmerie || 0],
+      ['J.UZM.ÇVŞ.', s?.specialistSergeant || 0],
+    ];
+    if ((s?.enlisted || 0) > 0) entries.push(['ER', s.enlisted]);
+    entries.push(['TOPLAM', totalStrength(s)]);
+    return {
+      labels: entries.map((e) => e[0]),
+      counts: entries.map((e) => String(e[1])),
+    };
+  }
+
   function fmtDtg(isoDt) {
     if (!isoDt || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(isoDt))) return isoDt || '';
     const d = isoDt.slice(8, 10), m = Number(isoDt.slice(5, 7)), y = isoDt.slice(2, 4);
@@ -8527,78 +9345,143 @@ window.NizamTemgundrapExport = (() => {
       .join(', ');
   }
 
+  function buildForceAndCommander(op) {
+    const tot = totalStrength(op.strength);
+    const veh = formatVehicles(op.vehicles);
+    const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
+    const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
+    return { forceText, cmdText };
+  }
+
   function printTemgundrap(doc) {
     const title = `${doc.unitTitle} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`;
     const rows = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
+      const { forceText, cmdText } = buildForceAndCommander(op);
+      const st = buildStrengthColumns(op.strength);
       return `<tr>
         <td style="text-align:center">${i + 1}</td>
         <td>${DOM.esc(op.issuingUnit).replace(/\n/g, '<br/>')}</td>
         <td>${DOM.esc(op.operationArea)}</td>
-        <td>(${tot}) PERSONEL${veh ? '<br/>' + DOM.esc(veh) : ''}</td>
-        <td>${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '')}${op.commander?.phone ? '<br/>' + DOM.esc(op.commander.phone) : ''}</td>
-        <td>SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0}<br/>U.J:${op.strength?.specialistGendarmerie || 0} U.Ç:${op.strength?.specialistSergeant || 0}${(op.strength?.enlisted || 0) > 0 ? ` ER:${op.strength.enlisted}` : ''}</td>
+        <td>${DOM.esc(forceText).replace(/\n/g, '<br/>')}</td>
+        <td>${DOM.esc(cmdText).replace(/\n/g, '<br/>')}</td>
+        <td class="tg-lbl">${st.labels.map((l) => DOM.esc(l)).join('<br/>')}</td>
+        <td class="tg-cnt">${st.counts.map((c) => DOM.esc(c)).join('<br/>')}</td>
         <td style="text-align:center">${DOM.esc(fmtDtg(op.startAt))}</td>
         <td style="text-align:center">${DOM.esc(fmtDtg(op.endAt))}</td>
         <td>${DOM.esc(op.purpose)}</td>
         <td>${DOM.esc(op.description)}</td>
       </tr>`;
     }).join('');
-    const html = `<div style="font-family:Roboto,Arial,sans-serif;color:#000;font-size:8.5pt">
-      <div style="text-align:center;font-weight:700;font-size:11pt;margin-bottom:8px">${DOM.esc(title)}</div>
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="background:#D9D9D9;font-weight:700">
-          <th>S.NU</th><th>ÇIKARAN BİRLİK</th><th>OPERASYON BÖLGESİ</th><th>KUVVETİ</th><th>KOMUTAN</th><th>MEVCUT</th><th>BAŞLAMA</th><th>BİTİŞ</th><th>MAKSAT</th><th>AÇIKLAMA</th>
-        </tr></thead>
+    const hasApprover = doc.approverName || doc.approverRank || doc.approverDuty;
+    const approverHtml = hasApprover ? `<div style="text-align:right;margin-top:16pt;font-size:8.5pt;break-inside:avoid;">
+      <div style="display:inline-block;text-align:center;min-width:180pt;">
+        <div style="font-weight:700;">(İMZALI)</div>
+        <div style="height:22pt;"></div>
+        ${doc.approverName ? `<strong>${DOM.esc(doc.approverName)}</strong><br/>` : ''}
+        ${doc.approverRank ? `${DOM.esc(doc.approverRank)}<br/>` : ''}
+        ${doc.approverDuty ? `${DOM.esc(doc.approverDuty)}` : ''}
+      </div>
+    </div>` : '';
+    const html = `<style>
+      #print-host .tg-wrap{font-family:Roboto,Arial,sans-serif;color:#000;font-size:6.8pt;}
+      #print-host .tg-title{text-align:center;font-weight:700;font-size:11.5pt;margin-bottom:6pt;}
+      #print-host .tg-tbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+      #print-host .tg-tbl thead{display:table-header-group;}
+      #print-host .tg-tbl tr{break-inside:avoid;page-break-inside:avoid;}
+      #print-host .tg-tbl th,#print-host .tg-tbl td{border:0.6pt solid #000;padding:3pt;vertical-align:middle;text-align:center;word-wrap:break-word;overflow-wrap:break-word;}
+      #print-host .tg-tbl th{background:#EEEEEE;font-weight:700;font-size:6.8pt;}
+      #print-host .tg-tbl td.tg-lbl{text-align:left;line-height:1.28;font-size:6.3pt;}
+      #print-host .tg-tbl td.tg-cnt{text-align:center;line-height:1.28;font-weight:700;font-size:6.3pt;}
+    </style>
+    <div class="tg-wrap">
+      <div class="tg-title">${DOM.esc(title)}</div>
+      <table class="tg-tbl">
+        <colgroup>
+          <col style="width:3.4%"/><col style="width:10.7%"/><col style="width:12.6%"/>
+          <col style="width:7.8%"/><col style="width:13.2%"/><col style="width:7.2%"/><col style="width:2.5%"/>
+          <col style="width:10.4%"/><col style="width:10.4%"/><col style="width:13.5%"/><col style="width:10.3%"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th rowspan="2">S.NU</th>
+            <th rowspan="2">ÇIKARAN BİRLİK</th>
+            <th rowspan="2">OPERASYON BÖLGESİ</th>
+            <th colspan="4">KUVVETİ</th>
+            <th rowspan="2">BAŞLAMA TARİH VE SAATİ</th>
+            <th rowspan="2">BİTİŞ TARİH VE SAATİ</th>
+            <th rowspan="2">MAKSAT</th>
+            <th rowspan="2">AÇIKLAMA</th>
+          </tr>
+          <tr>
+            <th>KUVVETİ</th>
+            <th>KOMUTANI</th>
+            <th colspan="2">MEVCUDU</th>
+          </tr>
+        </thead>
         <tbody>${rows}</tbody>
       </table>
-      <style>#print-host th,#print-host td{border:1px solid #444;padding:4px;vertical-align:middle}</style>
-      <div style="text-align:right;margin-top:20px;font-size:9.5pt">
-        <div style="display:inline-block;text-align:center;min-width:200px">
-          <div>(İMZALI)</div><div style="height:22px"></div>
-          <strong>${DOM.esc(doc.approverName)}</strong><br/>${DOM.esc(doc.approverRank)}<br/>${DOM.esc(doc.approverDuty)}
-        </div>
-      </div>
+      ${approverHtml}
     </div>`;
     ROS.printHtml(html, true);
   }
 
   function exportTemgundrapExcel(doc) {
-    const hdr = ['S.NU', 'ÇIKARAN BİRLİK', 'OPERASYON BÖLGESİ', 'KUVVETİ', 'KOMUTAN', 'MEVCUT', 'BAŞLAMA', 'BİTİŞ', 'MAKSAT', 'AÇIKLAMA'];
     const title = `${doc.unitTitle || ''} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`.trim();
     const sCell = (v) => ROS.xmlEsc(DOM.excelSafeCell(v));
-    const rXml = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
-      const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
-      const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
-      return `<Row>
-      <Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.issuingUnit)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.operationArea)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(forceText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(cmdText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(formatStrengthLine(op.strength, ' '))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(fmtDtg(op.startAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(fmtDtg(op.endAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.purpose)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.description)}</Data></Cell>
-    </Row>`;
-    }).join('');
     const ops = doc.operations || [];
-    const sigXml = `
-      <Row ss:Height="12"/>
-      <Row ss:Height="18"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">(İMZALI)</Data></Cell></Row>
-      <Row ss:Height="18"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${sCell(doc.approverName || '')}</Data></Cell></Row>
-      <Row ss:Height="16"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverRank || '')}</Data></Cell></Row>
-      <Row ss:Height="16"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverDuty || '')}</Data></Cell></Row>`;
-    const totalRows = 2 + ops.length + 5;
-    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', totalRows, hdr.length, 'R1:R2');
-    const titleRow = `<Row ss:Height="28"><Cell ss:MergeAcross="9" ss:StyleID="title"><Data ss:Type="String">${sCell(title)}</Data></Cell></Row>`;
-    const hdrRow = `<Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${sCell(h)}</Data></Cell>`).join('')}</Row>`;
-    const colWidths = [34, 118, 125, 96, 128, 92, 82, 82, 92, 165].map((w) => `<Column ss:Width="${w}"/>`).join('');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table>${colWidths}${titleRow}${hdrRow}${rXml}${sigXml}</Table>${pb.options}</Worksheet>`;
+
+    const titleRow = `<Row ss:Height="30"><Cell ss:MergeAcross="10" ss:StyleID="title"><Data ss:Type="String">${sCell(title)}</Data></Cell></Row>`;
+    const hdrRow1 = `<Row ss:Height="22">` +
+      `<Cell ss:Index="1" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">S.NU</Data></Cell>` +
+      `<Cell ss:Index="2" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">ÇIKARAN BİRLİK</Data></Cell>` +
+      `<Cell ss:Index="3" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">OPERASYON BÖLGESİ</Data></Cell>` +
+      `<Cell ss:Index="4" ss:MergeAcross="3" ss:StyleID="hdr"><Data ss:Type="String">KUVVETİ</Data></Cell>` +
+      `<Cell ss:Index="8" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">BAŞLAMA TARİH VE SAATİ</Data></Cell>` +
+      `<Cell ss:Index="9" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">BİTİŞ TARİH VE SAATİ</Data></Cell>` +
+      `<Cell ss:Index="10" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">MAKSAT</Data></Cell>` +
+      `<Cell ss:Index="11" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">AÇIKLAMA</Data></Cell>` +
+      `</Row>`;
+    const hdrRow2 = `<Row ss:Height="20">` +
+      `<Cell ss:Index="4" ss:StyleID="hdr"><Data ss:Type="String">KUVVETİ</Data></Cell>` +
+      `<Cell ss:Index="5" ss:StyleID="hdr"><Data ss:Type="String">KOMUTANI</Data></Cell>` +
+      `<Cell ss:Index="6" ss:MergeAcross="1" ss:StyleID="hdr"><Data ss:Type="String">MEVCUDU</Data></Cell>` +
+      `</Row>`;
+
+    const rXml = ops.map((op, i) => {
+      const { forceText, cmdText } = buildForceAndCommander(op);
+      const st = buildStrengthColumns(op.strength);
+      const lblText = st.labels.join('\n');
+      const cntText = st.counts.join('\n');
+      const lineEst = Math.max(st.labels.length, String(op.description || '').split('\n').length, 5);
+      const rowH = Math.max(88, lineEst * 15 + 14);
+      return `<Row ss:Height="${rowH}">` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.issuingUnit)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.operationArea)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(forceText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(cmdText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(lblText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellCB"><Data ss:Type="String">${sCell(cntText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(fmtDtg(op.startAt))}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(fmtDtg(op.endAt))}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.purpose)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.description)}</Data></Cell>` +
+        `</Row>`;
+    }).join('');
+
+    const hasApprover = doc.approverName || doc.approverRank || doc.approverDuty;
+    const sigLines = hasApprover ? [
+      `<Row ss:Height="14"/>`,
+      `<Row ss:Height="20"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">(İMZALI)</Data></Cell></Row>`,
+      ...(doc.approverName ? [`<Row ss:Height="20"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverName)}</Data></Cell></Row>`] : []),
+      ...(doc.approverRank ? [`<Row ss:Height="18"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverRank)}</Data></Cell></Row>`] : []),
+      ...(doc.approverDuty ? [`<Row ss:Height="18"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverDuty)}</Data></Cell></Row>`] : []),
+    ] : [];
+
+    const totalRows = 3 + ops.length + sigLines.length;
+    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', totalRows, 11, 'R1:R3');
+    const colWidths = EXCEL_COL_WIDTHS.map((w) => `<Column ss:Width="${w}"/>`).join('');
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table>${colWidths}${titleRow}${hdrRow1}${hdrRow2}${rXml}${sigLines.join('')}</Table>${pb.options}</Worksheet>`;
     const fname = `${DOM.sanitizeFilename(`TEMGUNDRAP_${doc.date}`, 'TEMGUNDRAP')}.xls`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), fname, 'application/vnd.ms-excel;charset=utf-8');
   }
@@ -8641,7 +9524,10 @@ window.NizamTemgundrapExport = (() => {
     ROS.downloadBlob(JSON.stringify(payload, null, 2), fname, 'application/json;charset=utf-8');
   }
 
-  return { convertActivitiesToOps, totalStrength, formatStrengthLine, fmtDtg, formatVehicles, printTemgundrap, exportTemgundrapExcel, exportTemgundrapJson };
+  return {
+    convertActivitiesToOps, totalStrength, formatStrengthLine, buildStrengthColumns,
+    fmtDtg, formatVehicles, printTemgundrap, exportTemgundrapExcel, exportTemgundrapJson,
+  };
 })();
 
 
@@ -9840,7 +10726,8 @@ window.NizamApp = (() => {
       if (ST.syncFromSuiteStorage()) renderCurrent();
     };
     window.addEventListener('storage', (e) => {
-      if (e.key === window.NizamI18n.SUITE.themeKey && e.newValue) {
+      const suite = window.NizamI18n.SUITE;
+      if ((e.key === suite.themeKey || e.key === suite.portalLegacyThemeKey) && e.newValue) {
         ST.setSuiteTheme(e.newValue, { persistSuite: false });
         renderCurrent();
       }

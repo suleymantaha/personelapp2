@@ -9,6 +9,7 @@ const DIST_DIR = path.join(__dirname, 'dist');
 const OUT = path.join(DIST_DIR, 'nizam.html');
 
 const CSS_ORDER = [
+  'styles_tokens.css',
   'styles.css',
   'styles_views.css',
   'styles_suite.css',
@@ -26,6 +27,7 @@ const JS_ORDER = [
   'store_prefs.js',
   'matrix_engine.js',
   'roster_engine.js',
+  'roster_metrics.js',
   'roster_print.js',
   'roster_exporters.js',
   'roster_png.js',
@@ -83,29 +85,34 @@ const html = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark light" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.8V9H23v14h-3.2L12.2 13.2V23H9z' fill='%238b5cf6'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#11141B" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181D27'/%3E%3Cpath d='M9 23V9h3.2l7.6 9.8V9H23v14h-3.2L12.2 13.2V23H9z' fill='%236C9BF5'/%3E%3C/svg%3E" />
   <title>Nizam — Çevrimdışı Tek Dosya Kurum Sürümü</title>
   <script>
     (function () {
+      var VALID = { obsidian: "#11141B", tactical: "#101715", light: "#EDF1F6", warm: "#EFEAE0" };
+      var id = "";
       try {
         if (!window.name) window.name = "nizam_app";
         var s = localStorage.getItem("birlik_suite_theme") || localStorage.getItem("birlik_portal_theme_v2") || localStorage.getItem("nizam_standalone_theme");
-        if (s === "obsidian" || s === "tactical" || s === "light" || s === "warm") {
-          document.documentElement.setAttribute("data-theme", s);
-          return;
-        }
-        var raw = localStorage.getItem("nizam_standalone_state_v2") || localStorage.getItem("nizam_standalone_state_v1");
-        if (raw) {
-          var st = JSON.parse(raw);
-          var mode = st && st.preferences && st.preferences.app_theme_mode === "dark" ? "obsidian" : "light";
-          document.documentElement.setAttribute("data-theme", mode);
-          return;
+        if (s && VALID[s]) {
+          id = s;
+        } else {
+          var raw = localStorage.getItem("nizam_standalone_state_v2") || localStorage.getItem("nizam_standalone_state_v1");
+          if (raw) {
+            var st = JSON.parse(raw);
+            id = st && st.preferences && st.preferences.app_theme_mode === "dark" ? "obsidian" : "light";
+          }
         }
       } catch (e) {}
-      document.documentElement.setAttribute(
-        "data-theme",
-        window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "obsidian"
-      );
+      if (!VALID[id]) {
+        try {
+          id = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "obsidian";
+        } catch (e) { id = "obsidian"; }
+      }
+      document.documentElement.setAttribute("data-theme", id);
+      var mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute("content", VALID[id]);
     })();
   </script>
   <style>
@@ -140,10 +147,10 @@ ${css}
           </a>
         </nav>
         <div class="suite-swatches" role="group" aria-label="Birlik Ortak Tema Seçimi">
-          <button type="button" class="suite-sw-btn" data-suite-sw="obsidian" title="Obsidyen Koyu" aria-label="Obsidyen Koyu" style="--sw:linear-gradient(135deg,#0f172a 50%,#8b5cf6 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="tactical" title="Taktik Zümrüt" aria-label="Taktik Zümrüt" style="--sw:linear-gradient(135deg,#0d2624 50%,#14b8a6 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="light" title="Safir Açık" aria-label="Safir Açık" style="--sw:linear-gradient(135deg,#ffffff 50%,#4f46e5 50%)"></button>
-          <button type="button" class="suite-sw-btn" data-suite-sw="warm" title="Sıcak Kağıt" aria-label="Sıcak Kağıt" style="--sw:linear-gradient(135deg,#fcfaf5 50%,#0f766e 50%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="obsidian" title="Obsidyen Koyu" aria-label="Obsidyen Koyu" style="--sw:linear-gradient(135deg,#181D27 52%,#6C9BF5 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="tactical" title="Taktik Zümrüt" aria-label="Taktik Zümrüt" style="--sw:linear-gradient(135deg,#17221E 52%,#5CC09B 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="light" title="Safir Açık" aria-label="Safir Açık" style="--sw:linear-gradient(135deg,#EDF1F6 52%,#2558B8 52%)"></button>
+          <button type="button" class="suite-sw-btn" data-suite-sw="warm" title="Sıcak Kağıt" aria-label="Sıcak Kağıt" style="--sw:linear-gradient(135deg,#EFEAE0 52%,#875119 52%)"></button>
         </div>
         <button class="btn btn-sm btn-warn" id="btn-top-backup">Yedek Al</button>
         <button class="btn btn-sm btn-icon" id="btn-top-settings" title="Ayarlar" aria-label="Ayarlar">

@@ -9,10 +9,7 @@
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border-strong, var(--border));
-  box-shadow:
-    0 22px 48px -12px rgba(0, 0, 0, 0.34),
-    0 4px 14px -4px rgba(0, 0, 0, 0.14),
-    0 0 0 1px var(--border);
+  box-shadow: var(--bbs-shadow-lg), 0 0 0 1px var(--border);
   font-family: inherit;
   user-select: none;
   opacity: 0;
@@ -172,11 +169,11 @@
 }
 
 .mdp-day.is-selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-fg, #ffffff);
+  background: var(--bbs-accent-solid);
+  border-color: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent);
   font-weight: 800;
-  box-shadow: 0 4px 12px -2px color-mix(in srgb, var(--primary) 50%, transparent);
+  box-shadow: var(--bbs-shadow-sm);
 }
 
 .mdp-day.is-disabled {
@@ -218,9 +215,9 @@
 }
 
 .mdp-cell-btn.is-selected {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-fg, #ffffff);
+  background: var(--bbs-accent-solid);
+  border-color: var(--bbs-accent-solid);
+  color: var(--bbs-on-accent);
   font-weight: 700;
 }
 
@@ -265,7 +262,7 @@
 
 .mdp-quick-btn.is-primary {
   background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  border-color: var(--bbs-accent-border);
   color: var(--primary);
 }
 

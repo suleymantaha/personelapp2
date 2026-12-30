@@ -179,7 +179,7 @@ window.NizamDomain = (() => {
 
   function getDutyColor(duty, isDark) {
     const u = normalizeTr(duty);
-    if (u.includes('heybet') && u.includes('komutan')) return isDark ? '#6366F1' : '#4F46E5';
+    if (u.includes('heybet') && u.includes('komutan')) return isDark ? '#818CF8' : '#4F46E5';
     if (u.includes('heybet') && u.includes('aksam')) return isDark ? '#60A5FA' : '#1D4ED8';
     for (const d of I18N.DUTY_TYPES) {
       if (normalizeTr(d.key) === u || (u.includes(normalizeTr(d.key)) && d.key.length >= 4)) {
@@ -240,12 +240,23 @@ window.NizamDomain = (() => {
     return 999;
   }
 
+  function getContrastInk(hex) {
+    const h = String(hex || '').trim().replace(/^#/, '');
+    const full = h.length === 3 ? h.replace(/(.)/g, '$1$1') : h.slice(0, 6);
+    if (!/^[0-9a-fA-F]{6}$/.test(full)) return '#F8FAFC';
+    const lin = (c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    const lum = 0.2126 * lin(parseInt(full.slice(0, 2), 16))
+      + 0.7152 * lin(parseInt(full.slice(2, 4), 16))
+      + 0.0722 * lin(parseInt(full.slice(4, 6), 16));
+    return lum > 0.19 ? '#11161D' : '#F8FAFC';
+  }
+
   return {
     RULES,
     normalizeTr, upperTr, normKey, normalizeRank, getRankWeight, getRankBucket,
     isValidIsoDate, isValidYm, safeIsoDate, safeYm, shiftYm, dowIndex,
     fmtDateTr, todayIso, sanitizeFilename, excelSafeCell, esc,
     isOperationalDuty, isTwoDayDuty, addDays, coveredDates,
-    getDutyColor, getDutyShort, getDutyGroupCode, getDutyCategoryOrder, getNobetHeyetiDutyOrder,
+    getDutyColor, getContrastInk, getDutyShort, getDutyGroupCode, getDutyCategoryOrder, getNobetHeyetiDutyOrder,
   };
 })();

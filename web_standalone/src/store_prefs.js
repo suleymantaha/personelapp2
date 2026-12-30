@@ -116,11 +116,20 @@
   function applyDomSuiteTheme(suiteId) {
     if (typeof document === 'undefined') return;
     document.documentElement?.setAttribute?.('data-theme', suiteId);
+    const tc = I18N.SUITE?.themeColors?.[suiteId];
+    if (tc && typeof document.querySelector === 'function') {
+      const mc = document.querySelector('meta[name="theme-color"]');
+      if (mc) mc.setAttribute('content', tc);
+    }
     if (typeof document.querySelectorAll === 'function') {
       document.querySelectorAll('[data-suite-sw]').forEach((btn) => {
         const active = btn.getAttribute('data-suite-sw') === suiteId;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-st-suite]').forEach((btn) => {
+        const active = btn.getAttribute('data-st-suite') === suiteId;
+        btn.classList.toggle('is-active', active);
       });
     }
   }

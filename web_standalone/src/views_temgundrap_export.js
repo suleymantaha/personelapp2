@@ -1,9 +1,11 @@
-// Nizam Standalone v2 — TEMGUNDRAP Activity Conversion, DTG Formatter & Print/Excel/JSON Exporters
+// Nizam Standalone v2 — TEMGUNDRAP Activity Conversion, DTG Formatter & Mobile-Parity 11-Col Exporters
 window.NizamTemgundrapExport = (() => {
   const DOM = window.NizamDomain;
   const ST = window.NizamStore;
   const ROS = window.NizamRoster;
   const I18N = window.NizamI18n;
+
+  const EXCEL_COL_WIDTHS = [36, 123, 146, 95, 168, 78, 26, 123, 123, 157, 134];
 
   function convertActivitiesToOps(state, dateIso) {
     const acts = state.tables.activities.filter((a) => a.tarih === dateIso);
@@ -46,6 +48,21 @@ window.NizamTemgundrapExport = (() => {
     return (s?.enlisted || 0) > 0 ? `${base} ER:${s.enlisted}` : base;
   }
 
+  function buildStrengthColumns(s) {
+    const entries = [
+      ['SUBAY', s?.officer || 0],
+      ['ASTSUBAY', s?.nco || 0],
+      ['UZMAN J.', s?.specialistGendarmerie || 0],
+      ['J.UZM.ÇVŞ.', s?.specialistSergeant || 0],
+    ];
+    if ((s?.enlisted || 0) > 0) entries.push(['ER', s.enlisted]);
+    entries.push(['TOPLAM', totalStrength(s)]);
+    return {
+      labels: entries.map((e) => e[0]),
+      counts: entries.map((e) => String(e[1])),
+    };
+  }
+
   function fmtDtg(isoDt) {
     if (!isoDt || !/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(String(isoDt))) return isoDt || '';
     const d = isoDt.slice(8, 10), m = Number(isoDt.slice(5, 7)), y = isoDt.slice(2, 4);
@@ -62,78 +79,143 @@ window.NizamTemgundrapExport = (() => {
       .join(', ');
   }
 
+  function buildForceAndCommander(op) {
+    const tot = totalStrength(op.strength);
+    const veh = formatVehicles(op.vehicles);
+    const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
+    const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
+    return { forceText, cmdText };
+  }
+
   function printTemgundrap(doc) {
     const title = `${doc.unitTitle} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`;
     const rows = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
+      const { forceText, cmdText } = buildForceAndCommander(op);
+      const st = buildStrengthColumns(op.strength);
       return `<tr>
         <td style="text-align:center">${i + 1}</td>
         <td>${DOM.esc(op.issuingUnit).replace(/\n/g, '<br/>')}</td>
         <td>${DOM.esc(op.operationArea)}</td>
-        <td>(${tot}) PERSONEL${veh ? '<br/>' + DOM.esc(veh) : ''}</td>
-        <td>${DOM.esc(op.commander?.rank || '')} ${DOM.esc(op.commander?.name || '')}${op.commander?.phone ? '<br/>' + DOM.esc(op.commander.phone) : ''}</td>
-        <td>SB:${op.strength?.officer || 0} ASB:${op.strength?.nco || 0}<br/>U.J:${op.strength?.specialistGendarmerie || 0} U.Ç:${op.strength?.specialistSergeant || 0}${(op.strength?.enlisted || 0) > 0 ? ` ER:${op.strength.enlisted}` : ''}</td>
+        <td>${DOM.esc(forceText).replace(/\n/g, '<br/>')}</td>
+        <td>${DOM.esc(cmdText).replace(/\n/g, '<br/>')}</td>
+        <td class="tg-lbl">${st.labels.map((l) => DOM.esc(l)).join('<br/>')}</td>
+        <td class="tg-cnt">${st.counts.map((c) => DOM.esc(c)).join('<br/>')}</td>
         <td style="text-align:center">${DOM.esc(fmtDtg(op.startAt))}</td>
         <td style="text-align:center">${DOM.esc(fmtDtg(op.endAt))}</td>
         <td>${DOM.esc(op.purpose)}</td>
         <td>${DOM.esc(op.description)}</td>
       </tr>`;
     }).join('');
-    const html = `<div style="font-family:Roboto,Arial,sans-serif;color:#000;font-size:8.5pt">
-      <div style="text-align:center;font-weight:700;font-size:11pt;margin-bottom:8px">${DOM.esc(title)}</div>
-      <table style="width:100%;border-collapse:collapse">
-        <thead><tr style="background:#D9D9D9;font-weight:700">
-          <th>S.NU</th><th>ÇIKARAN BİRLİK</th><th>OPERASYON BÖLGESİ</th><th>KUVVETİ</th><th>KOMUTAN</th><th>MEVCUT</th><th>BAŞLAMA</th><th>BİTİŞ</th><th>MAKSAT</th><th>AÇIKLAMA</th>
-        </tr></thead>
+    const hasApprover = doc.approverName || doc.approverRank || doc.approverDuty;
+    const approverHtml = hasApprover ? `<div style="text-align:right;margin-top:16pt;font-size:8.5pt;break-inside:avoid;">
+      <div style="display:inline-block;text-align:center;min-width:180pt;">
+        <div style="font-weight:700;">(İMZALI)</div>
+        <div style="height:22pt;"></div>
+        ${doc.approverName ? `<strong>${DOM.esc(doc.approverName)}</strong><br/>` : ''}
+        ${doc.approverRank ? `${DOM.esc(doc.approverRank)}<br/>` : ''}
+        ${doc.approverDuty ? `${DOM.esc(doc.approverDuty)}` : ''}
+      </div>
+    </div>` : '';
+    const html = `<style>
+      #print-host .tg-wrap{font-family:Roboto,Arial,sans-serif;color:#000;font-size:6.8pt;}
+      #print-host .tg-title{text-align:center;font-weight:700;font-size:11.5pt;margin-bottom:6pt;}
+      #print-host .tg-tbl{width:100%;border-collapse:collapse;table-layout:fixed;}
+      #print-host .tg-tbl thead{display:table-header-group;}
+      #print-host .tg-tbl tr{break-inside:avoid;page-break-inside:avoid;}
+      #print-host .tg-tbl th,#print-host .tg-tbl td{border:0.6pt solid #000;padding:3pt;vertical-align:middle;text-align:center;word-wrap:break-word;overflow-wrap:break-word;}
+      #print-host .tg-tbl th{background:#EEEEEE;font-weight:700;font-size:6.8pt;}
+      #print-host .tg-tbl td.tg-lbl{text-align:left;line-height:1.28;font-size:6.3pt;}
+      #print-host .tg-tbl td.tg-cnt{text-align:center;line-height:1.28;font-weight:700;font-size:6.3pt;}
+    </style>
+    <div class="tg-wrap">
+      <div class="tg-title">${DOM.esc(title)}</div>
+      <table class="tg-tbl">
+        <colgroup>
+          <col style="width:3.4%"/><col style="width:10.7%"/><col style="width:12.6%"/>
+          <col style="width:7.8%"/><col style="width:13.2%"/><col style="width:7.2%"/><col style="width:2.5%"/>
+          <col style="width:10.4%"/><col style="width:10.4%"/><col style="width:13.5%"/><col style="width:10.3%"/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th rowspan="2">S.NU</th>
+            <th rowspan="2">ÇIKARAN BİRLİK</th>
+            <th rowspan="2">OPERASYON BÖLGESİ</th>
+            <th colspan="4">KUVVETİ</th>
+            <th rowspan="2">BAŞLAMA TARİH VE SAATİ</th>
+            <th rowspan="2">BİTİŞ TARİH VE SAATİ</th>
+            <th rowspan="2">MAKSAT</th>
+            <th rowspan="2">AÇIKLAMA</th>
+          </tr>
+          <tr>
+            <th>KUVVETİ</th>
+            <th>KOMUTANI</th>
+            <th colspan="2">MEVCUDU</th>
+          </tr>
+        </thead>
         <tbody>${rows}</tbody>
       </table>
-      <style>#print-host th,#print-host td{border:1px solid #444;padding:4px;vertical-align:middle}</style>
-      <div style="text-align:right;margin-top:20px;font-size:9.5pt">
-        <div style="display:inline-block;text-align:center;min-width:200px">
-          <div>(İMZALI)</div><div style="height:22px"></div>
-          <strong>${DOM.esc(doc.approverName)}</strong><br/>${DOM.esc(doc.approverRank)}<br/>${DOM.esc(doc.approverDuty)}
-        </div>
-      </div>
+      ${approverHtml}
     </div>`;
     ROS.printHtml(html, true);
   }
 
   function exportTemgundrapExcel(doc) {
-    const hdr = ['S.NU', 'ÇIKARAN BİRLİK', 'OPERASYON BÖLGESİ', 'KUVVETİ', 'KOMUTAN', 'MEVCUT', 'BAŞLAMA', 'BİTİŞ', 'MAKSAT', 'AÇIKLAMA'];
     const title = `${doc.unitTitle || ''} ${DOM.fmtDateTr(doc.date)} TARİHİNDE PLANLANAN OPERASYON TAKİP ÇİZELGESİ`.trim();
     const sCell = (v) => ROS.xmlEsc(DOM.excelSafeCell(v));
-    const rXml = (doc.operations || []).map((op, i) => {
-      const tot = totalStrength(op.strength);
-      const veh = formatVehicles(op.vehicles);
-      const forceText = `(${tot}) PERSONEL${veh ? '\n' + veh : ''}`;
-      const cmdText = `${op.commander?.rank || ''} ${op.commander?.name || ''}${op.commander?.phone ? '\n' + op.commander.phone : ''}`.trim();
-      return `<Row>
-      <Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.issuingUnit)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.operationArea)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(forceText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(cmdText)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(formatStrengthLine(op.strength, ' '))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(fmtDtg(op.startAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(fmtDtg(op.endAt))}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.purpose)}</Data></Cell>
-      <Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(op.description)}</Data></Cell>
-    </Row>`;
-    }).join('');
     const ops = doc.operations || [];
-    const sigXml = `
-      <Row ss:Height="12"/>
-      <Row ss:Height="18"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">(İMZALI)</Data></Cell></Row>
-      <Row ss:Height="18"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">${sCell(doc.approverName || '')}</Data></Cell></Row>
-      <Row ss:Height="16"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverRank || '')}</Data></Cell></Row>
-      <Row ss:Height="16"><Cell ss:Index="8" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverDuty || '')}</Data></Cell></Row>`;
-    const totalRows = 2 + ops.length + 5;
-    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', totalRows, hdr.length, 'R1:R2');
-    const titleRow = `<Row ss:Height="28"><Cell ss:MergeAcross="9" ss:StyleID="title"><Data ss:Type="String">${sCell(title)}</Data></Cell></Row>`;
-    const hdrRow = `<Row ss:Height="22">${hdr.map((h) => `<Cell ss:StyleID="hdr"><Data ss:Type="String">${sCell(h)}</Data></Cell>`).join('')}</Row>`;
-    const colWidths = [34, 118, 125, 96, 128, 92, 82, 82, 92, 165].map((w) => `<Column ss:Width="${w}"/>`).join('');
-    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table>${colWidths}${titleRow}${hdrRow}${rXml}${sigXml}</Table>${pb.options}</Worksheet>`;
+
+    const titleRow = `<Row ss:Height="30"><Cell ss:MergeAcross="10" ss:StyleID="title"><Data ss:Type="String">${sCell(title)}</Data></Cell></Row>`;
+    const hdrRow1 = `<Row ss:Height="22">` +
+      `<Cell ss:Index="1" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">S.NU</Data></Cell>` +
+      `<Cell ss:Index="2" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">ÇIKARAN BİRLİK</Data></Cell>` +
+      `<Cell ss:Index="3" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">OPERASYON BÖLGESİ</Data></Cell>` +
+      `<Cell ss:Index="4" ss:MergeAcross="3" ss:StyleID="hdr"><Data ss:Type="String">KUVVETİ</Data></Cell>` +
+      `<Cell ss:Index="8" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">BAŞLAMA TARİH VE SAATİ</Data></Cell>` +
+      `<Cell ss:Index="9" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">BİTİŞ TARİH VE SAATİ</Data></Cell>` +
+      `<Cell ss:Index="10" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">MAKSAT</Data></Cell>` +
+      `<Cell ss:Index="11" ss:MergeDown="1" ss:StyleID="hdr"><Data ss:Type="String">AÇIKLAMA</Data></Cell>` +
+      `</Row>`;
+    const hdrRow2 = `<Row ss:Height="20">` +
+      `<Cell ss:Index="4" ss:StyleID="hdr"><Data ss:Type="String">KUVVETİ</Data></Cell>` +
+      `<Cell ss:Index="5" ss:StyleID="hdr"><Data ss:Type="String">KOMUTANI</Data></Cell>` +
+      `<Cell ss:Index="6" ss:MergeAcross="1" ss:StyleID="hdr"><Data ss:Type="String">MEVCUDU</Data></Cell>` +
+      `</Row>`;
+
+    const rXml = ops.map((op, i) => {
+      const { forceText, cmdText } = buildForceAndCommander(op);
+      const st = buildStrengthColumns(op.strength);
+      const lblText = st.labels.join('\n');
+      const cntText = st.counts.join('\n');
+      const lineEst = Math.max(st.labels.length, String(op.description || '').split('\n').length, 5);
+      const rowH = Math.max(88, lineEst * 15 + 14);
+      return `<Row ss:Height="${rowH}">` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="Number">${i + 1}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.issuingUnit)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.operationArea)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(forceText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(cmdText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cell"><Data ss:Type="String">${sCell(lblText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellCB"><Data ss:Type="String">${sCell(cntText)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(fmtDtg(op.startAt))}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(fmtDtg(op.endAt))}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.purpose)}</Data></Cell>` +
+        `<Cell ss:StyleID="cellC"><Data ss:Type="String">${sCell(op.description)}</Data></Cell>` +
+        `</Row>`;
+    }).join('');
+
+    const hasApprover = doc.approverName || doc.approverRank || doc.approverDuty;
+    const sigLines = hasApprover ? [
+      `<Row ss:Height="14"/>`,
+      `<Row ss:Height="20"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sigB"><Data ss:Type="String">(İMZALI)</Data></Cell></Row>`,
+      ...(doc.approverName ? [`<Row ss:Height="20"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverName)}</Data></Cell></Row>`] : []),
+      ...(doc.approverRank ? [`<Row ss:Height="18"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverRank)}</Data></Cell></Row>`] : []),
+      ...(doc.approverDuty ? [`<Row ss:Height="18"><Cell ss:Index="9" ss:MergeAcross="2" ss:StyleID="sig"><Data ss:Type="String">${sCell(doc.approverDuty)}</Data></Cell></Row>`] : []),
+    ] : [];
+
+    const totalRows = 3 + ops.length + sigLines.length;
+    const pb = ROS.buildLandscapePrintBlock('TEMGÜNDRAP', totalRows, 11, 'R1:R3');
+    const colWidths = EXCEL_COL_WIDTHS.map((w) => `<Column ss:Width="${w}"/>`).join('');
+    const ws = `<Worksheet ss:Name="TEMGÜNDRAP">${pb.names}<Table>${colWidths}${titleRow}${hdrRow1}${hdrRow2}${rXml}${sigLines.join('')}</Table>${pb.options}</Worksheet>`;
     const fname = `${DOM.sanitizeFilename(`TEMGUNDRAP_${doc.date}`, 'TEMGUNDRAP')}.xls`;
     ROS.downloadBlob(ROS.wrapSpreadsheetXml(ws), fname, 'application/vnd.ms-excel;charset=utf-8');
   }
@@ -176,5 +258,8 @@ window.NizamTemgundrapExport = (() => {
     ROS.downloadBlob(JSON.stringify(payload, null, 2), fname, 'application/json;charset=utf-8');
   }
 
-  return { convertActivitiesToOps, totalStrength, formatStrengthLine, fmtDtg, formatVehicles, printTemgundrap, exportTemgundrapExcel, exportTemgundrapJson };
+  return {
+    convertActivitiesToOps, totalStrength, formatStrengthLine, buildStrengthColumns,
+    fmtDtg, formatVehicles, printTemgundrap, exportTemgundrapExcel, exportTemgundrapJson,
+  };
 })();
