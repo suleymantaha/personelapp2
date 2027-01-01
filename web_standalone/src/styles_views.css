@@ -240,9 +240,6 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.08); box-shadow: inset 0 0 
 @media (max-width: 640px) {
   .container { padding: 10px 0 24px; }
   .topbar { padding: 0; min-height: auto; }
-  .topbar-inner { flex-wrap: wrap; gap: 6px; padding: 6px 0; }
-  .brand { flex: 1 1 auto; min-width: 0; }
-  .top-actions { flex-wrap: wrap; flex-shrink: 1; max-width: 100%; justify-content: flex-end; gap: 5px; }
   .duty-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mx-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-primary { grid-template-columns: 1fr; }
@@ -253,7 +250,7 @@ table.mx .mx-day:hover .mx-pill { transform: scale(1.08); box-shadow: inset 0 0 
   .dock-card { padding: 12px 14px; }
   .input, .select, .textarea { font-size: 16px; }
   .modal-backdrop { align-items: flex-end; padding: 0; }
-  .modal-box { border-radius: 20px 20px 0 0; max-height: 92dvh; }
+  .modal-box { border-radius: 20px 20px 0 0; max-height: 92dvh; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
   .btn { min-height: 42px; }
   .btn-sm { min-height: 40px; }
   table.mx .mx-sticky { width: 148px; min-width: 148px; max-width: 148px; }
